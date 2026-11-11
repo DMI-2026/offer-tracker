@@ -6,9 +6,12 @@ Aplicación que compara precios de un producto entre varias tiendas y avisa cuan
 
 | Rol | Persona |
 | --- | --- |
-| Coordinación del repositorio | Sergio Jhoel Garduño Cruz (@kuisser116) |
-| Documentos | José Eduardo Casarrubias Aleman (@LaloAleman18) |
-| App móvil | PanAdir (@PanAdir) |
+| Líder del equipo | Victor Javier Brito Vega |
+| Coordinación del repositorio | Victor Javier Brito Vega |
+| Documentos | Gael Castañeda Beltrán |
+| Documentos | Josué Rosales García |
+| Documentos | José Eduardo Casarrubias Aleman |
+| App móvil | PanAdir |
 | Backend | Sergio Jhoel Garduño Cruz |
 | Revisión | José Eduardo Casarrubias Aleman |
 
