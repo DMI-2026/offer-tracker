@@ -26,3 +26,4 @@ router.get('/:id/historial', (req, res) => {
 });
 
 module.exports = router;
+
