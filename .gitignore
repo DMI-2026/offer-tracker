@@ -1,0 +1,10 @@
+node_modules/
+build/
+.dart_tool/
+.env
+.DS_Store
+*-adminsdk-*.json
+serviceAccount*.json
+key.properties
+*.keystore
+*.jks

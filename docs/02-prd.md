@@ -1,0 +1,57 @@
+# PRD · Producto (docs/02-prd.md)
+
+## Tabla de decisiones
+
+| # | Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- | --- |
+| P-01 | La búsqueda es la pantalla inicial de la app | Pantalla de inicio con categorías | El usuario llega con un producto en mente; un toque menos para su objetivo |
+| P-02 | La comparación muestra solo tiendas con precio vigente | Mostrar también tiendas sin precio | Un renglón vacío confunde y hace dudar del dato |
+| P-03 | La alerta se registra solo con sesión iniciada | Alertas anónimas por correo | Necesitamos saber a qué dispositivo enviar el push (D-05) |
+| P-04 | Los favoritos se guardan en la nube | Guardarlos en el celular | Cambiar de teléfono no debe perder la lista |
+
+## Historias de usuario
+
+### H-01 · Buscar y comparar
+Como persona que quiere comprar un producto, quiero buscarlo y ver las ofertas ordenadas por precio para elegir dónde comprarlo.
+
+- Módulo del SOW: Buscar y comparar · fase 1 · Prioridad: alta.
+- Criterio 1: con la consulta "audífonos" la lista muestra al menos 3 tiendas distintas ordenadas de menor a mayor precio.
+- Criterio 2: cada renglón muestra tienda, precio y hora de actualización; la búsqueda responde en menos de 2 s.
+
+### H-02 · Historial de precio
+Como persona que duda si el precio es buen momento, quiero ver cómo se movió el precio las últimas semanas para decidir si compro ahora.
+
+- Módulo del SOW: Historial y alertas · fase 2 · Prioridad: media.
+- Criterio 1: la gráfica muestra un punto por día de los últimos 30 días.
+- Criterio 2: si no hay historial, la pantalla dice "sin datos suficientes" y no muestra una gráfica vacía.
+
+### H-03 · Alerta de bajada de precio
+Como persona con una sesión iniciada, quiero pedir un aviso cuando el precio baje de un monto para no revisar la app todos los días.
+
+- Módulo del SOW: Historial y alertas · fase 2 · Prioridad: alta.
+- Criterio 1: al guardar la alerta, la app confirma con el monto y el producto en menos de 1 s.
+- Criterio 2: cuando el precio baja del monto, llega una notificación al dispositivo en menos de 5 minutos.
+
+### H-04 · Favoritos
+Como persona registrada, quiero guardar productos favoritos para ver sus precios actuales sin buscarlos otra vez.
+
+- Módulo del SOW: Cuenta y favoritos · fase 3 · Prioridad: media.
+- Criterio 1: la lista de favoritos se ve igual al iniciar sesión en otro dispositivo.
+- Criterio 2: quitar un favorito pide confirmación y desaparece de la lista en menos de 1 s.
+
+## Criterios de aceptación (forma Dado/Cuando/Entonces)
+
+- Dado que no hay sesión, cuando toco "Crear alerta", entonces la app me manda a iniciar sesión y conserva el producto buscado.
+- Dado que la fuente de precios no responde, cuando abro la ficha, entonces veo la última hora de actualización y los precios guardados.
+
+## Requisitos no funcionales
+
+1. **Seguridad:** el token de sesión se guarda en almacenamiento seguro del dispositivo, nunca en texto plano ni en el repositorio (C-05).
+2. **Privacidad:** solo se piden correo y nombre; no se guardan datos de tarjeta porque no hay pagos (D-07).
+3. **Rendimiento:** la búsqueda responde en menos de 2 s con 50 usuarios simultáneos.
+4. **Accesibilidad:** todo texto tiene contraste mínimo 4.5:1 y las imágenes tienen descripción.
+5. **Disponibilidad:** si la fuente de precios falla, la app sigue mostrando el último dato guardado (R-01).
+
+## Fuera de alcance
+
+Pagos en línea (D-07), versión web fuera de la app, cupones y comparación de envíos.

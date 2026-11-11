@@ -1,0 +1,56 @@
+# CONVENCIONES (docs/06-convenciones.md)
+
+## Tabla de decisiones
+
+| # | Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- | --- |
+| C-01 | Una rama por tema: `feat/<n>-<tema>` y `docs/<tema>` | Todos sobre main | Cada cambio se revisa y se revierte por separado |
+| C-02 | Commits en imperativo con prefijo `feat:`, `fix:`, `docs:`, `chore:` | Mensajes libres | El historial se lee como lista de cambios |
+| C-03 | Una persona aprueba el PR de otra; fusiona la coordinación | Autofusionarse | La revisión es parte de la calificación |
+| C-04 | Verificación con `./scripts/check.sh`; el hook pre-commit lo ejecuta | Verificar a mano | Un solo comando revisa todo igual para todos |
+| C-05 | Regla: un bug corregido llega con la prueba que lo habría detectado | Arreglar sin prueba | Evita que el error vuelva |
+| C-06 | Prohibido subir secretos; configuración de Firebase sí | Todo en variable de entorno | El cliente necesita identificar el proyecto |
+
+## Organización del repositorio
+
+```
+apps/mobile/  app Flutter: pantallas, estado y pruebas
+apps/api/     backend Node + Express: rutas, servicios y pruebas
+docs/         alcance, producto, integraciones, arquitectura, datos y convenciones
+scripts/      check.sh: verifica todo el proyecto
+```
+
+## Patrones de diseño seleccionados
+
+- **Repository:** la app lee los productos por una interfaz `RepositorioProductos` que la prueba reemplaza por un doble, para no depender de la red.
+- **Estado con ChangeNotifier:** una clase de estado por pantalla; la vista solo dibuja.
+- **Servicio en el backend:** la ruta de Express solo valida y llama a un servicio; la lógica de comparación vive en el servicio y se prueba sin levantar el servidor.
+
+## Patrones de código
+
+- Flutter: una carpeta por funcionalidad (`lib/busqueda/`, `lib/ficha/`, `lib/alertas/`), cada una con su pantalla, su estado y su prueba.
+- Backend: `src/rutas/`, `src/servicios/`, `src/db/`; nombres en español y variables en camelCase.
+- Formato obligatorio: `dart format .` antes de cada commit.
+
+## Estrategia de testing
+
+- Flutter: `flutter test` — widget tests de cada pantalla y pruebas de la clase de estado.
+- Backend: `node --test` — pruebas de los servicios con respuestas simuladas de la fuente de precios.
+- Si falla algo, el commit no entra (C-04).
+
+## Flujo de Git
+
+1. Abrir un issue del tema.
+2. Crear la rama desde `main` (`feat/<n>-<tema>`).
+3. Commits pequeños con el prefijo correcto.
+4. Abrir PR, que otra persona apruebe y la coordinación fusione.
+5. `main` nunca recibe push directo.
+
+## Al clonar
+
+```
+git clone git@github.com:DMI-2026/offer-tracker.git
+cd offer-tracker
+cd apps/mobile && flutter pub get && cd ../..
+./scripts/check.sh
+```

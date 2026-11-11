@@ -1,0 +1,71 @@
+# SOW · Alcance (docs/01-alcance.md)
+
+## Objetivo
+
+Que una persona que quiere comprar un producto encuentre en segundos en qué tienda está más barato hoy y reciba un aviso cuando el precio baje, desde su celular.
+
+## Tabla de decisiones
+
+| # | Decisión | Alternativa descartada | Por qué | Fecha |
+| --- | --- | --- | --- | --- |
+| D-01 | Metodología ágil: Scrum con sprints de una semana y revisión los viernes | Cascada con entregas por mes | El curso tiene semanas de 5 días y necesitamos retroalimentación del profesor cada semana | 2026-11-11 |
+| D-02 | App móvil en Flutter (un solo código para Android y web) | App nativa Android con Kotlin | El equipo ya trabajó Flutter en las semanas 4 a 7 y no hay tiempo para aprender dos stacks | 2026-11-11 |
+| D-03 | Backend propio en Node.js + Express | Firebase puro (sin servidor) | La comparación de precios y las alertas necesitan lógica programada y un cron; Firestore solo no alcanza | 2026-11-11 |
+| D-04 | Precios desde la API pública de un agregador de tiendas, con respaldo de scraping manual autorizado | Scraping directo de cada tienda | El scraping directo se bloquea con facilidad y es frágil; preferimos una fuente con contrato | 2026-11-11 |
+| D-05 | Notificaciones push con Firebase Cloud Messaging | Correo electrónico | El aviso sirve solo si llega al momento y al celular | 2026-11-11 |
+| D-06 | Autenticación con Firebase Auth (correo y Google) | Usuarios y contraseñas propios | No queremos guardar contraseñas; Auth ya resuelve hash, recuperación y verificación | 2026-11-11 |
+| D-07 | Pagos y compra dentro de la app quedan fuera de la v1 | Carrito con pago integrado | Manejo de dinero y datos de tarjeta: riesgo alto sin tiempo para probarlo | 2026-11-11 |
+| D-08 | Base de datos PostgreSQL en el servicio en la nube | SQLite en el servidor | SQLite no aguanta dos procesos ni respaldos automáticos en la nube | 2026-11-11 |
+
+## Módulos y fases
+
+- **Fase 1 — Buscar y comparar.** La persona busca un producto, ve las ofertas ordenadas por precio y abre el enlace de la tienda.
+- **Fase 2 — Historial y alertas.** La persona ve la gráfica de precios de las últimas semanas y registra una alerta de bajada.
+- **Fase 3 — Cuenta y favoritos.** La persona inicia sesión, guarda productos favoritos y revisa sus alertas activas.
+- **Fase 4 — Administración.** El equipo carga productos y revisa que las fuentes de precios respondan.
+
+## Plan temporal
+
+| Fecha | Hito | Responsable |
+| --- | --- | --- |
+| 2026-11-11 | Monorepo, documentos y AGENTS.md entregados | Sergio Jhoel Garduño Cruz |
+| 2026-11-18 | Flutter con pantalla de búsqueda conectada a datos de prueba | PanAdir |
+| 2026-11-25 | API de búsqueda e historial desplegada | Sergio Jhoel Garduño Cruz |
+| 2026-12-02 | Historial de precios y alertas funcionando | Sergio Jhoel Garduño Cruz |
+| 2026-12-09 | Cuenta, favoritos y pruebas de las tres capas | José Eduardo Casarrubias Aleman |
+| 2026-12-15 | Defensa y entrega final de la unidad | José Eduardo Casarrubias Aleman |
+
+## Riesgos
+
+| # | Riesgo | Mitigación | Responsable |
+| --- | --- | --- | --- |
+| R-01 | La fuente de precios bloquea o cambia su API | Se cachea la última respuesta 6 horas y la app muestra "precio de hace X horas"; si falla 3 veces seguidas se avisa al equipo | Sergio Jhoel Garduño Cruz |
+| R-02 | Un precio guardado ya no es el real al abrir la tienda | La ficha muestra la hora de actualización y el enlace va a la tienda oficial | PanAdir |
+| R-03 | FCM no entrega la notificación | La alerta se guarda igual en la base y se muestra en la lista al abrir la app | José Eduardo Casarrubias Aleman |
+| R-04 | Se filtra una llave de servicio en el repositorio | .gitignore desde el primer commit y revisión del PR antes de fusionar | José Eduardo Casarrubias Aleman |
+
+## Criterios de aceptación de alto nivel
+
+1. Una búsqueda devuelve al menos 3 ofertas de tiendas distintas en menos de 2 segundos.
+2. Cada oferta muestra tienda, precio, moneda y hora de actualización.
+3. Un usuario con sesión crea una alerta y la recibe en menos de 5 minutos después de que el precio baje.
+4. Toda pantalla de la app funciona sin conexión mostrando los últimos datos guardados.
+5. Con 50 usuarios simultáneos la búsqueda sigue respondiendo en menos de 3 segundos.
+
+## Fuera de alcance
+
+- Pagos o compras dentro de la app (D-07).
+- Versión de escritorio.
+- Programa de lealtad, cupones y códigos de descuento.
+- Comparación de envíos y tiempos de entrega por tienda.
+
+## Documentos del proyecto
+
+| Documento | ¿Lo necesitamos? | Por qué |
+| --- | --- | --- |
+| SOW (01-alcance) | Sí, obligatorio | Define qué se construye y en qué orden |
+| PRD (02-prd) | Sí, obligatorio | Traduce el alcance en historias y criterios |
+| INTEGRACIONES (03) | Sí | Usamos 3 servicios externos: fuente de precios, Firebase Auth y FCM |
+| ARQUITECTURA (04) | Sí | Hay 3 componentes (app, API, base de datos) y datos personales de usuarios |
+| MODELO DE DATOS (05) | Sí | Guardamos 5 entidades relacionadas: usuario, producto, tienda, precio y alerta |
+| CONVENCIONES (06) | Sí, obligatorio | El equipo necesita reglas comunes de ramas, código y pruebas |
