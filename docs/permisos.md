@@ -31,6 +31,9 @@ No se declaran `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE`,
 
 - Paquete: `flutter_local_notifications` 22.3.3 y `permission_handler` 12.0.1.
 - Canal de Android: `recordatorios_precio` («Recordatorios de precio»).
+- Al activar el interruptor se programa un recordatorio diario a las 9:00 en
+  la zona horaria del dispositivo; al desactivarlo se cancelan el diario y el
+  de prueba.
 - La notificación de prueba se programa a los 5 segundos con
   `AndroidScheduleMode.inexactAllowWhileIdle`; no requiere permiso de alarmas
   exactas.

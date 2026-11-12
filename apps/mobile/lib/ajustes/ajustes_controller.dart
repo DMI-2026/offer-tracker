@@ -9,6 +9,7 @@ enum ResultadoRecordatorio {
   desactivado,
   permisoDenegado,
   permisoDenegadoPermanentemente,
+  error,
 }
 
 /// Estado de la pantalla de Ajustes. La vista solo dibuja; las reglas viven aquí.
@@ -45,7 +46,7 @@ class AjustesController extends ChangeNotifier {
           guardado && _estadoPermiso == EstadoPermisoNotificaciones.concedido;
       if (guardado && !_recordatorioActivo) {
         await preferencias.guardarRecordatorioActivo(false);
-        await notificaciones.cancelarRecordatorio();
+        await notificaciones.cancelarRecordatorios();
       }
     } catch (_) {
       _recordatorioActivo = false;
@@ -60,7 +61,7 @@ class AjustesController extends ChangeNotifier {
     if (!activo) {
       _recordatorioActivo = false;
       await preferencias.guardarRecordatorioActivo(false);
-      await notificaciones.cancelarRecordatorio();
+      await notificaciones.cancelarRecordatorios();
       notifyListeners();
       return ResultadoRecordatorio.desactivado;
     }
@@ -81,6 +82,19 @@ class AjustesController extends ChangeNotifier {
       }
       _recordatorioActivo = true;
       await preferencias.guardarRecordatorioActivo(true);
+      try {
+        await notificaciones.programarRecordatorioDiario(
+          titulo: 'Revisa tus ofertas',
+          cuerpo:
+              'Entra a Cazaofertas y revisa si algún precio que sigues bajó.',
+          hora: 9,
+          minuto: 0,
+        );
+      } catch (_) {
+        _recordatorioActivo = false;
+        await preferencias.guardarRecordatorioActivo(false);
+        return ResultadoRecordatorio.error;
+      }
       return ResultadoRecordatorio.activado;
     } finally {
       _cargando = false;

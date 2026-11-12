@@ -4,9 +4,13 @@ import 'package:cazaofertas/notificaciones/servicio_notificaciones.dart';
 
 class NotificacionesFalsas implements ServicioNotificaciones {
   int programados = 0;
+  int diariosProgramados = 0;
   int cancelados = 0;
   Duration? ultimaDemora;
   String? ultimoTitulo;
+  int? horaDiaria;
+  int? minutoDiario;
+  bool fallarAlProgramarDiario = false;
 
   @override
   Future<void> inicializar() async {}
@@ -23,7 +27,23 @@ class NotificacionesFalsas implements ServicioNotificaciones {
   }
 
   @override
-  Future<void> cancelarRecordatorio() async {
+  Future<void> programarRecordatorioDiario({
+    required String titulo,
+    required String cuerpo,
+    required int hora,
+    required int minuto,
+  }) async {
+    if (fallarAlProgramarDiario) {
+      throw Exception('Sin canal de notificaciones');
+    }
+    diariosProgramados++;
+    ultimoTitulo = titulo;
+    horaDiaria = hora;
+    minutoDiario = minuto;
+  }
+
+  @override
+  Future<void> cancelarRecordatorios() async {
     cancelados++;
   }
 }

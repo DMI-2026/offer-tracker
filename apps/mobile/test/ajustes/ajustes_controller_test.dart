@@ -65,6 +65,24 @@ void main() {
     expect(controller.recordatorioActivo, isTrue);
     expect(preferencias.activo, isTrue);
     expect(permisos.solicitudes, 1);
+    expect(notificaciones.diariosProgramados, 1);
+    expect(notificaciones.horaDiaria, 9);
+    expect(notificaciones.minutoDiario, 0);
+  });
+
+  test('revierte la activación si no puede programar el recordatorio diario',
+      () async {
+    controller = crear(
+      estado: EstadoPermisoNotificaciones.concedido,
+    );
+    notificaciones.fallarAlProgramarDiario = true;
+    await controller.cargar();
+
+    final resultado = await controller.cambiarRecordatorio(true);
+
+    expect(resultado, ResultadoRecordatorio.error);
+    expect(controller.recordatorioActivo, isFalse);
+    expect(preferencias.activo, isFalse);
   });
 
   test('no activa el recordatorio si el permiso queda denegado', () async {

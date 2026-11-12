@@ -56,6 +56,8 @@ class _AjustesPageState extends State<AjustesPage> {
         'Sin permiso no podemos enviarte avisos. Puedes activarlo más tarde.',
       ResultadoRecordatorio.permisoDenegadoPermanentemente =>
         'El permiso está bloqueado. Ábrelo en los ajustes del sistema.',
+      ResultadoRecordatorio.error =>
+        'No se pudo programar el recordatorio. Inténtalo de nuevo.',
     };
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -191,7 +193,7 @@ class _AjustesPageState extends State<AjustesPage> {
                 secondary: const Icon(Icons.notifications_outlined),
                 title: const Text('Recordatorio de precios'),
                 subtitle: const Text(
-                  'Avisarte cuando baje el precio de un producto que sigues.',
+                  'Te avisamos cada día a las 9:00 para revisar tus ofertas.',
                 ),
               ),
               ListTile(
