@@ -691,3 +691,18 @@ main { max-width: 1180px; margin: 0 auto; padding-bottom: 96px; }
   padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
   background: linear-gradient(180deg, rgba(251, 251, 250, 0), var(--papel) 45%);
 }
+
+/* ---------------- ficha de producto escritorio ---------------- */
+@media (min-width: 720px) {
+  .sheet.abierto { display: grid; place-items: center; }
+  .sheet-panel {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    width: min(780px, 94vw);
+    max-height: 88vh;
+    border-radius: 14px;
+  }
+  .sheet-hero { height: 300px; }
+}
