@@ -2,7 +2,8 @@
 
 /** 129900 -> "$1,299" */
 function pesos(centavos) {
-  const enteros = Math.floor(centavos / 100);
+  // Se redondea al centavo más cercano: 129950 -> $1,300 (no se trunca).
+  const enteros = Math.round(centavos / 100);
   return '$' + enteros.toLocaleString('es-MX');
 }
 

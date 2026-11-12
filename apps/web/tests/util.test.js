@@ -6,6 +6,7 @@ test('pesos formatea centavos con separador de miles', () => {
   assert.strictEqual(pesos(0), '$0');
   assert.strictEqual(pesos(129900), '$1,299');
   assert.strictEqual(pesos(1149900), '$11,499');
+  assert.strictEqual(pesos(129950), '$1,300');
 });
 
 test('hace describe minutos, horas y días', () => {
