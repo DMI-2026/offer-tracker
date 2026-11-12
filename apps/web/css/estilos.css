@@ -1,3 +1,62 @@
+/* ============================================================
+   Cazaofertas — radar de precios
+   Papel cálido + tinta ciruela + amarillo de urgencia
+   ============================================================ */
+:root {
+  --tinta: #241619;
+  --ciruela: #3A252C;
+  --muted: #85837D;
+  --amarillo: #FFE600;
+  --amarillo-hondo: #E8CE00;
+  --papel: #FBFBFA;
+  --tarjeta: #FFFFFF;
+  --linea: #E7E5DF;
+  --arena: #F4F3EE;
+  --r: 8px;
+  --r-sm: 6px;
+  --sombra: 0 1px 2px rgba(36, 22, 25, .06);
+  --sombra-alza: 0 8px 22px rgba(36, 22, 25, .10);
+  --sombra-amarilla: 0 8px 22px rgba(255, 230, 0, .42);
+  --raya: cubic-bezier(.22, 1, .36, 1);
+  --ui: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --num: "Archivo", "Space Grotesk", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--ui);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: contain;
+}
+
+button { font-family: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+input { font-family: inherit; }
+img { display: block; max-width: 100%; }
+h1, h2, h3, h4, p { margin: 0; }
+
+.ico {
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+  vertical-align: -3px;
+  flex: none;
+}
+
+.barra-progreso {
+  position: fixed;
+  inset: 0 auto auto 0;
+  height: 2px;
+  width: 0%;
+  background: var(--amarillo);
+  z-index: 90;
+  pointer-events: none;
+}
+
 .saltar-contenido {
   position: absolute;
   top: 0;
