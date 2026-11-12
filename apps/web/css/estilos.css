@@ -1285,3 +1285,62 @@ input:focus-visible {
 .op-txt small {
   color: var(--muted);
 }
+
+/* ---------------- ajustes finos de espaciado y layout desktop ---------------- */
+@media (min-width: 720px) {
+  .topbar { padding: 12px 22px; }
+  .buscador { max-width: 560px; }
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 0 22px; }
+  .carrusel { padding: 0 22px; }
+  .seccion-cab { padding: 26px 22px 12px; }
+  .chips { padding: 13px 22px 11px; }
+  .lista, .bloque-opciones, .perfil-tarjeta, .perfil-stats, .perfil-form { margin-left: 22px; margin-right: 22px; }
+  .lista { padding: 0; }
+  .destacado { width: 268px; }
+  .toast { bottom: 28px; }
+}
+
+@media (min-width: 1380px) {
+  main { max-width: 1520px; }
+  .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .hero, .grid, .carrusel, .seccion-cab { padding-left: 26px; padding-right: 26px; }
+}
+
+@media (min-width: 1780px) {
+  main { max-width: 1780px; }
+  .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+@media (min-width: 980px) {
+  .tabbar {
+    left: 0;
+    right: auto;
+    top: 0;
+    bottom: 0;
+    width: 78px;
+    grid-template-columns: 1fr;
+    grid-auto-rows: 64px;
+    align-content: center;
+    padding-top: 0;
+    gap: 2px;
+    border-top: 0;
+    border-right: 1px solid var(--linea);
+    background: rgba(251, 251, 250, .85);
+  }
+  .tab { padding: 8px 0; border-radius: var(--r-sm); margin: 0 8px; }
+  .tab:hover { background: rgba(255, 230, 0, .16); }
+  .tab.activa { background: var(--amarillo); color: var(--tinta); }
+  .tab.activa .tab-ico { transform: none; }
+  .tab-txt { font-size: 9px; }
+  .badge { top: 3px; left: calc(50% + 6px); }
+  main { margin-left: 78px; }
+  .topbar { padding-left: 96px; }
+  .chips { padding-left: 96px; }
+  .filtros { padding-left: 96px; }
+  .toast { left: calc(50% + 39px); }
+  .riel-indicador { border-radius: 0 3px 3px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition-duration: .01ms !important; }
+}
