@@ -1273,3 +1273,15 @@ input:focus-visible {
   outline: 3px solid var(--amarillo);
   outline-offset: 2px;
 }
+
+/* ---------------- contraste de textos secundarios ---------------- */
+/* Asegura contraste >= 4.5:1 para elementos de texto secundario sobre papel/tarjeta */
+.cab-dato,
+.destacado .antes,
+.fila-info p,
+.sheet-desc,
+.auth-sub,
+.panel-titulo,
+.op-txt small {
+  color: var(--muted);
+}
