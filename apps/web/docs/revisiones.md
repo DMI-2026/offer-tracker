@@ -27,7 +27,7 @@ sección reproduce el comentario que se publica en el PR correspondiente.
 2. **`AGENTS.md`, línea 3:** la verificación menciona `scripts/check.sh`, pero
    ese script solo corre Flutter y el backend. Falta la app web, que es la parte
    que estamos construyendo ahora. Propongo agregar:
-   `cd apps/web && node --test tests/`.
+   `cd apps/web && node --test`.
 3. **Sugerencia (no bloquea):** agregar una línea sobre no editar archivos de
    otra persona ni copiar `referencia/` al repositorio. Son las dos reglas que
    más se rompen cuando varias personas trabajan en paralelo.

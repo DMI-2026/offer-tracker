@@ -78,5 +78,5 @@ Ese comando corre `flutter analyze`, las pruebas de Flutter y las del backend.
 Las pruebas de la app web se ejecutan aparte:
 
 ```bash
-cd apps/web && node --test tests/
+cd apps/web && node --test
 ```
