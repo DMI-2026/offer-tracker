@@ -31,6 +31,11 @@ function agregarAlerta(alertas, alerta) {
   return [{ activa: true, creada: alerta.creada || null, ...alerta }, ...alertas];
 }
 
+/** true si ya existe una alerta para ese producto con ese monto. */
+function existeAlerta(alertas, productoId, objetivo) {
+  return alertas.some((a) => a.productoId === productoId && a.objetivo === objetivo);
+}
+
 function alternarAlerta(alertas, id) {
   return alertas.map((a) => (a.id === id ? { ...a, activa: !a.activa } : a));
 }
@@ -41,5 +46,5 @@ function eliminarAlerta(alertas, id) {
 
 module.exports = {
   crearAlmacen, alternarFavorito, esFavorito,
-  agregarAlerta, alternarAlerta, eliminarAlerta,
+  agregarAlerta, existeAlerta, alternarAlerta, eliminarAlerta,
 };
