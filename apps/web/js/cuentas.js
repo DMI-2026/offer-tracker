@@ -1,6 +1,13 @@
 // Cuentas del usuario: favoritos y alertas.
 // Todo pasa por un adaptador de almacenamiento, así se puede probar sin navegador.
 
+const TIEMPO_MINIMO_MS = 250;
+const ultimosClics = new Map();
+
+function reiniciarAntirrebote() {
+  ultimosClics.clear();
+}
+
 function crearAlmacen(storage, clave) {
   const k = clave || 'cazaofertas.v1';
   function leer() {
@@ -17,8 +24,16 @@ function crearAlmacen(storage, clave) {
   return { leer, guardar };
 }
 
-/** Devuelve la lista nueva de favoritos (no muta la original). */
-function alternarFavorito(favoritos, id) {
+/**
+ * Devuelve la lista nueva de favoritos (no muta la original).
+ * Ignora clics en menos de 250 ms para el mismo producto (antirrebote).
+ */
+function alternarFavorito(favoritos, id, ahora = Date.now()) {
+  const previo = ultimosClics.get(id) || 0;
+  if (ahora - previo < TIEMPO_MINIMO_MS) {
+    return favoritos;
+  }
+  ultimosClics.set(id, ahora);
   return favoritos.includes(id) ? favoritos.filter((f) => f !== id) : [...favoritos, id];
 }
 
@@ -47,4 +62,5 @@ function eliminarAlerta(alertas, id) {
 module.exports = {
   crearAlmacen, alternarFavorito, esFavorito,
   agregarAlerta, existeAlerta, alternarAlerta, eliminarAlerta,
+  reiniciarAntirrebote, TIEMPO_MINIMO_MS,
 };
