@@ -35,5 +35,17 @@
     });
   }
 
-  return { RANGOS, filtrar };
+  /** Aplica el orden pedido sobre una lista ya filtrada. */
+  function ordenar(lista, orden) {
+    const copia = [...lista];
+    if (orden === 'precio') copia.sort((a, b) => Estado.precioMin(a) - Estado.precioMin(b));
+    if (orden === 'ahorro') copia.sort((a, b) => Estado.ahorroPct(b) - Estado.ahorroPct(a));
+    return copia;
+  }
+
+  function buscar(productos, opciones) {
+    return ordenar(filtrar(productos, opciones), (opciones || {}).orden);
+  }
+
+  return { RANGOS, filtrar, ordenar, buscar };
 });
