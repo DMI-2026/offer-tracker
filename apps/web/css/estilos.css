@@ -706,3 +706,33 @@ main { max-width: 1180px; margin: 0 auto; padding-bottom: 96px; }
   }
   .sheet-hero { height: 300px; }
 }
+
+/* ---------------- estados vacios ---------------- */
+.vacio { text-align: center; padding: 46px 26px 80px; }
+.vacio-icono {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 14px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  background: var(--arena);
+  border-radius: 14px;
+}
+.vacio-icono .ico { width: 24px; height: 24px; }
+
+.resumen-amarillo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 12px 14px;
+  font-family: var(--num);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--tinta);
+  background: var(--amarillo);
+  border-radius: var(--r);
+  box-shadow: 0 2px 0 var(--amarillo-hondo);
+}
+.resumen-amarillo strong { font-weight: 900; }
