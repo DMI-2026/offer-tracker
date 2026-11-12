@@ -736,3 +736,75 @@ main { max-width: 1180px; margin: 0 auto; padding-bottom: 96px; }
   box-shadow: 0 2px 0 var(--amarillo-hondo);
 }
 .resumen-amarillo strong { font-weight: 900; }
+
+/* ---------------- listas (favoritos y alertas) ---------------- */
+.lista { display: flex; flex-direction: column; gap: 8px; padding: 0 14px; }
+
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px;
+  background: var(--tarjeta);
+  border: 1.5px solid var(--linea);
+  border-radius: var(--r);
+  transition: border-color .16s var(--raya), box-shadow .2s var(--raya);
+}
+.fila img { width: 54px; height: 54px; object-fit: cover; border-radius: var(--r-sm); background: var(--arena); flex: none; }
+.fila-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.fila-info h4 { font-size: 12.5px; font-weight: 600; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fila-info p { font-size: 11.5px; color: var(--muted); }
+.fila-info .precio { font-family: var(--num); font-size: 14px; font-weight: 800; letter-spacing: -.4px; }
+.fila-acciones { display: flex; align-items: center; gap: 3px; }
+
+.interruptor {
+  position: relative;
+  width: 38px;
+  height: 21px;
+  border-radius: 999px;
+  background: var(--linea);
+  transition: background .18s var(--raya);
+  flex: none;
+}
+.interruptor::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(36, 22, 25, .22);
+  transition: transform .18s var(--raya);
+}
+.interruptor.activo { background: var(--tinta); }
+.interruptor.activo::after { transform: translateX(17px); background: var(--amarillo); }
+
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  font-family: var(--num);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .2px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--arena);
+  color: var(--ciruela);
+}
+.etiqueta.alcanzado { background: var(--amarillo); color: var(--tinta); }
+
+.icono-mini {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  border-radius: 6px;
+  transition: background .14s, color .14s;
+}
+.icono-mini .ico { width: 15px; height: 15px; }
+.icono-mini:hover { background: var(--arena); color: var(--tinta); }
