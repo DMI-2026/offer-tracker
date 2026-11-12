@@ -99,10 +99,33 @@
     return imagenes.length;
   }
 
+  /**
+   * Garantiza que las imágenes de un contenedor apliquen carga diferida
+   * (loading='lazy') y decodificación asíncrona (decoding='async').
+   */
+  function asegurarCargaDiferida(raiz) {
+    if (typeof document === 'undefined') return 0;
+    var contenedor = raiz || document;
+    var imagenes = contenedor.querySelectorAll('img');
+    var total = 0;
+    Array.prototype.forEach.call(imagenes, function (img) {
+      if (!img.getAttribute('loading')) {
+        img.setAttribute('loading', 'lazy');
+        total++;
+      }
+      if (!img.getAttribute('decoding')) {
+        img.setAttribute('decoding', 'async');
+        total++;
+      }
+    });
+    return total;
+  }
+
   return {
     crearImagen: crearImagen,
     marcarError: marcarError,
     manejarError: manejarError,
     engancharImagenes: engancharImagenes,
+    asegurarCargaDiferida: asegurarCargaDiferida,
   };
 });
