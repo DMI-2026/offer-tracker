@@ -18,4 +18,16 @@ function diferencia(centavos) {
   return (centavos >= 0 ? '+' : '−') + pesos(Math.abs(centavos));
 }
 
-module.exports = { pesos, hace, diferencia };
+const ACENTOS = 'áàäâãéèëêíìïîóòöôõúùüûñç';
+const PLANOS = 'aaaaaeeeeiiiiooooouuuunc';
+
+/** "Audífonos" -> "audifonos" */
+function normalizar(texto) {
+  let r = String(texto).toLowerCase();
+  for (let i = 0; i < ACENTOS.length; i++) {
+    r = r.split(ACENTOS[i]).join(PLANOS[i]);
+  }
+  return r.trim();
+}
+
+module.exports = { pesos, hace, diferencia, normalizar };
