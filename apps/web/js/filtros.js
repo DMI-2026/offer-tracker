@@ -28,6 +28,9 @@
       const [desde, hasta] = RANGOS[op.precio] || RANGOS.todos;
       const precio = Estado.precioMin(p);
       if (precio < desde || precio > hasta) return false;
+      if (op.tiendas && op.tiendas.length && !p.ofertas.some((o) => op.tiendas.includes(o.t))) {
+        return false;
+      }
       return true;
     });
   }
