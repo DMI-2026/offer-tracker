@@ -75,8 +75,14 @@ class _BusquedaPageState extends State<BusquedaPage> {
                     return const Center(child: CircularProgressIndicator());
                   }
                   if (estado.hasError) {
-                    return const Center(
-                        child: Text('No se pudieron cargar las ofertas.'));
+                    return Center(
+                        child:
+                            Column(mainAxisSize: MainAxisSize.min, children: [
+                      const Text(
+                          'No se pudieron cargar las ofertas. Revisa tu conexión.'),
+                      TextButton(
+                          onPressed: _buscar, child: const Text('Reintentar')),
+                    ]));
                   }
                   final ofertas = estado.requireData;
                   if (ofertas.isEmpty) {

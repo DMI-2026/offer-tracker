@@ -25,7 +25,15 @@ App móvil (Flutter):
     flutter pub get
     flutter analyze
     flutter test
-    flutter run
+    flutter run --dart-define=API_BASE_URL=https://TU-SERVIDOR
+
+Sustituye la URL por el origen HTTPS de Express accesible desde el teléfono.
+Para probar en Android por USB con el servidor local, inicia Express con
+`npm ci` y `npm start` desde `apps/api`. Desde `apps/mobile`, ejecuta
+`adb reverse tcp:3000 tcp:3000` y después `flutter run`. En debug la app usa
+`localhost:3000`. Busca «audífonos» para comparar las tres ofertas del catálogo
+de prueba. Para probar el reintento, detén Express, busca otra vez y vuelve
+a iniciarlo antes de tocar «Reintentar».
 
 Backend (Node + Express): ver apps/api/README.md
 

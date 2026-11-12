@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:cazaofertas/busqueda/repositorio_productos.dart';
 import 'package:cazaofertas/main.dart';
 import 'package:flutter/material.dart';
@@ -42,5 +43,27 @@ void main() {
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pumpAndSettle();
     expect(find.text('Sin ofertas para este producto.'), findsOneWidget);
+  });
+  testWidgets('reintenta la misma consulta y se recupera de un fallo',
+      (tester) async {
+    final pendiente = Completer<List<Oferta>>();
+    final consultas = <String>[];
+    await tester
+        .pumpWidget(CazaofertasApp(repositorio: RepositorioPrueba((consulta) {
+      consultas.add(consulta);
+      if (consultas.length == 1) return pendiente.future;
+      return Future.value([Oferta('Tienda B', 12300, 'MXN', DateTime(2026))]);
+    })));
+    await tester.enterText(find.byType(TextField), 'audífonos');
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    pendiente.completeError(Exception('Sin red'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Revisa tu conexión'), findsOneWidget);
+    await tester.tap(find.text('Reintentar'));
+    await tester.pumpAndSettle();
+    expect(consultas, ['audífonos', 'audífonos']);
+    expect(find.text('Tienda B'), findsOneWidget);
+    expect(find.text('Reintentar'), findsNothing);
   });
 }
