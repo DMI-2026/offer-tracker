@@ -26,4 +26,20 @@ function esFavorito(favoritos, id) {
   return favoritos.includes(id);
 }
 
-module.exports = { crearAlmacen, alternarFavorito, esFavorito };
+/** Agrega una alerta al inicio de la lista. */
+function agregarAlerta(alertas, alerta) {
+  return [{ activa: true, creada: alerta.creada || null, ...alerta }, ...alertas];
+}
+
+function alternarAlerta(alertas, id) {
+  return alertas.map((a) => (a.id === id ? { ...a, activa: !a.activa } : a));
+}
+
+function eliminarAlerta(alertas, id) {
+  return alertas.filter((a) => a.id !== id);
+}
+
+module.exports = {
+  crearAlmacen, alternarFavorito, esFavorito,
+  agregarAlerta, alternarAlerta, eliminarAlerta,
+};
