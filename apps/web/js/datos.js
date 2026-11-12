@@ -1,0 +1,60 @@
+// Catálogo de ejemplo: mismo contrato que consumirá la API.
+// oferta = { t: clave de tienda, precio: centavos enteros, envio: centavos, hace: minutos }
+
+const TIENDAS = {
+  amazon: { nombre: 'Amazon', icono: 'package' },
+  liverpool: { nombre: 'Liverpool', icono: 'bag' },
+  mercado: { nombre: 'Mercado Libre', icono: 'tag' },
+  walmart: { nombre: 'Walmart', icono: 'cart' },
+  coppel: { nombre: 'Coppel', icono: 'store' },
+  sears: { nombre: 'Sears', icono: 'store' },
+};
+
+const CATEGORIAS = ['Todas', 'Tecnología', 'Audio', 'Hogar', 'Deporte', 'Moda', 'Gaming'];
+
+const PRODUCTOS = [
+  { id: 'p01', nombre: 'Audífonos Soundcore Life Q30', marca: 'Anker', categoria: 'Audio',
+    desc: 'Cancelación activa de ruido, 40 h de batería.',
+    ofertas: [
+      { t: 'amazon', precio: 129900, envio: 0, hace: 25 },
+      { t: 'liverpool', precio: 159900, envio: 9900, hace: 90 },
+      { t: 'mercado', precio: 118900, envio: 0, hace: 12 },
+    ] },
+  { id: 'p02', nombre: 'Laptop Lenovo IdeaPad 3 15"', marca: 'Lenovo', categoria: 'Tecnología',
+    desc: 'Ryzen 5, 16 GB de RAM, SSD de 512 GB.',
+    ofertas: [
+      { t: 'amazon', precio: 1149900, envio: 0, hace: 40 },
+      { t: 'liverpool', precio: 1249900, envio: 9900, hace: 120 },
+      { t: 'walmart', precio: 1099900, envio: 4900, hace: 65 },
+    ] },
+  { id: 'p03', nombre: 'Tenis Nike Revolution 7', marca: 'Nike', categoria: 'Deporte',
+    desc: 'Malla transpirable y amortiguación suave.',
+    ofertas: [
+      { t: 'liverpool', precio: 129900, envio: 9900, hace: 55 },
+      { t: 'mercado', precio: 99900, envio: 0, hace: 18 },
+      { t: 'sears', precio: 119900, envio: 0, hace: 240 },
+    ] },
+  { id: 'p04', nombre: 'Cafetera Oster 12 tazas', marca: 'Oster', categoria: 'Hogar',
+    desc: 'Programable, jarra de vidrio y filtro permanente.',
+    ofertas: [
+      { t: 'walmart', precio: 89900, envio: 4900, hace: 32 },
+      { t: 'coppel', precio: 95900, envio: 5000, hace: 150 },
+      { t: 'amazon', precio: 84900, envio: 0, hace: 8 },
+    ] },
+  { id: 'p05', nombre: 'Samsung Galaxy A55 5G', marca: 'Samsung', categoria: 'Tecnología',
+    desc: '128 GB, cámara de 50 MP con estabilización.',
+    ofertas: [
+      { t: 'amazon', precio: 649900, envio: 0, hace: 22 },
+      { t: 'liverpool', precio: 699900, envio: 9900, hace: 75 },
+      { t: 'mercado', precio: 619900, envio: 0, hace: 5 },
+    ] },
+  { id: 'p06', nombre: 'Monitor LG 24" IPS', marca: 'LG', categoria: 'Tecnología',
+    desc: 'Panel IPS 75 Hz con FreeSync.',
+    ofertas: [
+      { t: 'amazon', precio: 249900, envio: 0, hace: 48 },
+      { t: 'walmart', precio: 229900, envio: 4900, hace: 130 },
+      { t: 'sears', precio: 259900, envio: 0, hace: 310 },
+    ] },
+];
+
+module.exports = { PRODUCTOS, TIENDAS, CATEGORIAS };
