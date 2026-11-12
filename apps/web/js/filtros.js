@@ -25,6 +25,9 @@
         Util.normalizar(p.desc || '');
       if (q && !texto.includes(q)) return false;
       if (op.categoria && op.categoria !== 'Todas' && p.categoria !== op.categoria) return false;
+      const [desde, hasta] = RANGOS[op.precio] || RANGOS.todos;
+      const precio = Estado.precioMin(p);
+      if (precio < desde || precio > hasta) return false;
       return true;
     });
   }
