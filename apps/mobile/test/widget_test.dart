@@ -12,20 +12,32 @@ class RepositorioPrueba implements RepositorioProductos {
 }
 
 void main() {
-  testWidgets('la pantalla inicial pide un producto', (tester) async {
+  Future<void> montarYBuscar(
+    WidgetTester tester,
+    RepositorioPrueba repositorio,
+  ) async {
+    await tester.pumpWidget(CazaofertasApp(repositorio: repositorio));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Buscar').last);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('la pantalla inicial presenta la propuesta y navegación',
+      (tester) async {
     await tester.pumpWidget(
         CazaofertasApp(repositorio: RepositorioPrueba((_) async => [])));
-    expect(find.text('Cazaofertas'), findsOneWidget);
-    expect(find.text('Escribe un producto para ver dónde está más barato.'),
-        findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('CAZAOFERTAS'), findsOneWidget);
+    expect(find.text('Encuentra el precio\nque sí conviene.'), findsOneWidget);
+    expect(find.text('Favoritos'), findsOneWidget);
+    expect(find.text('Alertas'), findsOneWidget);
   });
 
   testWidgets('al escribir muestra la consulta y sus ofertas', (tester) async {
-    await tester.pumpWidget(
-        CazaofertasApp(repositorio: RepositorioPrueba((consulta) async {
+    await montarYBuscar(tester, RepositorioPrueba((consulta) async {
       expect(consulta, 'audifonos');
       return [Oferta('Tienda A', 45025, 'MXN', DateTime(2026, 11, 11, 13, 30))];
-    })));
+    }));
     await tester.enterText(find.byType(TextField), 'audifonos');
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pumpAndSettle();
@@ -37,8 +49,7 @@ void main() {
 
   testWidgets('informa cuando el catálogo no tiene coincidencias',
       (tester) async {
-    await tester.pumpWidget(
-        CazaofertasApp(repositorio: RepositorioPrueba((_) async => [])));
+    await montarYBuscar(tester, RepositorioPrueba((_) async => []));
     await tester.enterText(find.byType(TextField), 'teclado');
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pumpAndSettle();
@@ -48,12 +59,11 @@ void main() {
       (tester) async {
     final pendiente = Completer<List<Oferta>>();
     final consultas = <String>[];
-    await tester
-        .pumpWidget(CazaofertasApp(repositorio: RepositorioPrueba((consulta) {
+    await montarYBuscar(tester, RepositorioPrueba((consulta) {
       consultas.add(consulta);
       if (consultas.length == 1) return pendiente.future;
       return Future.value([Oferta('Tienda B', 12300, 'MXN', DateTime(2026))]);
-    })));
+    }));
     await tester.enterText(find.byType(TextField), 'audífonos');
     await tester.pump(const Duration(milliseconds: 350));
     expect(find.byType(CircularProgressIndicator), findsOneWidget);

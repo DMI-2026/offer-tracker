@@ -2,7 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'busqueda/repositorio_productos.dart';
-import 'busqueda_page.dart';
+import 'diseno/tema_app.dart';
+import 'navegacion/app_shell.dart';
 import 'notificaciones/servicio_notificaciones.dart';
 
 Future<void> main() async {
@@ -36,8 +37,9 @@ class CazaofertasApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Cazaofertas',
-      theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
-      home: BusquedaPage(
+      debugShowCheckedModeBanner: false,
+      theme: crearTemaApp(),
+      home: AppShell(
         repositorio: repositorio,
         notificaciones: notificaciones,
       ),

@@ -1,24 +1,20 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'ajustes/ajustes_page.dart';
+
 import 'busqueda/repositorio_productos.dart';
-import 'notificaciones/servicio_notificaciones.dart';
+import 'diseno/tema_app.dart';
 
 class BusquedaPage extends StatefulWidget {
-  const BusquedaPage({
-    super.key,
-    required this.repositorio,
-    this.notificaciones,
-  });
+  const BusquedaPage({super.key, required this.repositorio});
   final RepositorioProductos repositorio;
-  final ServicioNotificaciones? notificaciones;
 
   @override
   State<BusquedaPage> createState() => _BusquedaPageState();
 }
 
 class _BusquedaPageState extends State<BusquedaPage> {
+  final _texto = TextEditingController();
   Timer? _espera;
   String _consulta = '';
   Future<List<Oferta>>? _resultados;
@@ -39,14 +35,25 @@ class _BusquedaPageState extends State<BusquedaPage> {
   void _buscar() {
     _espera?.cancel();
     if (_consulta.isEmpty) return;
+    FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       _resultados = widget.repositorio.buscar(_consulta);
+    });
+  }
+
+  void _limpiar() {
+    _espera?.cancel();
+    _texto.clear();
+    setState(() {
+      _consulta = '';
+      _resultados = null;
     });
   }
 
   @override
   void dispose() {
     _espera?.cancel();
+    _texto.dispose();
     super.dispose();
   }
 
@@ -54,81 +61,365 @@ class _BusquedaPageState extends State<BusquedaPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Cazaofertas'),
+        title: const Text('Buscar'),
         actions: [
-          IconButton(
-            tooltip: 'Ajustes',
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) =>
-                    AjustesPage(notificaciones: widget.notificaciones),
-              ),
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: IconButton.filledTonal(
+              tooltip: 'Filtros',
+              onPressed: () {},
+              icon: const Icon(Icons.tune_rounded),
             ),
           ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+      body: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text('Compara sin perder tiempo.',
+                style: Theme.of(context).textTheme.headlineMedium),
+            const SizedBox(height: 7),
+            const Text(
+                'Escribe un producto y ordenamos las ofertas por precio.'),
+            const SizedBox(height: 20),
             TextField(
-              decoration: const InputDecoration(
-                  labelText: 'Producto',
-                  hintText: 'Ej. audífonos bluetooth',
-                  border: OutlineInputBorder()),
+              controller: _texto,
+              decoration: InputDecoration(
+                hintText: 'Audífonos, celular, monitor…',
+                prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon: _consulta.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Limpiar búsqueda',
+                        onPressed: _limpiar,
+                        icon: const Icon(Icons.close_rounded),
+                      ),
+              ),
               textInputAction: TextInputAction.search,
               onChanged: _editar,
               onSubmitted: (_) => _buscar(),
             ),
-            const SizedBox(height: 16),
-            if (_consulta.isEmpty)
-              const Text('Escribe un producto para ver dónde está más barato.')
-            else ...[
-              Text('Ofertas para "$_consulta"',
-                  style: Theme.of(context).textTheme.titleMedium),
-              Expanded(
-                  child: FutureBuilder<List<Oferta>>(
-                future: _resultados,
-                builder: (context, estado) {
-                  if (estado.connectionState != ConnectionState.done) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  if (estado.hasError) {
-                    return Center(
-                        child:
-                            Column(mainAxisSize: MainAxisSize.min, children: [
-                      const Text(
-                          'No se pudieron cargar las ofertas. Revisa tu conexión.'),
-                      TextButton(
-                          onPressed: _buscar, child: const Text('Reintentar')),
-                    ]));
-                  }
-                  final ofertas = estado.requireData;
-                  if (ofertas.isEmpty) {
-                    return const Center(
-                        child: Text('Sin ofertas para este producto.'));
-                  }
-                  return ListView.builder(
-                      itemCount: ofertas.length,
-                      itemBuilder: (context, i) {
-                        final oferta = ofertas[i];
-                        final fecha = oferta.actualizadoEn.toLocal();
-                        String dos(int n) => n.toString().padLeft(2, '0');
-                        final actualizado =
-                            '${dos(fecha.day)}/${dos(fecha.month)}/${fecha.year} ${dos(fecha.hour)}:${dos(fecha.minute)}';
-                        return ListTile(
-                            title: Text(oferta.tienda),
-                            subtitle: Text('Actualizado: $actualizado'),
-                            trailing: Text(
-                                '${(oferta.precioCentavos / 100).toStringAsFixed(2)} ${oferta.moneda}'));
-                      });
-                },
-              )),
-            ],
-          ],
+            const SizedBox(height: 18),
+            Expanded(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 280),
+                switchInCurve: Curves.easeOutCubic,
+                transitionBuilder: (child, animation) => FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(
+                    position:
+                        Tween(begin: const Offset(0, .025), end: Offset.zero)
+                            .animate(animation),
+                    child: child,
+                  ),
+                ),
+                child: _contenido(),
+              ),
+            ),
+          ]),
         ),
+      ),
+    );
+  }
+
+  Widget _contenido() {
+    if (_consulta.isEmpty) {
+      return const _Sugerencias(key: ValueKey('sugerencias'));
+    }
+    return FutureBuilder<List<Oferta>>(
+      key: ValueKey(_consulta),
+      future: _resultados,
+      builder: (context, estado) {
+        if (estado.connectionState != ConnectionState.done) {
+          return const _Cargando();
+        }
+        if (estado.hasError) {
+          return _EstadoMensaje(
+            icono: Icons.cloud_off_rounded,
+            titulo: 'No pudimos buscar ahora',
+            detalle: 'Revisa tu conexión y vuelve a intentarlo.',
+            accion: 'Reintentar',
+            alTocar: _buscar,
+          );
+        }
+        final ofertas = estado.requireData;
+        if (ofertas.isEmpty) {
+          return const _EstadoMensaje(
+            icono: Icons.search_off_rounded,
+            titulo: 'Sin ofertas para este producto.',
+            detalle: 'Prueba con un nombre más corto o revisa la escritura.',
+          );
+        }
+        return _ListaOfertas(consulta: _consulta, ofertas: ofertas);
+      },
+    );
+  }
+}
+
+class _Sugerencias extends StatelessWidget {
+  const _Sugerencias({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(children: [
+      const SizedBox(height: 10),
+      Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: ColoresApp.lima,
+          borderRadius: BorderRadius.circular(26),
+        ),
+        child: const Row(children: [
+          CircleAvatar(
+            radius: 26,
+            backgroundColor: ColoresApp.tinta,
+            child: Icon(Icons.lightbulb_rounded, color: ColoresApp.lima),
+          ),
+          SizedBox(width: 15),
+          Expanded(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Busca con palabras simples',
+                  style: TextStyle(
+                    color: ColoresApp.tinta,
+                    fontWeight: FontWeight.w900,
+                  )),
+              SizedBox(height: 4),
+              Text('Por ejemplo: “audífonos” o “control”.',
+                  style: TextStyle(color: ColoresApp.tinta, fontSize: 12)),
+            ]),
+          ),
+        ]),
+      ),
+      const SizedBox(height: 26),
+      Text('Búsquedas populares',
+          style: Theme.of(context).textTheme.titleLarge),
+      const SizedBox(height: 12),
+      const Wrap(spacing: 8, runSpacing: 8, children: [
+        Chip(label: Text('Audífonos')),
+        Chip(label: Text('Smartwatch')),
+        Chip(label: Text('Monitor 24”')),
+        Chip(label: Text('Control inalámbrico')),
+      ]),
+    ]);
+  }
+}
+
+class _Cargando extends StatelessWidget {
+  const _Cargando();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      itemCount: 3,
+      itemBuilder: (_, i) => Container(
+        height: 112,
+        margin: const EdgeInsets.only(bottom: 12),
+        decoration: BoxDecoration(
+          color: ColoresApp.papel,
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: i == 0
+            ? const Center(child: CircularProgressIndicator(strokeWidth: 2.5))
+            : null,
+      ),
+    );
+  }
+}
+
+class _ListaOfertas extends StatelessWidget {
+  const _ListaOfertas({required this.consulta, required this.ofertas});
+  final String consulta;
+  final List<Oferta> ofertas;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      padding: const EdgeInsets.only(bottom: 24),
+      itemCount: ofertas.length + 1,
+      itemBuilder: (context, i) {
+        if (i == 0) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: Row(children: [
+              Expanded(
+                child: Text('Ofertas para "$consulta"',
+                    style: Theme.of(context).textTheme.titleLarge),
+              ),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE2F3ED),
+                  borderRadius: BorderRadius.circular(99),
+                ),
+                child: Text('${ofertas.length} tiendas',
+                    style: const TextStyle(
+                      color: ColoresApp.verdeOscuro,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                    )),
+              ),
+            ]),
+          );
+        }
+        final indice = i - 1;
+        return TweenAnimationBuilder<double>(
+          duration: Duration(milliseconds: 300 + indice * 90),
+          tween: Tween(begin: 0, end: 1),
+          curve: Curves.easeOutCubic,
+          builder: (_, valor, child) => Opacity(
+            opacity: valor,
+            child: Transform.translate(
+              offset: Offset(0, 16 * (1 - valor)),
+              child: child,
+            ),
+          ),
+          child: _OfertaCard(oferta: ofertas[indice], mejor: indice == 0),
+        );
+      },
+    );
+  }
+}
+
+class _OfertaCard extends StatelessWidget {
+  const _OfertaCard({required this.oferta, required this.mejor});
+  final Oferta oferta;
+  final bool mejor;
+
+  @override
+  Widget build(BuildContext context) {
+    final fecha = oferta.actualizadoEn.toLocal();
+    String dos(int n) => n.toString().padLeft(2, '0');
+    final actualizado =
+        '${dos(fecha.day)}/${dos(fecha.month)}/${fecha.year} ${dos(fecha.hour)}:${dos(fecha.minute)}';
+    final inicial = oferta.tienda.trim().isEmpty ? '?' : oferta.tienda[0];
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(24),
+        onTap: () {},
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(children: [
+            Container(
+              width: 54,
+              height: 54,
+              decoration: BoxDecoration(
+                color: mejor ? ColoresApp.lima : const Color(0xFFE8EEF3),
+                borderRadius: BorderRadius.circular(17),
+              ),
+              alignment: Alignment.center,
+              child: Text(inicial.toUpperCase(),
+                  style: const TextStyle(
+                    color: ColoresApp.tinta,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w900,
+                  )),
+            ),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Flexible(
+                        child: Text(oferta.tienda,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: ColoresApp.tinta,
+                              fontWeight: FontWeight.w900,
+                            )),
+                      ),
+                      if (mejor) ...[
+                        const SizedBox(width: 7),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 7, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: ColoresApp.verdeOscuro,
+                            borderRadius: BorderRadius.circular(99),
+                          ),
+                          child: const Text('MEJOR',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 8,
+                                fontWeight: FontWeight.w900,
+                              )),
+                        ),
+                      ],
+                    ]),
+                    const SizedBox(height: 6),
+                    Text('Actualizado: $actualizado',
+                        style: const TextStyle(
+                            color: ColoresApp.gris, fontSize: 11)),
+                  ]),
+            ),
+            const SizedBox(width: 8),
+            Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Text(
+                  '${(oferta.precioCentavos / 100).toStringAsFixed(2)} ${oferta.moneda}',
+                  style: const TextStyle(
+                    color: ColoresApp.tinta,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w900,
+                  )),
+              const SizedBox(height: 5),
+              const Icon(Icons.arrow_forward_rounded,
+                  color: ColoresApp.verdeOscuro, size: 18),
+            ]),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class _EstadoMensaje extends StatelessWidget {
+  const _EstadoMensaje({
+    required this.icono,
+    required this.titulo,
+    required this.detalle,
+    this.accion,
+    this.alTocar,
+  });
+  final IconData icono;
+  final String titulo;
+  final String detalle;
+  final String? accion;
+  final VoidCallback? alTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            width: 78,
+            height: 78,
+            decoration: const BoxDecoration(
+              color: Color(0xFFE2F3ED),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icono, color: ColoresApp.verdeOscuro, size: 34),
+          ),
+          const SizedBox(height: 18),
+          Text(titulo,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 7),
+          Text(detalle, textAlign: TextAlign.center),
+          if (accion != null) ...[
+            const SizedBox(height: 18),
+            FilledButton(onPressed: alTocar, child: Text(accion!)),
+          ],
+        ]),
       ),
     );
   }
