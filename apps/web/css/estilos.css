@@ -16,3 +16,10 @@
   outline: 2px solid #FFE600;
   outline-offset: 2px;
 }
+
+/* Mientras hay un modal abierto, el fondo no se mueve. Se aplica al body
+   desde app.js (document.body.classList.add('sin-scroll')). */
+body.sin-scroll {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
