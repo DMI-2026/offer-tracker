@@ -136,3 +136,20 @@ body.sin-scroll {
 }
 .avatar .ico { width: 19px; height: 19px; }
 .avatar:hover { transform: translateY(-1px); background: #35222a; }
+
+.buscador:focus-within {
+  border-color: var(--tinta);
+  box-shadow: 0 0 0 3px rgba(255, 230, 0, .55);
+}
+.limpiar {
+  width: 30px;
+  height: 30px;
+  margin-right: 7px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  border-radius: var(--r-sm);
+}
+.limpiar .ico { width: 15px; height: 15px; }
+.limpiar:hover { background: var(--arena); color: var(--tinta); }
+.limpiar[hidden] { display: none; }
