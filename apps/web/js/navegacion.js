@@ -15,6 +15,7 @@
   'use strict';
 
   var ORDEN = ['ficha', 'filtros', 'login'];
+  var TEXTO_OFFLINE = 'Sin conexión';
 
   /** Acepta un booleano, una función, un elemento con .abierto o un objeto con estaAbierta(). */
   function estaAbierto(panel) {
@@ -81,10 +82,98 @@
     };
   }
 
-  return {
+  /**
+   * Aviso fijo cuando el navegador pierde la conexión.
+   * Escucha `offline` y `online`; al volver la red, el aviso se oculta solo.
+   */
+  function crearAvisoSinConexion(opciones) {
+    var op = opciones || {};
+    var ventana = op.ventana || (typeof window !== 'undefined' ? window : null);
+    var doc = op.documento || (typeof document !== 'undefined' ? document : null);
+    var texto = op.texto || TEXTO_OFFLINE;
+    var aviso = null;
+
+    function crear() {
+      if (!doc || !doc.body) return null;
+      aviso = doc.createElement('div');
+      aviso.className = 'aviso-conexion';
+      aviso.setAttribute('role', 'status');
+      aviso.setAttribute('aria-live', 'polite');
+      aviso.textContent = texto;
+      aviso.style.position = 'fixed';
+      aviso.style.left = '50%';
+      aviso.style.bottom = '78px';
+      aviso.style.transform = 'translateX(-50%)';
+      aviso.style.zIndex = '120';
+      aviso.style.padding = '9px 16px';
+      aviso.style.borderRadius = '999px';
+      aviso.style.background = 'var(--tinta, #241619)';
+      aviso.style.color = 'var(--amarillo, #FFE600)';
+      aviso.style.font = '600 13px/1.2 system-ui, sans-serif';
+      aviso.style.boxShadow = '0 6px 18px rgba(36, 22, 25, .22)';
+      aviso.style.pointerEvents = 'none';
+      aviso.hidden = true;
+      doc.body.appendChild(aviso);
+      return aviso;
+    }
+
+    function mostrar() {
+      var el = aviso || crear();
+      if (el) el.hidden = false;
+    }
+
+    function ocultar() {
+      if (aviso) aviso.hidden = true;
+    }
+
+    function alOffline() {
+      mostrar();
+    }
+
+    function alOnline() {
+      ocultar();
+    }
+
+    if (ventana && typeof ventana.addEventListener === 'function') {
+      ventana.addEventListener('offline', alOffline);
+      ventana.addEventListener('online', alOnline);
+    }
+    if (ventana && ventana.navigator && ventana.navigator.onLine === false) mostrar();
+
+    return {
+      mostrar: mostrar,
+      ocultar: ocultar,
+      elemento: function () {
+        return aviso;
+      },
+      desinstalar: function () {
+        if (ventana && typeof ventana.removeEventListener === 'function') {
+          ventana.removeEventListener('offline', alOffline);
+          ventana.removeEventListener('online', alOnline);
+        }
+        if (aviso && aviso.parentNode) aviso.parentNode.removeChild(aviso);
+        aviso = null;
+      },
+    };
+  }
+
+  var api = {
     ORDEN: ORDEN,
+    TEXTO_OFFLINE: TEXTO_OFFLINE,
     crearEscape: crearEscape,
+    crearAvisoSinConexion: crearAvisoSinConexion,
     estaAbierto: estaAbierto,
     cerrar: cerrar,
   };
+
+  // En el navegador el aviso queda activo al cargar el módulo; en Node no.
+  if (
+    typeof window !== 'undefined' &&
+    typeof document !== 'undefined' &&
+    !window.__cazaAvisoSinConexion
+  ) {
+    window.__cazaAvisoSinConexion = crearAvisoSinConexion();
+  }
+
+  return api;
 });
