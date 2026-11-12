@@ -1,11 +1,18 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'ajustes/ajustes_page.dart';
 import 'busqueda/repositorio_productos.dart';
+import 'notificaciones/servicio_notificaciones.dart';
 
 class BusquedaPage extends StatefulWidget {
-  const BusquedaPage({super.key, required this.repositorio});
+  const BusquedaPage({
+    super.key,
+    required this.repositorio,
+    this.notificaciones,
+  });
   final RepositorioProductos repositorio;
+  final ServicioNotificaciones? notificaciones;
 
   @override
   State<BusquedaPage> createState() => _BusquedaPageState();
@@ -46,7 +53,21 @@ class _BusquedaPageState extends State<BusquedaPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Cazaofertas')),
+      appBar: AppBar(
+        title: const Text('Cazaofertas'),
+        actions: [
+          IconButton(
+            tooltip: 'Ajustes',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    AjustesPage(notificaciones: widget.notificaciones),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(

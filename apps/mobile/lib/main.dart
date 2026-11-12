@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 
 import 'busqueda/repositorio_productos.dart';
 import 'busqueda_page.dart';
+import 'notificaciones/servicio_notificaciones.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   const url = String.fromEnvironment('API_BASE_URL',
       defaultValue: kDebugMode ? 'http://localhost:3000' : '');
   final base = Uri.parse(url);
@@ -13,19 +15,32 @@ void main() {
           !(kDebugMode && base.scheme == 'http' && base.host == 'localhost'))) {
     throw StateError('Configura API_BASE_URL con el origen HTTPS de Express.');
   }
-  runApp(CazaofertasApp(repositorio: RepositorioProductosHttp(base)));
+  final notificaciones = ServicioNotificacionesLocal();
+  await notificaciones.inicializar();
+  runApp(CazaofertasApp(
+    repositorio: RepositorioProductosHttp(base),
+    notificaciones: notificaciones,
+  ));
 }
 
 class CazaofertasApp extends StatelessWidget {
-  const CazaofertasApp({super.key, required this.repositorio});
+  const CazaofertasApp({
+    super.key,
+    required this.repositorio,
+    this.notificaciones,
+  });
   final RepositorioProductos repositorio;
+  final ServicioNotificaciones? notificaciones;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Cazaofertas',
       theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
-      home: BusquedaPage(repositorio: repositorio),
+      home: BusquedaPage(
+        repositorio: repositorio,
+        notificaciones: notificaciones,
+      ),
     );
   }
 }
