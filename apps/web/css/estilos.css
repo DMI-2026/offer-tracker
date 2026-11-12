@@ -153,3 +153,29 @@ body.sin-scroll {
 .limpiar .ico { width: 15px; height: 15px; }
 .limpiar:hover { background: var(--arena); color: var(--tinta); }
 .limpiar[hidden] { display: none; }
+
+/* ---------------- chips ---------------- */
+.chips {
+  display: flex;
+  gap: 7px;
+  padding: 11px 14px 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.chips::-webkit-scrollbar { display: none; }
+
+.chip {
+  flex: none;
+  padding: 7px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -.1px;
+  color: var(--ciruela);
+  background: transparent;
+  border: 1.5px solid var(--linea);
+  border-radius: 999px;
+  transition: background .16s var(--raya), border-color .16s var(--raya), color .16s var(--raya);
+}
+.chip:hover { border-color: var(--tinta); }
+.chip.activa { background: var(--tinta); border-color: var(--tinta); color: var(--amarillo); }
