@@ -300,3 +300,167 @@ body.sin-scroll {
   .panel-filtros.abierto { place-items: center; }
   .panel-caja { width: min(520px, 92vw); border-radius: 14px; max-height: 80vh; }
 }
+
+/* ---------------- layout y controles ---------------- */
+main { max-width: 1180px; margin: 0 auto; padding-bottom: 96px; }
+.vista { display: none; }
+.vista.activa { display: block; }
+
+.seccion-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 18px 14px 9px;
+}
+.seccion-cab h2 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--ciruela);
+}
+.seccion-cab h2 .ico { width: 14px; height: 14px; color: var(--tinta); }
+.cab-dato {
+  font-family: var(--num);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .3px;
+  color: var(--muted);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 42px;
+  padding: 0 16px;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -.2px;
+  border-radius: var(--r);
+  transition: background .16s var(--raya), color .16s var(--raya), border-color .16s var(--raya), transform .12s var(--raya), box-shadow .18s var(--raya);
+}
+.btn:active { transform: scale(.975); }
+.btn .ico { width: 16px; height: 16px; }
+.btn-amarillo { background: var(--amarillo); color: var(--tinta); box-shadow: 0 2px 0 var(--amarillo-hondo); }
+.btn-amarillo:hover { background: #FFF94D; box-shadow: 0 4px 0 var(--amarillo-hondo), var(--sombra-amarilla); transform: translateY(-1px); }
+.btn-fantasma { background: var(--tarjeta); border: 1.5px solid var(--linea); color: var(--tinta); }
+.btn-fantasma:hover { border-color: var(--tinta); }
+.btn-bloque { width: 100%; }
+.btn-sm { height: 34px; padding: 0 12px; font-size: 12px; }
+
+/* ---------------- grid de productos ---------------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0 14px;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  background: var(--tarjeta);
+  border: 1.5px solid var(--linea);
+  border-radius: var(--r);
+  overflow: hidden;
+  text-align: left;
+  transition: border-color .18s var(--raya), box-shadow .2s var(--raya);
+  will-change: transform;
+}
+
+.card-img { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--arena); }
+.card-img img { width: 100%; height: 100%; object-fit: cover; }
+
+.descuento {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  background: var(--amarillo);
+  color: var(--tinta);
+  font-family: var(--num);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: -.2px;
+  padding: 3px 6px;
+  border-radius: 5px;
+}
+.rayo {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 21px;
+  height: 21px;
+  display: grid;
+  place-items: center;
+  color: var(--amarillo);
+  background: rgba(36, 22, 25, .9);
+  border-radius: 5px;
+}
+.rayo .ico { width: 11px; height: 11px; }
+
+.card-fav {
+  position: absolute;
+  bottom: 7px;
+  right: 7px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  color: var(--ciruela);
+  background: rgba(255, 255, 255, .94);
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(36, 22, 25, .18);
+  transition: background .16s var(--raya), transform .16s var(--raya), color .16s var(--raya);
+}
+.card-fav .ico { width: 15px; height: 15px; }
+.card-fav:hover { transform: scale(1.06); background: var(--amarillo); }
+.card-fav.activo { background: var(--amarillo); color: var(--tinta); }
+
+.card-cuerpo { padding: 9px 10px 11px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.card-nombre {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: -.2px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card-precio {
+  margin-top: auto;
+  padding-top: 5px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.card-precio strong {
+  font-family: var(--num);
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: -.7px;
+  font-variant-numeric: tabular-nums;
+}
+.tiendas-mini { display: flex; gap: 3px; margin-top: 2px; }
+.tiendas-mini span {
+  width: 17px;
+  height: 17px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  background: var(--arena);
+  border-radius: 4px;
+}
+.tiendas-mini .ico { width: 10px; height: 10px; }
+
+@media (min-width: 1100px) {
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
