@@ -293,3 +293,10 @@ body.sin-scroll {
   border-top: 1px solid var(--linea);
   flex: none;
 }
+
+/* ---------------- panel de filtros escritorio ---------------- */
+@media (min-width: 720px) {
+  .filtros { padding: 0 22px 12px; }
+  .panel-filtros.abierto { place-items: center; }
+  .panel-caja { width: min(520px, 92vw); border-radius: 14px; max-height: 80vh; }
+}
