@@ -16,7 +16,7 @@
 | Convenciones, ramas y pruebas | `docs/06-convenciones.md` | Existe |
 | **Estado y brechas (este documento)** | `docs/estado.md` | Existe |
 | Planeación del curso | `docs/planeacion/` | **Falta** |
-| Inventario de permisos y evidencia | `docs/permisos.md` | **Falta** |
+| Inventario de permisos y evidencia | `docs/permisos.md` | Existe (P3; P1 y P2 planeados) |
 | Reporte de pruebas | `docs/pruebas.md` | **Falta** |
 | Distribución (AAB/APK, fichas) | `docs/distribucion/` | **Falta** |
 | Bitácora de IA (nivel 4) | `docs/ia/bitacora.md` | **Falta** |
@@ -29,11 +29,12 @@ describe **qué está construido y qué falta para aprobar cada hito**.
 - La búsqueda de ofertas funciona de punta a punta con datos simulados:
   Flutter → Express → lista ordenada por precio, con estados de carga, vacío,
   error y reintento.
-- No hay autenticación, base de datos en la nube ni permisos del dispositivo.
+- No hay autenticación ni base de datos en la nube. P3 ya tiene notificaciones
+  locales; faltan P1 y P2.
 - El backend no valida identidad: confía en el `usuarioId` que manda el cliente
   y `GET /api/alertas` devuelve las alertas de todos.
 - El hito H4 era el **12 de noviembre** (hoy). Con el estado actual no se
-  cumple F1, F2, S1, S4, S6, P1, P2, P3 ni las optativas. Conviene confirmar
+  cumple F1, F2, S1, S4, S6, P1, P2 ni las optativas. Conviene confirmar
   en Classroom si la fecha se recorrió antes de planear contra ella.
 - El enunciado fija la defensa del **7 al 11 de diciembre**; `docs/01-alcance.md`
   dice 15 de diciembre. Tomar como válida la fecha del enunciado hasta que el
@@ -48,7 +49,7 @@ Leyenda: ✅ cumple · 🟡 parcial · ❌ falta.
 | F1 | Registro, inicio, cierre, restauración y recuperación de contraseña | ❌ | No existe sesión. Falta Firebase Auth en Flutter y verificación de token en Express. |
 | F2 | 2 entidades con alta, consulta, edición y baja en la nube; una del usuario | ❌ | Alertas solo en memoria (`alertasServicio.js`); no hay favoritos ni PostgreSQL. Falta edición y baja. |
 | F3 | API de terceros detrás de repositorio, con timeout, errores y credencial fuera del repo | 🟡 | El cliente Flutter tiene timeout de 8 s y valida la respuesta; el backend devuelve un catálogo fijo. Falta proveedor real, variable de entorno y prueba con datos inválidos del proveedor. |
-| F4 | 6 pantallas con navegación, incluida perfil/ajustes con privacidad y permisos | ❌ | Solo existe búsqueda. Faltan ficha/historial, alertas, favoritos, perfil/ajustes, inicio de sesión y navegación entre ellas. |
+| F4 | 6 pantallas con navegación, incluida perfil/ajustes con privacidad y permisos | 🟡 | Hay 2 de 6: búsqueda y ajustes. Faltan ficha/historial, alertas, favoritos, inicio de sesión y la navegación completa. |
 | F5 | Formularios validados en cliente y reglas equivalentes en servidor | 🟡 | El servidor valida monto entero positivo; el cliente solo recorta la consulta. Faltan validaciones de correo, monto y longitud. |
 | F6 | Cada pantalla remota con cargando, datos, error y vacío | 🟡 | La búsqueda ya cubre los cuatro estados. Las demás pantallas no existen. |
 | F7 | Sin conexión: detectar, indicar y reintentar sin cerrarse | 🟡 | Hay reintento manual y mensaje de error; falta detección real de conectividad (`connectivity_plus`) y caché de la última búsqueda. |
@@ -62,7 +63,7 @@ Leyenda: ✅ cumple · 🟡 parcial · ❌ falta.
 | S3 | Cero secretos en el repositorio | 🟡 | Hoy no hay secretos; falta `.env.example`, configuración por ambiente y revisión del historial. |
 | S4 | Reglas de nube por identidad, privilegio mínimo y probadas | ❌ | No hay base de datos. La API acepta cualquier `usuarioId` y lista todo. Es el riesgo más alto antes de conectar cuentas. |
 | S5 | Logs sin datos personales; release sin mensajes técnicos | 🟡 | No se registran datos, pero tampoco hay configuración de release ni revisión de logs. |
-| S6 | Inventario de datos, finalidad, retención y aviso de privacidad en la app | ❌ | Falta `docs/permisos.md` con inventario y pantalla de aviso. |
+| S6 | Inventario de datos, finalidad, retención y aviso de privacidad en la app | 🟡 | Hay aviso de privacidad en Ajustes y `docs/permisos.md` con P3, P1 y P2. Falta completar retención por dato y la evidencia de permisos. |
 | S7 | Validar entradas del usuario y respuestas de la API | 🟡 | `Oferta.desdeJson` valida campos; el backend no valida tipos ni límites del cuerpo. |
 | S8 | Dependencias vigentes y de publisher verificado | ❌ | Solo `http` y `express`; falta registro de versiones, auditoría y justificación. |
 
@@ -74,11 +75,11 @@ Leyenda: ✅ cumple · 🟡 parcial · ❌ falta.
 | --- | --- | --- | --- |
 | P1 | Cámara o galería, foto reducida y guardada en nube con acceso del dueño | ❌ | Falta `image_picker`, pantalla de captura y almacenamiento restringido. |
 | P2 | Ubicación en primer plano, con alternativa manual y servicio apagado detectado | ❌ | Falta `geolocator`, permiso en contexto y pantalla de zona manual. Historia natural: tiendas cercanas. |
-| P3 | Notificación útil, permiso en contexto e interruptor en Ajustes | ❌ | Falta `flutter_local_notifications` o FCM, permiso Android 13 e interruptor. |
+| P3 | Notificación útil, permiso en contexto e interruptor en Ajustes | 🟡 | Recordatorio local diario a las 9:00 y prueba a los 5 s, permiso en contexto, tres estados e interruptor. Falta evidencia en teléfono físico y el push por evento (FCM). |
 
-Reglas pendientes para P1–P3: mínimo privilegio, solicitud en contexto, tres
-estados (concedido, denegado, denegado permanente), degradación funcional,
-textos en español y prueba en dispositivo físico de P1 y P2.
+P3 ya cumple mínimo privilegio, solicitud en contexto, tres estados,
+degradación funcional, textos en español e interruptor; falta la evidencia en
+teléfono físico. P1 y P2 siguen pendientes de implementar y probar.
 
 ### Optativas
 
@@ -99,8 +100,8 @@ las optativas; confirmar si aún se pueden registrar.
 
 | Requisito | Estado | Detalle |
 | --- | --- | --- |
-| 8 pruebas unitarias | 🟡 | Backend: 15 pruebas. Flutter: 2 del repositorio. Faltan unitarias de estado/view model. |
-| 4 pruebas de widget | 🟡 | Hay 4 (inicio, resultados, vacío, reintento). Falta una de permiso denegado. |
+| 8 pruebas unitarias | ✅ | Backend: 15. Flutter: 11 (2 del repositorio y 9 del controlador de Ajustes). |
+| 4 pruebas de widget | ✅ | Hay 9: 4 de búsqueda y 5 de Ajustes, incluida la de permiso denegado. |
 | 1 prueba de integración del flujo principal | ❌ | Falta el flujo teléfono → Express → base de datos. |
 | Un solo comando | ✅ | `./scripts/check.sh` ejecuta analyze, test y pruebas del backend. |
 | Arquitectura por capas | 🟡 | Vista → repositorio existe; faltan view model y servicio por capacidad. |
@@ -159,11 +160,11 @@ Prioridades:
 | US-04 | Como usuario quiero crear una alerta de bajada de precio para no revisar la app a diario. | H-03, F2, F5, S4 | **P0** | ❌ | La alerta se guarda en la nube y solo la ve su dueño; monto y producto se validan en cliente y servidor. |
 | US-05 | Como usuario quiero consultar, editar y borrar mis alertas. | F2, F4, S4 | **P0** | ❌ | La lista muestra solo mis alertas y cada operación responde en menos de 1 s. |
 | US-06 | Como usuario quiero guardar favoritos y verlos desde otro teléfono. | H-04, F2, S4 | P1 | ❌ | Quitar un favorito pide confirmación y la lista se recupera al iniciar sesión en otro dispositivo. |
-| US-07 | Como usuario quiero un perfil con privacidad, permisos y cierre de sesión. | F4, S6, P3 | P1 | ❌ | La pantalla muestra aviso de privacidad, interruptor de notificaciones y estado de cada permiso. |
+| US-07 | Como usuario quiero un perfil con privacidad, permisos y cierre de sesión. | F4, S6, P3 | P1 | 🟡 | Ajustes ya muestra aviso de privacidad, interruptor de notificaciones y estado del permiso. Faltan perfil, cierre de sesión y el resto de permisos. |
 | US-08 | Como usuario sin conexión quiero ver el último resultado y reintentar sin que la app se cierre. | F7 | P1 | 🟡 | Modo avión: la app avisa, conserva la consulta y recupera los datos al volver. |
 | US-09 | Como usuario quiero fotografiar un producto para adjuntarlo a mi registro. | P1 | P2 | ❌ | La foto se reduce antes de subir y solo la ve su dueño; los tres estados del permiso están probados. |
 | US-10 | Como usuario quiero ver tiendas cercanas o elegir mi zona manualmente. | P2 | P2 | ❌ | La ubicación se pide al tocar «Usar mi ubicación»; si se niega, se elige una zona de una lista. |
-| US-11 | Como usuario quiero recibir un aviso cuando el precio baje de mi monto. | H-03, P3 | P2 | ❌ | Llega una notificación en menos de 5 min y existe un interruptor para desactivarla. |
+| US-11 | Como usuario quiero recibir un aviso cuando el precio baje de mi monto. | H-03, P3 | P2 | 🟡 | Ya hay recordatorio local diario e interruptor. Falta el push por evento cuando el precio baje y la prueba en dispositivo. |
 | US-12 | Como comprador quiero escanear el código de barras de un producto para buscarlo. | O2 | P3 | ❌ | El escaneo abre la búsqueda con el producto correcto. |
 | US-13 | Como comprador quiero compartir una comparación por WhatsApp o la hoja del sistema. | O7, O10 | P3 | ❌ | Se comparte un texto o imagen con tienda, precio y fecha. |
 | US-14 | Como usuario quiero desbloquear la sesión con biometría. | O1 | P3 | ❌ | Si el dispositivo no tiene biometría, se ofrece el método alternativo. |
