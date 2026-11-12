@@ -1261,3 +1261,15 @@ main { max-width: 1180px; margin: 0 auto; padding-bottom: 96px; }
 .destacado:hover .foto img { transform: scale(1.05); }
 
 .fila:hover { border-color: var(--amarillo); box-shadow: var(--sombra-amarilla); }
+
+/* ---------------- focus visible accesible ---------------- */
+:focus-visible {
+  outline: 3px solid var(--amarillo);
+  outline-offset: 2px;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--amarillo);
+  outline-offset: 2px;
+}
