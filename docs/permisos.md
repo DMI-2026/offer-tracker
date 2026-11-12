@@ -30,6 +30,7 @@ No se declaran `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE`,
 ## Notificaciones (P3)
 
 - Paquete: `flutter_local_notifications` 22.3.3 y `permission_handler` 12.0.1.
+- Zona horaria: `flutter_timezone` 5.1.1 para programar a las 9:00 locales.
 - Canal de Android: `recordatorios_precio` («Recordatorios de precio»).
 - Al activar el interruptor se programa un recordatorio diario a las 9:00 en
   la zona horaria del dispositivo; al desactivarlo se cancelan el diario y el
