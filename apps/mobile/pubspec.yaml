@@ -9,12 +9,21 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_local_notifications: 22.3.3
   http: ^1.6.0
+  permission_handler: ^13.0.2
+  shared_preferences: ^2.5.6
+  timezone: ^0.11.2
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+
+dependency_overrides:
+  # shared_preferences_foundation >=2.6 usa objective_c y su hook de assets
+  # falla en rutas de Windows con espacios (por ejemplo, "Lalo Aleman").
+  shared_preferences_foundation: 2.5.4
 
 flutter:
   uses-material-design: true
