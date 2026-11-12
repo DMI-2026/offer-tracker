@@ -1,0 +1,18 @@
+.saltar-contenido {
+  position: absolute;
+  top: 0;
+  left: -9999px;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  background: #241619;
+  color: #FBFBFA;
+  font: 600 0.95rem/1.2 system-ui, sans-serif;
+  text-decoration: none;
+  border-radius: 0 0 6px 0;
+}
+
+.saltar-contenido:focus {
+  left: 0;
+  outline: 2px solid #FFE600;
+  outline-offset: 2px;
+}

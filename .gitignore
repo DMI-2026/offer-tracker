@@ -2,6 +2,7 @@ node_modules/
 build/
 .dart_tool/
 .env
+*.log
 .DS_Store
 *-adminsdk-*.json
 serviceAccount*.json

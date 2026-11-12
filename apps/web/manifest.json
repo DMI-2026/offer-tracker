@@ -1,0 +1,20 @@
+{
+  "name": "Cazaofertas",
+  "short_name": "Cazaofertas",
+  "description": "Compara precios entre tiendas y recibe avisos cuando bajen.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#241619",
+  "background_color": "#FBFBFA",
+  "icons": [
+    {
+      "src": "assets/icono.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
