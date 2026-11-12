@@ -1250,3 +1250,14 @@ main { max-width: 1180px; margin: 0 auto; padding-bottom: 96px; }
   .auth-greeting { font-size: 26px; }
   .auth-tabs { margin-top: 16px; }
 }
+
+/* ---------------- hover de tarjetas y destacados ---------------- */
+.card:hover { border-color: var(--amarillo); box-shadow: var(--sombra-amarilla); }
+.card-img img { transition: transform .55s var(--raya); }
+.card:hover .card-img img { transform: scale(1.06); }
+
+.destacado:hover { border-color: var(--amarillo); box-shadow: var(--sombra-amarilla); }
+.destacado .foto img { transition: transform .5s var(--raya); }
+.destacado:hover .foto img { transform: scale(1.05); }
+
+.fila:hover { border-color: var(--amarillo); box-shadow: var(--sombra-amarilla); }
