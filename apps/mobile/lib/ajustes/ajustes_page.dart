@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../diseno/tema_app.dart';
 import '../notificaciones/servicio_notificaciones.dart';
 import 'ajustes_controller.dart';
 import 'preferencias_ajustes.dart';
@@ -184,72 +185,172 @@ class _AjustesPageState extends State<AjustesPage> {
             return const Center(child: CircularProgressIndicator());
           }
           return ListView(
-            padding: const EdgeInsets.only(bottom: 24),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
             children: [
+              const _PerfilCard(),
+              const SizedBox(height: 24),
               const _Seccion(titulo: 'Notificaciones'),
-              SwitchListTile(
-                value: _controller.recordatorioActivo,
-                onChanged: _controller.cargando ? null : _cambiarRecordatorio,
-                secondary: const Icon(Icons.notifications_outlined),
-                title: const Text('Recordatorio de precios'),
-                subtitle: const Text(
-                  'Te avisamos cada día a las 9:00 para revisar tus ofertas.',
-                ),
-              ),
-              ListTile(
-                dense: true,
-                leading: Icon(
-                  _controller.estadoPermiso ==
-                          EstadoPermisoNotificaciones.concedido
-                      ? Icons.check_circle_outline
-                      : Icons.info_outline,
-                ),
-                title: Text(_textoEstado),
-                trailing: _controller.estadoPermiso ==
-                        EstadoPermisoNotificaciones.denegadoPermanentemente
-                    ? TextButton(
-                        onPressed: _controller.abrirAjustesDelSistema,
-                        child: const Text('Abrir ajustes'),
-                      )
-                    : null,
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: OutlinedButton.icon(
-                  onPressed:
-                      _controller.recordatorioActivo && !_controller.cargando
+              _GrupoAjustes(
+                children: [
+                  SwitchListTile(
+                    value: _controller.recordatorioActivo,
+                    onChanged:
+                        _controller.cargando ? null : _cambiarRecordatorio,
+                    secondary: const _IconoAjuste(
+                      icono: Icons.notifications_outlined,
+                      color: Color(0xFFE8E1FF),
+                    ),
+                    title: const Text('Recordatorio de precios'),
+                    subtitle: const Text(
+                      'Todos los días a las 9:00',
+                    ),
+                  ),
+                  const Divider(height: 1, indent: 76),
+                  ListTile(
+                    dense: true,
+                    leading: Icon(
+                      _controller.estadoPermiso ==
+                              EstadoPermisoNotificaciones.concedido
+                          ? Icons.check_circle_outline
+                          : Icons.info_outline,
+                      color: ColoresApp.verdeOscuro,
+                    ),
+                    title: Text(_textoEstado),
+                    trailing: _controller.estadoPermiso ==
+                            EstadoPermisoNotificaciones.denegadoPermanentemente
+                        ? TextButton(
+                            onPressed: _controller.abrirAjustesDelSistema,
+                            child: const Text('Abrir ajustes'),
+                          )
+                        : null,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                    child: OutlinedButton.icon(
+                      onPressed: _controller.recordatorioActivo &&
+                              !_controller.cargando
                           ? _enviarPrueba
                           : null,
-                  icon: const Icon(Icons.notifications_active_outlined),
-                  label: const Text('Enviar recordatorio de prueba'),
-                ),
+                      icon: const Icon(Icons.notifications_active_outlined),
+                      label: const Text('Enviar recordatorio de prueba'),
+                    ),
+                  ),
+                ],
               ),
-              const Divider(height: 32),
+              const SizedBox(height: 24),
               const _Seccion(titulo: 'Privacidad y permisos'),
-              ListTile(
-                leading: const Icon(Icons.shield_outlined),
-                title: const Text('Aviso de privacidad'),
-                subtitle:
-                    const Text('Qué datos usamos, para qué y cuánto tiempo'),
-                onTap: _mostrarAvisoPrivacidad,
+              _GrupoAjustes(
+                children: [
+                  ListTile(
+                    leading: const _IconoAjuste(
+                      icono: Icons.shield_outlined,
+                      color: Color(0xFFDDF4EF),
+                    ),
+                    title: const Text('Aviso de privacidad'),
+                    subtitle: const Text('Datos, finalidad y conservación'),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: _mostrarAvisoPrivacidad,
+                  ),
+                  const Divider(height: 1, indent: 76),
+                  ListTile(
+                    leading: const _IconoAjuste(
+                      icono: Icons.settings_applications_outlined,
+                      color: Color(0xFFFFE8CE),
+                    ),
+                    title: const Text('Permisos del sistema'),
+                    subtitle: const Text('Revisa los accesos de la app'),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: _controller.abrirAjustesDelSistema,
+                  ),
+                ],
               ),
-              ListTile(
-                leading: const Icon(Icons.settings_applications_outlined),
-                title: const Text('Permisos del sistema'),
-                subtitle: const Text('Revisa o cambia los permisos de la app'),
-                onTap: _controller.abrirAjustesDelSistema,
-              ),
-              const Divider(height: 32),
+              const SizedBox(height: 24),
               const _Seccion(titulo: 'Acerca de'),
-              const ListTile(
-                leading: Icon(Icons.info_outline),
-                title: Text('Cazaofertas'),
-                subtitle: Text('Versión 1.0.0 (1)'),
+              const _GrupoAjustes(
+                children: [
+                  ListTile(
+                    leading: _IconoAjuste(
+                      icono: Icons.local_offer_outlined,
+                      color: ColoresApp.lima,
+                    ),
+                    title: Text('Cazaofertas'),
+                    subtitle: Text('Versión 1.0.0 (1)'),
+                  ),
+                ],
               ),
             ],
           );
         },
       ),
+    );
+  }
+}
+
+class _PerfilCard extends StatelessWidget {
+  const _PerfilCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: ColoresApp.tinta,
+        borderRadius: BorderRadius.circular(28),
+      ),
+      child: const Row(children: [
+        CircleAvatar(
+          radius: 29,
+          backgroundColor: ColoresApp.lima,
+          child: Text('CA',
+              style: TextStyle(
+                color: ColoresApp.tinta,
+                fontWeight: FontWeight.w900,
+              )),
+        ),
+        SizedBox(width: 15),
+        Expanded(
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Tu espacio de ahorro',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                )),
+            SizedBox(height: 4),
+            Text('Configura avisos y privacidad',
+                style: TextStyle(color: Colors.white70)),
+          ]),
+        ),
+        Icon(Icons.edit_outlined, color: Colors.white70),
+      ]),
+    );
+  }
+}
+
+class _GrupoAjustes extends StatelessWidget {
+  const _GrupoAjustes({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(child: Column(children: children));
+  }
+}
+
+class _IconoAjuste extends StatelessWidget {
+  const _IconoAjuste({required this.icono, required this.color});
+  final IconData icono;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 42,
+      height: 42,
+      decoration:
+          BoxDecoration(color: color, borderRadius: BorderRadius.circular(14)),
+      child: Icon(icono, color: ColoresApp.tinta, size: 21),
     );
   }
 }
