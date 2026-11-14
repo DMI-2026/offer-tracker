@@ -55,6 +55,20 @@ const PRODUCTOS = [
       { t: 'walmart', precio: 229900, envio: 4900, hace: 130 },
       { t: 'sears', precio: 259900, envio: 0, hace: 310 },
     ] },
+  { id: 'p07', nombre: 'Teclado mecánico Logitech G413', marca: 'Logitech', categoria: 'Gaming',
+    desc: 'Switches mecánicos, cuerpo de aluminio e iluminación blanca para sesiones largas.',
+    ofertas: [
+      { t: 'amazon', precio: 109900, envio: 0, hace: 15 },
+      { t: 'mercado', precio: 98900, envio: 0, hace: 42 },
+      { t: 'liverpool', precio: 119900, envio: 9900, hace: 95 },
+    ] },
+  { id: 'p08', nombre: 'Silla gamer Xzeal Pro', marca: 'Xzeal', categoria: 'Gaming',
+    desc: 'Reclinable, soporte lumbar, reposabrazos ajustables y base de acero.',
+    ofertas: [
+      { t: 'coppel', precio: 289900, envio: 5000, hace: 100 },
+      { t: 'mercado', precio: 259900, envio: 0, hace: 44 },
+      { t: 'amazon', precio: 274900, envio: 0, hace: 19 },
+    ] },
 ];
 
 module.exports = { PRODUCTOS, TIENDAS, CATEGORIAS };
