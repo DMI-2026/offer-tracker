@@ -1,0 +1,64 @@
+// Pruebas del catálogo de ejemplo: esquema de productos y ofertas.
+const test = require('node:test');
+const assert = require('node:assert');
+const { PRODUCTOS, TIENDAS, CATEGORIAS } = require('../js/datos.js');
+
+const CAMPOS_PRODUCTO = ['id', 'nombre', 'marca', 'categoria', 'desc', 'ofertas'];
+const CAMPOS_OFERTA = ['t', 'precio', 'envio', 'hace'];
+
+test('el catálogo es un arreglo con productos', () => {
+  assert.ok(Array.isArray(PRODUCTOS), 'PRODUCTOS debe ser un arreglo');
+  assert.ok(PRODUCTOS.length > 0, 'PRODUCTOS no debe estar vacío');
+});
+
+test('cada producto declara los campos obligatorios', () => {
+  for (const producto of PRODUCTOS) {
+    for (const campo of CAMPOS_PRODUCTO) {
+      assert.ok(
+        Object.prototype.hasOwnProperty.call(producto, campo),
+        `${producto.id || '(sin id)'} no tiene el campo ${campo}`
+      );
+    }
+  }
+});
+
+test('los textos del producto son cadenas no vacías', () => {
+  for (const producto of PRODUCTOS) {
+    for (const campo of ['id', 'nombre', 'marca', 'categoria', 'desc']) {
+      const valor = producto[campo];
+      assert.strictEqual(typeof valor, 'string', `${producto.id}: ${campo} no es texto`);
+      assert.ok(valor.trim().length > 0, `${producto.id}: ${campo} está vacío`);
+    }
+  }
+});
+
+test('cada oferta declara los campos obligatorios', () => {
+  for (const producto of PRODUCTOS) {
+    assert.ok(Array.isArray(producto.ofertas), `${producto.id}: ofertas no es un arreglo`);
+    for (const oferta of producto.ofertas) {
+      for (const campo of CAMPOS_OFERTA) {
+        assert.ok(
+          Object.prototype.hasOwnProperty.call(oferta, campo),
+          `${producto.id}: una oferta no tiene el campo ${campo}`
+        );
+      }
+    }
+  }
+});
+
+test('los identificadores de producto no se repiten', () => {
+  const ids = PRODUCTOS.map((producto) => producto.id);
+  assert.strictEqual(new Set(ids).size, ids.length, 'hay ids de producto repetidos');
+});
+
+test('cada producto usa una categoría y una tienda conocidas', () => {
+  for (const producto of PRODUCTOS) {
+    assert.ok(
+      CATEGORIAS.includes(producto.categoria),
+      `${producto.id}: categoría desconocida (${producto.categoria})`
+    );
+    for (const oferta of producto.ofertas) {
+      assert.ok(TIENDAS[oferta.t], `${producto.id}: tienda desconocida (${oferta.t})`);
+    }
+  }
+});
