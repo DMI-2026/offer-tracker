@@ -89,3 +89,22 @@ test('cada producto usa una categoría y una tienda conocidas', () => {
     }
   }
 });
+
+test('cada producto tiene al menos 3 ofertas para comparar', () => {
+  for (const producto of PRODUCTOS) {
+    assert.ok(
+      producto.ofertas.length >= 3,
+      `${producto.id}: solo tiene ${producto.ofertas.length} oferta(s), se esperaban al menos 3`
+    );
+  }
+});
+
+test('cada producto se puede comparar entre al menos 3 tiendas distintas', () => {
+  for (const producto of PRODUCTOS) {
+    const tiendas = new Set(producto.ofertas.map((oferta) => oferta.t));
+    assert.ok(
+      tiendas.size >= 3,
+      `${producto.id}: solo compite en ${tiendas.size} tienda(s) distinta(s)`
+    );
+  }
+});
