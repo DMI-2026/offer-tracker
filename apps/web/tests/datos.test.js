@@ -51,6 +51,33 @@ test('los identificadores de producto no se repiten', () => {
   assert.strictEqual(new Set(ids).size, ids.length, 'hay ids de producto repetidos');
 });
 
+test('los precios son enteros positivos en centavos', () => {
+  for (const producto of PRODUCTOS) {
+    for (const oferta of producto.ofertas) {
+      assert.ok(
+        Number.isInteger(oferta.precio),
+        `${producto.id} (${oferta.t}): el precio no es un entero de centavos`
+      );
+      assert.ok(
+        oferta.precio > 0,
+        `${producto.id} (${oferta.t}): el precio debe ser mayor que cero`
+      );
+    }
+  }
+});
+
+test('el envío es un entero no negativo', () => {
+  for (const producto of PRODUCTOS) {
+    for (const oferta of producto.ofertas) {
+      assert.ok(
+        Number.isInteger(oferta.envio),
+        `${producto.id} (${oferta.t}): el envío no es un entero de centavos`
+      );
+      assert.ok(oferta.envio >= 0, `${producto.id} (${oferta.t}): el envío es negativo`);
+    }
+  }
+});
+
 test('cada producto usa una categoría y una tienda conocidas', () => {
   for (const producto of PRODUCTOS) {
     assert.ok(
