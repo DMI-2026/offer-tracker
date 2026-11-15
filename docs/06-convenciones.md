@@ -10,6 +10,7 @@
 | C-04 | Verificación con `./scripts/check.sh`; el hook pre-commit lo ejecuta | Verificar a mano | Un solo comando revisa todo igual para todos |
 | C-05 | Regla: un bug corregido llega con la prueba que lo habría detectado | Arreglar sin prueba | Evita que el error vuelva |
 | C-06 | Prohibido subir secretos; configuración de Firebase sí | Todo en variable de entorno | El cliente necesita identificar el proyecto |
+| C-07 | Leer las decisiones y aprobar un plan breve antes de cambiar código | Empezar a programar sin revisar el alcance | Evita contradecir documentos o repetir trabajo |
 
 ## Organización del repositorio
 
@@ -51,6 +52,6 @@ scripts/      check.sh: verifica todo el proyecto
 ```
 git clone git@github.com:DMI-2026/offer-tracker.git
 cd offer-tracker
-cd apps/mobile && flutter pub get && cd ../..
+git config core.hooksPath .githooks
 ./scripts/check.sh
 ```

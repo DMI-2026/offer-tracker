@@ -4,11 +4,13 @@ Backend del proyecto: **Node.js + Express** (D-03 del SOW).
 
 Por qué: el equipo ya conoce JavaScript, es liviano para correr en el plan gratuito de Render y deja separar la lógica de negocio (comparación de precios y alertas) en un solo lugar, en vez de que la app hable directo con cada tienda.
 
-Cómo se arrancará:
+Cómo se arranca:
 
     cd apps/api
-    npm install
-    npm run dev      # servidor en http://localhost:3000
+    npm ci
+    npm start        # servidor en http://localhost:3000
+
+Para desarrollo con reinicio automático se usa `npm run dev`.
 
 Endpoints previstos (fase 1):
 

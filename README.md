@@ -2,6 +2,8 @@
 
 Aplicación que compara precios de un producto entre varias tiendas y avisa cuando el precio baja, para que una persona decida su compra en segundos.
 
+Proyecto integrador del equipo 5 de 10.º C, Desarrollo Móvil Integral.
+
 ## Roles del equipo
 
 | Rol | Persona |
@@ -19,6 +21,16 @@ Los roles rotan en la semana 9.
 
 ## Cómo correr
 
+Requisitos: Flutter estable, Node.js 20 o posterior y Git Bash en Windows.
+
+Backend (Node + Express):
+
+    cd apps/api
+    npm ci
+    npm start
+
+La API queda disponible en `http://localhost:3000`.
+
 App móvil (Flutter):
 
     cd apps/mobile
@@ -35,8 +47,14 @@ Para probar en Android por USB con el servidor local, inicia Express con
 de prueba. Para probar el reintento, detén Express, busca otra vez y vuelve
 a iniciarlo antes de tocar «Reintentar».
 
-Backend (Node + Express): ver apps/api/README.md
+Para conocer los endpoints disponibles, consulta `apps/api/README.md`.
 
 ## Verificación antes de cada commit
+
+Al clonar, activa el hook del repositorio una sola vez:
+
+    git config core.hooksPath .githooks
+
+Después ejecuta desde macOS, Linux o Git Bash en Windows:
 
     ./scripts/check.sh
