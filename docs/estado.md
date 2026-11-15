@@ -17,7 +17,7 @@
 | **Estado y brechas (este documento)** | `docs/estado.md` | Existe |
 | Planeación del curso | `docs/planeacion/` | **Falta** |
 | Inventario de permisos y evidencia | `docs/permisos.md` | Existe (P3; P1 y P2 planeados) |
-| Reporte de pruebas | `docs/pruebas.md` | **Falta** |
+| Reporte de pruebas | `docs/pruebas.md` | Existe |
 | Distribución (AAB/APK, fichas) | `docs/distribucion/` | **Falta** |
 | Bitácora de IA (nivel 4) | `docs/ia/bitacora.md` | **Falta** |
 
@@ -29,8 +29,11 @@ describe **qué está construido y qué falta para aprobar cada hito**.
 - La búsqueda de ofertas funciona de punta a punta con datos simulados:
   Flutter → Express → lista ordenada por precio, con estados de carga, vacío,
   error y reintento.
-- No hay autenticación ni base de datos en la nube. P3 ya tiene notificaciones
-  locales; faltan P1 y P2.
+- Firebase Auth y Firestore ya están integrados (issue #25): registro, inicio,
+  cierre y sesión persistente, perfil en `usuarios/{uid}`, ofertas en
+  `ofertas/{id}` y reglas de mínimo privilegio publicadas y probadas. Falta
+  recuperación de contraseña y que Express valide el token.
+- P3 ya tiene notificaciones locales; faltan P1 y P2.
 - El backend no valida identidad: confía en el `usuarioId` que manda el cliente
   y `GET /api/alertas` devuelve las alertas de todos.
 - El hito H4 era el **12 de noviembre** (hoy). Con el estado actual no se
@@ -46,7 +49,7 @@ Leyenda: ✅ cumple · 🟡 parcial · ❌ falta.
 
 | ID | Requisito | Estado | Qué hay / qué falta |
 | --- | --- | --- | --- |
-| F1 | Registro, inicio, cierre, restauración y recuperación de contraseña | ❌ | No existe sesión. Falta Firebase Auth en Flutter y verificación de token en Express. |
+| F1 | Registro, inicio, cierre, restauración y recuperación de contraseña | 🟡 | Registro, inicio, cierre y restauración con Firebase Auth ya funcionan y están probados. Faltan recuperación de contraseña y verificación de token en Express. |
 | F2 | 2 entidades con alta, consulta, edición y baja en la nube; una del usuario | ❌ | Alertas solo en memoria (`alertasServicio.js`); no hay favoritos ni PostgreSQL. Falta edición y baja. |
 | F3 | API de terceros detrás de repositorio, con timeout, errores y credencial fuera del repo | 🟡 | El cliente Flutter tiene timeout de 8 s y valida la respuesta; el backend devuelve un catálogo fijo. Falta proveedor real, variable de entorno y prueba con datos inválidos del proveedor. |
 | F4 | 6 pantallas con navegación, incluida perfil/ajustes con privacidad y permisos | 🟡 | Hay 2 de 6: búsqueda y ajustes. Faltan ficha/historial, alertas, favoritos, inicio de sesión y la navegación completa. |
@@ -58,10 +61,10 @@ Leyenda: ✅ cumple · 🟡 parcial · ❌ falta.
 
 | ID | Requisito | Estado | Qué hay / qué falta |
 | --- | --- | --- | --- |
-| S1 | Token solo en Keychain/Keystore | ❌ | No hay token ni `flutter_secure_storage`. |
+| S1 | Token solo en Keychain/Keystore | 🟡 | Firebase Auth guarda la sesión en el almacenamiento seguro de la plataforma; falta documentar y probar el borrado en un dispositivo limpio. |
 | S2 | Todo el tráfico por HTTPS | 🟡 | Release exige HTTPS; debug permite `localhost` por `adb reverse`, con manifiesto de red solo en debug. Falta documentar la excepción y probar release. |
 | S3 | Cero secretos en el repositorio | 🟡 | Hoy no hay secretos; falta `.env.example`, configuración por ambiente y revisión del historial. |
-| S4 | Reglas de nube por identidad, privilegio mínimo y probadas | ❌ | No hay base de datos. La API acepta cualquier `usuarioId` y lista todo. Es el riesgo más alto antes de conectar cuentas. |
+| S4 | Reglas de nube por identidad, privilegio mínimo y probadas | 🟡 | Firestore ya tiene reglas por identidad: lee quien tiene sesión, escribe solo `editores/{uid}`, nadie borra. Están publicadas y probadas con emulador y dispositivo. La API sigue aceptando cualquier `usuarioId`. |
 | S5 | Logs sin datos personales; release sin mensajes técnicos | 🟡 | No se registran datos, pero tampoco hay configuración de release ni revisión de logs. |
 | S6 | Inventario de datos, finalidad, retención y aviso de privacidad en la app | 🟡 | Hay aviso de privacidad en Ajustes y `docs/permisos.md` con P3, P1 y P2. Falta completar retención por dato y la evidencia de permisos. |
 | S7 | Validar entradas del usuario y respuestas de la API | 🟡 | `Oferta.desdeJson` valida campos; el backend no valida tipos ni límites del cuerpo. |
@@ -100,8 +103,8 @@ las optativas; confirmar si aún se pueden registrar.
 
 | Requisito | Estado | Detalle |
 | --- | --- | --- |
-| 8 pruebas unitarias | ✅ | Backend: 15. Flutter: 11 (2 del repositorio y 9 del controlador de Ajustes). |
-| 4 pruebas de widget | ✅ | Hay 9: 4 de búsqueda y 5 de Ajustes, incluida la de permiso denegado. |
+| 8 pruebas unitarias | ✅ | Backend: 15. Flutter: 29, incluidas las de Auth, Firestore y reglas (`docs/pruebas.md`). |
+| 4 pruebas de widget | ✅ | Hay 9: 4 de búsqueda, 5 de Ajustes y las de sesión, incluida la de permiso denegado. |
 | 1 prueba de integración del flujo principal | ❌ | Falta el flujo teléfono → Express → base de datos. |
 | Un solo comando | ✅ | `./scripts/check.sh` ejecuta analyze, test y pruebas del backend. |
 | Arquitectura por capas | 🟡 | Vista → repositorio existe; faltan view model y servicio por capacidad. |
@@ -156,7 +159,7 @@ Prioridades:
 | --- | --- | --- | --- | --- | --- |
 | US-01 | Como comprador quiero buscar un producto y ver sus ofertas ordenadas por precio. | F3, F4, F6, F7 | P1 | 🟡 | «audífonos» muestra 3 tiendas de menor a mayor precio en menos de 2 s, con carga, vacío, error y reintento. |
 | US-02 | Como comprador quiero ver la ficha con el historial para decidir si compro hoy. | F3, F4, F6 | P2 | ❌ | La ficha muestra 30 días de precios o «sin datos suficientes». |
-| US-03 | Como visitante quiero registrarme, iniciar sesión, recuperar mi contraseña y que mi sesión siga abierta al volver. | F1, S1, S2 | **P0** | ❌ | Registro, login, logout, recuperación y restauración funcionan; el token vive en almacenamiento seguro. |
+| US-03 | Como visitante quiero registrarme, iniciar sesión, recuperar mi contraseña y que mi sesión siga abierta al volver. | F1, S1, S2 | **P0** | 🟡 | Registro, login, logout y restauración ya funcionan y están probados; falta la recuperación de contraseña. |
 | US-04 | Como usuario quiero crear una alerta de bajada de precio para no revisar la app a diario. | H-03, F2, F5, S4 | **P0** | ❌ | La alerta se guarda en la nube y solo la ve su dueño; monto y producto se validan en cliente y servidor. |
 | US-05 | Como usuario quiero consultar, editar y borrar mis alertas. | F2, F4, S4 | **P0** | ❌ | La lista muestra solo mis alertas y cada operación responde en menos de 1 s. |
 | US-06 | Como usuario quiero guardar favoritos y verlos desde otro teléfono. | H-04, F2, S4 | P1 | ❌ | Quitar un favorito pide confirmación y la lista se recupera al iniciar sesión en otro dispositivo. |

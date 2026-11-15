@@ -27,6 +27,12 @@ App móvil (Flutter):
     flutter test
     flutter run --dart-define=API_BASE_URL=https://TU-SERVIDOR
 
+La app usa el proyecto Firebase `offer-tracker-10c`. Email/Password debe estar
+habilitado en Authentication y las reglas se publican desde `apps/mobile` con
+`firebase deploy --only firestore:rules`. La configuración pública de Android
+se versiona; nunca agregues llaves de servicio ni contraseñas. Las capturas y
+el reporte de pruebas están en `docs/evidencias/firebase/` y `docs/pruebas.md`.
+
 Sustituye la URL por el origen HTTPS de Express accesible desde el teléfono.
 Para probar en Android por USB con el servidor local, inicia Express con
 `npm ci` y `npm start` desde `apps/api`. Desde `apps/mobile`, ejecuta

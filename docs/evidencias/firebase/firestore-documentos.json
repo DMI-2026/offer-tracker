@@ -1,0 +1,34 @@
+{
+  "proyecto": "offer-tracker-10c",
+  "consultado": "2026-11-15T23:36:11.924Z",
+  "usuarios": [
+    {
+      "id": "s71nisFjhLg0Pf8P4BPfO9OiP0A2",
+      "campos": {
+        "nombre": "Alumno 10C",
+        "correo": "alumno.10c@utez.edu.mx"
+      }
+    }
+  ],
+  "editores": [
+    {
+      "id": "s71nisFjhLg0Pf8P4BPfO9OiP0A2",
+      "campos": {
+        "nota": "Cuenta de evidencia semana 11",
+        "activo": true
+      }
+    }
+  ],
+  "ofertas": [
+    {
+      "id": "15vd1ymhAyqke0K2w6rs",
+      "campos": {
+        "tienda": "Tienda de prueba",
+        "activa": true,
+        "precio_centavos": "49900",
+        "producto": "Audífonos Bluetooth",
+        "moneda": "MXN"
+      }
+    }
+  ]
+}
