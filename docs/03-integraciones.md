@@ -7,6 +7,7 @@
 | I-01 | Ningún secreto vive en el repositorio; la configuración de Firebase de la app sí se versiona | Secretos en un archivo versionado | Lo que ya se subió sigue expuesto aunque se borre |
 | I-02 | Los precios se piden desde el backend, nunca desde la app | La app llamando directo a cada tienda | La llave de la fuente queda en el servidor y se puede cachear |
 | I-03 | Todo dato externo se cachea 6 horas | Sin caché | Evita agotar el límite gratuito y responde aunque la fuente falle |
+| I-04 | Firebase `offer-tracker-10c` maneja sesión, perfiles y ofertas compartidas | Guardar sesión y datos sensibles solo en el dispositivo | Auth recuerda la sesión y las reglas de Firestore aplican permisos por identidad |
 
 ## Familias y orden en el roadmap
 
@@ -16,6 +17,14 @@
 | 2 | Datos de precios | API de agregador de tiendas | Ofertas por producto y por tienda | Fase 1 |
 | 3 | Notificaciones | Firebase Cloud Messaging | Aviso de bajada de precio | Fase 2 |
 | 4 | Base de datos | PostgreSQL en la nube | Persistir usuarios, precios y alertas | Fase 1 |
+| 5 | Sesión y datos del prototipo | Firebase Auth + Firestore | Registrar cuentas, perfiles y demostrar reglas por rol | Fase 3 |
+
+### Firebase Auth y Firestore
+- Datos que viajan: correo y nombre del perfil; producto, tienda, precio en centavos, moneda y estado de cada oferta.
+- Configuración pública: `firebase_options.dart` y `google-services.json` se versionan; ninguna llave de servicio se guarda en el repositorio.
+- Si falla: la app traduce los códigos de Firebase a mensajes entendibles y permite reintentar.
+- Permisos: una persona autenticada lee ofertas; solo un UID presente en `editores/{uid}` escribe; nadie elimina documentos.
+- Cómo se prueba: pruebas de errores, validaciones, puerta de sesión y mensaje de permiso, más una cuenta normal y una editora en dispositivo.
 
 ## Detalle por integración
 

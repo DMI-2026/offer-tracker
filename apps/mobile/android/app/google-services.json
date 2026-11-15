@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "682089056559",
+    "project_id": "offer-tracker-10c",
+    "storage_bucket": "offer-tracker-10c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:682089056559:android:94377285a736c0f244f9da",
+        "android_client_info": {
+          "package_name": "mx.edu.utez.cazaofertas"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD5OiyBVm8SHSooSjlI7Il58CXGd6aF4Z4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,219 @@
+import 'package:flutter/material.dart';
+
+import '../ajustes/ajustes_page.dart';
+import '../diseno/tema_app.dart';
+import '../notificaciones/servicio_notificaciones.dart';
+import '../sesion/usuario_sesion.dart';
+import 'ofertas_nube_controller.dart';
+import 'repositorio_ofertas_nube.dart';
+
+class CuentaNubePage extends StatefulWidget {
+  const CuentaNubePage({
+    super.key,
+    required this.usuario,
+    required this.repositorio,
+    required this.onCerrarSesion,
+    this.notificaciones,
+  });
+
+  final UsuarioSesion usuario;
+  final RepositorioOfertasNube repositorio;
+  final Future<void> Function() onCerrarSesion;
+  final ServicioNotificaciones? notificaciones;
+
+  @override
+  State<CuentaNubePage> createState() => _CuentaNubePageState();
+}
+
+class _CuentaNubePageState extends State<CuentaNubePage> {
+  late final OfertasNubeController _controller;
+  final _producto = TextEditingController(text: 'Audífonos Bluetooth');
+  final _tienda = TextEditingController(text: 'Tienda de prueba');
+  final _precio = TextEditingController(text: '49900');
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = OfertasNubeController(widget.repositorio)..cargar();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _producto.dispose();
+    _tienda.dispose();
+    _precio.dispose();
+    super.dispose();
+  }
+
+  Future<void> _guardar() async {
+    final precio = int.tryParse(_precio.text);
+    if (_producto.text.trim().isEmpty ||
+        _tienda.text.trim().isEmpty ||
+        precio == null ||
+        precio < 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('Completa los campos con un precio válido.')),
+      );
+      return;
+    }
+    final guardada = await _controller.crear(
+      producto: _producto.text,
+      tienda: _tienda.text,
+      precioCentavos: precio,
+    );
+    if (guardada && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Oferta guardada en Firestore.')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Cuenta y nube'),
+        actions: [
+          IconButton(
+            tooltip: 'Cerrar sesión',
+            onPressed: widget.onCerrarSesion,
+            icon: const Icon(Icons.logout_rounded),
+          ),
+        ],
+      ),
+      body: ListenableBuilder(
+        listenable: _controller,
+        builder: (context, _) => ListView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+          children: [
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: ColoresApp.tinta,
+                borderRadius: BorderRadius.circular(28),
+              ),
+              child: Row(children: [
+                const CircleAvatar(
+                  radius: 29,
+                  backgroundColor: ColoresApp.lima,
+                  child: Icon(Icons.person_rounded, color: ColoresApp.tinta),
+                ),
+                const SizedBox(width: 15),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.usuario.nombre.isEmpty
+                            ? 'Cuenta de Cazaofertas'
+                            : widget.usuario.nombre,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(widget.usuario.correo,
+                          style: const TextStyle(color: Colors.white70)),
+                    ],
+                  ),
+                ),
+              ]),
+            ),
+            const SizedBox(height: 22),
+            Text('Oferta en Firestore',
+                style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 8),
+            const Text(
+              'La lectura requiere sesión. Las reglas permiten guardar solo a cuentas de la colección editores.',
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              controller: _producto,
+              decoration: const InputDecoration(labelText: 'Producto'),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _tienda,
+              decoration: const InputDecoration(labelText: 'Tienda'),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _precio,
+              keyboardType: TextInputType.number,
+              decoration:
+                  const InputDecoration(labelText: 'Precio en centavos'),
+            ),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: _controller.cargando ? null : _guardar,
+              icon: const Icon(Icons.cloud_upload_outlined),
+              label: const Text('Guardar oferta en la nube'),
+            ),
+            if (_controller.error.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Text(
+                _controller.error,
+                key: const Key('error-nube'),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.error,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+            const SizedBox(height: 22),
+            Row(children: [
+              Expanded(
+                child: Text('Ofertas compartidas',
+                    style: Theme.of(context).textTheme.titleLarge),
+              ),
+              IconButton(
+                tooltip: 'Recargar',
+                onPressed: _controller.cargar,
+                icon: const Icon(Icons.refresh_rounded),
+              ),
+            ]),
+            if (_controller.cargando)
+              const Center(child: CircularProgressIndicator())
+            else if (_controller.ofertas.isEmpty)
+              const Card(
+                child: Padding(
+                  padding: EdgeInsets.all(18),
+                  child: Text('Todavía no hay ofertas en Firestore.'),
+                ),
+              )
+            else
+              ..._controller.ofertas.map(
+                (oferta) => Card(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  child: ListTile(
+                    leading: const Icon(Icons.local_offer_outlined),
+                    title: Text(oferta.producto),
+                    subtitle: Text(oferta.tienda),
+                    trailing: Text(
+                      '${(oferta.precioCentavos / 100).toStringAsFixed(2)} ${oferta.moneda}',
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                ),
+              ),
+            const SizedBox(height: 20),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      AjustesPage(notificaciones: widget.notificaciones),
+                ),
+              ),
+              icon: const Icon(Icons.settings_outlined),
+              label: const Text('Abrir ajustes y notificaciones'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

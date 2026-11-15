@@ -1,8 +1,11 @@
 import 'dart:async';
 import 'package:cazaofertas/busqueda/repositorio_productos.dart';
 import 'package:cazaofertas/main.dart';
+import 'package:cazaofertas/sesion/usuario_sesion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'ayudas/fakes_firebase.dart';
 
 class RepositorioPrueba implements RepositorioProductos {
   RepositorioPrueba(this.responder);
@@ -16,17 +19,38 @@ void main() {
     WidgetTester tester,
     RepositorioPrueba repositorio,
   ) async {
-    await tester.pumpWidget(CazaofertasApp(repositorio: repositorio));
-    await tester.pumpAndSettle();
+    await tester.pumpWidget(CazaofertasApp(
+      repositorio: repositorio,
+      authRepository: AuthRepositoryFake(
+        inicial: const UsuarioSesion(
+          id: 'uid-prueba',
+          correo: 'jose@utez.edu.mx',
+          nombre: 'José',
+        ),
+      ),
+      repositorioOfertasNube: OfertasNubeFake(),
+    ));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
     await tester.tap(find.text('Buscar').last);
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 350));
   }
 
   testWidgets('la pantalla inicial presenta la propuesta y navegación',
       (tester) async {
-    await tester.pumpWidget(
-        CazaofertasApp(repositorio: RepositorioPrueba((_) async => [])));
-    await tester.pumpAndSettle();
+    await tester.pumpWidget(CazaofertasApp(
+      repositorio: RepositorioPrueba((_) async => []),
+      authRepository: AuthRepositoryFake(
+        inicial: const UsuarioSesion(
+          id: 'uid-prueba',
+          correo: 'jose@utez.edu.mx',
+          nombre: 'José',
+        ),
+      ),
+      repositorioOfertasNube: OfertasNubeFake(),
+    ));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
     expect(find.text('CAZAOFERTAS'), findsOneWidget);
     expect(find.text('Encuentra el precio\nque sí conviene.'), findsOneWidget);
     expect(find.text('Favoritos'), findsOneWidget);
@@ -40,7 +64,7 @@ void main() {
     }));
     await tester.enterText(find.byType(TextField), 'audifonos');
     await tester.pump(const Duration(milliseconds: 350));
-    await tester.pumpAndSettle();
+    await tester.pump();
     expect(find.text('Ofertas para "audifonos"'), findsOneWidget);
     expect(find.text('Tienda A'), findsOneWidget);
     expect(find.text('450.25 MXN'), findsOneWidget);
@@ -52,7 +76,7 @@ void main() {
     await montarYBuscar(tester, RepositorioPrueba((_) async => []));
     await tester.enterText(find.byType(TextField), 'teclado');
     await tester.pump(const Duration(milliseconds: 350));
-    await tester.pumpAndSettle();
+    await tester.pump();
     expect(find.text('Sin ofertas para este producto.'), findsOneWidget);
   });
   testWidgets('reintenta la misma consulta y se recupera de un fallo',
@@ -68,10 +92,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 350));
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     pendiente.completeError(Exception('Sin red'));
-    await tester.pumpAndSettle();
+    await tester.pump();
     expect(find.textContaining('Revisa tu conexión'), findsOneWidget);
     await tester.tap(find.text('Reintentar'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
     expect(consultas, ['audífonos', 'audífonos']);
     expect(find.text('Tienda B'), findsOneWidget);
     expect(find.text('Reintentar'), findsNothing);

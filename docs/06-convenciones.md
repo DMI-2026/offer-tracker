@@ -10,6 +10,8 @@
 | C-04 | Verificación con `./scripts/check.sh`; el hook pre-commit lo ejecuta | Verificar a mano | Un solo comando revisa todo igual para todos |
 | C-05 | Regla: un bug corregido llega con la prueba que lo habría detectado | Arreglar sin prueba | Evita que el error vuelva |
 | C-06 | Prohibido subir secretos; configuración de Firebase sí | Todo en variable de entorno | El cliente necesita identificar el proyecto |
+| C-07 | Traducir excepciones de Firebase a fallas del dominio antes del ViewModel | Mostrar códigos técnicos en la interfaz | La UI conserva mensajes claros y se prueba sin red |
+| C-08 | Autorizar escrituras con `editores/{uid}` y reglas versionadas | Confiar en botones ocultos o en un campo del perfil | La seguridad se aplica en la nube y nadie se otorga su propio rol |
 
 ## Organización del repositorio
 
