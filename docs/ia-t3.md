@@ -1,7 +1,9 @@
 # Declaración de uso de IA · T3
 
-**Alumno:** José Eduardo Casarrubias Alemán  
-**Grupo:** 10.º C  
+**Alumno:** José Eduardo Casarrubias Alemán
+
+**Grupo:** 10.º C
+
 **Tarea:** Lista con tres estados
 
 ## Herramienta utilizada
