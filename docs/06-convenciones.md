@@ -10,6 +10,8 @@
 | C-04 | Verificación con `./scripts/check.sh`; el hook pre-commit lo ejecuta | Verificar a mano | Un solo comando revisa todo igual para todos |
 | C-05 | Regla: un bug corregido llega con la prueba que lo habría detectado | Arreglar sin prueba | Evita que el error vuelva |
 | C-06 | Prohibido subir secretos; configuración de Firebase sí | Todo en variable de entorno | El cliente necesita identificar el proyecto |
+| C-07 | Sesión con Firebase Auth detrás de AuthRepository y perfil en usuarios/{uid} | Guardar tokens y contraseñas a mano | Firebase Auth gestiona hash, sesión persistente y userChanges() |
+| C-08 | Firestore con reglas de mínimo privilegio y rol en colección personal/{uid} | Roles dentro del documento del usuario | Si el rol viviera en el perfil, el usuario podría modificar su rol |
 
 ## Organización del repositorio
 

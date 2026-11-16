@@ -4,6 +4,12 @@ import 'package:flutter/material.dart';
 import 'busqueda/repositorio_productos.dart';
 import 'busqueda_page.dart';
 import 'notificaciones/servicio_notificaciones.dart';
+import 'repositories/auth_repository.dart';
+import 'repositories/firebase_auth_repository.dart';
+import 'repositories/firestore_producto_repository.dart';
+import 'repositories/producto_repository.dart';
+import 'viewmodels/auth_view_model.dart';
+import 'views/puerta_sesion_view.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,6 +26,8 @@ Future<void> main() async {
   runApp(CazaofertasApp(
     repositorio: RepositorioProductosHttp(base),
     notificaciones: notificaciones,
+    authRepository: FirebaseAuthRepository(),
+    productoRepository: FirestoreProductoRepository(),
   ));
 }
 
@@ -28,19 +36,31 @@ class CazaofertasApp extends StatelessWidget {
     super.key,
     required this.repositorio,
     this.notificaciones,
+    this.authRepository,
+    this.productoRepository,
   });
+
   final RepositorioProductos repositorio;
   final ServicioNotificaciones? notificaciones;
+  final AuthRepository? authRepository;
+  final ProductoRepository? productoRepository;
 
   @override
   Widget build(BuildContext context) {
+    final home = BusquedaPage(
+      repositorio: repositorio,
+      notificaciones: notificaciones,
+    );
+
     return MaterialApp(
       title: 'Cazaofertas',
       theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
-      home: BusquedaPage(
-        repositorio: repositorio,
-        notificaciones: notificaciones,
-      ),
+      home: authRepository != null
+          ? PuertaSesionView(
+              viewModel: AuthViewModel(repository: authRepository!),
+              child: home,
+            )
+          : home,
     );
   }
 }
