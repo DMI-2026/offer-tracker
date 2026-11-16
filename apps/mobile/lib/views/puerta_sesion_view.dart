@@ -9,13 +9,20 @@ import 'registro_view.dart';
 /// y la pantalla principal.
 class PuertaSesionView extends StatefulWidget {
   final AuthViewModel viewModel;
-  final Widget child;
+  final Widget? child;
+  final Widget Function(
+    BuildContext context,
+    Usuario usuario,
+    VoidCallback onCerrarSesion,
+  )? homeBuilder;
 
   const PuertaSesionView({
     super.key,
     required this.viewModel,
-    required this.child,
-  });
+    this.child,
+    this.homeBuilder,
+  }) : assert(child != null || homeBuilder != null,
+            'Debes proporcionar child o homeBuilder');
 
   @override
   State<PuertaSesionView> createState() => _PuertaSesionViewState();
@@ -34,8 +41,16 @@ class _PuertaSesionViewState extends State<PuertaSesionView> {
     return ListenableBuilder(
       listenable: widget.viewModel,
       builder: (context, _) {
-        if (widget.viewModel.usuario != null) {
-          return widget.child;
+        final usuario = widget.viewModel.usuario;
+        if (usuario != null) {
+          if (widget.homeBuilder != null) {
+            return widget.homeBuilder!(
+              context,
+              usuario,
+              widget.viewModel.cerrarSesion,
+            );
+          }
+          return widget.child!;
         }
 
         if (_mostrarRegistro) {

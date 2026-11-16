@@ -11,6 +11,8 @@ import 'repositories/firebase_auth_repository.dart';
 import 'repositories/firestore_producto_repository.dart';
 import 'repositories/producto_repository.dart';
 import 'viewmodels/auth_view_model.dart';
+import 'viewmodels/productos_view_model.dart';
+import 'views/catalogo_view.dart';
 import 'views/puerta_sesion_view.dart';
 
 Future<void> main() async {
@@ -52,7 +54,7 @@ class CazaofertasApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final home = BusquedaPage(
+    final busqueda = BusquedaPage(
       repositorio: repositorio,
       notificaciones: notificaciones,
     );
@@ -63,9 +65,18 @@ class CazaofertasApp extends StatelessWidget {
       home: authRepository != null
           ? PuertaSesionView(
               viewModel: AuthViewModel(repository: authRepository!),
-              child: home,
+              homeBuilder: (context, usuario, onCerrarSesion) {
+                return CatalogoView(
+                  viewModel: ProductosViewModel(
+                    repository:
+                        productoRepository ?? FirestoreProductoRepository(),
+                  ),
+                  onCerrarSesion: onCerrarSesion,
+                  busquedaWidget: busqueda,
+                );
+              },
             )
-          : home,
+          : busqueda,
     );
   }
 }
