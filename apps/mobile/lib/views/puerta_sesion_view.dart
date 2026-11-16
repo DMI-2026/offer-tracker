@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../models/usuario.dart';
 import '../viewmodels/auth_view_model.dart';
 import 'login_view.dart';
 import 'registro_view.dart';
