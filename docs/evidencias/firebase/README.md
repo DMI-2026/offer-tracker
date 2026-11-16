@@ -33,6 +33,14 @@ servicio: se usó la sesión del CLI de Firebase) al terminar la prueba.
 - `editores/{uid}`: habilitación de escritura. Nadie la escribe desde la app.
 - `ofertas/{id}`: `producto`, `tienda`, `precio_centavos`, `moneda`, `activa`.
 
+## Pruebas en rojo y luego en verde
+
+`pruebas-rojo-verde.md` guarda la salida de `flutter test` antes y después de
+cada arreglo: se rompe a propósito una pieza (mutación controlada) para ver la
+prueba fallar, se restaura el código y se ve en verde. Cubre la traducción de
+errores de Auth, el mensaje 403 de Firestore, las validaciones del controlador
+de sesión y la puerta con registro.
+
 ## Prueba de reglas en el emulador
 
 ```bash
