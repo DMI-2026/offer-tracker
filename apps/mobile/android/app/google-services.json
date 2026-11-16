@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "316230229352",
+    "project_id": "cazaofertas-dmi",
+    "storage_bucket": "cazaofertas-dmi.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:316230229352:android:e50857d4db3b4c8fca0add",
+        "android_client_info": {
+          "package_name": "mx.edu.utez.cazaofertas"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD6pISrAJiSS0MxW7xIn-FubIeO4HZBr9U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

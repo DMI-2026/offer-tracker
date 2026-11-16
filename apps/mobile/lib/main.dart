@@ -1,8 +1,10 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'busqueda/repositorio_productos.dart';
 import 'busqueda_page.dart';
+import 'firebase_options.dart';
 import 'notificaciones/servicio_notificaciones.dart';
 import 'repositories/auth_repository.dart';
 import 'repositories/firebase_auth_repository.dart';
@@ -13,6 +15,9 @@ import 'views/puerta_sesion_view.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   const url = String.fromEnvironment('API_BASE_URL',
       defaultValue: kDebugMode ? 'http://localhost:3000' : '');
   final base = Uri.parse(url);

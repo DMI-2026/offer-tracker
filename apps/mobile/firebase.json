@@ -1,5 +1,1 @@
-{
-  "firestore": {
-    "rules": "firestore.rules"
-  }
-}
+{"firestore":{"rules":"firestore.rules"},"flutter":{"platforms":{"android":{"default":{"projectId":"cazaofertas-dmi","appId":"1:316230229352:android:e50857d4db3b4c8fca0add","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"cazaofertas-dmi","configurations":{"android":"1:316230229352:android:e50857d4db3b4c8fca0add","ios":"1:316230229352:ios:1c0f7add495eb777ca0add","web":"1:316230229352:web:b388c3cc72775835ca0add"}}}}}}
