@@ -4,7 +4,7 @@
 
 | # | Decisión | Alternativa descartada | Por qué |
 | --- | --- | --- | --- |
-| C-01 | Una rama por tema: `feat/<n>-<tema>` y `docs/<tema>` | Todos sobre main | Cada cambio se revisa y se revierte por separado |
+| C-01 | Una rama por tema desde `dev`: `<prefijo>/<n>-<tema>` | Todos sobre main | Cada cambio se revisa y se revierte por separado |
 | C-02 | Commits en imperativo con prefijo `feat:`, `fix:`, `docs:`, `chore:` | Mensajes libres | El historial se lee como lista de cambios |
 | C-03 | Una persona aprueba el PR de otra; fusiona la coordinación | Autofusionarse | La revisión es parte de la calificación |
 | C-04 | Verificación con `./scripts/check.sh`; el hook pre-commit lo ejecuta | Verificar a mano | Un solo comando revisa todo igual para todos |
@@ -44,10 +44,12 @@ scripts/      check.sh: verifica todo el proyecto
 ## Flujo de Git
 
 1. Abrir un issue del tema.
-2. Crear la rama desde `main` (`feat/<n>-<tema>`).
-3. Commits pequeños con el prefijo correcto.
-4. Abrir PR, que otra persona apruebe y la coordinación fusione.
-5. `main` nunca recibe push directo.
+2. Actualizar `dev` y crear una rama por tema desde ahí: `<prefijo>/<n>-<tema>`
+   (`feat/`, `fix/`, `docs/`, `chore/` o `test/`).
+3. Hacer commits pequeños, uno por tema, con el prefijo correcto.
+4. Abrir un PR hacia `dev`; lo aprueba otra persona y la coordinación lo fusiona.
+5. Nunca se hace push directo a `main` ni se fusiona un PR sin revisión.
+6. Antes de pedir revisión, si `dev` avanzó, hacer rebase de la rama sobre `dev`.
 
 ## Al clonar
 

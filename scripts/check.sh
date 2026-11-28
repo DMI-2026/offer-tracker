@@ -23,4 +23,18 @@ done
   node --test
 )
 
+for archivo in apps/web/js/*.js; do
+  [ -e "$archivo" ] || continue
+  node --check "$archivo"
+done
+
+for requerido in apps/web/index.html apps/web/css/estilos.css; do
+  if [ ! -f "$requerido" ]; then
+    echo "Falta $requerido" >&2
+    exit 1
+  fi
+done
+
+(cd apps/web && node --test tests/)
+
 echo "OK"

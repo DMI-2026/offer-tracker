@@ -6,22 +6,32 @@ Proyecto integrador del equipo 5 de 10.º C, Desarrollo Móvil Integral.
 
 ## Roles del equipo
 
-| Rol | Persona |
-| --- | --- |
-| Líder del equipo | Victor Javier Brito Vega |
-| Coordinación del repositorio | Victor Javier Brito Vega |
-| Documentos | Gael Castañeda Beltrán |
-| Documentos | Josué Rosales García |
-| Documentos | José Eduardo Casarrubias Aleman |
-| App móvil | PanAdir |
-| Backend | Sergio Jhoel Garduño Cruz |
-| Revisión | José Eduardo Casarrubias Aleman |
+| Rol | Persona | Archivos |
+| --- | --- | --- |
+| Líder y coordinación del repositorio | Victor Javier Brito Vega | Base, documentación de proceso, accesibilidad y publicación |
+| Interfaz y experiencia móvil | PanAdir | Sistema visual, componentes, responsive y microinteracciones |
+| Lógica, datos y pruebas | Sergio Jhoel Garduño Cruz | Modelo de datos, filtros, cálculos y pruebas |
+| Documentación y contenido | Gael Castañeda Beltrán | SOW, PRD, convenciones y textos |
+| Catálogo y control de calidad | Josué Rosales García | Catálogo de productos, imágenes y pruebas de datos |
+| Integraciones, rendimiento y revisión | José Eduardo Casarrubias Aleman | PWA, accesibilidad, rendimiento y revisión de PR |
 
-Los roles rotan en la semana 9.
+Los roles rotan en la semana 9. Cada persona trabaja en sus propias ramas y otra
+persona aprueba su PR.
 
 ## Cómo correr
 
 Requisitos: Flutter estable, Node.js 20 o posterior y Git Bash en Windows.
+
+App web (catálogo y comparador):
+
+    cd apps/web
+    python -m http.server 8095
+
+Abre `http://localhost:8095`. El módulo web comparte el contrato de datos con
+la API y sus pruebas viven en `apps/web/tests/`:
+
+    cd apps/web
+    node --test tests/
 
 Backend (Node + Express):
 
@@ -55,7 +65,7 @@ a iniciarlo antes de tocar «Reintentar».
 
 Para conocer los endpoints disponibles, consulta `apps/api/README.md`.
 
-## Verificación antes de cada commit
+## Comandos de verificación
 
 Al clonar, activa el hook del repositorio una sola vez:
 
@@ -64,3 +74,7 @@ Al clonar, activa el hook del repositorio una sola vez:
 Después ejecuta desde macOS, Linux o Git Bash en Windows:
 
     ./scripts/check.sh
+    cd apps/api && node --test
+    cd apps/web && node --test tests/
+
+El hook pre-commit ejecuta `./scripts/check.sh` antes de cada commit.
