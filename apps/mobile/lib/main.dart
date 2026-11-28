@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import 'busqueda/repositorio_productos.dart';
@@ -10,6 +11,7 @@ import 'busqueda/servicio_voz.dart';
 import 'capacidades/servicios_capacidades.dart';
 import 'diseno/preferencias_tema.dart';
 import 'diseno/tema_app.dart';
+import 'favoritos/repositorio_favoritos.dart';
 import 'firebase_options.dart';
 import 'notificaciones/servicio_notificaciones.dart';
 import 'nube/firestore_ofertas_repository.dart';
@@ -46,6 +48,7 @@ Future<void> main() async {
     cercania: ServicioCercania(ubicacion: capacidades.ubicacion),
     authRepository: FirebaseAuthRepository(),
     repositorioOfertasNube: FirestoreOfertasRepository(),
+    repositorioFavoritos: FirestoreFavoritosRepository(),
     repositorioReportes: FirestoreReportesRepository(),
     capacidades: capacidades,
     preferenciasTema: PreferenciasTemaLocales(),
@@ -62,6 +65,7 @@ class CazaofertasApp extends StatefulWidget {
     required this.repositorioOfertasNube,
     required this.preferenciasTema,
     required this.preferenciasOnboarding,
+    this.repositorioFavoritos,
     this.repositorioReportes,
     this.capacidades,
     this.conectividad,
@@ -75,6 +79,7 @@ class CazaofertasApp extends StatefulWidget {
   final ServicioCercania? cercania;
   final AuthRepository authRepository;
   final RepositorioOfertasNube repositorioOfertasNube;
+  final RepositorioFavoritos? repositorioFavoritos;
   final RepositorioReportes? repositorioReportes;
   final ServiciosCapacidades? capacidades;
   final PreferenciasTema preferenciasTema;
@@ -135,6 +140,7 @@ class _CazaofertasAppState extends State<CazaofertasApp> {
               servicioVoz: widget.servicioVoz,
               cercania: widget.cercania,
               repositorioOfertasNube: widget.repositorioOfertasNube,
+              repositorioFavoritos: widget.repositorioFavoritos,
               repositorioReportes: widget.repositorioReportes,
               capacidades: widget.capacidades,
               brillo: _brillo,

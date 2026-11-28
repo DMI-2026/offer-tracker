@@ -1,6 +1,6 @@
 # Estado del proyecto y requisitos (docs/estado.md)
 
-> Documento de control para H4–H7.Última revisión: 2026-11-27.
+> Documento de control para H4–H7. Última revisión: 2026-11-28.
 > Fuente: `proyecto-integrador_enunciado.pdf`, secciones 2 a 8.
 > Leyenda: ✅ cumple · 🟡 parcial /requiere evidencia · ❌ falta.
 
@@ -17,7 +17,7 @@
 | Planeación y estrategia de versionamiento | `docs/planeacion/README.md` | ✅ |
 | Estado y brechas | `docs/estado.md` | ✅ |
 | Permisos, inventario y evidencia | `docs/permisos.md` | 🟡 código listo, capturas en dispositivo pendientes |
-| Reporte de pruebas | `docs/pruebas.md` | 🟡 actualizar conteos |
+| Reporte de pruebas | `docs/pruebas.md` | ✅ |
 | Reporte de QA | `docs/qa.md`, `docs/reporte-qa.md` | ✅ |
 | Distribución | `docs/distribucion/README.md` | 🟡 procedimiento listo, builds pendientes |
 | Bitácora de IA | `docs/ia/bitacora.md` | ✅ |
@@ -27,11 +27,11 @@
 | ID | Estado | Qué hay / qué falta |
 | --- | --- | --- |
 | F1 | ✅ | Registro, inicio, cierre, persistencia y **recuperación de contraseña** con Firebase Auth; Express verifica el token (S4). |
-| F2 | ✅ | Dos entidades con CRUD en la nube: `ofertas/{id}` y `reportes/{id}` (perteneciente al usuario). Reglas con dueño y primitivas de alta/consulta/edición/baja probadas. Las alertas de Express siguen en memoria. |
+| F2 | ✅ | Entidades con CRUD en la nube: `ofertas/{id}`, `reportes/{id}` y `favoritos/{id}` (pertenecientes al usuario). Reglas con dueño y primitivas de alta/consulta/edición/baja probadas. |
 | F3 | ✅ | Servicio de proveedor de precios en Express con URL y credencial por entorno, timeout de 5 s, validación de respuesta y respaldo al catálogo simulado con aviso. `apps/api/.env.example` documenta las variables sin secretos. |
 | F4 | ✅ | Login, Inicio, Buscar, Favoritos, Alertas, Cuenta, Ajustes, Reportes y lector QR, con navegación inferior y `Navigator.push`. |
 | F5 | 🟡 | Validación en cliente (formularios, controladores) y reglas equivalentes en Firestore/Storage. El backend valida montos pero no todavía todos los campos. |
-| F6 | 🟡 | Búsqueda y reportes muestran carga/datos/vacío/error. Falta cubrir explícitamente los cuatro estados en todas las pantallas. |
+| F6 | ✅ | Todas las pantallas remotas (`Buscar`, `Favoritos`, `Alertas`, `Cuenta y nube` y `Reportes`) muestran explícitamente carga, datos, vacío y error con opción de reintento. |
 | F7 | ✅ | `connectivity_plus` detecta la pérdida de red; el repositorio con caché conserva el último resultado, muestra aviso «Sin conexión» y permite reintentar sin cerrar la app. |
 
 ## 3. Seguridad
@@ -70,11 +70,11 @@ controlador → repositorio → servicio).
 
 | Requisito | Estado | Detalle |
 | --- | --- | --- |
-| 8 unitarias | ✅ | 55 pruebas Flutter en total (incluye controladores, QR, contacto, permisos, reportes, sesión, caché, ficha animada, onboarding, alertas, voz, cercanía y tema). |
-| 4 de widget | ✅ | Búsqueda, Ajustes (permiso denegado y estados), nivelación y Reportes. |
+| 8 unitarias | ✅ | 61 pruebas Flutter en total (incluye controladores, favoritos, QR, contacto, permisos, reportes, sesión, caché, ficha animada, onboarding, alertas, voz, cercanía y tema). |
+| 4 de widget | ✅ | Búsqueda, Favoritos (4 estados y confirmación), Inicio, Ajustes (permiso denegado y estados), nivelación y Reportes. |
 | 1 de integración | ✅ | `test/integracion/flujo_principal_test.dart`: sesión → nube → foto/ubicación → listado. |
 | Un solo comando | ✅ | `./scripts/check.sh` (format, analyze, Flutter, API y web). |
-| Reglas en emulador | 🟡 | 6 pruebas en `apps/mobile/rules-tests/` (requiere emulador de Firestore). |
+| Reglas en emulador | 🟡 | 7 pruebas en `apps/mobile/rules-tests/` (requiere emulador de Firestore). |
 | Debug y release | ✅ | APK y AAB release compilados y firmados; hashes en `docs/distribucion/README.md`. |
 
 ## 6. Liberación y repositorio

@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import '../busqueda/repositorio_productos.dart';
@@ -5,6 +6,7 @@ import '../busqueda/servicio_cercania.dart';
 import '../busqueda/servicio_conectividad.dart';
 import '../busqueda/servicio_voz.dart';
 import '../capacidades/servicios_capacidades.dart';
+import '../favoritos/repositorio_favoritos.dart';
 import '../navegacion/app_shell.dart';
 import '../notificaciones/servicio_notificaciones.dart';
 import '../nube/repositorio_ofertas_nube.dart';
@@ -19,6 +21,7 @@ class PuertaSesion extends StatefulWidget {
     required this.authRepository,
     required this.repositorioProductos,
     required this.repositorioOfertasNube,
+    this.repositorioFavoritos,
     this.conectividad,
     this.servicioVoz,
     this.cercania,
@@ -32,6 +35,7 @@ class PuertaSesion extends StatefulWidget {
   final AuthRepository authRepository;
   final RepositorioProductos repositorioProductos;
   final RepositorioOfertasNube repositorioOfertasNube;
+  final RepositorioFavoritos? repositorioFavoritos;
   final ServicioConectividad? conectividad;
   final ServicioVoz? servicioVoz;
   final ServicioCercania? cercania;
@@ -82,6 +86,7 @@ class _PuertaSesionState extends State<PuertaSesion> {
           brillo: widget.brillo,
           onCambiarTema: widget.onCambiarTema,
           repositorioOfertasNube: widget.repositorioOfertasNube,
+          repositorioFavoritos: widget.repositorioFavoritos,
           usuario: usuario,
           onCerrarSesion: _controller.cerrarSesion,
           notificaciones: widget.notificaciones,

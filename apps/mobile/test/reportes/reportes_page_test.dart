@@ -2,6 +2,7 @@ import 'package:cazaofertas/capacidades/estado_permiso.dart';
 import 'package:cazaofertas/reportes/reportes_controller.dart';
 import 'package:cazaofertas/reportes/reportes_page.dart';
 import 'package:cazaofertas/sesion/usuario_sesion.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

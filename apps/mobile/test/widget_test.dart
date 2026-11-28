@@ -4,6 +4,7 @@ import 'package:cazaofertas/diseno/preferencias_tema.dart';
 import 'package:cazaofertas/main.dart';
 import 'package:cazaofertas/onboarding/preferencias_onboarding.dart';
 import 'package:cazaofertas/sesion/usuario_sesion.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

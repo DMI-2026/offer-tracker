@@ -1,6 +1,6 @@
 # Reporte de pruebas (docs/pruebas.md)
 
-Última ejecución: 2026-11-27 · rama `feat/29-capacidades-dispositivo`.
+Última ejecución: 2026-11-28 · rama `feat/34-favoritos-estados-ui`.
 Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 
 ## Comandos y resultado
@@ -8,7 +8,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | Comando | Dónde | Resultado |
 | --- | --- | --- |
 | `flutter analyze` | `apps/mobile` | `No issues found!` (0 avisos) |
-| `flutter test` | `apps/mobile` | 55 pruebas, 55 en verde |
+| `flutter test` | `apps/mobile` | 61 pruebas, 61 en verde |
 | `npm --prefix rules-tests test` con el emulador de Firestore | `apps/mobile` | 7 pruebas de reglas, 7 en verde (ejecutadas 28-nov) |
 | `node --test` | `apps/api` | 21 pruebas, 21 en verde |
 | `node --test` | `apps/web` | 31 pruebas, 31 en verde |
@@ -39,6 +39,8 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `test/busqueda/servicio_cercania_test.dart` | Orden por cercanía usando la ubicación, sin mutar la lista original. |
 | `test/busqueda/servicio_voz_test.dart` | Voz→texto con servicio disponible y sin micrófono. |
 | `test/diseno/tema_app_test.dart` | Tema claro/oscuro y persistencia de la preferencia. |
+| `test/favoritos/favoritos_controller_test.dart` | Validación, guardado, alternancia, aislamiento por `uid` y recuperación tras error en Favoritos. |
+| `test/favoritos/favoritos_page_test.dart` | Cuatro estados de `FavoritosPage` (carga, error con reintento, vacío y datos con confirmación al quitar) y acciones rápidas de `InicioPage`. |
 
 ## Prueba manual en dispositivo
 

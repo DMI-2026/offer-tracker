@@ -150,3 +150,26 @@ test('otra cuenta no puede leer, editar ni borrar el reporte', async () => {
   await assertFails(setDoc(referencia, reporteValido('usuario-2')));
   await assertFails(deleteDoc(referencia));
 });
+
+test('cada usuario administra únicamente sus propios favoritos', async () => {
+  const dbPropia = ambiente.authenticatedContext('usuario-1').firestore();
+  const fav = doc(dbPropia, 'favoritos/fav-1');
+  const datos = {
+    uid: 'usuario-1',
+    producto: 'Audífonos Bluetooth',
+    tienda: 'Mercado Libre',
+    precio_centavos: 45000,
+    moneda: 'MXN',
+    creado: '2026-11-28T10:00:00.000Z',
+  };
+
+  await assertSucceeds(setDoc(fav, datos));
+  await assertSucceeds(getDoc(fav));
+
+  const dbAjena = ambiente.authenticatedContext('usuario-2').firestore();
+  const favAjeno = doc(dbAjena, 'favoritos/fav-1');
+  await assertFails(getDoc(favAjeno));
+  await assertFails(deleteDoc(favAjeno));
+
+  await assertSucceeds(deleteDoc(fav));
+});
