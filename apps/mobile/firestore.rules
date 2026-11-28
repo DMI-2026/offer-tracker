@@ -98,5 +98,30 @@ service cloud.firestore {
         && request.resource.data.objetivo_centavos > 0;
       allow delete: if tieneSesion() && resource.data.uid == request.auth.uid;
     }
+
+    // US-06 / H-04: favoritos del usuario sincronizados en la nube.
+    match /favoritos/{id} {
+      allow read: if tieneSesion() && resource.data.uid == request.auth.uid;
+      allow create: if tieneSesion()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly([
+          'uid', 'producto', 'tienda', 'precio_centavos', 'moneda', 'creado'
+        ])
+        && request.resource.data.producto is string
+        && request.resource.data.tienda is string
+        && request.resource.data.precio_centavos is int
+        && request.resource.data.precio_centavos >= 0
+        && request.resource.data.moneda is string
+        && request.resource.data.creado is string;
+      allow update: if tieneSesion()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.keys().hasOnly([
+          'uid', 'producto', 'tienda', 'precio_centavos', 'moneda', 'creado'
+        ])
+        && request.resource.data.precio_centavos is int
+        && request.resource.data.precio_centavos >= 0;
+      allow delete: if tieneSesion() && resource.data.uid == request.auth.uid;
+    }
   }
 }

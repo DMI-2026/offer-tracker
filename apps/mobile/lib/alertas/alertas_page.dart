@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -197,6 +198,35 @@ class _AlertasPageState extends State<AlertasPage> {
               const SizedBox(height: 14),
               if (_controller.cargando && _controller.alertas.isEmpty)
                 const Center(child: CircularProgressIndicator())
+              else if (_controller.error != null && _controller.alertas.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    children: [
+                      Icon(
+                        Icons.cloud_off_rounded,
+                        size: 38,
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        _controller.error!,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      FilledButton.icon(
+                        key: const Key('alertas-reintentar'),
+                        onPressed: _controller.cargar,
+                        icon: const Icon(Icons.refresh_rounded),
+                        label: const Text('Reintentar'),
+                      ),
+                    ],
+                  ),
+                )
               else if (_controller.alertas.isEmpty)
                 const Padding(
                   padding: EdgeInsets.all(24),

@@ -128,6 +128,19 @@
 - **Declaración:** código y pruebas generados con asistencia; cada responsable
   debe ejecutarlos y explicarlos en vivo. Sin credenciales ni datos personales.
 
+### 2026-11-28 · H6 — Favoritos en la nube, cuatro estados (F6) y pulido de modo oscuro
+
+- **Herramienta:** Antigravity (asistente integrado en el editor).
+- **Prompt (resumen):** «Revisa lo nuevo del repositorio y completa el módulo de
+  favoritos con cuatro estados explícitos, confirmación al eliminar, accesos
+  rápidos en Inicio/Búsqueda y corrección de contraste en modo oscuro».
+- **Resultado:** `apps/mobile/lib/favoritos/`, `apps/mobile/firestore.rules`
+  (`favoritos/{id}`), mejoras de estados y contraste oscuro en `inicio_page.dart`,
+  `busqueda_page.dart`, `detalle_oferta_page.dart`, `alertas_page.dart` y
+  `cuenta_nube_page.dart`, más pruebas en `test/favoritos/`.
+- **Declaración:** asistido por IA; revisado y verificado por Diego Adir Mesino
+  Escobar (PanAdir). Sin credenciales ni datos personales reales.
+
 ## Plantilla para la siguiente entrega
 
 ```md

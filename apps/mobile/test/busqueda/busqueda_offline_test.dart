@@ -2,6 +2,7 @@ import 'package:cazaofertas/busqueda/repositorio_productos.dart';
 import 'package:cazaofertas/busqueda/repositorio_productos_con_cache.dart';
 import 'package:cazaofertas/busqueda/servicio_conectividad.dart';
 import 'package:cazaofertas/busqueda_page.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

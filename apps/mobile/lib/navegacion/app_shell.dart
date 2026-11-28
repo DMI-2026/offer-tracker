@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import '../alertas/alertas_page.dart';
@@ -7,7 +8,9 @@ import '../busqueda/servicio_conectividad.dart';
 import '../busqueda/servicio_voz.dart';
 import '../busqueda_page.dart';
 import '../capacidades/servicios_capacidades.dart';
+import '../favoritos/favoritos_controller.dart';
 import '../favoritos/favoritos_page.dart';
+import '../favoritos/repositorio_favoritos.dart';
 import '../inicio/inicio_page.dart';
 import '../notificaciones/servicio_notificaciones.dart';
 import '../nube/cuenta_nube_page.dart';
@@ -24,6 +27,7 @@ class AppShell extends StatefulWidget {
     required this.repositorioOfertasNube,
     required this.usuario,
     required this.onCerrarSesion,
+    this.repositorioFavoritos,
     this.conectividad,
     this.servicioVoz,
     this.cercania,
@@ -36,6 +40,7 @@ class AppShell extends StatefulWidget {
 
   final RepositorioProductos repositorio;
   final RepositorioOfertasNube repositorioOfertasNube;
+  final RepositorioFavoritos? repositorioFavoritos;
   final UsuarioSesion usuario;
   final Future<void> Function() onCerrarSesion;
   final ServicioConectividad? conectividad;
@@ -53,11 +58,18 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int indice = 0;
+  String? _consultaPendiente;
+  int _versionConsulta = 0;
+  late final FavoritosController _favoritos;
   ReportesController? _reportes;
 
   @override
   void initState() {
     super.initState();
+    _favoritos = FavoritosController(
+      repositorio: widget.repositorioFavoritos ?? RepositorioFavoritosMemoria(),
+      uid: widget.usuario.id,
+    )..cargar();
     if (widget.repositorioReportes != null && widget.capacidades != null) {
       _reportes = ReportesController(
         repositorio: widget.repositorioReportes!,
@@ -69,23 +81,44 @@ class _AppShellState extends State<AppShell> {
 
   @override
   void dispose() {
+    _favoritos.dispose();
     _reportes?.dispose();
     super.dispose();
   }
 
   void irA(int nuevoIndice) => setState(() => indice = nuevoIndice);
 
+  void irABuscarTermino(String termino) {
+    setState(() {
+      _consultaPendiente = termino.trim();
+      _versionConsulta++;
+      indice = 1;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final paginas = <Widget>[
-      InicioPage(irABuscar: () => irA(1)),
+      InicioPage(
+        irABuscar: () => irA(1),
+        irABuscarTermino: irABuscarTermino,
+        irAAlertas: () => irA(3),
+      ),
       BusquedaPage(
         repositorio: widget.repositorio,
         conectividad: widget.conectividad,
         servicioVoz: widget.servicioVoz,
         cercania: widget.cercania,
+        favoritos: _favoritos,
+        consultaInicial: _consultaPendiente,
+        versionConsulta: _versionConsulta,
       ),
-      FavoritosPage(irABuscar: () => irA(1)),
+      FavoritosPage(
+        uid: widget.usuario.id,
+        controller: _favoritos,
+        irABuscar: () => irA(1),
+        irABuscarTermino: irABuscarTermino,
+      ),
       AlertasPage(uid: widget.usuario.id),
       CuentaNubePage(
         usuario: widget.usuario,
@@ -134,6 +167,7 @@ class _AppShellState extends State<AppShell> {
           ),
           const NavigationDestination(
             icon: Icon(Icons.search_rounded),
+            selectedIcon: Icon(Icons.search_rounded),
             label: 'Buscar',
           ),
           const NavigationDestination(

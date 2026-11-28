@@ -1,6 +1,8 @@
 import 'dart:async';
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'busqueda/repositorio_productos.dart';
 import 'busqueda/repositorio_productos_con_cache.dart';
@@ -8,7 +10,10 @@ import 'busqueda/servicio_cercania.dart';
 import 'busqueda/servicio_conectividad.dart';
 import 'busqueda/servicio_voz.dart';
 import 'diseno/tema_app.dart';
+import 'favoritos/favoritos_controller.dart';
 import 'ficha/detalle_oferta_page.dart';
+
+enum _OrdenOfertas { menorPrecio, mayorPrecio, tiendaAZ }
 
 class BusquedaPage extends StatefulWidget {
   const BusquedaPage({
@@ -17,11 +22,18 @@ class BusquedaPage extends StatefulWidget {
     this.conectividad,
     this.servicioVoz,
     this.cercania,
+    this.favoritos,
+    this.consultaInicial,
+    this.versionConsulta = 0,
   });
+
   final RepositorioProductos repositorio;
   final ServicioConectividad? conectividad;
   final ServicioVoz? servicioVoz;
   final ServicioCercania? cercania;
+  final FavoritosController? favoritos;
+  final String? consultaInicial;
+  final int versionConsulta;
 
   @override
   State<BusquedaPage> createState() => _BusquedaPageState();
@@ -33,6 +45,41 @@ class _BusquedaPageState extends State<BusquedaPage> {
   String _consulta = '';
   Future<List<Oferta>>? _resultados;
   bool _modoOffline = false;
+  _OrdenOfertas _orden = _OrdenOfertas.menorPrecio;
+
+  @override
+  void initState() {
+    super.initState();
+    final inicial = widget.consultaInicial?.trim() ?? '';
+    if (inicial.isNotEmpty) {
+      _texto.text = inicial;
+      _consulta = inicial;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _buscar();
+      });
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant BusquedaPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final nueva = widget.consultaInicial?.trim() ?? '';
+    if (nueva.isNotEmpty &&
+        widget.versionConsulta != oldWidget.versionConsulta) {
+      _texto.text = nueva;
+      _consulta = nueva;
+      _buscar();
+    }
+  }
+
+  void _aplicarSugerencia(String sugerencia) {
+    _espera?.cancel();
+    _texto.text = sugerencia;
+    setState(() {
+      _consulta = sugerencia.trim();
+    });
+    _buscar();
+  }
 
   void _editar(String valor) {
     final consulta = valor.trim();
@@ -93,6 +140,74 @@ class _BusquedaPageState extends State<BusquedaPage> {
     });
   }
 
+  void _mostrarOrden() {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                child: Text(
+                  'Ordenar resultados',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+              for (final (opcion, etiqueta, icono) in const [
+                (
+                  _OrdenOfertas.menorPrecio,
+                  'Menor precio primero',
+                  Icons.trending_down_rounded,
+                ),
+                (
+                  _OrdenOfertas.mayorPrecio,
+                  'Mayor precio primero',
+                  Icons.trending_up_rounded,
+                ),
+                (
+                  _OrdenOfertas.tiendaAZ,
+                  'Tienda (A–Z)',
+                  Icons.sort_by_alpha_rounded,
+                ),
+              ])
+                ListTile(
+                  leading: Icon(icono),
+                  title: Text(etiqueta),
+                  trailing: _orden == opcion
+                      ? Icon(
+                          Icons.check_circle_rounded,
+                          color: Theme.of(context).colorScheme.primary,
+                        )
+                      : null,
+                  onTap: () {
+                    setState(() => _orden = opcion);
+                    Navigator.pop(context);
+                  },
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Oferta> _ordenar(List<Oferta> originales) {
+    final copia = List<Oferta>.of(originales);
+    switch (_orden) {
+      case _OrdenOfertas.menorPrecio:
+        copia.sort((a, b) => a.precioCentavos.compareTo(b.precioCentavos));
+      case _OrdenOfertas.mayorPrecio:
+        copia.sort((a, b) => b.precioCentavos.compareTo(a.precioCentavos));
+      case _OrdenOfertas.tiendaAZ:
+        copia.sort((a, b) => a.tienda.compareTo(b.tienda));
+    }
+    return copia;
+  }
+
   @override
   void dispose() {
     _espera?.cancel();
@@ -109,8 +224,9 @@ class _BusquedaPageState extends State<BusquedaPage> {
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: IconButton.filledTonal(
+              key: const Key('buscar-ordenar'),
               tooltip: 'Filtros',
-              onPressed: () {},
+              onPressed: _mostrarOrden,
               icon: const Icon(Icons.tune_rounded),
             ),
           ),
@@ -181,10 +297,13 @@ class _BusquedaPageState extends State<BusquedaPage> {
 
   Widget _contenido() {
     if (_consulta.isEmpty) {
-      return const _Sugerencias(key: ValueKey('sugerencias'));
+      return _Sugerencias(
+        key: const ValueKey('sugerencias'),
+        onSeleccionar: _aplicarSugerencia,
+      );
     }
     return FutureBuilder<List<Oferta>>(
-      key: ValueKey(_consulta),
+      key: ValueKey('$_consulta-${_orden.name}'),
       future: _resultados,
       builder: (context, estado) {
         if (estado.connectionState != ConnectionState.done) {
@@ -199,9 +318,10 @@ class _BusquedaPageState extends State<BusquedaPage> {
                 Expanded(
                   child: _ListaOfertas(
                     consulta: _consulta,
-                    ofertas: guardadas,
+                    ofertas: _ordenar(guardadas),
                     alActualizar: _buscar,
                     cercania: widget.cercania,
+                    favoritos: widget.favoritos,
                   ),
                 ),
               ],
@@ -215,7 +335,7 @@ class _BusquedaPageState extends State<BusquedaPage> {
             alTocar: _buscar,
           );
         }
-        final ofertas = estado.requireData;
+        final ofertas = _ordenar(estado.requireData);
         if (ofertas.isEmpty) {
           return const _EstadoMensaje(
             icono: Icons.search_off_rounded,
@@ -228,6 +348,7 @@ class _BusquedaPageState extends State<BusquedaPage> {
           ofertas: ofertas,
           alActualizar: _buscar,
           cercania: widget.cercania,
+          favoritos: widget.favoritos,
         );
         if (!_modoOffline) return lista;
         return Column(
@@ -242,7 +363,16 @@ class _BusquedaPageState extends State<BusquedaPage> {
 }
 
 class _Sugerencias extends StatelessWidget {
-  const _Sugerencias({super.key});
+  const _Sugerencias({super.key, required this.onSeleccionar});
+
+  final ValueChanged<String> onSeleccionar;
+
+  static const _populares = [
+    'Audífonos',
+    'Smartwatch',
+    'Monitor 24”',
+    'Control inalámbrico',
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -280,12 +410,18 @@ class _Sugerencias extends StatelessWidget {
       Text('Búsquedas populares',
           style: Theme.of(context).textTheme.titleLarge),
       const SizedBox(height: 12),
-      const Wrap(spacing: 8, runSpacing: 8, children: [
-        Chip(label: Text('Audífonos')),
-        Chip(label: Text('Smartwatch')),
-        Chip(label: Text('Monitor 24”')),
-        Chip(label: Text('Control inalámbrico')),
-      ]),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: _populares
+            .map(
+              (termino) => ActionChip(
+                label: Text(termino),
+                onPressed: () => onSeleccionar(termino),
+              ),
+            )
+            .toList(),
+      ),
     ]);
   }
 }
@@ -297,6 +433,7 @@ class _AvisoOffline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final esquema = Theme.of(context).colorScheme;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
@@ -305,12 +442,12 @@ class _AvisoOffline extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
       ),
       child: Row(children: [
-        const Icon(Icons.cloud_off_rounded, color: ColoresApp.verdeOscuro),
+        Icon(Icons.cloud_off_rounded, color: esquema.primary),
         const SizedBox(width: 10),
-        const Expanded(
+        Expanded(
           child: Text(
             'Sin conexión · mostrando el último resultado guardado.',
-            style: TextStyle(color: ColoresApp.tinta, fontSize: 12),
+            style: TextStyle(color: esquema.onSurface, fontSize: 12),
           ),
         ),
         TextButton(
@@ -350,6 +487,10 @@ class _CargandoState extends State<_Cargando>
 
   @override
   Widget build(BuildContext context) {
+    final baseColor = Theme.of(context).colorScheme.surface;
+    final oscuro = Theme.of(context).brightness == Brightness.dark;
+    final destello = oscuro ? const Color(0xFF243B4D) : ColoresApp.lima;
+
     return ListView.builder(
       itemCount: 3,
       itemBuilder: (_, i) => AnimatedBuilder(
@@ -363,9 +504,9 @@ class _CargandoState extends State<_Cargando>
               borderRadius: BorderRadius.circular(24),
               gradient: LinearGradient(
                 colors: [
-                  ColoresApp.papel,
-                  Color.lerp(ColoresApp.papel, ColoresApp.lima, brillo)!,
-                  ColoresApp.papel,
+                  baseColor,
+                  Color.lerp(baseColor, destello, brillo)!,
+                  baseColor,
                 ],
                 stops: [
                   0.0,
@@ -396,14 +537,19 @@ class _ListaOfertas extends StatelessWidget {
     required this.ofertas,
     this.alActualizar,
     this.cercania,
+    this.favoritos,
   });
   final String consulta;
   final List<Oferta> ofertas;
   final Future<void> Function()? alActualizar;
   final ServicioCercania? cercania;
+  final FavoritosController? favoritos;
 
   @override
   Widget build(BuildContext context) {
+    final minimoPrecio =
+        ofertas.map((o) => o.precioCentavos).reduce((a, b) => a < b ? a : b);
+
     final lista = ListView.builder(
       padding: const EdgeInsets.only(bottom: 24),
       itemCount: ofertas.length + 1,
@@ -434,6 +580,7 @@ class _ListaOfertas extends StatelessWidget {
           );
         }
         final indice = i - 1;
+        final oferta = ofertas[indice];
         return TweenAnimationBuilder<double>(
           duration: Duration(milliseconds: 300 + indice * 90),
           tween: Tween(begin: 0, end: 1),
@@ -446,10 +593,12 @@ class _ListaOfertas extends StatelessWidget {
             ),
           ),
           child: _OfertaCard(
-            oferta: ofertas[indice],
+            consulta: consulta,
+            oferta: oferta,
             ofertas: ofertas,
-            mejor: indice == 0,
+            mejor: oferta.precioCentavos == minimoPrecio,
             cercania: cercania,
+            favoritos: favoritos,
           ),
         );
       },
@@ -458,7 +607,7 @@ class _ListaOfertas extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: alActualizar!,
       color: ColoresApp.verdeOscuro,
-      backgroundColor: ColoresApp.papel,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       child: lista,
     );
   }
@@ -466,18 +615,45 @@ class _ListaOfertas extends StatelessWidget {
 
 class _OfertaCard extends StatelessWidget {
   const _OfertaCard({
+    required this.consulta,
     required this.oferta,
     required this.ofertas,
     required this.mejor,
     this.cercania,
+    this.favoritos,
   });
+
+  final String consulta;
   final Oferta oferta;
   final List<Oferta> ofertas;
   final bool mejor;
   final ServicioCercania? cercania;
+  final FavoritosController? favoritos;
+
+  Future<void> _alternarFavorito(BuildContext context) async {
+    final ctrl = favoritos;
+    if (ctrl == null) return;
+    HapticFeedback.selectionClick();
+    final resultado = await ctrl.alternar(
+      producto: consulta,
+      tienda: oferta.tienda,
+      precioCentavos: oferta.precioCentavos,
+      moneda: oferta.moneda,
+    );
+    if (!context.mounted) return;
+    final texto = switch (resultado) {
+      true => 'Guardado en tus favoritos.',
+      false => 'Quitado de tus favoritos.',
+      null => 'No pudimos actualizar tus favoritos.',
+    };
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(texto)));
+  }
 
   @override
   Widget build(BuildContext context) {
+    final esquema = Theme.of(context).colorScheme;
     final fecha = oferta.actualizadoEn.toLocal();
     String dos(int n) => n.toString().padLeft(2, '0');
     final actualizado =
@@ -495,6 +671,8 @@ class _OfertaCard extends StatelessWidget {
                 oferta: oferta,
                 ofertas: ofertas,
                 cercania: cercania,
+                producto: consulta,
+                favoritos: favoritos,
               ),
             ),
           );
@@ -530,8 +708,8 @@ class _OfertaCard extends StatelessWidget {
                         child: Text(oferta.tienda,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: ColoresApp.tinta,
+                            style: TextStyle(
+                              color: esquema.onSurface,
                               fontWeight: FontWeight.w900,
                             )),
                       ),
@@ -555,22 +733,61 @@ class _OfertaCard extends StatelessWidget {
                     ]),
                     const SizedBox(height: 6),
                     Text('Actualizado: $actualizado',
-                        style: const TextStyle(
-                            color: ColoresApp.gris, fontSize: 11)),
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyMedium
+                            ?.copyWith(fontSize: 11)),
                   ]),
             ),
             const SizedBox(width: 8),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Text(
                   '${(oferta.precioCentavos / 100).toStringAsFixed(2)} ${oferta.moneda}',
-                  style: const TextStyle(
-                    color: ColoresApp.tinta,
-                    fontSize: 17,
+                  style: TextStyle(
+                    color: esquema.onSurface,
+                    fontSize: 16,
                     fontWeight: FontWeight.w900,
                   )),
-              const SizedBox(height: 5),
-              const Icon(Icons.arrow_forward_rounded,
-                  color: ColoresApp.verdeOscuro, size: 18),
+              const SizedBox(height: 4),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (favoritos != null)
+                    ListenableBuilder(
+                      listenable: favoritos!,
+                      builder: (context, _) {
+                        final activo = favoritos!.esFavorito(
+                          producto: consulta,
+                          tienda: oferta.tienda,
+                        );
+                        return IconButton(
+                          key: Key('oferta-fav-${oferta.tienda}'),
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(
+                            minWidth: 32,
+                            minHeight: 32,
+                          ),
+                          tooltip: activo
+                              ? 'Quitar de favoritos'
+                              : 'Guardar en favoritos',
+                          onPressed: () => _alternarFavorito(context),
+                          icon: Icon(
+                            activo
+                                ? Icons.favorite_rounded
+                                : Icons.favorite_border_rounded,
+                            size: 20,
+                            color: activo
+                                ? const Color(0xFFE35168)
+                                : esquema.primary,
+                          ),
+                        );
+                      },
+                    ),
+                  Icon(Icons.arrow_forward_rounded,
+                      color: esquema.primary, size: 18),
+                ],
+              ),
             ]),
           ]),
         ),

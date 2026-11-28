@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import '../ajustes/ajustes_page.dart';
@@ -182,6 +183,32 @@ class _CuentaNubePageState extends State<CuentaNubePage> {
             ]),
             if (_controller.cargando)
               const Center(child: CircularProgressIndicator())
+            else if (_controller.error.isNotEmpty &&
+                _controller.ofertas.isEmpty)
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _controller.error,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      OutlinedButton.icon(
+                        key: const Key('nube-reintentar'),
+                        onPressed: _controller.cargar,
+                        icon: const Icon(Icons.refresh_rounded),
+                        label: const Text('Reintentar'),
+                      ),
+                    ],
+                  ),
+                ),
+              )
             else if (_controller.ofertas.isEmpty)
               const Card(
                 child: Padding(

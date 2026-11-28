@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 abstract final class ColoresApp {
@@ -80,6 +81,13 @@ ThemeData crearTemaApp({Brightness brightness = Brightness.light}) {
       elevation: 8,
       shadowColor: Colors.black.withValues(alpha: .08),
       indicatorColor: ColoresApp.lima,
+      iconTheme: WidgetStateProperty.resolveWith((estados) => IconThemeData(
+            color: estados.contains(WidgetState.selected)
+                ? ColoresApp.tinta
+                : oscuro
+                    ? const Color(0xFFB8C6D1)
+                    : ColoresApp.gris,
+          )),
       labelTextStyle: WidgetStateProperty.resolveWith((estados) => TextStyle(
             color: estados.contains(WidgetState.selected)
                 ? colores.onSurface
@@ -102,7 +110,9 @@ ThemeData crearTemaApp({Brightness brightness = Brightness.light}) {
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(18),
-        borderSide: const BorderSide(color: Color(0xFFE7ECE6)),
+        borderSide: BorderSide(
+          color: oscuro ? const Color(0xFF2B4154) : const Color(0xFFE7ECE6),
+        ),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(18),

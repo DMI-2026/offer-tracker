@@ -4,6 +4,28 @@ Todos los cambios relevantes de Cazaofertas se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto usa versionado semántico.
 
+## [1.1.0] - 2026-11-28
+
+### Agregado
+
+- Autenticación con Firebase Auth (registro, inicio, cierre, persistencia y
+  recuperación de contraseña) y verificación de token en Express.
+- Colecciones en Cloud Firestore con reglas de mínimo privilegio: `ofertas`,
+  `reportes`, `alertas` y `favoritos` sincronizados por usuario.
+- Capacidades del dispositivo detrás de interfaces: cámara/galería (P1),
+  ubicación aproximada y zona manual (P2), notificaciones locales (P3),
+  biometría (O1), lector QR (O2), WhatsApp (O7) y compartir (O10).
+- Modo sin conexión con caché local, búsqueda por voz, ordenamiento de ofertas,
+  onboarding de tres pasos, modo oscuro persistente y gráfica animada de 30 días.
+- Documentación de planeación, permisos, auditoría de dependencias, pruebas,
+  distribución (APK/AAB release firmados) y bitácora de IA.
+
+### Corregido
+
+- Cuatro estados explícitos (carga, datos, vacío y error con reintento) en todas
+  las pantallas remotas (F6) y confirmación antes de quitar favoritos (US-06).
+- Contraste de textos e iconos en modo oscuro en Inicio, Búsqueda y Ficha.
+
 ## [1.0.0] - 2026-11-12
 
 ### Agregado

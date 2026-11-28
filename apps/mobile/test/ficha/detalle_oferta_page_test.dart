@@ -1,5 +1,6 @@
 import 'package:cazaofertas/busqueda/repositorio_productos.dart';
 import 'package:cazaofertas/ficha/detalle_oferta_page.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

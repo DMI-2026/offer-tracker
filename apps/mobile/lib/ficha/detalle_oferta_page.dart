@@ -1,10 +1,12 @@
 import 'dart:math' as math;
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import '../busqueda/repositorio_productos.dart';
 import '../busqueda/servicio_cercania.dart';
 import '../diseno/tema_app.dart';
+import '../favoritos/favoritos_controller.dart';
 
 /// Ficha de una oferta: transición Hero desde la tarjeta, comparativa de
 /// tiendas e histórico de precios dibujado con animación.
@@ -14,11 +16,15 @@ class DetalleOfertaPage extends StatefulWidget {
     required this.oferta,
     required this.ofertas,
     this.cercania,
+    this.producto,
+    this.favoritos,
   });
 
   final Oferta oferta;
   final List<Oferta> ofertas;
   final ServicioCercania? cercania;
+  final String? producto;
+  final FavoritosController? favoritos;
 
   @override
   State<DetalleOfertaPage> createState() => _DetalleOfertaPageState();
@@ -86,6 +92,48 @@ class _DetalleOfertaPageState extends State<DetalleOfertaPage> {
           SliverAppBar(
             expandedHeight: 240,
             pinned: true,
+            actions: [
+              if (widget.favoritos != null &&
+                  (widget.producto?.trim().isNotEmpty ?? false))
+                ListenableBuilder(
+                  listenable: widget.favoritos!,
+                  builder: (context, _) {
+                    final activo = widget.favoritos!.esFavorito(
+                      producto: widget.producto!,
+                      tienda: oferta.tienda,
+                    );
+                    return IconButton(
+                      key: const Key('detalle-favorito'),
+                      tooltip: activo
+                          ? 'Quitar de favoritos'
+                          : 'Guardar en favoritos',
+                      onPressed: () async {
+                        final res = await widget.favoritos!.alternar(
+                          producto: widget.producto!,
+                          tienda: oferta.tienda,
+                          precioCentavos: oferta.precioCentavos,
+                          moneda: oferta.moneda,
+                        );
+                        if (!context.mounted) return;
+                        final texto = switch (res) {
+                          true => 'Guardado en tus favoritos.',
+                          false => 'Quitado de tus favoritos.',
+                          null => 'No pudimos actualizar tus favoritos.',
+                        };
+                        ScaffoldMessenger.of(context)
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(SnackBar(content: Text(texto)));
+                      },
+                      icon: Icon(
+                        activo
+                            ? Icons.favorite_rounded
+                            : Icons.favorite_border_rounded,
+                        color: activo ? const Color(0xFFE35168) : Colors.white,
+                      ),
+                    );
+                  },
+                ),
+            ],
             flexibleSpace: FlexibleSpaceBar(
               background: Hero(
                 tag: DetalleOfertaPage.etiquetaHero(oferta),
@@ -153,8 +201,9 @@ class _DetalleOfertaPageState extends State<DetalleOfertaPage> {
                     trailing: Text(
                       _pesos(ofertaActual.precioCentavos),
                       style: TextStyle(
-                        color:
-                            mejor ? ColoresApp.verdeOscuro : ColoresApp.tinta,
+                        color: mejor
+                            ? Theme.of(context).colorScheme.primary
+                            : Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -185,7 +234,7 @@ class _DetalleOfertaPageState extends State<DetalleOfertaPage> {
                 height: 170,
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: ColoresApp.papel,
+                  color: Theme.of(context).colorScheme.surface,
                   borderRadius: BorderRadius.circular(24),
                 ),
                 child: _GraficoPrecios(puntos: puntos),

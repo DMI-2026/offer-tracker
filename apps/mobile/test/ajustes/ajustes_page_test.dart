@@ -1,6 +1,7 @@
 import 'package:cazaofertas/ajustes/ajustes_controller.dart';
 import 'package:cazaofertas/ajustes/ajustes_page.dart';
 import 'package:cazaofertas/ajustes/servicio_permisos.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
