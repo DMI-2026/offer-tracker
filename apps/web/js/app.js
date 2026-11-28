@@ -34,6 +34,9 @@
 
   var almacen = Cuentas.crearAlmacen(W.localStorage, 'cazaofertas.v1');
   var guardado = almacen.leer();
+  var catalogoActivo = Datos.PRODUCTOS;
+  var fuenteDatos = 'catálogo local';
+  var solicitudApi = 0;
   var estado = {
     consulta: '',
     categoria: 'Todas',
@@ -78,7 +81,7 @@
     function paso(ahora) {
       var t = Math.min(1, (ahora - inicio) / 380);
       var valor = Math.round(desde + (total - desde) * t);
-      elemento.textContent = valor + ' de ' + Datos.PRODUCTOS.length + ' productos';
+      elemento.textContent = valor + ' de ' + catalogoActivo.length + ' productos';
       if (t < 1) W.requestAnimationFrame(paso);
     }
     W.requestAnimationFrame(paso);
@@ -242,8 +245,30 @@
     );
   }
 
-  function renderInicio() {
-    var lista = Filtros.buscar(Datos.PRODUCTOS, {
+  async function renderInicio() {
+    var token = ++solicitudApi;
+    catalogoActivo = Datos.PRODUCTOS;
+    fuenteDatos = 'catálogo local';
+
+    if (estado.consulta && W.CazaApi) {
+      $('#fuente-datos').textContent = 'consultando API…';
+      try {
+        var respuesta = await W.CazaApi.buscar(estado.consulta, Datos.PRODUCTOS);
+        if (token !== solicitudApi) return;
+        if (respuesta.productos.length) {
+          catalogoActivo = respuesta.productos;
+          fuenteDatos = respuesta.fuente === 'catalogo-simulado'
+            ? 'API con respaldo'
+            : 'API Express';
+        }
+      } catch (error) {
+        if (token !== solicitudApi) return;
+        fuenteDatos = 'catálogo local (API no disponible)';
+      }
+    }
+    $('#fuente-datos').textContent = fuenteDatos;
+
+    var lista = Filtros.buscar(catalogoActivo, {
       consulta: estado.consulta,
       categoria: estado.categoria,
       precio: estado.precio,

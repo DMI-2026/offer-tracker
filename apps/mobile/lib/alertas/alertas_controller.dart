@@ -49,7 +49,8 @@ class AlertasController extends ChangeNotifier {
     _notificar();
     try {
       _alertas = await repositorio.listar(uid);
-    } catch (_) {
+    } catch (error) {
+      debugPrint('Firestore alertas: $error');
       _error = 'No se pudieron cargar tus alertas.';
     } finally {
       _cargando = false;
