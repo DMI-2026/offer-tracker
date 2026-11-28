@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 
 import 'busqueda/repositorio_productos.dart';
 import 'busqueda/repositorio_productos_con_cache.dart';
+import 'busqueda/servicio_cercania.dart';
 import 'busqueda/servicio_conectividad.dart';
+import 'busqueda/servicio_voz.dart';
 import 'diseno/tema_app.dart';
 import 'ficha/detalle_oferta_page.dart';
 
@@ -13,9 +15,13 @@ class BusquedaPage extends StatefulWidget {
     super.key,
     required this.repositorio,
     this.conectividad,
+    this.servicioVoz,
+    this.cercania,
   });
   final RepositorioProductos repositorio;
   final ServicioConectividad? conectividad;
+  final ServicioVoz? servicioVoz;
+  final ServicioCercania? cercania;
 
   @override
   State<BusquedaPage> createState() => _BusquedaPageState();
@@ -69,6 +75,15 @@ class _BusquedaPageState extends State<BusquedaPage> {
     });
   }
 
+  Future<void> _escuchar() async {
+    final voz = widget.servicioVoz;
+    if (voz == null) return;
+    final texto = await voz.escuchar();
+    if (texto == null || texto.isEmpty || !mounted) return;
+    _texto.text = texto;
+    _editar(texto);
+  }
+
   void _limpiar() {
     _espera?.cancel();
     _texto.clear();
@@ -118,13 +133,24 @@ class _BusquedaPageState extends State<BusquedaPage> {
               decoration: InputDecoration(
                 hintText: 'Audífonos, celular, monitor…',
                 prefixIcon: const Icon(Icons.search_rounded),
-                suffixIcon: _consulta.isEmpty
-                    ? null
-                    : IconButton(
+                suffixIcon: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (widget.servicioVoz != null)
+                      IconButton(
+                        key: const Key('buscar-voz'),
+                        tooltip: 'Buscar con la voz',
+                        onPressed: _escuchar,
+                        icon: const Icon(Icons.mic_rounded),
+                      ),
+                    if (_consulta.isNotEmpty)
+                      IconButton(
                         tooltip: 'Limpiar búsqueda',
                         onPressed: _limpiar,
                         icon: const Icon(Icons.close_rounded),
                       ),
+                  ],
+                ),
               ),
               textInputAction: TextInputAction.search,
               onChanged: _editar,
@@ -175,6 +201,7 @@ class _BusquedaPageState extends State<BusquedaPage> {
                     consulta: _consulta,
                     ofertas: guardadas,
                     alActualizar: _buscar,
+                    cercania: widget.cercania,
                   ),
                 ),
               ],
@@ -200,6 +227,7 @@ class _BusquedaPageState extends State<BusquedaPage> {
           consulta: _consulta,
           ofertas: ofertas,
           alActualizar: _buscar,
+          cercania: widget.cercania,
         );
         if (!_modoOffline) return lista;
         return Column(
@@ -367,10 +395,12 @@ class _ListaOfertas extends StatelessWidget {
     required this.consulta,
     required this.ofertas,
     this.alActualizar,
+    this.cercania,
   });
   final String consulta;
   final List<Oferta> ofertas;
   final Future<void> Function()? alActualizar;
+  final ServicioCercania? cercania;
 
   @override
   Widget build(BuildContext context) {
@@ -419,6 +449,7 @@ class _ListaOfertas extends StatelessWidget {
             oferta: ofertas[indice],
             ofertas: ofertas,
             mejor: indice == 0,
+            cercania: cercania,
           ),
         );
       },
@@ -438,10 +469,12 @@ class _OfertaCard extends StatelessWidget {
     required this.oferta,
     required this.ofertas,
     required this.mejor,
+    this.cercania,
   });
   final Oferta oferta;
   final List<Oferta> ofertas;
   final bool mejor;
+  final ServicioCercania? cercania;
 
   @override
   Widget build(BuildContext context) {
@@ -461,6 +494,7 @@ class _OfertaCard extends StatelessWidget {
               builder: (_) => DetalleOfertaPage(
                 oferta: oferta,
                 ofertas: ofertas,
+                cercania: cercania,
               ),
             ),
           );

@@ -11,74 +11,81 @@ abstract final class ColoresApp {
   static const gris = Color(0xFF627D98);
 }
 
-ThemeData crearTemaApp() {
+ThemeData crearTemaApp({Brightness brightness = Brightness.light}) {
+  final oscuro = brightness == Brightness.dark;
   final colores = ColorScheme.fromSeed(
     seedColor: ColoresApp.verde,
-    brightness: Brightness.light,
-    primary: ColoresApp.verdeOscuro,
+    brightness: brightness,
+    primary: oscuro ? ColoresApp.verde : ColoresApp.verdeOscuro,
     secondary: ColoresApp.naranja,
-    surface: ColoresApp.papel,
-    onSurface: ColoresApp.tinta,
+    surface: oscuro ? const Color(0xFF14212B) : ColoresApp.papel,
+    onSurface: oscuro ? Colors.white : ColoresApp.tinta,
   );
 
   return ThemeData(
     useMaterial3: true,
     colorScheme: colores,
-    scaffoldBackgroundColor: ColoresApp.crema,
+    scaffoldBackgroundColor:
+        oscuro ? const Color(0xFF0F1A23) : ColoresApp.crema,
     fontFamily: 'sans-serif',
-    textTheme: const TextTheme(
+    textTheme: TextTheme(
       displaySmall: TextStyle(
-        color: ColoresApp.tinta,
+        color: colores.onSurface,
         fontSize: 34,
         height: 1.08,
         fontWeight: FontWeight.w800,
         letterSpacing: -1.2,
       ),
       headlineMedium: TextStyle(
-        color: ColoresApp.tinta,
+        color: colores.onSurface,
         fontSize: 26,
         height: 1.12,
         fontWeight: FontWeight.w800,
         letterSpacing: -0.6,
       ),
       titleLarge: TextStyle(
-        color: ColoresApp.tinta,
+        color: colores.onSurface,
         fontSize: 20,
         fontWeight: FontWeight.w800,
         letterSpacing: -0.25,
       ),
-      bodyLarge: TextStyle(color: ColoresApp.tinta, height: 1.45),
-      bodyMedium: TextStyle(color: ColoresApp.gris, height: 1.4),
-      labelLarge: TextStyle(fontWeight: FontWeight.w700),
+      bodyLarge: TextStyle(color: colores.onSurface, height: 1.45),
+      bodyMedium: TextStyle(
+        color: oscuro ? const Color(0xFFB8C6D1) : ColoresApp.gris,
+        height: 1.4,
+      ),
+      labelLarge: const TextStyle(fontWeight: FontWeight.w700),
     ),
-    appBarTheme: const AppBarTheme(
-      backgroundColor: ColoresApp.crema,
-      foregroundColor: ColoresApp.tinta,
+    appBarTheme: AppBarTheme(
+      backgroundColor: oscuro ? const Color(0xFF0F1A23) : ColoresApp.crema,
+      foregroundColor: colores.onSurface,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
       titleTextStyle: TextStyle(
-        color: ColoresApp.tinta,
+        color: colores.onSurface,
         fontSize: 20,
         fontWeight: FontWeight.w800,
       ),
     ),
     cardTheme: CardThemeData(
-      color: ColoresApp.papel,
+      color: colores.surface,
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: ColoresApp.papel,
+      backgroundColor: colores.surface,
       height: 72,
       elevation: 8,
       shadowColor: Colors.black.withValues(alpha: .08),
       indicatorColor: ColoresApp.lima,
       labelTextStyle: WidgetStateProperty.resolveWith((estados) => TextStyle(
             color: estados.contains(WidgetState.selected)
-                ? ColoresApp.tinta
-                : ColoresApp.gris,
+                ? colores.onSurface
+                : oscuro
+                    ? const Color(0xFFB8C6D1)
+                    : ColoresApp.gris,
             fontSize: 11,
             fontWeight: estados.contains(WidgetState.selected)
                 ? FontWeight.w800
@@ -87,7 +94,7 @@ ThemeData crearTemaApp() {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: ColoresApp.papel,
+      fillColor: oscuro ? const Color(0xFF1B2C3A) : ColoresApp.papel,
       contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(18),

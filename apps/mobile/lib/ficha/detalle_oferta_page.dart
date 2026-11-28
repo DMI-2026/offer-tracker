@@ -3,19 +3,25 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../busqueda/repositorio_productos.dart';
+import '../busqueda/servicio_cercania.dart';
 import '../diseno/tema_app.dart';
 
 /// Ficha de una oferta: transición Hero desde la tarjeta, comparativa de
 /// tiendas e histórico de precios dibujado con animación.
-class DetalleOfertaPage extends StatelessWidget {
+class DetalleOfertaPage extends StatefulWidget {
   const DetalleOfertaPage({
     super.key,
     required this.oferta,
     required this.ofertas,
+    this.cercania,
   });
 
   final Oferta oferta;
   final List<Oferta> ofertas;
+  final ServicioCercania? cercania;
+
+  @override
+  State<DetalleOfertaPage> createState() => _DetalleOfertaPageState();
 
   static String etiquetaHero(Oferta oferta) =>
       'oferta-${oferta.tienda}-${oferta.precioCentavos}';
@@ -40,13 +46,31 @@ class DetalleOfertaPage extends StatelessWidget {
     puntos[dias - 1] = oferta.precioCentavos;
     return puntos;
   }
+}
+
+class _DetalleOfertaPageState extends State<DetalleOfertaPage> {
+  late List<Oferta> _ofertas;
+
+  @override
+  void initState() {
+    super.initState();
+    _ofertas = List.of(widget.ofertas);
+  }
+
+  Future<void> _ordenarPorCercania() async {
+    final servicio = widget.cercania;
+    if (servicio == null) return;
+    final ordenadas = await servicio.ordenar(_ofertas);
+    if (mounted) setState(() => _ofertas = ordenadas);
+  }
 
   String _pesos(int centavos) =>
-      '${(centavos / 100).toStringAsFixed(2)} ${oferta.moneda}';
+      '${(centavos / 100).toStringAsFixed(2)} ${widget.oferta.moneda}';
 
   @override
   Widget build(BuildContext context) {
-    final puntos = historial(oferta);
+    final oferta = widget.oferta;
+    final puntos = DetalleOfertaPage.historial(oferta);
     final maximo = puntos.reduce(math.max);
     final minimo = puntos.reduce(math.min);
     final diferencia = maximo - minimo;
@@ -64,7 +88,7 @@ class DetalleOfertaPage extends StatelessWidget {
             pinned: true,
             flexibleSpace: FlexibleSpaceBar(
               background: Hero(
-                tag: etiquetaHero(oferta),
+                tag: DetalleOfertaPage.etiquetaHero(oferta),
                 child: Container(
                   decoration: const BoxDecoration(
                     gradient: LinearGradient(
@@ -109,7 +133,7 @@ class DetalleOfertaPage extends StatelessWidget {
               Text('Comparación entre tiendas',
                   style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 12),
-              ...ofertas.map((ofertaActual) {
+              ..._ofertas.map((ofertaActual) {
                 final mejor = ofertaActual == oferta;
                 return Card(
                   margin: const EdgeInsets.only(bottom: 8),
@@ -137,6 +161,15 @@ class DetalleOfertaPage extends StatelessWidget {
                   ),
                 );
               }),
+              if (widget.cercania != null) ...[
+                const SizedBox(height: 6),
+                OutlinedButton.icon(
+                  key: const Key('detalle-cercania'),
+                  onPressed: _ordenarPorCercania,
+                  icon: const Icon(Icons.near_me_rounded),
+                  label: const Text('Ordenar por cercanía'),
+                ),
+              ],
               const SizedBox(height: 20),
               Text('Historial de 30 días',
                   style: Theme.of(context).textTheme.titleLarge),

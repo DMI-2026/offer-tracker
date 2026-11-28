@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:cazaofertas/busqueda/repositorio_productos.dart';
+import 'package:cazaofertas/diseno/preferencias_tema.dart';
 import 'package:cazaofertas/main.dart';
+import 'package:cazaofertas/onboarding/preferencias_onboarding.dart';
 import 'package:cazaofertas/sesion/usuario_sesion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,6 +31,8 @@ void main() {
         ),
       ),
       repositorioOfertasNube: OfertasNubeFake(),
+      preferenciasTema: PreferenciasTemaMemoria(),
+      preferenciasOnboarding: PreferenciasOnboardingMemoria(visto: true),
     ));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
@@ -48,6 +52,8 @@ void main() {
         ),
       ),
       repositorioOfertasNube: OfertasNubeFake(),
+      preferenciasTema: PreferenciasTemaMemoria(),
+      preferenciasOnboarding: PreferenciasOnboardingMemoria(visto: true),
     ));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));

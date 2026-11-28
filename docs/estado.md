@@ -70,7 +70,7 @@ controlador → repositorio → servicio).
 
 | Requisito | Estado | Detalle |
 | --- | --- | --- |
-| 8 unitarias | ✅ | 47 pruebas Flutter en total (incluye controladores, QR, contacto, permisos, reportes, sesión, caché offline y ficha animada). |
+| 8 unitarias | ✅ | 55 pruebas Flutter en total (incluye controladores, QR, contacto, permisos, reportes, sesión, caché, ficha animada, onboarding, alertas, voz, cercanía y tema). |
 | 4 de widget | ✅ | Búsqueda, Ajustes (permiso denegado y estados), nivelación y Reportes. |
 | 1 de integración | ✅ | `test/integracion/flujo_principal_test.dart`: sesión → nube → foto/ubicación → listado. |
 | Un solo comando | ✅ | `./scripts/check.sh` (format, analyze, Flutter, API y web). |
@@ -89,7 +89,18 @@ controlador → repositorio → servicio).
 | PR con al menos 1 aprobación | 🟡 #26 aprobado; #22 y #24 se integraron por decisión del propietario sin aprobación ajena |
 | Evidencia individual por commits | ✅ (varios integrantes en el historial) |
 
-## 7. Lo que todavía bloquea la entrega final
+## 7. Funcionalidades extras (fuera del mínimo)
+
+| Extra | Estado | Detalle |
+| --- | --- | --- |
+| Modo oscuro | ✅ | `PreferenciasTema` + `crearTemaApp(brightness)` + interruptor en Cuenta. |
+| Onboarding de 3 pantallas | ✅ | `lib/onboarding/`, se muestra solo la primera vez. |
+| Búsquedas guardadas / alertas editables | ✅ | Entidad `alertas/{id}` con CRUD por uid y reglas; `AlertasPage` con alta, edición, pausa y baja. |
+| Voz → búsqueda | ✅ | `speech_to_text` detrás de `ServicioVoz`, botón de micrófono en Buscar. |
+| Orden por cercanía | ✅ | `ServicioCercania` usa P2 y coordenadas de ejemplo; botón en la ficha. |
+| Push real por bajada (FCM) | 🟡 | Documentado en `docs/03-integraciones.md`; requiere credenciales y disparador en la nube. |
+
+## 8. Lo que todavía bloquea la entrega final
 
 1. **Evidencia en dispositivo físico** de P1, P2, P3, O1 y O2 (tres estados).
 2. **Instalación limpia** y expediente de tienda (H7): procedimiento listo en `docs/distribucion/README.md`.

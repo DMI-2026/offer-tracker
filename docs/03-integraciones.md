@@ -26,6 +26,11 @@
 - Permisos: una persona autenticada lee ofertas; solo un UID presente en `editores/{uid}` escribe; nadie elimina documentos.
 - Cómo se prueba: pruebas de errores, validaciones, puerta de sesión y mensaje de permiso, más una cuenta normal y una editora en dispositivo.
 
+### Estado de las integraciones (28 nov)
+- **F3 proveedor de precios:** implementado en `apps/api/src/servicios/proveedorPreciosServicio.js`, con URL/credencial por entorno, timeout y respaldo. Configurar `PRECIOS_API_URL`, `PRECIOS_API_KEY` y `PRECIOS_TIMEOUT_MS` desde `apps/api/.env.example`.
+- **S4 Firebase Admin:** `apps/api/src/servicios/autenticacionServicio.js` verifica `verifyIdToken` usando `FIREBASE_SERVICE_ACCOUNT_JSON` (fuera del repo). Sin token, las rutas de alertas responden 401.
+- **FCM (push por bajada de precio):** **pendiente de credenciales y servidor**. La notificación local (P3) ya cubre el mínimo del enunciado. Para activar push hace falta: proyecto FCM con `google-services.json` actualizado, dependencia `firebase_messaging`, permiso `POST_NOTIFICATIONS`, token de dispositivo guardado por usuario y un disparador en la nube que envíe el evento. No se versiona ninguna credencial.
+
 ## Detalle por integración
 
 ### API de precios

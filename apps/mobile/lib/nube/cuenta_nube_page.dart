@@ -13,12 +13,16 @@ class CuentaNubePage extends StatefulWidget {
     required this.usuario,
     required this.repositorio,
     required this.onCerrarSesion,
+    this.brillo,
+    this.onCambiarTema,
     this.notificaciones,
   });
 
   final UsuarioSesion usuario;
   final RepositorioOfertasNube repositorio;
   final Future<void> Function() onCerrarSesion;
+  final Brightness? brillo;
+  final Future<void> Function(Brightness)? onCambiarTema;
   final ServicioNotificaciones? notificaciones;
 
   @override
@@ -201,6 +205,18 @@ class _CuentaNubePageState extends State<CuentaNubePage> {
                 ),
               ),
             const SizedBox(height: 20),
+            if (widget.onCambiarTema != null)
+              SwitchListTile(
+                key: const Key('cambiar-tema'),
+                value: widget.brillo == Brightness.dark,
+                onChanged: (activo) => widget.onCambiarTema!(
+                  activo ? Brightness.dark : Brightness.light,
+                ),
+                secondary: const Icon(Icons.dark_mode_outlined),
+                title: const Text('Modo oscuro'),
+                subtitle: const Text('Se guarda para la próxima apertura.'),
+              ),
+            const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
