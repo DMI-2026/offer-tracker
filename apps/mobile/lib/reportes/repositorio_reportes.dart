@@ -18,13 +18,13 @@ class FirestoreReportesRepository implements RepositorioReportes {
 
   @override
   Future<List<Reporte>> listar(String uid) async {
-    final snapshot = await _reportes
-        .where('uid', isEqualTo: uid)
-        .orderBy('creado', descending: true)
-        .get();
-    return snapshot.docs
+    // where+orderBy exigiría un índice compuesto; se ordena en cliente.
+    final snapshot = await _reportes.where('uid', isEqualTo: uid).get();
+    final reportes = snapshot.docs
         .map((doc) => Reporte.desdeMapa(doc.id, doc.data()))
-        .toList(growable: false);
+        .toList();
+    reportes.sort((a, b) => b.creado.compareTo(a.creado));
+    return List.unmodifiable(reportes);
   }
 
   @override

@@ -18,13 +18,14 @@ class FirestoreAlertasRepository implements RepositorioAlertas {
 
   @override
   Future<List<AlertaGuardada>> listar(String uid) async {
-    final snapshot = await _alertas
-        .where('uid', isEqualTo: uid)
-        .orderBy('creado', descending: true)
-        .get();
-    return snapshot.docs
+    // Sin orderBy en Firestore: la combinación where+orderBy exige un índice
+    // compuesto. Se ordena en cliente para que funcione sin desplegar índices.
+    final snapshot = await _alertas.where('uid', isEqualTo: uid).get();
+    final alertas = snapshot.docs
         .map((doc) => AlertaGuardada.desdeMapa(doc.id, doc.data()))
-        .toList(growable: false);
+        .toList();
+    alertas.sort((a, b) => b.creado.compareTo(a.creado));
+    return List.unmodifiable(alertas);
   }
 
   @override
