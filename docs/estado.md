@@ -26,13 +26,13 @@
 
 | ID | Estado | Qué hay / qué falta |
 | --- | --- | --- |
-| F1 | ✅ | Registro, inicio, cierre, persistencia y **recuperación de contraseña** con Firebase Auth. Pendiente: que Express verifique el token (S4). |
+| F1 | ✅ | Registro, inicio, cierre, persistencia y **recuperación de contraseña** con Firebase Auth; Express verifica el token (S4). |
 | F2 | ✅ | Dos entidades con CRUD en la nube: `ofertas/{id}` y `reportes/{id}` (perteneciente al usuario). Reglas con dueño y primitivas de alta/consulta/edición/baja probadas. Las alertas de Express siguen en memoria. |
-| F3 | 🟡 | Repositorio HTTP con timeout de 8 s, validación y errores. Falta un proveedor real con credencial fuera del repositorio; el catálogo simulado sigue siendo el predeterminado. |
+| F3 | ✅ | Servicio de proveedor de precios en Express con URL y credencial por entorno, timeout de 5 s, validación de respuesta y respaldo al catálogo simulado con aviso. `apps/api/.env.example` documenta las variables sin secretos. |
 | F4 | ✅ | Login, Inicio, Buscar, Favoritos, Alertas, Cuenta, Ajustes, Reportes y lector QR, con navegación inferior y `Navigator.push`. |
 | F5 | 🟡 | Validación en cliente (formularios, controladores) y reglas equivalentes en Firestore/Storage. El backend valida montos pero no todavía todos los campos. |
 | F6 | 🟡 | Búsqueda y reportes muestran carga/datos/vacío/error. Falta cubrir explícitamente los cuatro estados en todas las pantallas. |
-| F7 | 🟡 | Error legible y reintento manual; falta detección real de conectividad y caché del último resultado. |
+| F7 | ✅ | `connectivity_plus` detecta la pérdida de red; el repositorio con caché conserva el último resultado, muestra aviso «Sin conexión» y permite reintentar sin cerrar la app. |
 
 ## 3. Seguridad
 
@@ -40,12 +40,12 @@
 | --- | --- | --- |
 | S1 | 🟡 | `flutter_secure_storage` guarda el uid de sesión; el token lo administra el SDK nativo de Firebase. Falta verificar el borrado en dispositivo limpio. |
 | S2 | 🟡 | Release exige HTTPS; debug permite `http://localhost` con manifiesto de red solo en debug. Falta probar release. |
-| S3 | 🟡 | Sin secretos en el repositorio (`google-services.json` y `firebase_options.dart` son configuración pública). Falta `.env.example` y revisión del historial. |
-| S4 | 🟡 | Reglas de Firestore y Storage por identidad, con `editores/{uid}` y dueño de reporte/foto; probadas en emulador. Express todavía confía en `usuarioId`. |
+| S3 | ✅ | Sin secretos en el repositorio (`google-services.json` y `firebase_options.dart` son configuración pública). `apps/api/.env.example` documenta las variables sin valores reales; keystore y credenciales quedan fuera. |
+| S4 | ✅ | Reglas de Firestore y Storage por identidad, con `editores/{uid}` y dueño de reporte/foto; Express verifica `verifyIdToken` y filtra alertas por `req.usuario.uid`, con pruebas de 401 y aislamiento entre usuarios. |
 | S5 | 🟡 | Los mensajes al usuario son legibles y no muestran códigos técnicos; falta revisar logs de release. |
 | S6 | 🟡 | Inventario completo en `docs/permisos.md` y aviso de privacidad en Ajustes. Falta evidencia física de los tres estados. |
 | S7 | 🟡 | Validación de entradas en cliente y de respuestas (`Oferta.desdeJson`), reglas en la nube. Backend parcial. |
-| S8 | ❌ | Hay dependencias con versiones nuevas (ver `flutter pub outdated`); falta auditoría de publisher y fijar versiones vigentes. |
+| S8 | 🟡 | Auditoría documentada en `docs/dependencias.md`: publishers verificados, sin descontinuadas, `npm audit` en 0; dos overrides justificados por compatibilidad con rutas de Windows con espacios. Actualización de majors queda como mejora pendiente. |
 
 ## 4. Capacidades del dispositivo
 
@@ -70,18 +70,18 @@ controlador → repositorio → servicio).
 
 | Requisito | Estado | Detalle |
 | --- | --- | --- |
-| 8 unitarias | ✅ | 42 pruebas Flutter en total (incluye controladores, QR, contacto, permisos, reportes y sesión). |
+| 8 unitarias | ✅ | 45 pruebas Flutter en total (incluye controladores, QR, contacto, permisos, reportes, sesión y caché offline). |
 | 4 de widget | ✅ | Búsqueda, Ajustes (permiso denegado y estados), nivelación y Reportes. |
 | 1 de integración | ✅ | `test/integracion/flujo_principal_test.dart`: sesión → nube → foto/ubicación → listado. |
 | Un solo comando | ✅ | `./scripts/check.sh` (format, analyze, Flutter, API y web). |
 | Reglas en emulador | 🟡 | 6 pruebas en `apps/mobile/rules-tests/` (requiere emulador de Firestore). |
-| Debug y release | 🟡 | Debug compilado; release pendiente. |
+| Debug y release | ✅ | APK y AAB release compilados y firmados; hashes en `docs/distribucion/README.md`. |
 
 ## 6. Liberación y repositorio
 
 | Requisito | Estado |
 | --- | --- |
-| AAB/APK release firmados, SemVer + build | 🟡 Versión `1.0.0+1` declarada; artefactos pendientes |
+| AAB/APK release firmados, SemVer + build | ✅ Versión `1.0.0+1`; artefactos firmados y hashes registrados |
 | Keystore y contraseñas fuera del repositorio | ✅ (`.gitignore` los excluye) |
 | Instalación limpia / App Distribution | ❌ procedimiento documentado,sin ejecutar |
 | README con caso, integrantes y ejecución | ✅ |
@@ -92,11 +92,8 @@ controlador → repositorio → servicio).
 ## 7. Lo que todavía bloquea la entrega final
 
 1. **Evidencia en dispositivo físico** de P1, P2, P3, O1 y O2 (tres estados).
-2. **Build release firmado**, hash y expediente de distribución (H7).
-3. **F3 real**: proveedor de precios con credencial por ambiente.
-4. **S4 en Express**: verificación del token de Firebase en las rutas.
-5. **F7**: detección de conectividad y caché del último resultado.
-6. **S8**: actualización y auditoría de dependencias (hay 32 avisos de versiones nuevas).
-7. **Aprobación ajena** de los PR integrados, si el docente la exige como evidencia.
+2. **Instalación limpia** y expediente de tienda (H7): procedimiento listo en `docs/distribucion/README.md`.
+3. **S8**: actualizar majors de dependencias cuando se ejecute fuera de Windows con rutas con espacios (auditoría ya documentada).
+4. **Aprobación ajena** de los PR integrados, si el docente la exige como evidencia.
 
 Fechas: H5 fue 27 nov, H6 es 4 dic y la defensa H7 del 7 al 11 de diciembre.

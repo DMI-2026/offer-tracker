@@ -1,5 +1,7 @@
 // apps/api/src/servicios/productosServicio.js
 
+const proveedorPrecios = require('./proveedorPreciosServicio');
+
 const OFERTAS_MOCK = [
   {
     id: 'prod-001',
@@ -88,8 +90,42 @@ function obtenerHistorial(productoId) {
   ];
 }
 
+/**
+ * F3: intenta el proveedor real; si no está configurado o falla, usa el
+ * catálogo simulado y reporta la fuente para que la UI pueda avisar.
+ */
+async function buscarOfertasRemotas(consulta, opciones) {
+  const mock = () => ({
+    ofertas: buscarOfertas(consulta),
+    fuente: 'catalogo-simulado',
+    aviso: null,
+  });
+
+  try {
+    const proveedor = await proveedorPrecios.buscarEnProveedor(
+      consulta,
+      opciones,
+    );
+    if (!proveedor.configurado) return mock();
+    return {
+      ofertas: [...proveedor.ofertas].sort(
+        (a, b) => a.precioCentavos - b.precioCentavos,
+      ),
+      fuente: 'proveedor',
+      aviso: null,
+    };
+  } catch (error) {
+    return {
+      ...mock(),
+      aviso: 'El proveedor de precios no respondió; se muestran datos de ejemplo.',
+      detalle: error.message,
+    };
+  }
+}
+
 module.exports = {
   buscarOfertas,
+  buscarOfertasRemotas,
   obtenerHistorial,
   normalizarTexto,
 };

@@ -14,8 +14,18 @@ const alertasEnMemoria = [];
  * @returns {object} Alerta registrada
  */
 function crearAlerta({ usuarioId, productoId, montoObjetivoCentavos, moneda = 'MXN' }) {
-  if (!productoId || typeof productoId !== 'string') {
+  if (typeof usuarioId !== 'string' || usuarioId.trim().length < 1) {
+    throw new Error('usuarioId es obligatorio');
+  }
+  if (
+    typeof productoId !== 'string' ||
+    productoId.trim().length < 2 ||
+    productoId.length > 120
+  ) {
     throw new Error('productoId es obligatorio');
+  }
+  if (typeof moneda !== 'string' || moneda.trim().length !== 3) {
+    throw new Error('moneda debe tener 3 caracteres');
   }
 
   if (
@@ -28,7 +38,7 @@ function crearAlerta({ usuarioId, productoId, montoObjetivoCentavos, moneda = 'M
 
   const nuevaAlerta = {
     id: crypto.randomUUID(),
-    usuarioId: usuarioId || 'usuario-anonimo',
+    usuarioId: usuarioId.trim(),
     productoId,
     montoObjetivoCentavos,
     moneda,
@@ -41,11 +51,13 @@ function crearAlerta({ usuarioId, productoId, montoObjetivoCentavos, moneda = 'M
 }
 
 /**
- * Lista las alertas registradas en memoria.
+ * Lista únicamente las alertas del usuario autenticado (mínimo privilegio).
+ * @param {string} uid Identidad verificada por el token
  * @returns {Array<object>}
  */
-function listarAlertas() {
-  return [...alertasEnMemoria];
+function listarAlertas(uid) {
+  if (typeof uid !== 'string' || !uid) return [];
+  return alertasEnMemoria.filter((alerta) => alerta.usuarioId === uid);
 }
 
 module.exports = {
