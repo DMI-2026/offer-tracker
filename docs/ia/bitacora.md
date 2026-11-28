@@ -1,0 +1,95 @@
+# Bitácora de prompts de IA (docs/ia/bitacora.md)
+
+> Nivel 4 — IA completa. Uso libre de asistentes con bitácora y declaración por
+> entrega. **Nunca se ingresaron credenciales, llaves ni datos personales reales.**
+> Responsable de la bitácora: José Eduardo Casarrubias Aleman.
+
+## Formato de cada entrada
+
+| Campo | Contenido |
+| --- | --- |
+| Fecha / hito | `AAAA-MM-DD · Hn` |
+| Herramienta | Asistente y modelo usados |
+| Prompt (resumen) |_intención_, no texto secreto |
+| Resultado | Qué se entregó y cómo se verificó |
+| Declaración | Qué parte fue generada/asistida y quién la revisó en vivo |
+
+## Entradas
+
+### 2026-11-15 · H4 — Firebase Auth y Firestore (PR #26)
+
+- **Herramienta:** asistente de código integrado en el editor.
+- **Prompt (resumen):** «Integra registro, inicio, cierre y persistencia de sesión
+  con Firebase Auth; guarda el perfil en `usuarios/{uid}`; crea un repositorio de
+  ofertas en Firestore con reglas de mínimo privilegio; traduce los errores a
+  fallas del dominio y agrega pruebas y evidencias».
+- **Resultado:** `apps/mobile/lib/sesion/`, `apps/mobile/lib/nube/`,
+  `apps/mobile/firestore.rules`, `docs/evidencias/firebase/`. Verificado con
+  `flutter analyze`, 29 pruebas Flutter, 4 pruebas de reglas en emulador y
+  `node --test` (15).
+- **Declaración:** código y documentación asistidos por IA; revisados y ejecutados
+  por José Eduardo Casarrubias Aleman; `kuisser116` aprobó el PR.
+
+### 2026-11-15 · Nivelación T3 (PR #22)
+
+- **Herramienta:** asistente de código.
+- **Prompt (resumen):** «Crea una pantalla con estados de carga, error y datos
+  usando `Resultado<T>`, un repositorio falso con cinco ofertas y pruebas de
+  widget; agrega capturas y declaración de IA».
+- **Resultado:** `apps/mobile/lib/nivelacion_t3/`, `docs/evidencias/t3/`,
+  `docs/ia-t3.md` (declaración específica de la entrega).
+- **Declaración:** generado con asistencia; verificado con `flutter test` (22 en
+  ese momento). Declaración adicional en `docs/ia-t3.md`.
+
+### 2026-11-14 · QA de la web (PR #16)
+
+- **Herramienta:** asistente de código para revisión estática.
+- **Prompt (resumen):** «Revisa el árbol de `apps/web`, ejecuta las pruebas y
+  registra hallazgos con severidad en `docs/reporte-qa.md`».
+- **Resultado:** `docs/qa.md` (checklist de 20 pasos) y `docs/reporte-qa.md`
+  con QA-01 a QA-06.
+- **Declaración:** análisis asistido; la corrida manual la ejecuta Josué Rosales García.
+
+### 2026-11-27 · Integración y reparación de la web (rama `completar-hitos`)
+
+- **Herramienta:** OpenCode con modelo Hy4 (asistente de terminal).
+- **Prompt (resumen):** «Revisa los PR abiertos, compara visualmente `main` y
+  `dev`, quédate con el mejor frontend, corrige los problemas y comprueba contra
+  el enunciado qué falta; después integra todo en `main` y continúa con lo que
+  falta».
+- **Resultado:** fusión de PR #22, #24, #26 y `dev` en `main` (commit `7f49b`);
+  creación de `js/app.js` y `js/iconos.js`, corrección de módulos para navegador
+  y Node, cierre de QA-01 a QA-05, resolución de conflictos de documentación.
+  Verificado con `flutter analyze`, 31 pruebas Flutter, 15 API, 31 web y
+  `./scripts/check.sh` → `OK`; revisión DOM/consola en navegador sin errores.
+- **Declaración:** código y documentación generados con asistencia; el propio
+  usuario ejecutó y aprobó la integración directa a `main`. No se usaron
+  credenciales ni datos personales reales en el asistente.
+
+### 2026-11-27 · Capacidades del dispositivo y cierre de hitos (en curso)
+
+- **Herramienta:** OpenCode con modelo Hy4.
+- **Prompt (resumen):** «Ayuda a hacer lo que falta del proyecto: cámara/galería,
+  ubicación, biometría, QR, compartir, contacto, pruebas y documentos de
+  distribución».
+- **Resultado:** servicios detrás de interfaces para foto (P1), ubicación (P2),
+  biometría (O1), QR (O2), WhatsApp (O7) y compartir (O10); entidad `reportes`
+  con CRUD en Firestore y fotos en Storage con reglas por dueño; recuperación de
+  contraseña (F1) y `flutter_secure_storage` (S1); 42 pruebas Flutter en verde y
+  `./scripts/check.sh` → `OK`. Se corrigió un conflicto de dependencias en
+  Windows fijando `path_provider_foundation: 2.5.1` para evitar hooks de
+  `objective_c` en rutas con espacios.
+- **Declaración:** código y documentación generados con asistencia; cada
+  responsable debe ejecutar y explicar en vivo su capacidad antes de la defensa
+  (criterio H7). No se usaron credenciales ni datos personales reales.
+
+## Plantilla para la siguiente entrega
+
+```md
+### AAAA-MM-DD · Hn — <tema>
+
+- **Herramienta:** <asistente y modelo>
+- **Prompt (resumen):** <intención, sin credenciales>
+- **Resultado:** <archivos y comandos de verificación>
+- **Declaración:** <qué hizo la IA, quién revisó y ejecutó en vivo>
+```

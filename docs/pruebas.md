@@ -1,18 +1,19 @@
 # Reporte de pruebas (docs/pruebas.md)
 
-Última ejecución: 2026-11-15 · rama `feat/25-firebase-auth-firestore` ·
-issue #25.
+Última ejecución: 2026-11-27 · rama `feat/29-capacidades-dispositivo`.
+Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 
 ## Comandos y resultado
 
 | Comando | Dónde | Resultado |
 | --- | --- | --- |
 | `flutter analyze` | `apps/mobile` | `No issues found!` (0 avisos) |
-| `flutter test` | `apps/mobile` | 29 pruebas, 29 en verde |
-| `npm --prefix rules-tests test` con el emulador de Firestore | `apps/mobile` | 4 pruebas de reglas, 4 en verde |
+| `flutter test` | `apps/mobile` | 42 pruebas, 42 en verde |
+| `npm --prefix rules-tests test` con el emulador de Firestore | `apps/mobile` | 6 pruebas de reglas (requiere emulador) |
 | `node --test` | `apps/api` | 15 pruebas, 15 en verde |
+| `node --test` | `apps/web` | 31 pruebas, 31 en verde |
 | `flutter build apk --debug` | `apps/mobile` | APK generado |
-| `./scripts/check.sh` | raíz | Ejecuta analyze, test y pruebas del backend |
+| `./scripts/check.sh` | raíz | `OK`: format, analyze, Flutter, API y web |
 
 ## Pruebas automatizadas de esta entrega
 
@@ -23,7 +24,11 @@ issue #25.
 | `test/sesion/puerta_sesion_test.dart` | Registro que llega al inicio, sesión guardada que entra sin login y credenciales incorrectas que se avisan sin salir de la pantalla. |
 | `test/nube/ofertas_nube_controller_test.dart` | `permission-denied` con mensaje de rol, traducción de códigos, y alta de oferta ordenada por producto. |
 | `test/ayudas/fakes_firebase.dart` | Dobles de `AuthRepository` y `RepositorioOfertasNube` para no depender de la red. |
-| `rules-tests/firestore.rules.test.js` | Cuenta normal: lee pero no escribe. Editor: escribe ofertas válidas. Nadie borra. Perfil limitado a `correo` y `nombre`. |
+| `rules-tests/firestore.rules.test.js` | Cuenta normal: lee pero no escribe. Editor: escribe ofertas válidas. Nadie borra. Perfil limitado a `correo` y `nombre`. El dueño hace CRUD de su reporte; otra cuenta no puede leerlo, editarlo ni borrarlo. |
+| `test/capacidades/capacidades_test.dart` | Estados del permiso, normalización y validación del QR, URL `wa.me` sin permisos y negación permanente con alternativa. |
+| `test/reportes/reportes_controller_test.dart` | Validación del formulario, subida de foto, guardado con ubicación, mensaje de `permission-denied` y borrado de reporte con su foto. |
+| `test/reportes/reportes_page_test.dart` | Formulario con todos los botones de capacidad; diálogo de permiso bloqueado con «Abrir ajustes» y alternativa de galería. |
+| `test/integracion/flujo_principal_test.dart` | Integración del flujo principal: iniciar sesión → publicar reporte con foto y ubicación → listar con el uid correcto. |
 
 ## Prueba manual en dispositivo
 

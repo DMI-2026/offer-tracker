@@ -14,6 +14,7 @@ class AuthRepositoryFake implements AuthRepository {
   UsuarioSesion? _actual;
   int llamadasRegistro = 0;
   int llamadasInicio = 0;
+  int llamadasRecuperacion = 0;
   Object? errorSiguiente;
 
   @override
@@ -45,6 +46,12 @@ class AuthRepositoryFake implements AuthRepository {
     _actual = UsuarioSesion(id: 'uid-1', correo: correo, nombre: nombre);
     _sesion.add(_actual);
     return _actual;
+  }
+
+  @override
+  Future<void> recuperarContrasena({required String correo}) async {
+    llamadasRecuperacion++;
+    if (errorSiguiente case final Object error) throw error;
   }
 
   @override

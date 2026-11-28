@@ -79,3 +79,46 @@ test('el perfil propio admite solo correo y nombre', async () => {
   );
   assert.equal((await getDoc(perfil)).data().nombre, 'José Eduardo');
 });
+
+function reporteValido(uid) {
+  return {
+    uid,
+    producto: 'Audífonos',
+    tienda: 'Tienda',
+    precio_centavos: 49900,
+    descripcion: 'Precio real',
+    zona: 'Centro',
+    latitud: 19.7,
+    longitud: -101.2,
+    foto_url: '',
+    creado: '2026-11-27T10:00:00.000Z',
+  };
+}
+
+test('el dueño crea, consulta, edita y borra su reporte', async () => {
+  const db = ambiente.authenticatedContext('usuario-1').firestore();
+  const referencia = doc(db, 'reportes/reporte-1');
+
+  await assertSucceeds(setDoc(referencia, reporteValido('usuario-1')));
+  await assertSucceeds(getDoc(referencia));
+  await assertSucceeds(
+    setDoc(referencia, { ...reporteValido('usuario-1'), zona: 'Norte' }),
+  );
+  await assertSucceeds(deleteDoc(referencia));
+});
+
+test('otra cuenta no puede leer, editar ni borrar el reporte', async () => {
+  await ambiente.withSecurityRulesDisabled((contexto) =>
+    setDoc(
+      doc(contexto.firestore(), 'reportes/reporte-2'),
+      reporteValido('usuario-1'),
+    ),
+  );
+
+  const ajeno = ambiente.authenticatedContext('usuario-2').firestore();
+  const referencia = doc(ajeno, 'reportes/reporte-2');
+
+  await assertFails(getDoc(referencia));
+  await assertFails(setDoc(referencia, reporteValido('usuario-2')));
+  await assertFails(deleteDoc(referencia));
+});

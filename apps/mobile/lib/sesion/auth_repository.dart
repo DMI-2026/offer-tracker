@@ -14,5 +14,8 @@ abstract interface class AuthRepository {
     required String nombre,
   });
 
+  /// F1: envía el correo de recuperación sin revelar si la cuenta existe.
+  Future<void> recuperarContrasena({required String correo});
+
   Future<void> cerrarSesion();
 }
