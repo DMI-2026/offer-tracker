@@ -31,7 +31,7 @@ Abre `http://localhost:8095`. El módulo web comparte el contrato de datos con
 la API y sus pruebas viven en `apps/web/tests/`:
 
     cd apps/web
-    node --test tests/
+    node --test
 
 Backend (Node + Express):
 
@@ -75,6 +75,6 @@ Después ejecuta desde macOS, Linux o Git Bash en Windows:
 
     ./scripts/check.sh
     cd apps/api && node --test
-    cd apps/web && node --test tests/
+    cd apps/web && node --test
 
 El hook pre-commit ejecuta `./scripts/check.sh` antes de cada commit.

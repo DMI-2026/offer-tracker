@@ -82,4 +82,6 @@ const PRODUCTOS = [
     ] },
 ];
 
-module.exports = { PRODUCTOS, TIENDAS, CATEGORIAS };
+var CazaDatos = { PRODUCTOS: PRODUCTOS, TIENDAS: TIENDAS, CATEGORIAS: CATEGORIAS };
+if (typeof module === 'object' && module.exports) module.exports = CazaDatos;
+else globalThis.CazaDatos = CazaDatos;

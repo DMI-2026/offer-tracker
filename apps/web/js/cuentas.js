@@ -59,8 +59,10 @@ function eliminarAlerta(alertas, id) {
   return alertas.filter((a) => a.id !== id);
 }
 
-module.exports = {
+var CazaCuentas = {
   crearAlmacen, alternarFavorito, esFavorito,
   agregarAlerta, existeAlerta, alternarAlerta, eliminarAlerta,
   reiniciarAntirrebote, TIEMPO_MINIMO_MS,
 };
+if (typeof module === 'object' && module.exports) module.exports = CazaCuentas;
+else globalThis.CazaCuentas = CazaCuentas;

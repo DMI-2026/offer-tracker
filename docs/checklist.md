@@ -4,7 +4,7 @@ Marca cada punto antes de abrir el PR final hacia `dev`.
 
 1. [ ] La app web abre en `http://localhost:8095` sin errores en la consola.
 2. [ ] `./scripts/check.sh` termina en `OK`.
-3. [ ] `cd apps/web && node --test tests/` pasa en verde.
+3. [ ] `cd apps/web && node --test` pasa en verde.
 4. [ ] `cd apps/api && node --test` pasa en verde y `cd apps/mobile && flutter test` también.
 5. [ ] `apps/web/index.html` carga los scripts en orden `iconos.js`, `datos.js`, `app.js`.
 6. [ ] Todos los botones que solo muestran un icono tienen `aria-label` descriptivo.

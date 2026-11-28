@@ -35,6 +35,6 @@ for requerido in apps/web/index.html apps/web/css/estilos.css; do
   fi
 done
 
-(cd apps/web && node --test tests/)
+(cd apps/web && node --test)
 
 echo "OK"

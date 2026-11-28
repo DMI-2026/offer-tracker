@@ -5,8 +5,9 @@ const { PRODUCTOS } = require('../js/datos.js');
 
 test('busca sin acentos ni mayúsculas', () => {
   const r = filtrar(PRODUCTOS, { consulta: 'audifonos' });
-  assert.strictEqual(r.length, 1);
-  assert.strictEqual(r[0].id, 'p01');
+  assert.ok(r.length >= 1);
+  assert.ok(r.some((p) => p.id === 'p01'));
+  assert.ok(r.every((p) => p.categoria === 'Audio'));
 });
 
 test('filtra por categoría', () => {

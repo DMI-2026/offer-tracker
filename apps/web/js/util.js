@@ -31,4 +31,6 @@ function normalizar(texto) {
   return r.trim();
 }
 
-module.exports = { pesos, hace, diferencia, normalizar };
+var CazaUtil = { pesos, hace, diferencia, normalizar };
+if (typeof module === 'object' && module.exports) module.exports = CazaUtil;
+else globalThis.CazaUtil = CazaUtil;

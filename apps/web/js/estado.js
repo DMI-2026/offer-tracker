@@ -47,4 +47,6 @@ function historial(producto, dias = 30) {
   return puntos;
 }
 
-module.exports = { ordenadas, mejor, precioMin, precioMax, ahorroPct, porId, historial };
+var CazaEstado = { ordenadas, mejor, precioMin, precioMax, ahorroPct, porId, historial };
+if (typeof module === 'object' && module.exports) module.exports = CazaEstado;
+else globalThis.CazaEstado = CazaEstado;
