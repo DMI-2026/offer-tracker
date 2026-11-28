@@ -68,6 +68,22 @@
     }, 2600);
   }
 
+  function animarConteo(elemento, total) {
+    var desde = Number(elemento.dataset.valor || 0);
+    elemento.dataset.valor = String(total);
+    elemento.classList.remove('animando');
+    void elemento.offsetWidth;
+    elemento.classList.add('animando');
+    var inicio = performance.now();
+    function paso(ahora) {
+      var t = Math.min(1, (ahora - inicio) / 380);
+      var valor = Math.round(desde + (total - desde) * t);
+      elemento.textContent = valor + ' de ' + Datos.PRODUCTOS.length + ' productos';
+      if (t < 1) W.requestAnimationFrame(paso);
+    }
+    W.requestAnimationFrame(paso);
+  }
+
   /* ---------- Controles de búsqueda y filtros ---------- */
 
   var parrafoInicio = $('#vista-inicio > p');
@@ -234,7 +250,7 @@
       tiendas: estado.tiendas,
       orden: estado.orden,
     });
-    $('#conteo-ofertas').textContent = lista.length + ' de ' + Datos.PRODUCTOS.length + ' productos';
+    animarConteo($('#conteo-ofertas'), lista.length);
     $('#grid-productos').innerHTML = lista.map(tarjeta).join('');
     $('#vacio-busqueda').hidden = lista.length > 0;
     Componentes.engancharImagenes($('#grid-productos'));
@@ -494,19 +510,26 @@
   /* ---------- Navegación ---------- */
 
   function cambiarVista(nombre) {
-    estado.vista = nombre;
-    Array.prototype.forEach.call(document.querySelectorAll('.vista'), function (seccion) {
-      var activa = seccion.id === 'vista-' + nombre;
-      seccion.classList.toggle('activa', activa);
-      seccion.hidden = !activa;
-    });
-    Array.prototype.forEach.call($('#tabbar').querySelectorAll('[data-vista]'), function (tab) {
-      tab.classList.toggle('activa', tab.dataset.vista === nombre);
-    });
-    W.scrollTo(0, 0);
-    if (nombre === 'favoritos') renderFavoritos();
-    if (nombre === 'alertas') renderAlertas();
-    if (nombre === 'perfil') renderPerfil();
+    function aplicar() {
+      estado.vista = nombre;
+      Array.prototype.forEach.call(document.querySelectorAll('.vista'), function (seccion) {
+        var activa = seccion.id === 'vista-' + nombre;
+        seccion.classList.toggle('activa', activa);
+        seccion.hidden = !activa;
+      });
+      Array.prototype.forEach.call($('#tabbar').querySelectorAll('[data-vista]'), function (tab) {
+        tab.classList.toggle('activa', tab.dataset.vista === nombre);
+      });
+      W.scrollTo(0, 0);
+      if (nombre === 'favoritos') renderFavoritos();
+      if (nombre === 'alertas') renderAlertas();
+      if (nombre === 'perfil') renderPerfil();
+    }
+    if (document.startViewTransition) {
+      document.startViewTransition(aplicar);
+    } else {
+      aplicar();
+    }
   }
   $('#tabbar').addEventListener('click', function (evento) {
     var tab = evento.target.closest('[data-vista]');

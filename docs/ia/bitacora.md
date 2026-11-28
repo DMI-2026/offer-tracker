@@ -101,6 +101,21 @@
   el responsable de cada módulo debe ejecutarlo y explicarlo en vivo. No se
   introdujeron credenciales reales ni datos personales.
 
+### 2026-11-28 · H6 — Animaciones y microinteracciones
+
+- **Herramienta:** OpenCode con modelo Hy4.
+- **Prompt (resumen):** «Implementa animaciones y microinteracciones: skeleton
+  shimmer, pull-to-refresh, transición Hero, histórico animado y feedback al
+  guardar, en Flutter y web».
+- **Resultado:** skeleton con brillo animado, `RefreshIndicator`, ficha nueva
+  con transición Hero desde la tarjeta, gráfico de 30 días dibujado con
+  `CustomPainter` animado, confirmación con check elástico y feedback háptico;
+  en la web: shimmer mientras cargan las imágenes, View Transitions al cambiar
+  de pestaña, contador animado y soporte de `prefers-reduced-motion`. 47 pruebas
+  Flutter en verde y `./scripts/check.sh` → `OK`.
+- **Declaración:** código y pruebas generados con asistencia; los responsables
+  deben ejecutarlos y explicarlos en vivo. Sin credenciales ni datos reales.
+
 ## Plantilla para la siguiente entrega
 
 ```md

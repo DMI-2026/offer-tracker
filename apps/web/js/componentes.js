@@ -94,6 +94,14 @@
     Array.prototype.forEach.call(imagenes, function (img) {
       img.dataset.imgEnlazada = '1';
       img.addEventListener('error', manejarError, { once: true });
+      img.addEventListener(
+        'load',
+        function () {
+          img.dataset.cargada = '1';
+        },
+        { once: true },
+      );
+      if (img.complete && img.naturalWidth > 0) img.dataset.cargada = '1';
       if (img.complete && img.naturalWidth === 0) marcarError(img);
     });
     return imagenes.length;

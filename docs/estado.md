@@ -70,7 +70,7 @@ controlador → repositorio → servicio).
 
 | Requisito | Estado | Detalle |
 | --- | --- | --- |
-| 8 unitarias | ✅ | 45 pruebas Flutter en total (incluye controladores, QR, contacto, permisos, reportes, sesión y caché offline). |
+| 8 unitarias | ✅ | 47 pruebas Flutter en total (incluye controladores, QR, contacto, permisos, reportes, sesión, caché offline y ficha animada). |
 | 4 de widget | ✅ | Búsqueda, Ajustes (permiso denegado y estados), nivelación y Reportes. |
 | 1 de integración | ✅ | `test/integracion/flujo_principal_test.dart`: sesión → nube → foto/ubicación → listado. |
 | Un solo comando | ✅ | `./scripts/check.sh` (format, analyze, Flutter, API y web). |

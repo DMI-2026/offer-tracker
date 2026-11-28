@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../capacidades/estado_permiso.dart';
 import '../capacidades/servicio_biometria.dart';
@@ -9,6 +10,7 @@ import '../capacidades/servicio_contacto.dart';
 import '../capacidades/servicio_foto.dart';
 import '../capacidades/servicio_qr.dart';
 import '../capacidades/servicio_ubicacion.dart';
+import '../diseno/tema_app.dart';
 import '../lector_qr_page.dart';
 import '../sesion/usuario_sesion.dart';
 import 'reporte.dart';
@@ -244,10 +246,20 @@ class _ReportesPageState extends State<ReportesPage> {
         _posicion = null;
         _confirmadoConPin = false;
       });
-      _aviso('Reporte guardado en la nube.');
+      await _mostrarExito('Reporte guardado en la nube.');
     } else {
       _aviso(widget.controller.error ?? 'No se pudo guardar.');
     }
+  }
+
+  Future<void> _mostrarExito(String mensaje) async {
+    HapticFeedback.mediumImpact();
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      builder: (_) => _ConfirmacionAnimada(mensaje: mensaje),
+    );
   }
 
   void _aviso(String texto) {
@@ -276,6 +288,7 @@ class _ReportesPageState extends State<ReportesPage> {
     );
     if (confirmo != true) return;
     final ok = await widget.controller.borrar(reporte);
+    if (ok) HapticFeedback.selectionClick();
     if (mounted) _aviso(ok ? 'Reporte borrado.' : 'No se pudo borrar.');
   }
 
@@ -594,6 +607,77 @@ class _ReportesPageState extends State<ReportesPage> {
             child: const Text('Abrir WhatsApp'),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ConfirmacionAnimada extends StatefulWidget {
+  const _ConfirmacionAnimada({required this.mensaje});
+
+  final String mensaje;
+
+  @override
+  State<_ConfirmacionAnimada> createState() => _ConfirmacionAnimadaState();
+}
+
+class _ConfirmacionAnimadaState extends State<_ConfirmacionAnimada>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _control;
+
+  @override
+  void initState() {
+    super.initState();
+    _control = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 500),
+    )..forward();
+    Future<void>.delayed(const Duration(milliseconds: 1300), () {
+      if (mounted && Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _control.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 34, horizontal: 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ScaleTransition(
+              scale: CurvedAnimation(
+                parent: _control,
+                curve: Curves.elasticOut,
+              ),
+              child: Container(
+                width: 78,
+                height: 78,
+                decoration: const BoxDecoration(
+                  color: ColoresApp.lima,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.check_rounded,
+                    size: 44, color: ColoresApp.verdeOscuro),
+              ),
+            ),
+            const SizedBox(height: 18),
+            Text(
+              widget.mensaje,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+          ],
+        ),
       ),
     );
   }

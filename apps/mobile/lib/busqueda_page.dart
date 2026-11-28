@@ -6,6 +6,7 @@ import 'busqueda/repositorio_productos.dart';
 import 'busqueda/repositorio_productos_con_cache.dart';
 import 'busqueda/servicio_conectividad.dart';
 import 'diseno/tema_app.dart';
+import 'ficha/detalle_oferta_page.dart';
 
 class BusquedaPage extends StatefulWidget {
   const BusquedaPage({
@@ -170,7 +171,11 @@ class _BusquedaPageState extends State<BusquedaPage> {
               children: [
                 _AvisoOffline(alTocar: _buscar),
                 Expanded(
-                  child: _ListaOfertas(consulta: _consulta, ofertas: guardadas),
+                  child: _ListaOfertas(
+                    consulta: _consulta,
+                    ofertas: guardadas,
+                    alActualizar: _buscar,
+                  ),
                 ),
               ],
             );
@@ -191,7 +196,11 @@ class _BusquedaPageState extends State<BusquedaPage> {
             detalle: 'Prueba con un nombre más corto o revisa la escritura.',
           );
         }
-        final lista = _ListaOfertas(consulta: _consulta, ofertas: ofertas);
+        final lista = _ListaOfertas(
+          consulta: _consulta,
+          ofertas: ofertas,
+          alActualizar: _buscar,
+        );
         if (!_modoOffline) return lista;
         return Column(
           children: [
@@ -285,36 +294,87 @@ class _AvisoOffline extends StatelessWidget {
   }
 }
 
-class _Cargando extends StatelessWidget {
+class _Cargando extends StatefulWidget {
   const _Cargando();
+
+  @override
+  State<_Cargando> createState() => _CargandoState();
+}
+
+class _CargandoState extends State<_Cargando>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _control;
+
+  @override
+  void initState() {
+    super.initState();
+    _control = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _control.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
       itemCount: 3,
-      itemBuilder: (_, i) => Container(
-        height: 112,
-        margin: const EdgeInsets.only(bottom: 12),
-        decoration: BoxDecoration(
-          color: ColoresApp.papel,
-          borderRadius: BorderRadius.circular(24),
-        ),
-        child: i == 0
-            ? const Center(child: CircularProgressIndicator(strokeWidth: 2.5))
-            : null,
+      itemBuilder: (_, i) => AnimatedBuilder(
+        animation: _control,
+        builder: (context, child) {
+          final brillo = 0.5 + 0.5 * _control.value;
+          final caja = Container(
+            height: 112,
+            margin: const EdgeInsets.only(bottom: 12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              gradient: LinearGradient(
+                colors: [
+                  ColoresApp.papel,
+                  Color.lerp(ColoresApp.papel, ColoresApp.lima, brillo)!,
+                  ColoresApp.papel,
+                ],
+                stops: [
+                  0.0,
+                  0.5 + 0.25 * (_control.value - 0.5),
+                  1.0,
+                ],
+              ),
+            ),
+          );
+          if (i != 0) return caja;
+          return Stack(
+            children: [
+              caja,
+              const Center(
+                child: CircularProgressIndicator(strokeWidth: 2.5),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
 }
 
 class _ListaOfertas extends StatelessWidget {
-  const _ListaOfertas({required this.consulta, required this.ofertas});
+  const _ListaOfertas({
+    required this.consulta,
+    required this.ofertas,
+    this.alActualizar,
+  });
   final String consulta;
   final List<Oferta> ofertas;
+  final Future<void> Function()? alActualizar;
 
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
+    final lista = ListView.builder(
       padding: const EdgeInsets.only(bottom: 24),
       itemCount: ofertas.length + 1,
       itemBuilder: (context, i) {
@@ -355,16 +415,32 @@ class _ListaOfertas extends StatelessWidget {
               child: child,
             ),
           ),
-          child: _OfertaCard(oferta: ofertas[indice], mejor: indice == 0),
+          child: _OfertaCard(
+            oferta: ofertas[indice],
+            ofertas: ofertas,
+            mejor: indice == 0,
+          ),
         );
       },
+    );
+    if (alActualizar == null) return lista;
+    return RefreshIndicator(
+      onRefresh: alActualizar!,
+      color: ColoresApp.verdeOscuro,
+      backgroundColor: ColoresApp.papel,
+      child: lista,
     );
   }
 }
 
 class _OfertaCard extends StatelessWidget {
-  const _OfertaCard({required this.oferta, required this.mejor});
+  const _OfertaCard({
+    required this.oferta,
+    required this.ofertas,
+    required this.mejor,
+  });
   final Oferta oferta;
+  final List<Oferta> ofertas;
   final bool mejor;
 
   @override
@@ -379,24 +455,36 @@ class _OfertaCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       child: InkWell(
         borderRadius: BorderRadius.circular(24),
-        onTap: () {},
+        onTap: () async {
+          await Navigator.of(context).push<bool>(
+            MaterialPageRoute<bool>(
+              builder: (_) => DetalleOfertaPage(
+                oferta: oferta,
+                ofertas: ofertas,
+              ),
+            ),
+          );
+        },
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Row(children: [
-            Container(
-              width: 54,
-              height: 54,
-              decoration: BoxDecoration(
-                color: mejor ? ColoresApp.lima : const Color(0xFFE8EEF3),
-                borderRadius: BorderRadius.circular(17),
+            Hero(
+              tag: DetalleOfertaPage.etiquetaHero(oferta),
+              child: Container(
+                width: 54,
+                height: 54,
+                decoration: BoxDecoration(
+                  color: mejor ? ColoresApp.lima : const Color(0xFFE8EEF3),
+                  borderRadius: BorderRadius.circular(17),
+                ),
+                alignment: Alignment.center,
+                child: Text(inicial.toUpperCase(),
+                    style: const TextStyle(
+                      color: ColoresApp.tinta,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w900,
+                    )),
               ),
-              alignment: Alignment.center,
-              child: Text(inicial.toUpperCase(),
-                  style: const TextStyle(
-                    color: ColoresApp.tinta,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w900,
-                  )),
             ),
             const SizedBox(width: 13),
             Expanded(
