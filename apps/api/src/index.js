@@ -1,4 +1,5 @@
 // apps/api/src/index.js
+require('dotenv').config();
 const app = require('./app');
 
 const PUERTO = process.env.PORT || 3000;
