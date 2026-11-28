@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 import 'busqueda/repositorio_productos.dart';
+import 'busqueda/repositorio_productos_con_cache.dart';
+import 'busqueda/servicio_conectividad.dart';
 import 'capacidades/servicios_capacidades.dart';
 import 'diseno/tema_app.dart';
 import 'firebase_options.dart';
@@ -30,7 +32,8 @@ Future<void> main() async {
   final notificaciones = ServicioNotificacionesLocal();
   await notificaciones.inicializar();
   runApp(CazaofertasApp(
-    repositorio: RepositorioProductosHttp(base),
+    repositorio: RepositorioProductosConCache(RepositorioProductosHttp(base)),
+    conectividad: ServicioConectividadDispositivo(),
     authRepository: FirebaseAuthRepository(),
     repositorioOfertasNube: FirestoreOfertasRepository(),
     repositorioReportes: FirestoreReportesRepository(),
@@ -47,9 +50,11 @@ class CazaofertasApp extends StatelessWidget {
     required this.repositorioOfertasNube,
     this.repositorioReportes,
     this.capacidades,
+    this.conectividad,
     this.notificaciones,
   });
   final RepositorioProductos repositorio;
+  final ServicioConectividad? conectividad;
   final AuthRepository authRepository;
   final RepositorioOfertasNube repositorioOfertasNube;
   final RepositorioReportes? repositorioReportes;
@@ -65,6 +70,7 @@ class CazaofertasApp extends StatelessWidget {
       home: PuertaSesion(
         authRepository: authRepository,
         repositorioProductos: repositorio,
+        conectividad: conectividad,
         repositorioOfertasNube: repositorioOfertasNube,
         repositorioReportes: repositorioReportes,
         capacidades: capacidades,

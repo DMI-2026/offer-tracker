@@ -83,6 +83,24 @@
   responsable debe ejecutar y explicar en vivo su capacidad antes de la defensa
   (criterio H7). No se usaron credenciales ni datos personales reales.
 
+### 2026-11-28 · H5/H6 — F3, S4, F7, S8 y rediseño web
+
+- **Herramienta:** OpenCode con modelo Hy4.
+- **Prompt (resumen):** «Ayúdame con todo lo demás para dejar el proyecto al
+  100 y después haz un rediseño: me gustaba como estaba la app del PR #8;
+  llévalo a la web».
+- **Resultado:** proveedor de precios configurable por entorno con timeout y
+  respaldo (F3); verificación de `verifyIdToken` en Express con filtrado por uid
+  (S4); `connectivity_plus` y caché del último resultado con aviso offline (F7);
+  auditoría de dependencias y `.env.example` sin secretos (S3/S8); validaciones
+  reforzadas en `alertasServicio` (F5). La web se recoloreó con los tokens del
+  tema Flutter (tinta `#102A43`, verde `#13A874`, lima `#DDF8A6`, crema
+  `#F5F7F2`, radios de 18 px). Verificado: 45 pruebas Flutter, 21 API, 31 web,
+  `./scripts/check.sh` → `OK` y consola del navegador sin errores.
+- **Declaración:** código, pruebas y documentación generados con asistencia;
+  el responsable de cada módulo debe ejecutarlo y explicarlo en vivo. No se
+  introdujeron credenciales reales ni datos personales.
+
 ## Plantilla para la siguiente entrega
 
 ```md

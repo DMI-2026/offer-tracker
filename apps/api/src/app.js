@@ -2,22 +2,33 @@
 const express = require('express');
 const productosRutas = require('./rutas/productosRutas');
 const alertasRutas = require('./rutas/alertasRutas');
+const { middlewareVerificarToken } = require('./servicios/autenticacionServicio');
 
-const app = express();
+/**
+ * Fábrica de la app para poder inyectar dobles en las pruebas (S4, F3).
+ * @param {{verificarToken?: Function, opcionesProveedor?: object}} dependencias
+ */
+function crearApp({ verificarToken, opcionesProveedor } = {}) {
+  const app = express();
+  app.locals.opcionesProveedor = opcionesProveedor;
 
-app.use(express.json());
+  app.use(express.json());
 
-// Endpoint de salud
-app.get('/api/salud', (req, res) => {
-  res.json({
-    estado: 'ok',
-    servicio: 'cazaofertas-api',
-    fecha: new Date().toISOString(),
+  app.get('/api/salud', (_req, res) => {
+    res.json({
+      estado: 'ok',
+      servicio: 'cazaofertas-api',
+      fecha: new Date().toISOString(),
+    });
   });
-});
 
-// Rutas principales (Fase 1 del SOW)
-app.use('/api/productos', productosRutas);
-app.use('/api/alertas', alertasRutas);
+  app.use('/api/productos', productosRutas);
+  app.use('/api/alertas', middlewareVerificarToken({ verificarToken }), alertasRutas);
+
+  return app;
+}
+
+const app = crearApp();
 
 module.exports = app;
+module.exports.crearApp = crearApp;

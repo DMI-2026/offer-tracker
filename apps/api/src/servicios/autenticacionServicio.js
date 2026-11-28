@@ -1,0 +1,45 @@
+// apps/api/src/servicios/autenticacionServicio.js
+// S4: el backend confía en el token verificado por Firebase, nunca en un
+// usuarioId enviado por el cliente. La credencial de servicio se lee de
+// FIREBASE_SERVICE_ACCOUNT_JSON (fuera del repositorio).
+
+let adminAuth;
+
+async function verificarConFirebase(token) {
+  const credencial = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+  if (!credencial) {
+    throw new Error('Verificación de token no configurada');
+  }
+  if (!adminAuth) {
+    const admin = require('firebase-admin');
+    admin.initializeApp({
+      credential: admin.credential.cert(JSON.parse(credencial)),
+    });
+    adminAuth = admin.auth();
+  }
+  const decodificado = await adminAuth.verifyIdToken(token);
+  return { uid: decodificado.uid, correo: decodificado.email || '' };
+}
+
+/**
+ * Middleware inyectable: las pruebas pasan un verificador falso y no necesitan
+ * Firebase real.
+ */
+function middlewareVerificarToken({ verificarToken = verificarConFirebase } = {}) {
+  return async function verificar(req, res, next) {
+    const cabecera = req.get('authorization') || '';
+    const token = cabecera.startsWith('Bearer ') ? cabecera.slice(7).trim() : '';
+    if (!token) {
+      res.status(401).json({ error: 'Se requiere un token de sesión.' });
+      return;
+    }
+    try {
+      req.usuario = await verificarToken(token);
+      next();
+    } catch {
+      res.status(401).json({ error: 'Token inválido o expirado.' });
+    }
+  };
+}
+
+module.exports = { middlewareVerificarToken, verificarConFirebase };

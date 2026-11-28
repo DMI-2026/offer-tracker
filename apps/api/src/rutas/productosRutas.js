@@ -5,13 +5,20 @@ const productosServicio = require('../servicios/productosServicio');
 const router = Router();
 
 // GET /api/productos?q=
-router.get('/', (req, res) => {
+router.get('/', async (req, res) => {
   const consulta = req.query.q || '';
-  const ofertas = productosServicio.buscarOfertas(consulta);
+  const { ofertas, fuente, aviso, detalle } =
+    await productosServicio.buscarOfertasRemotas(
+      consulta,
+      req.app.locals.opcionesProveedor,
+    );
   res.json({
     consulta,
     total: ofertas.length,
     ofertas,
+    fuente,
+    ...(aviso ? { aviso } : {}),
+    ...(detalle ? { detalle } : {}),
   });
 });
 

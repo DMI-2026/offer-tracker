@@ -4,12 +4,12 @@ const alertasServicio = require('../servicios/alertasServicio');
 
 const router = Router();
 
-// POST /api/alertas
+// POST /api/alertas — la identidad viene del token verificado (S4).
 router.post('/', (req, res) => {
   try {
-    const { usuarioId, productoId, montoObjetivoCentavos, moneda } = req.body || {};
+    const { productoId, montoObjetivoCentavos, moneda } = req.body || {};
     const alerta = alertasServicio.crearAlerta({
-      usuarioId,
+      usuarioId: req.usuario.uid,
       productoId,
       montoObjetivoCentavos,
       moneda,
@@ -23,11 +23,10 @@ router.post('/', (req, res) => {
   }
 });
 
-// GET /api/alertas
-router.get('/', (_req, res) => {
-  const alertas = alertasServicio.listarAlertas();
+// GET /api/alertas — solo las alertas del usuario autenticado (S4).
+router.get('/', (req, res) => {
+  const alertas = alertasServicio.listarAlertas(req.usuario.uid);
   res.json({ total: alertas.length, alertas });
 });
 
 module.exports = router;
-

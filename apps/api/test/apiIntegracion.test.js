@@ -1,7 +1,15 @@
 // apps/api/test/apiIntegracion.test.js
 const { test, describe, before, after } = require('node:test');
 const assert = require('node:assert/strict');
-const app = require('../src/app');
+const { crearApp } = require('../src/app');
+
+// Verificador falso: S4 se prueba sin Firebase real.
+const app = crearApp({
+  verificarToken: async (token) => {
+    if (token !== 'token-valido') throw new Error('Token inválido');
+    return { uid: 'usr-test', correo: 'usuario@example.com' };
+  },
+});
 
 describe('API Integración HTTP', () => {
   let servidor;
@@ -52,7 +60,10 @@ describe('API Integración HTTP', () => {
   test('POST /api/alertas registra una alerta', async () => {
     const res = await fetch(`${urlBase}/api/alertas`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer token-valido',
+      },
       body: JSON.stringify({
         usuarioId: 'usr-test',
         productoId: 'prod-001',
@@ -69,7 +80,10 @@ describe('API Integración HTTP', () => {
   test('POST /api/alertas responde 400 ante datos inválidos', async () => {
     const res = await fetch(`${urlBase}/api/alertas`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer token-valido',
+      },
       body: JSON.stringify({
         usuarioId: 'usr-test',
         // Falta productoId y montoObjetivoCentavos es inválido
@@ -80,6 +94,26 @@ describe('API Integración HTTP', () => {
     assert.equal(res.status, 400);
     const datos = await res.json();
     assert.ok(datos.error);
+  });
+
+  test('sin token no se pueden consultar ni crear alertas (S4)', async () => {
+    const get = await fetch(`${urlBase}/api/alertas`);
+    assert.equal(get.status, 401);
+    const post = await fetch(`${urlBase}/api/alertas`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ productoId: 'prod-001', montoObjetivoCentavos: 1 }),
+    });
+    assert.equal(post.status, 401);
+  });
+
+  test('GET /api/alertas solo devuelve las alertas del token (S4)', async () => {
+    const res = await fetch(`${urlBase}/api/alertas`, {
+      headers: { Authorization: 'Bearer token-valido' },
+    });
+    assert.equal(res.status, 200);
+    const datos = await res.json();
+    assert.ok(datos.alertas.every((a) => a.usuarioId === 'usr-test'));
   });
 });
 

@@ -8,9 +8,9 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | Comando | Dónde | Resultado |
 | --- | --- | --- |
 | `flutter analyze` | `apps/mobile` | `No issues found!` (0 avisos) |
-| `flutter test` | `apps/mobile` | 42 pruebas, 42 en verde |
+| `flutter test` | `apps/mobile` | 45 pruebas, 45 en verde |
 | `npm --prefix rules-tests test` con el emulador de Firestore | `apps/mobile` | 6 pruebas de reglas (requiere emulador) |
-| `node --test` | `apps/api` | 15 pruebas, 15 en verde |
+| `node --test` | `apps/api` | 21 pruebas, 21 en verde |
 | `node --test` | `apps/web` | 31 pruebas, 31 en verde |
 | `flutter build apk --debug` | `apps/mobile` | APK generado |
 | `./scripts/check.sh` | raíz | `OK`: format, analyze, Flutter, API y web |
@@ -29,6 +29,10 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `test/reportes/reportes_controller_test.dart` | Validación del formulario, subida de foto, guardado con ubicación, mensaje de `permission-denied` y borrado de reporte con su foto. |
 | `test/reportes/reportes_page_test.dart` | Formulario con todos los botones de capacidad; diálogo de permiso bloqueado con «Abrir ajustes» y alternativa de galería. |
 | `test/integracion/flujo_principal_test.dart` | Integración del flujo principal: iniciar sesión → publicar reporte con foto y ubicación → listar con el uid correcto. |
+| `test/busqueda/repositorio_con_cache_test.dart` | El último resultado se guarda y se devuelve si la red falla; sin caché se propaga el error. |
+| `test/busqueda/busqueda_offline_test.dart` | Sin conexión aparece el aviso y la lista guardada, con botón de reintento (F7). |
+| `apps/api/test/proveedorPrecios.test.js` | F3: sin URL usa respaldo, con URL envía credencial y valida, rechaza ofertas inválidas y avisa si el proveedor falla. |
+| `apps/api/test/apiIntegracion.test.js` | S4: sin token responde 401 y las alertas se filtran por el uid del token. |
 
 ## Prueba manual en dispositivo
 

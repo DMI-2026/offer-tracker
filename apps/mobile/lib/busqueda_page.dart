@@ -3,11 +3,18 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'busqueda/repositorio_productos.dart';
+import 'busqueda/repositorio_productos_con_cache.dart';
+import 'busqueda/servicio_conectividad.dart';
 import 'diseno/tema_app.dart';
 
 class BusquedaPage extends StatefulWidget {
-  const BusquedaPage({super.key, required this.repositorio});
+  const BusquedaPage({
+    super.key,
+    required this.repositorio,
+    this.conectividad,
+  });
   final RepositorioProductos repositorio;
+  final ServicioConectividad? conectividad;
 
   @override
   State<BusquedaPage> createState() => _BusquedaPageState();
@@ -18,6 +25,7 @@ class _BusquedaPageState extends State<BusquedaPage> {
   Timer? _espera;
   String _consulta = '';
   Future<List<Oferta>>? _resultados;
+  bool _modoOffline = false;
 
   void _editar(String valor) {
     final consulta = valor.trim();
@@ -32,10 +40,29 @@ class _BusquedaPageState extends State<BusquedaPage> {
     }
   }
 
-  void _buscar() {
+  RepositorioProductosConCache? get _cache =>
+      widget.repositorio is RepositorioProductosConCache
+          ? widget.repositorio as RepositorioProductosConCache
+          : null;
+
+  Future<void> _buscar() async {
     _espera?.cancel();
     if (_consulta.isEmpty) return;
     FocusManager.instance.primaryFocus?.unfocus();
+    _modoOffline = false;
+
+    final conectividad = widget.conectividad;
+    if (conectividad != null && !await conectividad.hayConexion()) {
+      final guardadas = _cache?.obtenerCache(_consulta);
+      if (guardadas != null) {
+        setState(() {
+          _modoOffline = true;
+          _resultados = Future<List<Oferta>>.value(guardadas);
+        });
+        return;
+      }
+    }
+
     setState(() {
       _resultados = widget.repositorio.buscar(_consulta);
     });
@@ -137,6 +164,17 @@ class _BusquedaPageState extends State<BusquedaPage> {
           return const _Cargando();
         }
         if (estado.hasError) {
+          final guardadas = _cache?.obtenerCache(_consulta);
+          if (guardadas != null) {
+            return Column(
+              children: [
+                _AvisoOffline(alTocar: _buscar),
+                Expanded(
+                  child: _ListaOfertas(consulta: _consulta, ofertas: guardadas),
+                ),
+              ],
+            );
+          }
           return _EstadoMensaje(
             icono: Icons.cloud_off_rounded,
             titulo: 'No pudimos buscar ahora',
@@ -153,7 +191,14 @@ class _BusquedaPageState extends State<BusquedaPage> {
             detalle: 'Prueba con un nombre más corto o revisa la escritura.',
           );
         }
-        return _ListaOfertas(consulta: _consulta, ofertas: ofertas);
+        final lista = _ListaOfertas(consulta: _consulta, ofertas: ofertas);
+        if (!_modoOffline) return lista;
+        return Column(
+          children: [
+            _AvisoOffline(alTocar: _buscar),
+            Expanded(child: lista),
+          ],
+        );
       },
     );
   }
@@ -205,6 +250,38 @@ class _Sugerencias extends StatelessWidget {
         Chip(label: Text('Control inalámbrico')),
       ]),
     ]);
+  }
+}
+
+class _AvisoOffline extends StatelessWidget {
+  const _AvisoOffline({required this.alTocar});
+
+  final VoidCallback alTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFB65C).withValues(alpha: .22),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(children: [
+        const Icon(Icons.cloud_off_rounded, color: ColoresApp.verdeOscuro),
+        const SizedBox(width: 10),
+        const Expanded(
+          child: Text(
+            'Sin conexión · mostrando el último resultado guardado.',
+            style: TextStyle(color: ColoresApp.tinta, fontSize: 12),
+          ),
+        ),
+        TextButton(
+          onPressed: alTocar,
+          child: const Text('Reintentar'),
+        ),
+      ]),
+    );
   }
 }
 

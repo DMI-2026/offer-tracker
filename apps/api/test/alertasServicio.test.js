@@ -23,7 +23,7 @@ describe('alertasServicio', () => {
 
     test('falla si productoId no se especifica', () => {
       assert.throws(
-        () => alertasServicio.crearAlerta({ montoObjetivoCentavos: 30000 }),
+        () => alertasServicio.crearAlerta({ usuarioId: 'usr-123', montoObjetivoCentavos: 30000 }),
         /productoId es obligatorio/
       );
     });
@@ -32,6 +32,7 @@ describe('alertasServicio', () => {
       assert.throws(
         () =>
           alertasServicio.crearAlerta({
+            usuarioId: 'usr-123',
             productoId: 'prod-001',
             montoObjetivoCentavos: -100,
           }),
@@ -41,6 +42,7 @@ describe('alertasServicio', () => {
       assert.throws(
         () =>
           alertasServicio.crearAlerta({
+            usuarioId: 'usr-123',
             productoId: 'prod-001',
             montoObjetivoCentavos: 450.5,
           }),

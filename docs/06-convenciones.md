@@ -13,6 +13,7 @@
 | C-07 | Leer las decisiones y aprobar un plan breve antes de cambiar código | Empezar a programar sin revisar el alcance | Evita contradecir documentos o repetir trabajo |
 | C-08 | Traducir excepciones de Firebase a fallas del dominio antes del ViewModel | Mostrar códigos técnicos en la interfaz | La UI conserva mensajes claros y se prueba sin red |
 | C-09 | Autorizar escrituras con `editores/{uid}` y reglas versionadas | Confiar en botones ocultos o en un campo del perfil | La seguridad se aplica en la nube y nadie se otorga su propio rol |
+| C-10 | Fijar overrides de `path_provider_foundation` y `shared_preferences_foundation` en Windows | Actualizar a las versiones nuevas | Sus hooks de `objective_c` fallan con espacios en la ruta; se documenta en `docs/dependencias.md` |
 
 ## Organización del repositorio
 
