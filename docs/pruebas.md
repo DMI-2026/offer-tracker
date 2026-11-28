@@ -8,7 +8,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | Comando | Dónde | Resultado |
 | --- | --- | --- |
 | `flutter analyze` | `apps/mobile` | `No issues found!` (0 avisos) |
-| `flutter test` | `apps/mobile` | 45 pruebas, 45 en verde |
+| `flutter test` | `apps/mobile` | 47 pruebas, 47 en verde |
 | `npm --prefix rules-tests test` con el emulador de Firestore | `apps/mobile` | 6 pruebas de reglas (requiere emulador) |
 | `node --test` | `apps/api` | 21 pruebas, 21 en verde |
 | `node --test` | `apps/web` | 31 pruebas, 31 en verde |
@@ -33,6 +33,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `test/busqueda/busqueda_offline_test.dart` | Sin conexión aparece el aviso y la lista guardada, con botón de reintento (F7). |
 | `apps/api/test/proveedorPrecios.test.js` | F3: sin URL usa respaldo, con URL envía credencial y valida, rechaza ofertas inválidas y avisa si el proveedor falla. |
 | `apps/api/test/apiIntegracion.test.js` | S4: sin token responde 401 y las alertas se filtran por el uid del token. |
+| `test/ficha/detalle_oferta_page_test.dart` | Ficha con comparativa, histórico determinista de 30 días y acción de reportar (animaciones Hero y gráfico). |
 
 ## Prueba manual en dispositivo
 

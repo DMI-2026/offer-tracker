@@ -1,4 +1,62 @@
 /* ============================================================
+   Microinteracciones: shimmer de imagen, transiciones y contadores
+   ============================================================ */
+@keyframes caza-shimmer {
+  0% { background-position: -160% 0; }
+  100% { background-position: 260% 0; }
+}
+
+.card-img::before,
+.sheet-hero::before,
+.fila img::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(
+    100deg,
+    var(--arena) 20%,
+    #ffffff 48%,
+    var(--arena) 76%
+  );
+  background-size: 220% 100%;
+  animation: caza-shimmer 1.35s linear infinite;
+  pointer-events: none;
+}
+
+.card-img:has(img[data-cargada='1'])::before,
+.card-img:has(img[data-error='1'])::before,
+.sheet-hero:has(img[data-cargada='1'])::before,
+.sheet-hero:has(img[data-error='1'])::before {
+  display: none;
+}
+
+.cab-dato.animando {
+  animation: caza-pop .38s var(--raya);
+}
+
+@keyframes caza-pop {
+  0% { transform: scale(.86); opacity: .4; }
+  70% { transform: scale(1.06); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: .22s;
+  animation-timing-function: cubic-bezier(.22, 1, .36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
    Cazaofertas — identidad del app Flutter (PR #8)
    Tinta azul #102A43 · verde #13A874 · lima #DDF8A6 · crema #F5F7F2
    ============================================================ */
