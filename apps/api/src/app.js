@@ -1,6 +1,7 @@
 // apps/api/src/app.js
 require('dotenv').config();
 const express = require('express');
+const cors = require('cors');
 const productosRutas = require('./rutas/productosRutas');
 const alertasRutas = require('./rutas/alertasRutas');
 const { middlewareVerificarToken } = require('./servicios/autenticacionServicio');
@@ -13,6 +14,7 @@ function crearApp({ verificarToken, opcionesProveedor } = {}) {
   const app = express();
   app.locals.opcionesProveedor = opcionesProveedor;
 
+  app.use(cors());
   app.use(express.json());
 
   app.get('/api/salud', (_req, res) => {

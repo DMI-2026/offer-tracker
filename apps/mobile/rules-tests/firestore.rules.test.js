@@ -107,6 +107,34 @@ test('el dueño crea, consulta, edita y borra su reporte', async () => {
   await assertSucceeds(deleteDoc(referencia));
 });
 
+function alertaValida(uid) {
+  return {
+    uid,
+    termino: 'Audífonos',
+    objetivo_centavos: 42000,
+    activa: true,
+    creado: '2026-11-28T10:00:00.000Z',
+  };
+}
+
+test('el dueño gestiona sus alertas y otra cuenta no puede verlas', async () => {
+  const db = ambiente.authenticatedContext('usuario-1').firestore();
+  const referencia = doc(db, 'alertas/alerta-1');
+
+  await assertSucceeds(setDoc(referencia, alertaValida('usuario-1')));
+  await assertSucceeds(getDoc(referencia));
+  await assertSucceeds(
+    setDoc(referencia, { ...alertaValida('usuario-1'), activa: false }),
+  );
+
+  const ajeno = ambiente.authenticatedContext('usuario-2').firestore();
+  const ajena = doc(ajeno, 'alertas/alerta-1');
+  await assertFails(getDoc(ajena));
+  await assertFails(setDoc(ajena, alertaValida('usuario-2')));
+  await assertFails(deleteDoc(ajena));
+  await assertSucceeds(deleteDoc(referencia));
+});
+
 test('otra cuenta no puede leer, editar ni borrar el reporte', async () => {
   await ambiente.withSecurityRulesDisabled((contexto) =>
     setDoc(
