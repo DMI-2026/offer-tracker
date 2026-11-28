@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../busqueda/repositorio_productos.dart';
+import '../busqueda/servicio_cercania.dart';
 import '../busqueda/servicio_conectividad.dart';
+import '../busqueda/servicio_voz.dart';
 import '../capacidades/servicios_capacidades.dart';
 import '../navegacion/app_shell.dart';
 import '../notificaciones/servicio_notificaciones.dart';
@@ -18,6 +20,10 @@ class PuertaSesion extends StatefulWidget {
     required this.repositorioProductos,
     required this.repositorioOfertasNube,
     this.conectividad,
+    this.servicioVoz,
+    this.cercania,
+    this.brillo,
+    this.onCambiarTema,
     this.notificaciones,
     this.repositorioReportes,
     this.capacidades,
@@ -27,6 +33,10 @@ class PuertaSesion extends StatefulWidget {
   final RepositorioProductos repositorioProductos;
   final RepositorioOfertasNube repositorioOfertasNube;
   final ServicioConectividad? conectividad;
+  final ServicioVoz? servicioVoz;
+  final ServicioCercania? cercania;
+  final Brightness? brillo;
+  final Future<void> Function(Brightness)? onCambiarTema;
   final ServicioNotificaciones? notificaciones;
   final RepositorioReportes? repositorioReportes;
   final ServiciosCapacidades? capacidades;
@@ -67,6 +77,10 @@ class _PuertaSesionState extends State<PuertaSesion> {
         return AppShell(
           repositorio: widget.repositorioProductos,
           conectividad: widget.conectividad,
+          servicioVoz: widget.servicioVoz,
+          cercania: widget.cercania,
+          brillo: widget.brillo,
+          onCambiarTema: widget.onCambiarTema,
           repositorioOfertasNube: widget.repositorioOfertasNube,
           usuario: usuario,
           onCerrarSesion: _controller.cerrarSesion,

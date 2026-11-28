@@ -116,6 +116,18 @@
 - **Declaración:** código y pruebas generados con asistencia; los responsables
   deben ejecutarlos y explicarlos en vivo. Sin credenciales ni datos reales.
 
+### 2026-11-28 · H6 — Funcionalidades extras
+
+- **Herramienta:** OpenCode con modelo Hy4.
+- **Prompt (resumen):** «Haz todas las funcionalidades nuevas posibles y quiero
+  ver cómo queda todo al terminar».
+- **Resultado:** modo oscuro persistente, onboarding de tres pasos, entidad
+  `alertas/{id}` con CRUD y reglas por dueño, voz→búsqueda con `speech_to_text`,
+  orden por cercanía usando la ubicación y documentación del push FCM pendiente
+  de credenciales. 55 pruebas Flutter en verde y `./scripts/check.sh` → `OK`.
+- **Declaración:** código y pruebas generados con asistencia; cada responsable
+  debe ejecutarlos y explicarlos en vivo. Sin credenciales ni datos personales.
+
 ## Plantilla para la siguiente entrega
 
 ```md

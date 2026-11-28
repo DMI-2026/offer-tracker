@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../alertas/alertas_page.dart';
 import '../busqueda/repositorio_productos.dart';
+import '../busqueda/servicio_cercania.dart';
 import '../busqueda/servicio_conectividad.dart';
+import '../busqueda/servicio_voz.dart';
 import '../busqueda_page.dart';
 import '../capacidades/servicios_capacidades.dart';
 import '../favoritos/favoritos_page.dart';
@@ -23,6 +25,10 @@ class AppShell extends StatefulWidget {
     required this.usuario,
     required this.onCerrarSesion,
     this.conectividad,
+    this.servicioVoz,
+    this.cercania,
+    this.brillo,
+    this.onCambiarTema,
     this.notificaciones,
     this.repositorioReportes,
     this.capacidades,
@@ -33,6 +39,10 @@ class AppShell extends StatefulWidget {
   final UsuarioSesion usuario;
   final Future<void> Function() onCerrarSesion;
   final ServicioConectividad? conectividad;
+  final ServicioVoz? servicioVoz;
+  final ServicioCercania? cercania;
+  final Brightness? brillo;
+  final Future<void> Function(Brightness)? onCambiarTema;
   final ServicioNotificaciones? notificaciones;
   final RepositorioReportes? repositorioReportes;
   final ServiciosCapacidades? capacidades;
@@ -72,13 +82,17 @@ class _AppShellState extends State<AppShell> {
       BusquedaPage(
         repositorio: widget.repositorio,
         conectividad: widget.conectividad,
+        servicioVoz: widget.servicioVoz,
+        cercania: widget.cercania,
       ),
       FavoritosPage(irABuscar: () => irA(1)),
-      const AlertasPage(),
+      AlertasPage(uid: widget.usuario.id),
       CuentaNubePage(
         usuario: widget.usuario,
         repositorio: widget.repositorioOfertasNube,
         onCerrarSesion: widget.onCerrarSesion,
+        brillo: widget.brillo,
+        onCambiarTema: widget.onCambiarTema,
         notificaciones: widget.notificaciones,
       ),
       if (_reportes != null)
