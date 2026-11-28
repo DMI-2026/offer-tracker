@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../diseno/tema_app.dart';
+import '../nivelacion_t3/lista_tres_estados_page.dart';
+import '../nivelacion_t3/repositorio_ofertas_falso.dart';
 
 class InicioPage extends StatelessWidget {
   const InicioPage({super.key, required this.irABuscar});
@@ -35,6 +37,9 @@ class InicioPage extends StatelessWidget {
                 const _BajadaCard(),
                 const SizedBox(height: 16),
                 const _ConsejoCard(),
+                const SizedBox(height: 16),
+                // IA: Acceso a la pantalla T3 propuesto con ChatGPT.
+                const _NivelacionCard(),
               ]),
             ),
           ],
@@ -341,6 +346,42 @@ class _ConsejoCard extends StatelessWidget {
         ),
         Icon(Icons.arrow_forward_rounded, color: ColoresApp.tinta),
       ]),
+    );
+  }
+}
+
+// IA: Tarjeta propuesta con ChatGPT y adaptada al diseño del proyecto.
+class _NivelacionCard extends StatelessWidget {
+  const _NivelacionCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: ListTile(
+        contentPadding: const EdgeInsets.all(16),
+        leading: const CircleAvatar(
+          backgroundColor: ColoresApp.lima,
+          child: Icon(Icons.view_list_rounded, color: ColoresApp.verdeOscuro),
+        ),
+        title: const Text(
+          'Lista con tres estados',
+          style: TextStyle(
+            color: ColoresApp.tinta,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        subtitle: const Text('Nivelación T3 · José Eduardo · 10.º C'),
+        trailing: const Icon(Icons.arrow_forward_rounded),
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => ListaTresEstadosPage(
+                repositorio: RepositorioOfertasFalso(),
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 }
