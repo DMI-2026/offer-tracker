@@ -1,4 +1,5 @@
 // apps/api/src/app.js
+require('dotenv').config();
 const express = require('express');
 const productosRutas = require('./rutas/productosRutas');
 const alertasRutas = require('./rutas/alertasRutas');
