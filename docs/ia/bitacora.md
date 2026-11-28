@@ -72,10 +72,16 @@
 - **Prompt (resumen):** «Ayuda a hacer lo que falta del proyecto: cámara/galería,
   ubicación, biometría, QR, compartir, contacto, pruebas y documentos de
   distribución».
-- **Resultado:** ver entradas posteriores de esta misma sección conforme se
-  cierra cada capacidad.
-- **Declaración:** TODO el código asistido debe ser ejecutado y explicado en vivo
-  por el responsable de la capacidad antes de la defensa (criterio H7).
+- **Resultado:** servicios detrás de interfaces para foto (P1), ubicación (P2),
+  biometría (O1), QR (O2), WhatsApp (O7) y compartir (O10); entidad `reportes`
+  con CRUD en Firestore y fotos en Storage con reglas por dueño; recuperación de
+  contraseña (F1) y `flutter_secure_storage` (S1); 42 pruebas Flutter en verde y
+  `./scripts/check.sh` → `OK`. Se corrigió un conflicto de dependencias en
+  Windows fijando `path_provider_foundation: 2.5.1` para evitar hooks de
+  `objective_c` en rutas con espacios.
+- **Declaración:** código y documentación generados con asistencia; cada
+  responsable debe ejecutar y explicar en vivo su capacidad antes de la defensa
+  (criterio H7). No se usaron credenciales ni datos personales reales.
 
 ## Plantilla para la siguiente entrega
 
