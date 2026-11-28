@@ -9,9 +9,10 @@
 | Campo | Valor |
 | --- | --- |
 | Versión publicada | `1.0.0+1` (`apps/mobile/pubspec.yaml`) |
-| Commit deRelease | Pendiente de fijar en `main` |
-| Fecha de build | Pendiente |
-| Nombre del artefacto | `cazaofertas-1.0.0+1.apk` / `cazaofertas-1.0.0+1.aab` |
+| Commit de release | Rama `feat/29-capacidades-dispositivo` (fijar en `main` al publicar) |
+| Fecha de build | 2026-11-27 |
+| Nombre del artefacto | `app-release.apk` / `app-release.aab` |
+| Certificado firmante | `CN=Cazaofertas, OU=UTEZ, O=Equipo 5` · SHA-256 `655F48B25869F83CB9BE07BB8F8EFDC90735FF3E94408BA63460FFA0221DBB03` |
 
 Regla: cada build publicado incrementa `BUILD` y se etiqueta
 `v1.0.0+<BUILD>` sobre `main`.
@@ -52,8 +53,8 @@ flutter build appbundle --release    # AAB firmado
 
 | Artefacto | SHA-256 | Tamaño | Resultado |
 | --- | --- | --- | --- |
-| APK release | Pendiente | Pendiente | Pendiente |
-| AAB release | Pendiente | Pendiente | Pendiente |
+| APK release | `1939C03C8317F6DE2287A67ED16966688761E0E5A36638D9698080D3BE00ECB3` | 70.4 MB | Compilado y firmado; `apksigner verify` OK |
+| AAB release | `980E547BC4BE953E4EB64064DA83ECAA934449609792E3A0FB3D1B4495FA328B` | 64.1 MB | Compilado y firmado |
 
 ```bash
 # Windows (PowerShell)
