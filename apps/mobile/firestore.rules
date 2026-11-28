@@ -1,0 +1,44 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function tieneSesion() {
+      return request.auth != null;
+    }
+
+    function esEditor() {
+      return tieneSesion()
+        && exists(/databases/$(database)/documents/editores/$(request.auth.uid));
+    }
+
+    match /ofertas/{id} {
+      allow read: if tieneSesion();
+      allow create, update: if esEditor()
+        && request.resource.data.keys().hasOnly([
+          'producto', 'tienda', 'precio_centavos', 'moneda', 'activa'
+        ])
+        && request.resource.data.producto is string
+        && request.resource.data.tienda is string
+        && request.resource.data.precio_centavos is int
+        && request.resource.data.precio_centavos >= 0
+        && request.resource.data.moneda is string
+        && request.resource.data.activa is bool;
+      allow delete: if false;
+    }
+
+    match /usuarios/{uid} {
+      allow read: if tieneSesion() && request.auth.uid == uid;
+      allow create, update: if tieneSesion()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['correo', 'nombre'])
+        && request.resource.data.correo is string
+        && request.resource.data.nombre is string;
+      allow delete: if false;
+    }
+
+    match /editores/{uid} {
+      allow read: if tieneSesion() && request.auth.uid == uid;
+      allow write: if false;
+    }
+  }
+}
