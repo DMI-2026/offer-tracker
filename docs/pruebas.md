@@ -9,7 +9,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | --- | --- | --- |
 | `flutter analyze` | `apps/mobile` | `No issues found!` (0 avisos) |
 | `flutter test` | `apps/mobile` | 55 pruebas, 55 en verde |
-| `npm --prefix rules-tests test` con el emulador de Firestore | `apps/mobile` | 6 pruebas de reglas (requiere emulador) |
+| `npm --prefix rules-tests test` con el emulador de Firestore | `apps/mobile` | 7 pruebas de reglas, 7 en verde (ejecutadas 28-nov) |
 | `node --test` | `apps/api` | 21 pruebas, 21 en verde |
 | `node --test` | `apps/web` | 31 pruebas, 31 en verde |
 | `flutter build apk --debug` | `apps/mobile` | APK generado |
