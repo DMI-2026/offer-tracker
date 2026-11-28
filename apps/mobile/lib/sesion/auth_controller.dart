@@ -71,6 +71,11 @@ class AuthController extends ChangeNotifier {
         ),
       );
 
+  Future<bool> recuperarContrasena(String correo) => _ejecutar(
+        [validarCorreo(correo)],
+        () => _repository.recuperarContrasena(correo: correo.trim()),
+      );
+
   Future<bool> _ejecutar(
     List<String?> validaciones,
     Future<Object?> Function() accion,

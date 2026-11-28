@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 import 'busqueda/repositorio_productos.dart';
+import 'capacidades/servicios_capacidades.dart';
 import 'diseno/tema_app.dart';
 import 'firebase_options.dart';
 import 'notificaciones/servicio_notificaciones.dart';
 import 'nube/firestore_ofertas_repository.dart';
 import 'nube/repositorio_ofertas_nube.dart';
+import 'reportes/repositorio_reportes.dart';
 import 'sesion/auth_repository.dart';
 import 'sesion/firebase_auth_repository.dart';
 import 'sesion/puerta_sesion.dart';
@@ -31,6 +33,8 @@ Future<void> main() async {
     repositorio: RepositorioProductosHttp(base),
     authRepository: FirebaseAuthRepository(),
     repositorioOfertasNube: FirestoreOfertasRepository(),
+    repositorioReportes: FirestoreReportesRepository(),
+    capacidades: ServiciosCapacidades(),
     notificaciones: notificaciones,
   ));
 }
@@ -41,11 +45,15 @@ class CazaofertasApp extends StatelessWidget {
     required this.repositorio,
     required this.authRepository,
     required this.repositorioOfertasNube,
+    this.repositorioReportes,
+    this.capacidades,
     this.notificaciones,
   });
   final RepositorioProductos repositorio;
   final AuthRepository authRepository;
   final RepositorioOfertasNube repositorioOfertasNube;
+  final RepositorioReportes? repositorioReportes;
+  final ServiciosCapacidades? capacidades;
   final ServicioNotificaciones? notificaciones;
 
   @override
@@ -58,6 +66,8 @@ class CazaofertasApp extends StatelessWidget {
         authRepository: authRepository,
         repositorioProductos: repositorio,
         repositorioOfertasNube: repositorioOfertasNube,
+        repositorioReportes: repositorioReportes,
+        capacidades: capacidades,
         notificaciones: notificaciones,
       ),
     );

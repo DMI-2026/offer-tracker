@@ -1,17 +1,23 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import '../capacidades/servicio_sesion_segura.dart';
 import 'auth_failure.dart';
 import 'auth_repository.dart';
 import 'usuario_sesion.dart';
 
 class FirebaseAuthRepository implements AuthRepository {
-  FirebaseAuthRepository({FirebaseAuth? auth, FirebaseFirestore? firestore})
-      : _auth = auth ?? FirebaseAuth.instance,
-        _db = firestore ?? FirebaseFirestore.instance;
+  FirebaseAuthRepository({
+    FirebaseAuth? auth,
+    FirebaseFirestore? firestore,
+    ServicioSesionSegura? almacenSeguro,
+  })  : _auth = auth ?? FirebaseAuth.instance,
+        _db = firestore ?? FirebaseFirestore.instance,
+        _almacenSeguro = almacenSeguro ?? AlmacenSesionSegura();
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _db;
+  final ServicioSesionSegura _almacenSeguro;
 
   UsuarioSesion? _aUsuario(User? usuario) => usuario == null
       ? null
@@ -34,7 +40,9 @@ class FirebaseAuthRepository implements AuthRepository {
         email: correo,
         password: contrasena,
       );
-      return _aUsuario(credencial.user);
+      final usuario = _aUsuario(credencial.user);
+      if (usuario != null) await _almacenSeguro.guardarUid(usuario.id);
+      return usuario;
     } on FirebaseException catch (error) {
       throw authFailureDesde(error.code);
     }
@@ -52,11 +60,20 @@ class FirebaseAuthRepository implements AuthRepository {
         password: contrasena,
       );
       final usuario = credencial.user!;
-      await usuario.updateDisplayName(nombre);
-      await _db.collection('usuarios').doc(usuario.uid).set({
-        'correo': correo,
-        'nombre': nombre,
-      });
+      try {
+        await usuario.updateDisplayName(nombre);
+        await _db.collection('usuarios').doc(usuario.uid).set({
+          'correo': correo,
+          'nombre': nombre,
+        });
+      } catch (_) {
+        // No dejamos cuentas a medias si falla el perfil (sugerencia de revisión).
+        try {
+          await usuario.delete();
+        } catch (_) {}
+        rethrow;
+      }
+      await _almacenSeguro.guardarUid(usuario.uid);
       return UsuarioSesion(id: usuario.uid, correo: correo, nombre: nombre);
     } on FirebaseException catch (error) {
       throw authFailureDesde(error.code);
@@ -64,5 +81,17 @@ class FirebaseAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> cerrarSesion() => _auth.signOut();
+  Future<void> recuperarContrasena({required String correo}) async {
+    try {
+      await _auth.sendPasswordResetEmail(email: correo.trim());
+    } on FirebaseException catch (error) {
+      throw authFailureDesde(error.code);
+    }
+  }
+
+  @override
+  Future<void> cerrarSesion() async {
+    await _auth.signOut();
+    await _almacenSeguro.borrar();
+  }
 }

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../busqueda/repositorio_productos.dart';
+import '../capacidades/servicios_capacidades.dart';
 import '../navegacion/app_shell.dart';
 import '../notificaciones/servicio_notificaciones.dart';
 import '../nube/repositorio_ofertas_nube.dart';
+import '../reportes/repositorio_reportes.dart';
 import 'auth_controller.dart';
 import 'auth_repository.dart';
 import 'login_registro_page.dart';
@@ -15,12 +17,16 @@ class PuertaSesion extends StatefulWidget {
     required this.repositorioProductos,
     required this.repositorioOfertasNube,
     this.notificaciones,
+    this.repositorioReportes,
+    this.capacidades,
   });
 
   final AuthRepository authRepository;
   final RepositorioProductos repositorioProductos;
   final RepositorioOfertasNube repositorioOfertasNube;
   final ServicioNotificaciones? notificaciones;
+  final RepositorioReportes? repositorioReportes;
+  final ServiciosCapacidades? capacidades;
 
   @override
   State<PuertaSesion> createState() => _PuertaSesionState();
@@ -61,6 +67,8 @@ class _PuertaSesionState extends State<PuertaSesion> {
           usuario: usuario,
           onCerrarSesion: _controller.cerrarSesion,
           notificaciones: widget.notificaciones,
+          repositorioReportes: widget.repositorioReportes,
+          capacidades: widget.capacidades,
         );
       },
     );

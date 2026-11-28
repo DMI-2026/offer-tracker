@@ -32,6 +32,55 @@ class _LoginRegistroPageState extends State<LoginRegistroPage> {
     setState(() => _registro = !_registro);
   }
 
+  Future<void> _recuperar() async {
+    final correo = TextEditingController(text: _correo.text);
+    final acepto = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Recuperar contraseña'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'Te enviaremos un correo con el enlace para restablecerla.',
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('recuperar-correo'),
+              controller: correo,
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(labelText: 'Correo'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Enviar'),
+          ),
+        ],
+      ),
+    );
+    if (acepto != true) return;
+    final ok = await widget.controller.recuperarContrasena(correo.text);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ok
+              ? 'Revisa tu correo para restablecer la contraseña.'
+              : widget.controller.error.isEmpty
+                  ? 'No se pudo enviar el correo.'
+                  : widget.controller.error,
+        ),
+      ),
+    );
+  }
+
   Future<void> _enviar() async {
     if (_registro) {
       await widget.controller.registrar(
@@ -148,6 +197,13 @@ class _LoginRegistroPageState extends State<LoginRegistroPage> {
                               ? 'Ya tengo cuenta'
                               : 'Crear una cuenta'),
                         ),
+                        if (!_registro)
+                          TextButton(
+                            key: const Key('recuperar-contrasena'),
+                            onPressed:
+                                widget.controller.cargando ? null : _recuperar,
+                            child: const Text('¿Olvidaste tu contraseña?'),
+                          ),
                       ],
                     ),
                   ),

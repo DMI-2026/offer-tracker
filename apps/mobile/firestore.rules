@@ -40,5 +40,39 @@ service cloud.firestore {
       allow read: if tieneSesion() && request.auth.uid == uid;
       allow write: if false;
     }
+
+    // F2: segunda entidad del dominio, perteneciente al usuario autenticado.
+    // Alta, consulta, edición y baja; nadie puede cambiar el dueño.
+    match /reportes/{id} {
+      allow read: if tieneSesion() && resource.data.uid == request.auth.uid;
+      allow create: if tieneSesion()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly([
+          'uid', 'producto', 'tienda', 'precio_centavos', 'descripcion',
+          'zona', 'latitud', 'longitud', 'foto_url', 'creado'
+        ])
+        && request.resource.data.producto is string
+        && request.resource.data.tienda is string
+        && request.resource.data.precio_centavos is int
+        && request.resource.data.precio_centavos > 0
+        && request.resource.data.descripcion is string
+        && request.resource.data.zona is string
+        && request.resource.data.foto_url is string
+        && request.resource.data.creado is string
+        && (request.resource.data.latitud == null
+            || request.resource.data.latitud is float)
+        && (request.resource.data.longitud == null
+            || request.resource.data.longitud is float);
+      allow update: if tieneSesion()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.keys().hasOnly([
+          'uid', 'producto', 'tienda', 'precio_centavos', 'descripcion',
+          'zona', 'latitud', 'longitud', 'foto_url', 'creado'
+        ])
+        && request.resource.data.precio_centavos is int
+        && request.resource.data.precio_centavos > 0;
+      allow delete: if tieneSesion() && resource.data.uid == request.auth.uid;
+    }
   }
 }

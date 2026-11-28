@@ -1,0 +1,17 @@
+rules_version = '2';
+
+// P1: las fotos de reportes sólo son legibles y escribibles por su dueño.
+// La ruta incluye el uid para que la regla sea verificable sin depender de un
+// campo del documento (nadie puede otorgarse acceso a sí mismo).
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /fotos/{uid}/{archivo} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

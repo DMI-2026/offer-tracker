@@ -3,11 +3,15 @@ import 'package:flutter/material.dart';
 import '../alertas/alertas_page.dart';
 import '../busqueda/repositorio_productos.dart';
 import '../busqueda_page.dart';
+import '../capacidades/servicios_capacidades.dart';
 import '../favoritos/favoritos_page.dart';
 import '../inicio/inicio_page.dart';
 import '../notificaciones/servicio_notificaciones.dart';
 import '../nube/cuenta_nube_page.dart';
 import '../nube/repositorio_ofertas_nube.dart';
+import '../reportes/repositorio_reportes.dart';
+import '../reportes/reportes_controller.dart';
+import '../reportes/reportes_page.dart';
 import '../sesion/usuario_sesion.dart';
 
 class AppShell extends StatefulWidget {
@@ -18,6 +22,8 @@ class AppShell extends StatefulWidget {
     required this.usuario,
     required this.onCerrarSesion,
     this.notificaciones,
+    this.repositorioReportes,
+    this.capacidades,
   });
 
   final RepositorioProductos repositorio;
@@ -25,6 +31,8 @@ class AppShell extends StatefulWidget {
   final UsuarioSesion usuario;
   final Future<void> Function() onCerrarSesion;
   final ServicioNotificaciones? notificaciones;
+  final RepositorioReportes? repositorioReportes;
+  final ServiciosCapacidades? capacidades;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -32,12 +40,31 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int indice = 0;
+  ReportesController? _reportes;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.repositorioReportes != null && widget.capacidades != null) {
+      _reportes = ReportesController(
+        repositorio: widget.repositorioReportes!,
+        fotos: widget.capacidades!.fotosNube,
+        uid: widget.usuario.id,
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _reportes?.dispose();
+    super.dispose();
+  }
 
   void irA(int nuevoIndice) => setState(() => indice = nuevoIndice);
 
   @override
   Widget build(BuildContext context) {
-    final paginas = [
+    final paginas = <Widget>[
       InicioPage(irABuscar: () => irA(1)),
       BusquedaPage(repositorio: widget.repositorio),
       FavoritosPage(irABuscar: () => irA(1)),
@@ -48,6 +75,17 @@ class _AppShellState extends State<AppShell> {
         onCerrarSesion: widget.onCerrarSesion,
         notificaciones: widget.notificaciones,
       ),
+      if (_reportes != null)
+        ReportesPage(
+          controller: _reportes!,
+          usuario: widget.usuario,
+          foto: widget.capacidades!.foto,
+          ubicacion: widget.capacidades!.ubicacion,
+          biometria: widget.capacidades!.biometria,
+          compartir: widget.capacidades!.compartir,
+          contacto: widget.capacidades!.contacto,
+          qr: widget.capacidades!.qr,
+        ),
     ];
 
     return Scaffold(
@@ -68,31 +106,37 @@ class _AppShellState extends State<AppShell> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: indice,
         onDestinationSelected: irA,
-        destinations: const [
-          NavigationDestination(
+        destinations: [
+          const NavigationDestination(
             icon: Icon(Icons.home_outlined),
             selectedIcon: Icon(Icons.home_rounded),
             label: 'Inicio',
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.search_rounded),
             label: 'Buscar',
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.favorite_border_rounded),
             selectedIcon: Icon(Icons.favorite_rounded),
             label: 'Favoritos',
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.notifications_none_rounded),
             selectedIcon: Icon(Icons.notifications_rounded),
             label: 'Alertas',
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.person_outline_rounded),
             selectedIcon: Icon(Icons.person_rounded),
             label: 'Cuenta',
           ),
+          if (_reportes != null)
+            const NavigationDestination(
+              icon: Icon(Icons.add_location_alt_outlined),
+              selectedIcon: Icon(Icons.add_location_alt_rounded),
+              label: 'Reportes',
+            ),
         ],
       ),
     );
