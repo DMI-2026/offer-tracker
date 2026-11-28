@@ -29,9 +29,10 @@ Future<void> main() async {
   const url = String.fromEnvironment('API_BASE_URL',
       defaultValue: kDebugMode ? 'http://localhost:3000' : '');
   final base = Uri.parse(url);
-  if (base.host.isEmpty ||
-      (base.scheme != 'https' &&
-          !(kDebugMode && base.scheme == 'http' && base.host == 'localhost'))) {
+  final anfitrionLocal = kDebugMode &&
+      base.scheme == 'http' &&
+      (base.host == 'localhost' || base.host == '10.0.2.2');
+  if (base.host.isEmpty || (base.scheme != 'https' && !anfitrionLocal)) {
     throw StateError('Configura API_BASE_URL con el origen HTTPS de Express.');
   }
   final notificaciones = ServicioNotificacionesLocal();
