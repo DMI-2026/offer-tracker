@@ -38,7 +38,7 @@ class _ListaTresEstadosPageState extends State<ListaTresEstadosPage> {
       if (!mounted) return;
       setState(() {
         _resultado = const Error(
-          'No pudimos cargar las ofertas. Revisa tu conexión e inténtalo otra vez.',
+          'Esta pantalla demuestra el estado de error: el primer intento falla a propósito. Toca «Reintentar» para ver las ofertas.',
         );
       });
     }
