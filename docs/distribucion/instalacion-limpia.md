@@ -9,11 +9,11 @@
 | --- | --- |
 | Tipo | APK debug (instalación limpia funcional) |
 | Versión | `1.0.0+1` |
-| API usada | `http://10.0.2.2:3001` (emulador Android → host) |
+| API usada | `http://10.0.2.2:3300` (emulador Android → host) |
 | SHA-256 | `D4451CB3A9C26CAF58806AEFCE4659E417F896462CEE9F8CB16B2E2B5672A10C` |
 | Tamaño | Ver `apps/mobile/build/app/outputs/flutter-apk/app-debug.apk` |
 | Dispositivo | Emulador Pixel 8a API 35 (`emulator-5558`) |
-| Comando de build | `flutter build apk --debug --dart-define=API_BASE_URL=http://10.0.2.2:3001` |
+| Comando de build | `flutter build apk --debug --dart-define=API_BASE_URL=http://10.0.2.2:3300` |
 
 ## Procedimiento ejecutado
 
@@ -45,7 +45,7 @@ adb -s emulator-5558 shell monkey -p mx.edu.utez.cazaofertas \
 
 ```bash
 cd apps/mobile
-flutter build apk --debug --dart-define=API_BASE_URL=http://10.0.2.2:3001
+flutter build apk --debug --dart-define=API_BASE_URL=http://10.0.2.2:3300
 adb devices -l
 adb -s <ID> shell pm clear mx.edu.utez.cazaofertas
 adb -s <ID> install -r build/app/outputs/flutter-apk/app-debug.apk
