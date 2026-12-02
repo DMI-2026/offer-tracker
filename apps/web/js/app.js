@@ -347,12 +347,25 @@
       estado.sesion = null;
       persistir();
       renderPerfil();
+      renderCuenta();
       avisar('Sesión cerrada.');
     });
   }
 
+  function renderCuenta() {
+    var etiqueta = $('#cuenta-txt');
+    if (!etiqueta) return;
+    if (estado.sesion) {
+      var nombre = (estado.sesion.nombre || estado.sesion.correo || '').split('@')[0];
+      etiqueta.textContent = nombre.charAt(0).toUpperCase() + nombre.slice(1);
+    } else {
+      etiqueta.textContent = 'Ingresa';
+    }
+  }
+
   function renderTodo() {
     renderOpciones();
+    renderCuenta();
     renderInicio();
     renderFavoritos();
     renderAlertas();
@@ -742,7 +755,15 @@
   }
   $('#tabbar').addEventListener('click', function (evento) {
     var tab = evento.target.closest('[data-vista]');
-    if (tab) cambiarVista(tab.dataset.vista);
+    if (!tab) return;
+    if (tab.dataset.vista === 'perfil' && !estado.sesion) {
+      intencionPendiente = function () {
+        cambiarVista('perfil');
+      };
+      abrirAuth('login');
+      return;
+    }
+    cambiarVista(tab.dataset.vista);
   });
   $('#btn-avatar').addEventListener('click', function () {
     if (estado.sesion) cambiarVista('perfil');
@@ -895,6 +916,7 @@
     persistir();
     cerrarAuth();
     renderPerfil();
+    renderCuenta();
     avisar('Sesión iniciada.');
     retomarIntencion();
   });
@@ -923,6 +945,7 @@
     persistir();
     cerrarAuth();
     renderPerfil();
+    renderCuenta();
     avisar('Cuenta creada.');
     retomarIntencion();
   });
