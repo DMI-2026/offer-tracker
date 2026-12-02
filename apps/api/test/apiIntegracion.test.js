@@ -5,6 +5,8 @@ const { crearApp } = require('../src/app');
 
 // Verificador falso: S4 se prueba sin Firebase real.
 const app = crearApp({
+  // Prueba deterministic: sin proveedor externo, usa el catálogo simulado.
+  opcionesProveedor: { url: '' },
   verificarToken: async (token) => {
     if (token !== 'token-valido') throw new Error('Token inválido');
     return { uid: 'usr-test', correo: 'usuario@example.com' };

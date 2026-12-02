@@ -270,8 +270,10 @@
     }
     $('#fuente-datos').textContent = fuenteDatos;
 
+    // La API ya filtró por texto; no volver a filtrar con términos en español.
+    var consultaFiltro = fuenteDatos.startsWith('API') ? '' : estado.consulta;
     var lista = Filtros.buscar(catalogoActivo, {
-      consulta: estado.consulta,
+      consulta: consultaFiltro,
       categoria: estado.categoria,
       precio: estado.precio,
       tiendas: estado.tiendas,

@@ -6,12 +6,27 @@
 const URL_PROVEEDOR = process.env.PRECIOS_API_URL || '';
 const CLAVE_PROVEEDOR = process.env.PRECIOS_API_KEY || '';
 const TIEMPO_ESPERA_MS = Number(process.env.PRECIOS_TIMEOUT_MS || 5000);
+const FORMATO = process.env.PRECIOS_PROVEEDOR || 'generico';
+
+// El caso está en español; DummyJSON busca en inglés.
+const TRADUCCION = {
+  audifonos: 'audio',
+  'audífonos': 'audio',
+  celular: 'phone',
+  telefono: 'phone',
+  'teléfono': 'phone',
+  laptop: 'laptop',
+  monitor: 'monitor',
+  teclado: 'keyboard',
+  silla: 'chair',
+  tenis: 'shoes',
+};
 
 function validarOferta(cruda) {
   if (!cruda || typeof cruda !== 'object') {
     throw new Error('Oferta del proveedor inválida');
   }
-  const { nombre, tienda, precioCentavos, moneda, enlace, actualizadoEn } = cruda;
+  const { nombre, tienda, precioCentavos, moneda, enlace, actualizadoEn, img } = cruda;
   if (
     typeof nombre !== 'string' ||
     nombre.trim().length < 2 ||
@@ -24,7 +39,8 @@ function validarOferta(cruda) {
     typeof enlace !== 'string' ||
     !/^https:\/\//.test(enlace) ||
     typeof actualizadoEn !== 'string' ||
-    Number.isNaN(Date.parse(actualizadoEn))
+    Number.isNaN(Date.parse(actualizadoEn)) ||
+    (img !== undefined && typeof img !== 'string')
   ) {
     throw new Error('Oferta del proveedor inválida');
   }
@@ -36,7 +52,36 @@ function validarOferta(cruda) {
     moneda: moneda.trim().toUpperCase(),
     enlace,
     actualizadoEn,
+    ...(typeof img === 'string' ? { img } : {}),
   };
+}
+
+/** Adapta la respuesta pública de DummyJSON al contrato de Cazaofertas. */
+function desdeDummyJson(datos) {
+  if (!datos || !Array.isArray(datos.products)) {
+    throw new Error('DummyJSON devolvió una forma inesperada');
+  }
+  return datos.products.map((producto) => {
+    const precio = Number(producto.price);
+    if (
+      !producto ||
+      typeof producto.title !== 'string' ||
+      !Number.isFinite(precio) ||
+      precio <= 0
+    ) {
+      throw new Error('Producto de DummyJSON inválido');
+    }
+    return {
+      id: `dj-${producto.id}`,
+      nombre: producto.title,
+      tienda: producto.brand || 'DummyJSON',
+      precioCentavos: Math.round(precio * 100),
+      moneda: 'USD',
+      enlace: `https://dummyjson.com/products/${producto.id}`,
+      actualizadoEn: new Date().toISOString(),
+      img: producto.thumbnail || producto.images?.[0] || '',
+    };
+  });
 }
 
 /**
@@ -50,6 +95,7 @@ async function buscarEnProveedor(
     url = URL_PROVEEDOR,
     clave = CLAVE_PROVEEDOR,
     timeoutMs = TIEMPO_ESPERA_MS,
+    formato = FORMATO,
   } = {},
 ) {
   if (!url) return { configurado: false, ofertas: [] };
@@ -57,8 +103,13 @@ async function buscarEnProveedor(
     return { configurado: true, ofertas: [] };
   }
 
+  const termino = consulta.trim().toLowerCase();
+  const busqueda = formato === 'dummyjson' ? TRADUCCION[termino] || termino : termino;
   const destino = new URL(url);
-  destino.searchParams.set('q', consulta.trim());
+  destino.searchParams.set('q', busqueda);
+  if (formato === 'dummyjson' && !destino.searchParams.has('limit')) {
+    destino.searchParams.set('limit', '10');
+  }
 
   let respuesta;
   try {
@@ -79,12 +130,13 @@ async function buscarEnProveedor(
   } catch {
     throw new Error('Proveedor de precios devolvió JSON inválido');
   }
-  if (!datos || !Array.isArray(datos.ofertas)) {
+  const crudas = formato === 'dummyjson' ? desdeDummyJson(datos) : datos?.ofertas;
+  if (!Array.isArray(crudas)) {
     throw new Error('Proveedor de precios devolvió una forma inesperada');
   }
   return {
     configurado: true,
-    ofertas: datos.ofertas.map(validarOferta),
+    ofertas: crudas.map(validarOferta),
   };
 }
 
