@@ -1064,7 +1064,25 @@ main { max-width: 1180px; margin: 0 auto; padding-bottom: 96px; }
 }
 .auth.abierto { display: grid; }
 
-.auth-bg { position: absolute; inset: 0; background: transparent; }
+.auth-bg {
+  position: absolute;
+  inset: 0;
+  background: rgba(18, 11, 13, .55);
+  backdrop-filter: blur(12px) saturate(120%);
+  -webkit-backdrop-filter: blur(12px) saturate(120%);
+}
+
+@keyframes auth-fondo-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes auth-tarjeta-in {
+  from { opacity: 0; transform: translateY(14px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+.auth.abierto .auth-bg { animation: auth-fondo-in .22s ease-out both; }
+.auth.abierto .auth-card { animation: auth-tarjeta-in .32s cubic-bezier(.22, 1, .36, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .auth.abierto .auth-bg,
+  .auth.abierto .auth-card { animation: none; }
+}
 
 .auth-card {
   position: relative;
@@ -1409,4 +1427,113 @@ input:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition-duration: .01ms !important; }
+}
+
+/* ============================================================
+   Carrito y acciones que piden sesión
+   ============================================================ */
+.carrito-btn { position: relative; }
+.carrito-num {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  font-family: var(--num);
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 900;
+  color: var(--tinta);
+  background: var(--amarillo);
+  border: 2px solid var(--papel);
+  border-radius: 99px;
+}
+.carrito-num[hidden] { display: none; }
+
+.fila-tienda .comprar {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--amarillo);
+  background: var(--tinta);
+  border-radius: 9px;
+  transition: transform .16s var(--raya), background .16s var(--raya);
+}
+.fila-tienda .comprar .ico { width: 15px; height: 15px; }
+.fila-tienda .comprar:hover { background: #35222a; transform: translateY(-1px); }
+
+.acciones-compra { display: grid; gap: 8px; margin-top: 10px; }
+.acciones-compra .btn { height: 46px; }
+
+.carrito-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.carrito-cab h2 {
+  font-family: var(--num);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -.8px;
+  color: var(--tinta);
+}
+.carrito-cab span { font-size: 12px; color: var(--muted); }
+
+.carrito-lista { margin-top: 8px; }
+.carrito-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--linea);
+}
+.carrito-item img {
+  width: 54px;
+  height: 54px;
+  flex: none;
+  object-fit: cover;
+  border-radius: 9px;
+  background: var(--arena);
+}
+.carrito-item .info { flex: 1; min-width: 0; }
+.carrito-item .info b { display: block; font-size: 12.5px; font-weight: 600; line-height: 1.25; }
+.carrito-item .info small { font-size: 10.5px; color: var(--muted); }
+.carrito-item .precio {
+  font-family: var(--num);
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.carrito-cant { display: flex; align-items: center; gap: 2px; }
+.carrito-cant button {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--tinta);
+  background: var(--arena);
+  border-radius: 7px;
+  transition: background .15s var(--raya);
+}
+.carrito-cant button:hover { background: #E9E2D3; }
+.carrito-cant span { min-width: 20px; text-align: center; font-size: 12px; font-weight: 700; }
+
+.carrito-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 0 10px;
+}
+.carrito-total span { font-size: 12px; color: var(--muted); }
+.carrito-total strong {
+  font-family: var(--num);
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: -.8px;
+  font-variant-numeric: tabular-nums;
 }

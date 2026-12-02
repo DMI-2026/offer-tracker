@@ -45,6 +45,7 @@
     orden: 'precio',
     favoritos: Array.isArray(guardado.favoritos) ? guardado.favoritos : [],
     alertas: Array.isArray(guardado.alertas) ? guardado.alertas : [],
+    carrito: Array.isArray(guardado.carrito) ? guardado.carrito : [],
     sesion: guardado.sesion || null,
     vista: 'inicio',
   };
@@ -53,6 +54,7 @@
     almacen.guardar({
       favoritos: estado.favoritos,
       alertas: estado.alertas,
+      carrito: estado.carrito,
       sesion: estado.sesion,
     });
   }
@@ -354,6 +356,7 @@
     renderInicio();
     renderFavoritos();
     renderAlertas();
+    renderCarrito();
     renderPerfil();
   }
 
@@ -372,6 +375,174 @@
       document.body.style.overflow = '';
     },
   });
+
+  /* ---------- Carrito (requiere sesión) ---------- */
+
+  var carritoSheet = document.createElement('div');
+  carritoSheet.className = 'sheet';
+  carritoSheet.id = 'sheet-carrito';
+  carritoSheet.innerHTML =
+    '<div class="sheet-fondo" data-cerrar-carrito></div>' +
+    '<div class="sheet-panel" id="carrito-panel" role="dialog" aria-modal="true" aria-label="Carrito"></div>';
+  document.body.appendChild(carritoSheet);
+  var trampaCarrito = Producto.crearTrampaFoco($('#carrito-panel'), {
+    botonCerrar: null,
+    alCerrar: function () {
+      document.body.style.overflow = '';
+    },
+  });
+
+  /** Acción que quedó pendiente de iniciar sesión (comprar, agregar…). */
+  var intencionPendiente = null;
+
+  function unidadesCarrito() {
+    return estado.carrito.reduce(function (total, item) {
+      return total + item.cantidad;
+    }, 0);
+  }
+
+  function totalCarrito() {
+    return estado.carrito.reduce(function (total, item) {
+      return total + item.precio * item.cantidad;
+    }, 0);
+  }
+
+  /** Devuelve true si hay sesión; si no, guarda la intención y abre el login. */
+  function requiereSesion(accion, mensaje) {
+    if (estado.sesion) return true;
+    intencionPendiente = accion;
+    avisar(mensaje || 'Inicia sesión para continuar.');
+    cerrarFicha();
+    abrirAuth('login');
+    return false;
+  }
+
+  function retomarIntencion() {
+    var accion = intencionPendiente;
+    intencionPendiente = null;
+    if (typeof accion === 'function') setTimeout(accion, 220);
+  }
+
+  function agregarAlCarrito(id, tienda) {
+    var producto = Estado.porId(Datos.PRODUCTOS, id);
+    if (!producto) return;
+    if (!requiereSesion(function () {
+      agregarAlCarrito(id, tienda);
+    }, 'Inicia sesión para agregar al carrito.')) return;
+
+    var ofertas = Estado.ordenadas(producto);
+    var elegida = null;
+    for (var i = 0; i < ofertas.length; i++) {
+      if (ofertas[i].t === tienda) elegida = ofertas[i];
+    }
+    if (!elegida) elegida = Estado.mejor(producto);
+
+    var existente = null;
+    for (var j = 0; j < estado.carrito.length; j++) {
+      if (estado.carrito[j].productoId === id && estado.carrito[j].t === elegida.t) existente = estado.carrito[j];
+    }
+    if (existente) {
+      existente.cantidad += 1;
+    } else {
+      estado.carrito.push({ productoId: id, t: elegida.t, precio: elegida.precio, cantidad: 1 });
+    }
+    persistir();
+    renderCarrito();
+    avisar(producto.nombre + ' en el carrito.');
+  }
+
+  function comprar(id, tienda) {
+    var producto = Estado.porId(Datos.PRODUCTOS, id);
+    if (!producto) return;
+    if (!requiereSesion(function () {
+      comprar(id, tienda);
+    }, 'Inicia sesión para comprar.')) return;
+
+    var ofertas = Estado.ordenadas(producto);
+    var elegida = null;
+    for (var i = 0; i < ofertas.length; i++) {
+      if (ofertas[i].t === tienda) elegida = ofertas[i];
+    }
+    if (!elegida) elegida = Estado.mejor(producto);
+    var nombreTienda = Datos.TIENDAS[elegida.t] ? Datos.TIENDAS[elegida.t].nombre : elegida.t;
+    avisar('Compra de ejemplo en ' + nombreTienda + ' por ' + Util.pesos(elegida.precio) + '.');
+    cerrarFicha();
+  }
+
+  function renderCarrito() {
+    var numero = $('#carrito-num');
+    var unidades = unidadesCarrito();
+    if (numero) {
+      numero.textContent = String(unidades);
+      numero.hidden = unidades === 0;
+    }
+    if (carritoSheet.classList.contains('abierto')) renderCarritoPanel();
+  }
+
+  function cambiarCantidad(productoId, tienda, delta) {
+    estado.carrito = estado.carrito
+      .map(function (item) {
+        if (item.productoId === productoId && item.t === tienda) {
+          item.cantidad = Math.max(0, item.cantidad + delta);
+        }
+        return item;
+      })
+      .filter(function (item) {
+        return item.cantidad > 0;
+      });
+    persistir();
+    renderCarrito();
+  }
+
+  function renderCarritoPanel() {
+    var panel = $('#carrito-panel');
+    var filas = estado.carrito.map(function (item) {
+      var producto = Estado.porId(Datos.PRODUCTOS, item.productoId);
+      if (!producto) return '';
+      var tienda = Datos.TIENDAS[item.t] ? Datos.TIENDAS[item.t].nombre : item.t;
+      return '<div class="carrito-item">' +
+        '<img src="' + esc(producto.img) + '" alt="" loading="lazy">' +
+        '<div class="info"><b>' + esc(producto.nombre) + '</b><small>' + esc(tienda) + '</small>' +
+        '<div class="carrito-cant">' +
+        '<button type="button" data-cant-menos="' + esc(producto.id) + '" data-tienda="' + esc(item.t) + '" aria-label="Quitar uno">−</button>' +
+        '<span>' + item.cantidad + '</span>' +
+        '<button type="button" data-cant-mas="' + esc(producto.id) + '" data-tienda="' + esc(item.t) + '" aria-label="Agregar uno">+</button>' +
+        '</div></div>' +
+        '<span class="precio">' + esc(Util.pesos(item.precio * item.cantidad)) + '</span>' +
+        '<button class="icono-mini" type="button" data-quitar-item="' + esc(producto.id) + '" data-tienda="' + esc(item.t) + '" aria-label="Quitar del carrito" data-icono="x"></button>' +
+        '</div>';
+    }).join('');
+
+    panel.innerHTML =
+      '<div class="sheet-asa"></div>' +
+      '<div class="sheet-cuerpo">' +
+      '<div class="carrito-cab"><h2>Tu carrito</h2><span>' + unidadesCarrito() + ' artículo' + (unidadesCarrito() === 1 ? '' : 's') + '</span></div>' +
+      (estado.carrito.length
+        ? '<div class="carrito-lista">' + filas + '</div>' +
+          '<div class="carrito-total"><span>Total estimado</span><strong>' + esc(Util.pesos(totalCarrito())) + '</strong></div>' +
+          '<button class="btn btn-amarillo btn-bloque" id="carrito-pagar" type="button">Finalizar compra</button>' +
+          '<p class="nota">Precios de ejemplo. Esta demo no procesa pagos.</p>'
+        : '<div class="vacio"><div class="vacio-icono" data-icono="cart"></div><p>Tu carrito está vacío. Abre un producto y agrégalo.</p></div>' +
+          '<button class="btn btn-fantasma btn-bloque" id="carrito-seguir" type="button">Seguir buscando</button>') +
+      '</div>';
+
+    Iconos.pintar(panel);
+    Componentes.engancharImagenes(panel);
+  }
+
+  function abrirCarrito() {
+    renderCarritoPanel();
+    carritoSheet.classList.add('abierto');
+    document.body.style.overflow = 'hidden';
+    trampaCarrito.abrir();
+  }
+
+  function cerrarCarrito() {
+    if (!carritoSheet.classList.contains('abierto')) return;
+    trampaCarrito.cerrar();
+    carritoSheet.classList.remove('abierto');
+    document.body.style.overflow = '';
+  }
 
   function grafica(puntos) {
     var min = Math.min.apply(null, puntos);
@@ -397,7 +568,9 @@
       return '<div class="fila-tienda' + (esMejor ? ' mejor' : '') + '">' +
         '<span class="ico" data-icono="' + esc(Datos.TIENDAS[oferta.t].icono) + '"></span>' +
         '<div class="datos"><b>' + esc(Datos.TIENDAS[oferta.t].nombre) + '</b><small>' + esc(Util.hace(oferta.hace)) + (oferta.envio ? ' · envío ' + esc(Util.pesos(oferta.envio)) : ' · envío gratis') + '</small></div>' +
-        '<div class="costo"><strong>' + esc(Util.pesos(oferta.precio)) + '</strong>' + (esMejor ? '<em>MEJOR PRECIO</em>' : '') + '</div></div>';
+        '<div class="costo"><strong>' + esc(Util.pesos(oferta.precio)) + '</strong>' + (esMejor ? '<em>MEJOR PRECIO</em>' : '') + '</div>' +
+        '<button class="comprar" type="button" data-comprar="' + esc(producto.id) + '" data-tienda="' + esc(oferta.t) + '" aria-label="Comprar en ' + esc(Datos.TIENDAS[oferta.t].nombre) + '" data-icono="bag"></button>' +
+        '</div>';
     }).join('');
 
     $('#sheet-panel').innerHTML =
@@ -414,6 +587,9 @@
       (ahorro ? '<span class="ahorro-mini">−' + ahorro + '% vs. la más cara</span>' : '') + '</div>' +
       '<div class="monto"><strong>' + esc(Util.pesos(mejor.precio)) + '</strong><span>en ' + esc(Datos.TIENDAS[mejor.t].nombre) + '</span></div>' +
       '<div class="pie">' + esc(Util.hace(mejor.hace)) + '</div></div>' +
+      '<div class="acciones-compra">' +
+      '<button class="btn btn-amarillo btn-bloque" id="ficha-carrito" type="button"><span class="ico" data-icono="cart"></span>Agregar al carrito</button>' +
+      '</div>' +
       '<div class="bloque"><h3>Ofertas comparadas</h3>' + ofertas + '</div>' +
       '<div class="bloque"><div class="grafica-cab"><strong>Historial de 30 días</strong><span class="' + (delta >= 0 ? 'baja' : 'sube') + '">' + (delta >= 0 ? '−' : '+') + Math.abs(delta) + '%</span></div>' +
       '<div class="grafica">' + grafica(historial) + '<div class="leyenda"><span>Hace 30 días</span><span>Hoy</span></div></div>' +
@@ -472,6 +648,14 @@
       } else {
         avisar(texto);
       }
+    });
+    $('#ficha-carrito').addEventListener('click', function () {
+      agregarAlCarrito(id);
+    });
+    Array.prototype.forEach.call($('#sheet-panel').querySelectorAll('[data-comprar]'), function (boton) {
+      boton.addEventListener('click', function () {
+        comprar(id, boton.dataset.tienda);
+      });
     });
   }
 
@@ -565,6 +749,44 @@
     else abrirAuth('login');
   });
 
+  /* ---------- Carrito ---------- */
+
+  $('#btn-carrito').addEventListener('click', abrirCarrito);
+  carritoSheet.querySelector('[data-cerrar-carrito]').addEventListener('click', cerrarCarrito);
+  $('#carrito-panel').addEventListener('click', function (evento) {
+    var mas = evento.target.closest('[data-cant-mas]');
+    if (mas) {
+      cambiarCantidad(mas.dataset.cantMas, mas.dataset.tienda, 1);
+      return;
+    }
+    var menos = evento.target.closest('[data-cant-menos]');
+    if (menos) {
+      cambiarCantidad(menos.dataset.cantMenos, menos.dataset.tienda, -1);
+      return;
+    }
+    var quitar = evento.target.closest('[data-quitar-item]');
+    if (quitar) {
+      estado.carrito = estado.carrito.filter(function (item) {
+        return !(item.productoId === quitar.dataset.quitarItem && item.t === quitar.dataset.tienda);
+      });
+      persistir();
+      renderCarrito();
+      return;
+    }
+    if (evento.target.closest('#carrito-pagar')) {
+      estado.carrito = [];
+      persistir();
+      renderCarrito();
+      cerrarCarrito();
+      avisar('Compra de ejemplo completada. Gracias.');
+      return;
+    }
+    if (evento.target.closest('#carrito-seguir')) {
+      cerrarCarrito();
+      cambiarVista('inicio');
+    }
+  });
+
   /* ---------- Acceso (demostración local) ---------- */
 
   var auth = $('#auth');
@@ -628,11 +850,16 @@
     trampaAuth.cerrar();
     auth.classList.remove('abierto');
     auth.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
   }
 
-  $('#auth-cerrar').addEventListener('click', cerrarAuth);
-  auth.querySelector('.auth-bg').addEventListener('click', cerrarAuth);
-  $('#auth-omitir').addEventListener('click', cerrarAuth);
+  function cancelarAuth() {
+    intencionPendiente = null;
+    cerrarAuth();
+  }
+  $('#auth-cerrar').addEventListener('click', cancelarAuth);
+  auth.querySelector('.auth-bg').addEventListener('click', cancelarAuth);
+  $('#auth-omitir').addEventListener('click', cancelarAuth);
   $('#tab-login').addEventListener('click', function () {
     modoAuth('login');
   });
@@ -669,6 +896,7 @@
     cerrarAuth();
     renderPerfil();
     avisar('Sesión iniciada.');
+    retomarIntencion();
   });
   $('#form-registro').addEventListener('submit', function (evento) {
     evento.preventDefault();
@@ -696,9 +924,16 @@
     cerrarAuth();
     renderPerfil();
     avisar('Cuenta creada.');
+    retomarIntencion();
   });
 
   Navegacion.crearEscape({
+    carrito: {
+      estaAbierta: function () {
+        return carritoSheet.classList.contains('abierto');
+      },
+      cerrar: cerrarCarrito,
+    },
     ficha: {
       estaAbierta: function () {
         return sheet.classList.contains('abierto');
@@ -715,7 +950,7 @@
       estaAbierta: function () {
         return auth.classList.contains('abierto');
       },
-      cerrar: cerrarAuth,
+      cerrar: cancelarAuth,
     },
   });
 
