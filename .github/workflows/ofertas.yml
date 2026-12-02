@@ -1,0 +1,40 @@
+name: Ofertas reales
+
+# Refresca apps/web/datos/ofertas.json con las ofertas del día y lo sube a dev
+# (el push dispara el deploy de Pages).
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ofertas-reales
+  cancel-in-progress: true
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Descargar y normalizar ofertas
+        run: node scripts/actualizar-ofertas.mjs
+      - name: Subir si cambió
+        run: |
+          git config user.name "Sergio Jhoel Garduño Cruz"
+          git config user.email "1681897@gmail.com"
+          if [ -n "$(git status --porcelain apps/web/datos/ofertas.json)" ]; then
+            git add apps/web/datos/ofertas.json
+            git commit -m "chore(ofertas): actualizar ofertas reales"
+            git push origin HEAD:dev
+          else
+            echo "Sin cambios en las ofertas."
+          fi

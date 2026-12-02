@@ -47,10 +47,23 @@
     <section class="vista activa" id="vista-inicio">
       <div class="seccion-cab">
         <h1>Cazaofertas</h1>
-        <span class="cab-dato" id="conteo-ofertas"></span>
         <span class="cab-dato" id="fuente-datos">catálogo local</span>
       </div>
       <p class="hero-sub">Compara precios entre tiendas y recibe avisos cuando bajen.</p>
+
+      <section class="reales" id="reales" hidden>
+        <div class="seccion-cab">
+          <h2><span data-icono="zap"></span>Ofertas reales de hoy</h2>
+          <span class="cab-dato" id="reales-dato"></span>
+        </div>
+        <div class="reales-grid" id="reales-grid"></div>
+        <p class="reales-fuente">Precios publicados por la comunidad de <a href="https://www.promodescuentos.com/" target="_blank" rel="noopener">Promodescuentos</a>. Cada oferta abre el sitio de la tienda.</p>
+      </section>
+
+      <div class="seccion-cab">
+        <h2 id="titulo-ofertas">Catálogo de ejemplo</h2>
+        <span class="cab-dato" id="conteo-ofertas"></span>
+      </div>
       <div class="grid" id="grid-productos"></div>
       <div class="vacio" id="vacio-busqueda" hidden>
         <div class="vacio-icono" data-icono="search"></div>
@@ -110,6 +123,7 @@
   <script src="js/iconos.js"></script>
   <script src="js/datos.js"></script>
   <script src="js/util.js"></script>
+  <script src="js/ofertas.js"></script>
   <script src="js/estado.js"></script>
   <script src="js/filtros.js"></script>
   <script src="js/cuentas.js"></script>
