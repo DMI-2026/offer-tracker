@@ -395,6 +395,8 @@
         hace: minutos == null ? 0 : minutos,
       }],
     };
+  }
+
   function iconoTienda(nombre) {
     var n = Util.normalizar(nombre || '');
     if (n.indexOf('amazon') !== -1) return 'package';
