@@ -52,6 +52,13 @@ test('precioACentavos entiende formatos mexicanos', async () => {
   assert.equal(precioACentavos(''), null);
 });
 
+test('precioAnterior detecta "antes $X" y porcentajes', async () => {
+  const { precioAnterior } = await import('../../../scripts/actualizar-ofertas.mjs');
+  assert.equal(precioAnterior('Hogwarts Legacy $99.90 (antes $999) -90%', 9990), 99900);
+  assert.equal(precioAnterior('Audífonos con 25% de descuento', 75000), 100000);
+  assert.equal(precioAnterior('Sin pistas de precio', 50000), null);
+});
+
 test('parsearFeed mapea los ítems del RSS', async () => {
   const { parsearFeed } = await import('../../../scripts/actualizar-ofertas.mjs');
   const xml = `<rss><channel>

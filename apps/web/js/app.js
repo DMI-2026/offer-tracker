@@ -47,6 +47,7 @@
     favoritos: Array.isArray(guardado.favoritos) ? guardado.favoritos : [],
     alertas: Array.isArray(guardado.alertas) ? guardado.alertas : [],
     carrito: Array.isArray(guardado.carrito) ? guardado.carrito : [],
+    favDatos: guardado.favDatos && typeof guardado.favDatos === 'object' ? guardado.favDatos : {},
     sesion: guardado.sesion || null,
     vista: 'inicio',
   };
@@ -56,6 +57,7 @@
       favoritos: estado.favoritos,
       alertas: estado.alertas,
       carrito: estado.carrito,
+      favDatos: estado.favDatos,
       sesion: estado.sesion,
     });
   }
@@ -287,15 +289,28 @@
 
   function renderFavoritos() {
     var productos = estado.favoritos.map(function (id) {
-      return Estado.porId(Datos.PRODUCTOS, id);
+      var mock = Estado.porId(Datos.PRODUCTOS, id);
+      if (mock) {
+        return { id: id, nombre: mock.nombre, img: mock.img, precio: Estado.precioMin(mock), marca: mock.marca, real: false };
+      }
+      var real = realPorId(id) || estado.favDatos[id];
+      if (!real) return null;
+      return {
+        id: id,
+        nombre: real.titulo || real.nombre || 'Oferta',
+        img: real.imagen || '',
+        precio: real.precioCentavos || real.precio || 0,
+        marca: real.tienda || 'Tienda',
+        real: true,
+      };
     }).filter(Boolean);
     $('#conteo-favoritos').textContent = productos.length + ' guardados';
     $('#lista-favoritos').innerHTML = productos.length
       ? productos.map(function (producto) {
           return '<div class="fila"><img src="' + esc(producto.img) + '" alt="" loading="lazy">' +
             '<div class="fila-info"><h4>' + esc(producto.nombre) + '</h4><p>' + esc(producto.marca) + '</p>' +
-            '<span class="precio">' + esc(Util.pesos(Estado.precioMin(producto))) + '</span></div>' +
-            '<div class="fila-acciones"><button class="icono-mini" type="button" data-ver="' + esc(producto.id) + '" aria-label="Ver ficha" data-icono="flecha"></button>' +
+            '<span class="precio">' + esc(Util.pesos(producto.precio)) + '</span></div>' +
+            '<div class="fila-acciones"><button class="icono-mini" type="button" ' + (producto.real ? 'data-ver-real' : 'data-ver') + '="' + esc(producto.id) + '" aria-label="Ver ficha" data-icono="flecha"></button>' +
             '<button class="icono-mini" type="button" data-quitar-fav="' + esc(producto.id) + '" aria-label="Quitar de favoritos" data-icono="x"></button></div></div>';
         }).join('')
       : '<div class="vacio"><div class="vacio-icono" data-icono="heart"></div><p>Aún no guardas productos.</p></div>';
@@ -307,11 +322,15 @@
     $('#conteo-alertas').textContent = estado.alertas.length + ' alertas';
     $('#lista-alertas').innerHTML = estado.alertas.length
       ? estado.alertas.map(function (alerta) {
-          var producto = Estado.porId(Datos.PRODUCTOS, alerta.productoId);
-          if (!producto) return '';
-          var alcanzado = Estado.precioMin(producto) <= alerta.objetivo;
-          return '<div class="fila"><img src="' + esc(producto.img) + '" alt="" loading="lazy">' +
-            '<div class="fila-info"><h4>' + esc(producto.nombre) + '</h4><p>Avisar bajo ' + esc(Util.pesos(alerta.objetivo)) + '</p>' +
+          var mock = Estado.porId(Datos.PRODUCTOS, alerta.productoId);
+          var real = realPorId(alerta.productoId);
+          var nombre = mock ? mock.nombre : (alerta.nombre || (real ? real.titulo : ''));
+          var imagen = mock ? mock.img : (alerta.imagen || (real ? W.CazaOfertas.imagenProxy(real.imagen) : ''));
+          var actual = mock ? Estado.precioMin(mock) : (alerta.precio || (real ? real.precioCentavos : 0));
+          if (!nombre) return '';
+          var alcanzado = actual <= alerta.objetivo;
+          return '<div class="fila"><img src="' + esc(imagen) + '" alt="" loading="lazy">' +
+            '<div class="fila-info"><h4>' + esc(nombre) + '</h4><p>Avisar bajo ' + esc(Util.pesos(alerta.objetivo)) + '</p>' +
             '<span class="etiqueta' + (alcanzado ? ' alcanzado' : '') + '">' + (alcanzado ? 'Precio alcanzado' : alerta.activa ? 'Activa' : 'Pausada') + '</span></div>' +
             '<div class="fila-acciones"><button class="interruptor' + (alerta.activa ? ' activo' : '') + '" type="button" data-alerta-toggle="' + esc(alerta.id) + '" aria-label="Activar o pausar alerta" aria-pressed="' + !!alerta.activa + '"></button>' +
             '<button class="icono-mini" type="button" data-alerta-borrar="' + esc(alerta.id) + '" aria-label="Borrar alerta" data-icono="x"></button></div></div>';
@@ -362,6 +381,51 @@
     return 'store';
   }
 
+  function realPorId(id) {
+    if (!reales) return null;
+    for (var i = 0; i < reales.ofertas.length; i++) {
+      if (reales.ofertas[i].id === id) return reales.ofertas[i];
+    }
+    return null;
+  }
+
+  function minutosDe(oferta) {
+    if (!W.CazaOfertas || !reales) return null;
+    return W.CazaOfertas.minutosDesde(oferta.fecha || reales.actualizadoEn);
+  }
+
+  function tarjetaReal(oferta) {
+    var fav = Cuentas.esFavorito(estado.favoritos, oferta.id);
+    var minutos = minutosDe(oferta);
+    var imagen = W.CazaOfertas.imagenProxy(oferta.imagen);
+    return '<article class="card" data-real="' + esc(oferta.id) + '" tabindex="0" role="button" aria-label="Ver ' + esc(oferta.titulo) + '">' +
+      '<div class="card-img">' +
+      '<img src="' + esc(imagen) + '" alt="' + esc(oferta.titulo) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-real-img>' +
+      (oferta.descuentoPct ? '<span class="descuento">−' + oferta.descuentoPct + '%</span>' : '') +
+      '<button class="card-fav' + (fav ? ' activo' : '') + '" type="button" data-fav-real="' + esc(oferta.id) + '" aria-label="' + (fav ? 'Quitar de favoritos' : 'Guardar en favoritos') + '" data-icono="heart"></button>' +
+      '</div><div class="card-cuerpo">' +
+      '<div class="card-nombre">' + esc(oferta.titulo) + '</div>' +
+      '<div class="card-precio"><strong>' + esc(Util.pesos(oferta.precioCentavos)) + '</strong><span>' + esc(oferta.tienda) + '</span></div>' +
+      '<div class="tiendas-mini"><span title="' + esc(oferta.tienda) + '" data-icono="' + iconoTienda(oferta.tienda) + '"></span>' +
+      (minutos == null ? '' : '<span class="mini-cuando">' + esc(Util.hace(minutos)) + '</span>') +
+      '</div></div></article>';
+  }
+
+  /** Guarda un resumen de la oferta real para favoritos, alertas y carrito. */
+  function resumenReal(oferta) {
+    return {
+      id: oferta.id,
+      titulo: oferta.titulo,
+      tienda: oferta.tienda,
+      precio: oferta.precioCentavos,
+      imagen: W.CazaOfertas.imagenProxy(oferta.imagen),
+      enlace: oferta.enlace,
+      categoria: oferta.categoria,
+      descripcion: oferta.descripcion,
+      descuentoPct: oferta.descuentoPct || null,
+    };
+  }
+
   function renderReales() {
     var seccion = $('#reales');
     var grid = $('#reales-grid');
@@ -371,32 +435,27 @@
       seccion.hidden = true;
       return;
     }
-    var lista = modulo.filtrar(reales.ofertas, estado.consulta, estado.tiendas.length === 1 ? estado.tiendas[0] : '').slice(0, 12);
+    var lista = modulo.filtrar(reales.ofertas, estado.consulta, estado.tiendas.length === 1 ? estado.tiendas[0] : '').slice(0, 18);
+    seccion.hidden = false;
     if (!lista.length) {
-      seccion.hidden = true;
+      grid.innerHTML = '<div class="vacio"><div class="vacio-icono" data-icono="search"></div><p>Ninguna oferta coincide con tu búsqueda.</p></div>';
+      Iconos.pintar(grid);
+      var vacioDato = $('#reales-dato');
+      if (vacioDato) vacioDato.textContent = '0 ofertas';
       return;
     }
-    seccion.hidden = false;
-    grid.innerHTML = lista.map(function (oferta) {
-      var minutos = modulo.minutosDesde(oferta.fecha || reales.actualizadoEn);
-      return '<a class="real-card" href="' + esc(oferta.enlace) + '" target="_blank" rel="noopener">' +
-        '<span class="real-img">' +
-        '<img src="' + esc(modulo.imagenProxy(oferta.imagen)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add(\'sin-foto\')">' +
-        '<span class="real-rayo" aria-hidden="true"><span class="ico" data-icono="zap"></span></span>' +
-        '</span>' +
-        '<span class="real-info">' +
-        '<span class="real-tienda"><span class="ico" data-icono="' + iconoTienda(oferta.tienda) + '"></span>' + esc(oferta.tienda) + '</span>' +
-        '<span class="real-titulo">' + esc(oferta.titulo) + '</span>' +
-        '<span class="real-pie"><strong>' + esc(Util.pesos(oferta.precioCentavos)) + '</strong>' +
-        '<span class="real-cuando">' + (minutos == null ? 'hoy' : Util.hace(minutos)) + '</span></span>' +
-        '<span class="real-cta">Ver oferta<span class="ico" data-icono="flecha"></span></span>' +
-        '</span></a>';
-    }).join('');
+    grid.innerHTML = lista.map(tarjetaReal).join('');
     Iconos.pintar(grid);
+    Componentes.engancharImagenes(grid);
+    Array.prototype.forEach.call(grid.querySelectorAll('[data-real-img]'), function (img) {
+      img.addEventListener('error', function () {
+        img.parentNode.classList.add('sin-foto');
+      });
+    });
     var dato = $('#reales-dato');
     if (dato) {
       var actualizado = modulo.minutosDesde(reales.actualizadoEn);
-      dato.textContent = (actualizado == null ? lista.length : lista.length + ' · hace ' + (actualizado < 60 ? actualizado + ' min' : Math.floor(actualizado / 60) + ' h'));
+      dato.textContent = lista.length + (actualizado == null ? '' : ' · hace ' + (actualizado < 60 ? actualizado + ' min' : Math.floor(actualizado / 60) + ' h'));
     }
   }
 
@@ -404,10 +463,24 @@
     var modulo = W.CazaOfertas;
     if (!modulo) return;
     var datos = await modulo.cargar();
-    if (!datos) return;
+    if (!datos || !datos.ofertas || !datos.ofertas.length) {
+      // Sin feed: se queda el catálogo local como respaldo.
+      var bloqueRespaldo = $('#bloque-catalogo');
+      if (bloqueRespaldo) bloqueRespaldo.hidden = false;
+      var fuenteRespaldo = $('#fuente-datos');
+      if (fuenteRespaldo) fuenteRespaldo.textContent = 'catálogo local (sin conexión)';
+      renderInicio();
+      return;
+    }
     reales = datos;
     var fuente = $('#fuente-datos');
-    if (fuente) fuente.textContent = 'catálogo + ofertas reales';
+    if (fuente) fuente.textContent = 'ofertas reales';
+    var bloque = $('#bloque-catalogo');
+    if (bloque) bloque.hidden = true;
+    var chips = $('.chips');
+    var filtros = $('.filtros');
+    if (chips) chips.hidden = true;
+    if (filtros) filtros.hidden = true;
     renderReales();
   }
 
@@ -425,8 +498,8 @@
   function renderTodo() {
     renderOpciones();
     renderCuenta();
-    renderInicio();
-    renderReales();
+    if (reales) renderReales();
+    else renderInicio();
     renderFavoritos();
     renderAlertas();
     renderCarrito();
@@ -496,7 +569,37 @@
     if (typeof accion === 'function') setTimeout(accion, 220);
   }
 
+  function agregarItemCarrito(nuevo) {
+    var existente = null;
+    for (var i = 0; i < estado.carrito.length; i++) {
+      if (estado.carrito[i].productoId === nuevo.productoId && estado.carrito[i].t === nuevo.t) existente = estado.carrito[i];
+    }
+    if (existente) existente.cantidad += 1;
+    else estado.carrito.push(nuevo);
+    persistir();
+    renderCarrito();
+    avisar((nuevo.nombre || 'Producto') + ' en el carrito.');
+  }
+
   function agregarAlCarrito(id, tienda) {
+    var ofertaReal = realPorId(id);
+    if (ofertaReal) {
+      if (!requiereSesion(function () {
+        agregarAlCarrito(id, tienda);
+      }, 'Inicia sesión para agregar al carrito.')) return;
+      var resumen = resumenReal(ofertaReal);
+      agregarItemCarrito({
+        productoId: id,
+        t: resumen.tienda,
+        precio: resumen.precio,
+        cantidad: 1,
+        nombre: resumen.titulo,
+        imagen: resumen.imagen,
+        enlace: resumen.enlace,
+      });
+      return;
+    }
+
     var producto = Estado.porId(Datos.PRODUCTOS, id);
     if (!producto) return;
     if (!requiereSesion(function () {
@@ -571,23 +674,24 @@
     var panel = $('#carrito-panel');
     var filas = estado.carrito.map(function (item) {
       var producto = Estado.porId(Datos.PRODUCTOS, item.productoId);
-      if (!producto) return '';
+      var nombre = item.nombre || (producto ? producto.nombre : '');
+      var imagen = item.imagen || (producto ? producto.img : '');
+      if (!nombre) return '';
       var tienda = Datos.TIENDAS[item.t] ? Datos.TIENDAS[item.t].nombre : item.t;
       return '<div class="carrito-item">' +
-        '<img src="' + esc(producto.img) + '" alt="" loading="lazy">' +
-        '<div class="info"><b>' + esc(producto.nombre) + '</b><small>' + esc(tienda) + '</small>' +
+        '<img src="' + esc(imagen) + '" alt="" loading="lazy">' +
+        '<div class="info"><b>' + esc(nombre) + '</b><small>' + esc(tienda) + '</small>' +
         '<div class="carrito-cant">' +
-        '<button type="button" data-cant-menos="' + esc(producto.id) + '" data-tienda="' + esc(item.t) + '" aria-label="Quitar uno">−</button>' +
+        '<button type="button" data-cant-menos="' + esc(item.productoId) + '" data-tienda="' + esc(item.t) + '" aria-label="Quitar uno">−</button>' +
         '<span>' + item.cantidad + '</span>' +
-        '<button type="button" data-cant-mas="' + esc(producto.id) + '" data-tienda="' + esc(item.t) + '" aria-label="Agregar uno">+</button>' +
+        '<button type="button" data-cant-mas="' + esc(item.productoId) + '" data-tienda="' + esc(item.t) + '" aria-label="Agregar uno">+</button>' +
         '</div></div>' +
         '<span class="precio">' + esc(Util.pesos(item.precio * item.cantidad)) + '</span>' +
-        '<button class="icono-mini" type="button" data-quitar-item="' + esc(producto.id) + '" data-tienda="' + esc(item.t) + '" aria-label="Quitar del carrito" data-icono="x"></button>' +
+        '<button class="icono-mini" type="button" data-quitar-item="' + esc(item.productoId) + '" data-tienda="' + esc(item.t) + '" aria-label="Quitar del carrito" data-icono="x"></button>' +
         '</div>';
     }).join('');
 
     panel.innerHTML =
-      '<div class="sheet-asa"></div>' +
       '<div class="sheet-cuerpo">' +
       '<div class="carrito-cab"><h2>Tu carrito</h2><span>' + unidadesCarrito() + ' artículo' + (unidadesCarrito() === 1 ? '' : 's') + '</span></div>' +
       (estado.carrito.length
@@ -737,6 +841,116 @@
     });
   }
 
+  function alternarFavReal(id) {
+    var oferta = realPorId(id);
+    estado.favoritos = Cuentas.alternarFavorito(estado.favoritos, id);
+    if (Cuentas.esFavorito(estado.favoritos, id) && oferta) estado.favDatos[id] = resumenReal(oferta);
+    else delete estado.favDatos[id];
+    persistir();
+    renderTodo();
+    avisar(Cuentas.esFavorito(estado.favoritos, id) ? 'Guardado en favoritos.' : 'Quitado de favoritos.');
+  }
+
+  function abrirFichaReal(id) {
+    var oferta = realPorId(id) || estado.favDatos[id] || null;
+    if (!oferta) return;
+    var titulo = oferta.titulo || oferta.nombre || 'Oferta';
+    var tienda = oferta.tienda || 'Tienda';
+    var precio = oferta.precioCentavos || oferta.precio || 0;
+    var enlace = oferta.enlace || '';
+    var imagen = oferta.imagen || '';
+    if (imagen && imagen.indexOf('http') === 0) imagen = W.CazaOfertas.imagenProxy(imagen);
+    var pct = oferta.descuentoPct || null;
+    var antes = oferta.precioAntesCentavos || null;
+    var minutos = oferta.fecha || oferta.actualizadoEn ? minutosDe(oferta) : null;
+    var fav = Cuentas.esFavorito(estado.favoritos, id);
+
+    $('#sheet-panel').innerHTML =
+      '<div class="sheet-hero">' +
+      (imagen ? '<img src="' + esc(imagen) + '" alt="' + esc(titulo) + '" referrerpolicy="no-referrer" decoding="async">' : '') +
+      (pct ? '<span class="sheet-sello">−' + pct + '%</span>' : '') +
+      '<button class="sheet-cerrar" id="ficha-cerrar" type="button" aria-label="Cerrar ficha" data-icono="x"></button>' +
+      '</div>' +
+      '<div class="sheet-cuerpo">' +
+      '<div class="sheet-fila">' +
+      '<div class="chips-mini"><span>' + esc(oferta.categoria || 'Oferta') + '</span><span>' + esc(tienda) + '</span></div>' +
+      '<div class="sheet-botones">' +
+      '<button class="accion-pill' + (fav ? ' activa' : '') + '" id="ficha-fav" type="button"><span class="ico" data-icono="heart"></span>Guardar</button>' +
+      '<button class="accion-pill" id="ficha-compartir" type="button"><span class="ico" data-icono="share"></span>Compartir</button>' +
+      '</div></div>' +
+      '<h2>' + esc(titulo) + '</h2>' +
+      (oferta.descripcion ? '<p class="sheet-desc">' + esc(oferta.descripcion) + '</p>' : '') +
+      '<div class="mejor-precio"><div class="arriba"><span class="mini">PRECIO DE LA OFERTA</span>' +
+      (pct ? '<span class="ahorro-mini">−' + pct + '%</span>' : '') + '</div>' +
+      '<div class="monto"><strong>' + esc(Util.pesos(precio)) + '</strong><span>en ' + esc(tienda) + '</span></div>' +
+      '<div class="pie">' + (antes ? 'antes ' + esc(Util.pesos(antes)) + ' · ' : '') + (minutos == null ? 'publicada hoy' : esc(Util.hace(minutos))) + '</div></div>' +
+      '<div class="acciones-compra">' +
+      (enlace ? '<a class="btn btn-amarillo btn-bloque" id="ficha-ir" href="' + esc(enlace) + '" target="_blank" rel="noopener"><span class="ico" data-icono="flecha"></span>Ver oferta y comprar</a>' : '') +
+      '<button class="btn btn-fantasma btn-bloque" id="ficha-carrito" type="button"><span class="ico" data-icono="cart"></span>Agregar al carrito</button>' +
+      '</div>' +
+      '<div class="bloque alerta-form"><h3><span class="ico" data-icono="bell"></span> Alerta de precio</h3>' +
+      '<p>Avisamos cuando el precio baje de tu monto objetivo.</p>' +
+      '<label class="campo"><span>Precio objetivo (MXN)</span><input id="alerta-objetivo" type="number" min="1" step="1" placeholder="Ej. 1000"></label>' +
+      '<button class="btn btn-amarillo btn-bloque" id="ficha-alerta" type="button">Crear alerta</button>' +
+      '<p class="nota">Solo se guarda en este dispositivo.</p></div>' +
+      '<p class="nota-precios"><span class="ico" data-icono="alerta"></span> La oferta abre en Promodescuentos, donde está el enlace directo a ' + esc(tienda) + '.</p>' +
+      '</div>';
+
+    Iconos.pintar($('#sheet-panel'));
+    Componentes.engancharImagenes($('#sheet-panel'));
+    sheet.classList.add('abierto');
+    document.body.style.overflow = 'hidden';
+    trampaFicha.abrir();
+
+    $('#ficha-cerrar').addEventListener('click', cerrarFicha);
+    $('[data-cerrar-ficha]', sheet).addEventListener('click', cerrarFicha);
+    $('#ficha-fav').addEventListener('click', function () {
+      estado.favoritos = Cuentas.alternarFavorito(estado.favoritos, id);
+      if (Cuentas.esFavorito(estado.favoritos, id)) estado.favDatos[id] = resumenReal(oferta);
+      else delete estado.favDatos[id];
+      persistir();
+      renderTodo();
+      avisar(Cuentas.esFavorito(estado.favoritos, id) ? 'Guardado en favoritos.' : 'Quitado de favoritos.');
+      cerrarFicha();
+    });
+    $('#ficha-compartir').addEventListener('click', function () {
+      var texto = titulo + ': ' + Util.pesos(precio) + ' en ' + tienda + (enlace ? ' — ' + enlace : '');
+      if (W.navigator.share) {
+        W.navigator.share({ title: 'Cazaofertas', text: texto }).catch(function () {});
+      } else if (W.navigator.clipboard) {
+        W.navigator.clipboard.writeText(texto).then(function () { avisar('Oferta copiada al portapapeles.'); });
+      } else {
+        avisar(texto);
+      }
+    });
+    $('#ficha-carrito').addEventListener('click', function () {
+      agregarAlCarrito(id, tienda);
+    });
+    $('#ficha-alerta').addEventListener('click', function () {
+      var valor = Number($('#alerta-objetivo').value);
+      if (!valor || valor <= 0) {
+        avisar('Escribe un monto objetivo válido.');
+        return;
+      }
+      var objetivo = Math.round(valor * 100);
+      estado.alertas = Cuentas.agregarAlerta(estado.alertas, {
+        id: 'a-' + Date.now(),
+        productoId: id,
+        objetivo: objetivo,
+        creada: new Date().toISOString(),
+        nombre: titulo,
+        imagen: imagen,
+        tienda: tienda,
+        enlace: enlace,
+        precio: precio,
+      });
+      persistir();
+      renderTodo();
+      avisar('Alerta creada.');
+      cerrarFicha();
+    });
+  }
+
   function cerrarFicha() {
     if (!sheet.classList.contains('abierto')) return;
     trampaFicha.cerrar();
@@ -764,7 +978,28 @@
       abrirFicha(tarjeta.dataset.producto);
     }
   });
+  $('#reales-grid').addEventListener('click', function (evento) {
+    var fav = evento.target.closest('[data-fav-real]');
+    if (fav) {
+      evento.stopPropagation();
+      alternarFavReal(fav.dataset.favReal);
+      return;
+    }
+    var tarjeta = evento.target.closest('[data-real]');
+    if (tarjeta) abrirFichaReal(tarjeta.dataset.real);
+  });
+  $('#reales-grid').addEventListener('keydown', function (evento) {
+    if (evento.key !== 'Enter' && evento.key !== ' ') return;
+    var tarjeta = evento.target.closest('[data-real]');
+    if (tarjeta && evento.target === tarjeta) {
+      evento.preventDefault();
+      abrirFichaReal(tarjeta.dataset.real);
+    }
+  });
+
   $('#lista-favoritos').addEventListener('click', function (evento) {
+    var verReal = evento.target.closest('[data-ver-real]');
+    if (verReal) return abrirFichaReal(verReal.dataset.verReal);
     var ver = evento.target.closest('[data-ver]');
     if (ver) return abrirFicha(ver.dataset.ver);
     var quitar = evento.target.closest('[data-quitar-fav]');

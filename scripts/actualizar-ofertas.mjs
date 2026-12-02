@@ -35,6 +35,28 @@ export function precioACentavos(texto) {
   return Math.round(numero * 100);
 }
 
+/** Busca un "antes $999" o "de $1,299" en el texto y lo devuelve en centavos. */
+export function precioAnterior(texto, precioActual) {
+  const t = String(texto || '');
+  const patrones = [
+    /antes\s*(?:de\s*)?\$?\s*([\d.,]{2,})/i,
+    /precio\s*(?:original|normal|anterior)\s*:?\s*\$?\s*([\d.,]{2,})/i,
+    /de\s+\$\s*([\d.,]{2,})/i,
+  ];
+  for (const patron of patrones) {
+    const m = t.match(patron);
+    if (!m) continue;
+    const valor = precioACentavos(m[1]);
+    if (valor && valor > (precioActual || 0)) return valor;
+  }
+  const pct = t.match(/(?:-|\b)(\d{1,2})\s*%/);
+  if (pct && precioActual) {
+    const p = Number(pct[1]);
+    if (p > 0 && p < 95) return Math.round(precioActual / (1 - p / 100));
+  }
+  return null;
+}
+
 function textoDeCdata(bruto) {
   return String(bruto || '')
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
@@ -71,12 +93,20 @@ export function mapearItem(item, indice) {
   const precioCentavos = precioACentavos(precioTexto);
 
   const imagen = (item.match(/<media:content[^>]*url="([^"]+)"/) || [])[1] || '';
+  const descripcion = textoDeCdata(etiqueta(item, 'description')).slice(0, 260);
+  const antes = precioAnterior(titulo + ' ' + descripcion, precioCentavos);
+  const descuentoPct = antes && antes > precioCentavos
+    ? Math.round(((antes - precioCentavos) / antes) * 100)
+    : null;
 
   return {
     id: 'r' + (indice + 1) + '-' + (enlace.split('-').pop() || indice),
     titulo,
     tienda,
     precioCentavos,
+    precioAntesCentavos: antes || null,
+    descuentoPct: descuentoPct && descuentoPct > 0 && descuentoPct < 100 ? descuentoPct : null,
+    descripcion,
     moneda: 'MXN',
     imagen,
     enlace,

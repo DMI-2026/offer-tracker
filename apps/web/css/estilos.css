@@ -1788,3 +1788,28 @@ input:focus-visible {
 @media (min-width: 1780px) {
   .reales-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
+
+/* Ofertas reales dentro de las tarjetas del catálogo */
+.reales-grid .card { width: 100%; }
+.tiendas-mini .mini-cuando {
+  width: auto;
+  height: auto;
+  padding: 0 2px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--muted);
+  background: transparent;
+}
+.card-img.sin-foto { display: grid; place-items: center; }
+.card-img.sin-foto::after {
+  content: "sin foto";
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .6px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.card-img.sin-foto img { display: none; }
+
+/* Con ofertas reales activas se ocultan los filtros del catálogo de ejemplo */
+.chips[hidden], .filtros[hidden] { display: none; }
