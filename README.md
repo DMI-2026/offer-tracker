@@ -2,6 +2,8 @@
 
 Aplicación que compara precios de un producto entre varias tiendas y avisa cuando el precio baja, para que una persona decida su compra en segundos.
 
+Sitio publicado: https://dmi-2026.github.io/offer-tracker/
+
 Proyecto integrador del equipo 5 de 10.º C, Desarrollo Móvil Integral.
 
 ## Roles del equipo
