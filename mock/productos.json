@@ -1,0 +1,67 @@
+{
+  "productos": [
+    {
+      "id": "p01",
+      "nombre": "Audífonos Soundcore Life Q30",
+      "marca": "Anker",
+      "categoria": "Audio",
+      "precioMinCentavos": 118900,
+      "ofertas": [
+        {
+          "tienda": "mercado",
+          "precioCentavos": 118900,
+          "envioCentavos": 0,
+          "actualizadoHaceMin": 12
+        },
+        {
+          "tienda": "amazon",
+          "precioCentavos": 129900,
+          "envioCentavos": 0,
+          "actualizadoHaceMin": 25
+        }
+      ]
+    },
+    {
+      "id": "p02",
+      "nombre": "Laptop Lenovo IdeaPad 3 15\"",
+      "marca": "Lenovo",
+      "categoria": "Tecnología",
+      "precioMinCentavos": 1099900,
+      "ofertas": [
+        {
+          "tienda": "walmart",
+          "precioCentavos": 1099900,
+          "envioCentavos": 4900,
+          "actualizadoHaceMin": 65
+        },
+        {
+          "tienda": "amazon",
+          "precioCentavos": 1149900,
+          "envioCentavos": 0,
+          "actualizadoHaceMin": 40
+        }
+      ]
+    },
+    {
+      "id": "p03",
+      "nombre": "Tenis Nike Revolution 7",
+      "marca": "Nike",
+      "categoria": "Deporte",
+      "precioMinCentavos": 99900,
+      "ofertas": [
+        {
+          "tienda": "mercado",
+          "precioCentavos": 99900,
+          "envioCentavos": 0,
+          "actualizadoHaceMin": 18
+        },
+        {
+          "tienda": "liverpool",
+          "precioCentavos": 129900,
+          "envioCentavos": 9900,
+          "actualizadoHaceMin": 55
+        }
+      ]
+    }
+  ]
+}
