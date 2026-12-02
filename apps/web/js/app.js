@@ -38,6 +38,7 @@
   var fuenteDatos = 'catálogo local';
   var solicitudApi = 0;
   var reales = null;
+  var productosReales = [];
   var estado = {
     consulta: '',
     categoria: 'Todas',
@@ -271,8 +272,10 @@
     }
     $('#fuente-datos').textContent = fuenteDatos;
 
+    // La API ya filtró por texto; no repetir el filtro con términos en español.
+    var consultaFiltro = fuenteDatos.indexOf('API') === 0 ? '' : estado.consulta;
     var lista = Filtros.buscar(catalogoActivo, {
-      consulta: estado.consulta,
+      consulta: consultaFiltro,
       categoria: estado.categoria,
       precio: estado.precio,
       tiendas: estado.tiendas,
@@ -353,6 +356,47 @@
     });
   }
 
+  function claveTiendaReal(nombre) {
+    var mapa = {
+      amazon: 'amazon',
+      'mercado libre': 'mercado',
+      liverpool: 'liverpool',
+      walmart: 'walmart',
+      coppel: 'coppel',
+      sears: 'sears',
+      steam: 'tag',
+      'bodega aurrera': 'cart',
+    };
+    var llave = mapa[String(nombre || '').toLowerCase()] ||
+      'real-' + String(nombre || 'tienda').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    if (!Datos.TIENDAS[llave]) {
+      Datos.TIENDAS[llave] = { nombre: nombre || 'Tienda', icono: 'tag' };
+    }
+    return llave;
+  }
+
+  function ofertaRealAProducto(oferta, indice) {
+    var modulo = W.CazaOfertas;
+    var minutos = modulo && modulo.minutosDesde
+      ? modulo.minutosDesde(oferta.fecha || (reales && reales.actualizadoEn))
+      : null;
+    var tienda = claveTiendaReal(oferta.tienda);
+    return {
+      id: 'real-' + (oferta.id || indice),
+      nombre: oferta.titulo || 'Oferta real',
+      marca: oferta.tienda || 'Tienda',
+      categoria: oferta.categoria || 'Otros',
+      img: modulo ? modulo.imagenProxy(oferta.imagen) : (oferta.imagen || ''),
+      desc: 'Oferta real publicada en ' + (oferta.tienda || 'la tienda') + '.',
+      ofertas: [{
+        t: tienda,
+        precio: oferta.precioCentavos,
+        envio: 0,
+        hace: minutos == null ? 0 : minutos,
+      }],
+    };
+  }
+
   function renderReales() {
     var seccion = $('#reales');
     var grid = $('#reales-grid');
@@ -368,18 +412,8 @@
       return;
     }
     seccion.hidden = false;
-    grid.innerHTML = lista.map(function (oferta) {
-      var minutos = modulo.minutosDesde(oferta.fecha || reales.actualizadoEn);
-      var cuando = minutos == null ? '' : ' · ' + Util.hace(minutos);
-      return '<a class="real-card" href="' + esc(oferta.enlace) + '" target="_blank" rel="noopener">' +
-        '<span class="real-img"><img src="' + esc(modulo.imagenProxy(oferta.imagen)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add(\'sin-foto\')"></span>' +
-        '<span class="real-info">' +
-        '<span class="real-tienda">' + esc(oferta.tienda) + cuando + '</span>' +
-        '<span class="real-titulo">' + esc(oferta.titulo) + '</span>' +
-        '<span class="real-pie"><strong>' + esc(Util.pesos(oferta.precioCentavos)) + '</strong>' +
-        '<span class="real-cta">Ver oferta<span class="ico" data-icono="flecha"></span></span></span>' +
-        '</span></a>';
-    }).join('');
+    productosReales = lista.map(ofertaRealAProducto);
+    grid.innerHTML = productosReales.map(tarjeta).join('');
     Iconos.pintar(grid);
     var dato = $('#reales-dato');
     if (dato) {
@@ -618,7 +652,9 @@
   }
 
   function abrirFicha(id) {
-    var producto = Estado.porId(Datos.PRODUCTOS, id);
+    var producto = Estado.porId(catalogoActivo, id) ||
+      Estado.porId(productosReales, id) ||
+      Estado.porId(Datos.PRODUCTOS, id);
     if (!producto) return;
     var mejor = Estado.mejor(producto);
     var ahorro = Estado.ahorroPct(producto);
@@ -731,7 +767,7 @@
     sheet.classList.remove('abierto');
   }
 
-  $('#grid-productos').addEventListener('click', function (evento) {
+  function manejarTarjetas(evento) {
     var fav = evento.target.closest('[data-fav]');
     if (fav) {
       evento.stopPropagation();
@@ -743,14 +779,22 @@
     }
     var tarjeta = evento.target.closest('[data-producto]');
     if (tarjeta) abrirFicha(tarjeta.dataset.producto);
-  });
-  $('#grid-productos').addEventListener('keydown', function (evento) {
+  }
+
+  function manejarTeclasTarjeta(evento) {
     if (evento.key !== 'Enter' && evento.key !== ' ') return;
     var tarjeta = evento.target.closest('[data-producto]');
     if (tarjeta && evento.target === tarjeta) {
       evento.preventDefault();
       abrirFicha(tarjeta.dataset.producto);
     }
+  }
+
+  ['#grid-productos', '#reales-grid'].forEach(function (selector) {
+    var nodo = $(selector);
+    if (!nodo) return;
+    nodo.addEventListener('click', manejarTarjetas);
+    nodo.addEventListener('keydown', manejarTeclasTarjeta);
   });
   $('#lista-favoritos').addEventListener('click', function (evento) {
     var ver = evento.target.closest('[data-ver]');

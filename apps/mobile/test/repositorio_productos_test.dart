@@ -17,7 +17,8 @@ void main() {
                 'tienda': 'Tienda A',
                 'precioCentavos': 49901,
                 'moneda': 'MXN',
-                'actualizadoEn': '2026-11-11T12:00:00Z'
+                'actualizadoEn': '2026-11-11T12:00:00Z',
+                'img': 'https://images.example/oferta.jpg'
               }
             ]
           })),
@@ -28,6 +29,7 @@ void main() {
     expect(oferta.precioCentavos, 49901);
     expect(oferta.moneda, 'MXN');
     expect(oferta.actualizadoEn, DateTime.utc(2026, 11, 11, 12));
+    expect(oferta.img, 'https://images.example/oferta.jpg');
   });
 
   test('rechaza un error HTTP y una oferta incompleta', () async {

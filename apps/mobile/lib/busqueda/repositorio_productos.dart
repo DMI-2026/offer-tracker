@@ -4,12 +4,18 @@ import 'package:http/http.dart' as http;
 
 class Oferta {
   const Oferta(
-      this.tienda, this.precioCentavos, this.moneda, this.actualizadoEn);
+    this.tienda,
+    this.precioCentavos,
+    this.moneda,
+    this.actualizadoEn, [
+    this.img = '',
+  ]);
 
   final String tienda;
   final int precioCentavos;
   final String moneda;
   final DateTime actualizadoEn;
+  final String img;
 
   factory Oferta.desdeJson(Object? json) {
     if (json
@@ -22,7 +28,11 @@ class Oferta {
         when tienda.trim().isNotEmpty &&
             precio >= 0 &&
             moneda.trim().isNotEmpty) {
-      return Oferta(tienda, precio, moneda, DateTime.parse(fecha));
+      final imagen = switch (json) {
+        {'img': final String valor} => valor,
+        _ => '',
+      };
+      return Oferta(tienda, precio, moneda, DateTime.parse(fecha), imagen);
     }
     throw const FormatException('Oferta inválida');
   }
