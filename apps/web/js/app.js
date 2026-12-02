@@ -251,10 +251,14 @@
 
   async function renderInicio() {
     var token = ++solicitudApi;
-    catalogoActivo = Datos.PRODUCTOS;
-    fuenteDatos = 'catálogo local';
+    // Las ofertas reales se mezclan con el catálogo para usar las mismas
+    // tarjetas pequeñas; no se muestran en un bloque aparte.
+    catalogoActivo = Datos.PRODUCTOS.concat(productosReales);
+    fuenteDatos = productosReales.length
+      ? 'catálogo + ofertas reales'
+      : 'catálogo local';
 
-    if (estado.consulta && W.CazaApi) {
+    if (estado.consulta && W.CazaApi && !productosReales.length) {
       $('#fuente-datos').textContent = 'consultando API…';
       try {
         var respuesta = await W.CazaApi.buscar(estado.consulta, Datos.PRODUCTOS);
@@ -437,9 +441,10 @@
     var datos = await modulo.cargar();
     if (!datos) return;
     reales = datos;
-    var fuente = $('#fuente-datos');
-    if (fuente) fuente.textContent = 'catálogo + ofertas reales';
-    renderReales();
+    productosReales = datos.ofertas.map(ofertaRealAProducto);
+    var seccion = $('#reales');
+    if (seccion) seccion.hidden = true;
+    renderInicio();
   }
 
   function renderCuenta() {
@@ -457,7 +462,6 @@
     renderOpciones();
     renderCuenta();
     renderInicio();
-    renderReales();
     renderFavoritos();
     renderAlertas();
     renderCarrito();
