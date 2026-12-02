@@ -395,6 +395,13 @@
         hace: minutos == null ? 0 : minutos,
       }],
     };
+  function iconoTienda(nombre) {
+    var n = Util.normalizar(nombre || '');
+    if (n.indexOf('amazon') !== -1) return 'package';
+    if (n.indexOf('mercado') !== -1) return 'tag';
+    if (n.indexOf('liverpool') !== -1) return 'bag';
+    if (n.indexOf('walmart') !== -1 || n.indexOf('bodega') !== -1) return 'cart';
+    return 'store';
   }
 
   function renderReales() {
@@ -406,7 +413,7 @@
       seccion.hidden = true;
       return;
     }
-    var lista = modulo.filtrar(reales.ofertas, estado.consulta, estado.tiendas.length === 1 ? estado.tiendas[0] : '').slice(0, 9);
+    var lista = modulo.filtrar(reales.ofertas, estado.consulta, estado.tiendas.length === 1 ? estado.tiendas[0] : '').slice(0, 12);
     if (!lista.length) {
       seccion.hidden = true;
       return;

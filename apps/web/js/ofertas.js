@@ -57,8 +57,10 @@
   /** Las tiendas bloquean hotlinks (CORP), así que se pasa por un proxy de imágenes. */
   function imagenProxy(url, ancho) {
     if (!url) return '';
-    const w = ancho || 240;
-    return 'https://images.weserv.nl/?url=' + encodeURIComponent(url) + '&w=' + w + '&output=jpg&q=80';
+    const w = ancho || 360;
+    // El feed solo trae miniaturas de 150px; se pide la variante de 300px.
+    const grande = url.replace('/150x150/', '/300x300/');
+    return 'https://images.weserv.nl/?url=' + encodeURIComponent(grande) + '&w=' + w + '&output=jpg&q=82';
   }
 
   return { cargar, filtrar, minutosDesde, imagenProxy, DEFAULT_URL };
