@@ -353,6 +353,15 @@
     });
   }
 
+  function iconoTienda(nombre) {
+    var n = Util.normalizar(nombre || '');
+    if (n.indexOf('amazon') !== -1) return 'package';
+    if (n.indexOf('mercado') !== -1) return 'tag';
+    if (n.indexOf('liverpool') !== -1) return 'bag';
+    if (n.indexOf('walmart') !== -1 || n.indexOf('bodega') !== -1) return 'cart';
+    return 'store';
+  }
+
   function renderReales() {
     var seccion = $('#reales');
     var grid = $('#reales-grid');
@@ -362,7 +371,7 @@
       seccion.hidden = true;
       return;
     }
-    var lista = modulo.filtrar(reales.ofertas, estado.consulta, estado.tiendas.length === 1 ? estado.tiendas[0] : '').slice(0, 9);
+    var lista = modulo.filtrar(reales.ofertas, estado.consulta, estado.tiendas.length === 1 ? estado.tiendas[0] : '').slice(0, 12);
     if (!lista.length) {
       seccion.hidden = true;
       return;
@@ -370,14 +379,17 @@
     seccion.hidden = false;
     grid.innerHTML = lista.map(function (oferta) {
       var minutos = modulo.minutosDesde(oferta.fecha || reales.actualizadoEn);
-      var cuando = minutos == null ? '' : ' · ' + Util.hace(minutos);
       return '<a class="real-card" href="' + esc(oferta.enlace) + '" target="_blank" rel="noopener">' +
-        '<span class="real-img"><img src="' + esc(modulo.imagenProxy(oferta.imagen)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add(\'sin-foto\')"></span>' +
+        '<span class="real-img">' +
+        '<img src="' + esc(modulo.imagenProxy(oferta.imagen)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add(\'sin-foto\')">' +
+        '<span class="real-rayo" aria-hidden="true"><span class="ico" data-icono="zap"></span></span>' +
+        '</span>' +
         '<span class="real-info">' +
-        '<span class="real-tienda">' + esc(oferta.tienda) + cuando + '</span>' +
+        '<span class="real-tienda"><span class="ico" data-icono="' + iconoTienda(oferta.tienda) + '"></span>' + esc(oferta.tienda) + '</span>' +
         '<span class="real-titulo">' + esc(oferta.titulo) + '</span>' +
         '<span class="real-pie"><strong>' + esc(Util.pesos(oferta.precioCentavos)) + '</strong>' +
-        '<span class="real-cta">Ver oferta<span class="ico" data-icono="flecha"></span></span></span>' +
+        '<span class="real-cuando">' + (minutos == null ? 'hoy' : Util.hace(minutos)) + '</span></span>' +
+        '<span class="real-cta">Ver oferta<span class="ico" data-icono="flecha"></span></span>' +
         '</span></a>';
     }).join('');
     Iconos.pintar(grid);
