@@ -1648,3 +1648,106 @@ input:focus-visible {
   letter-spacing: -.8px;
   font-variant-numeric: tabular-nums;
 }
+
+/* ============================================================
+   Ofertas reales (JSON generado desde Promodescuentos)
+   ============================================================ */
+.reales-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  padding: 0 14px;
+}
+.real-card {
+  display: flex;
+  gap: 12px;
+  padding: 10px;
+  background: var(--tarjeta);
+  border: 1.5px solid var(--linea);
+  border-radius: var(--r);
+  transition: border-color .16s var(--raya), transform .16s var(--raya), box-shadow .16s var(--raya);
+}
+.real-card:hover {
+  border-color: var(--tinta);
+  transform: translateY(-2px);
+  box-shadow: var(--sombra-alza);
+}
+.real-img {
+  width: 92px;
+  height: 92px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--arena);
+}
+.real-img img { width: 100%; height: 100%; object-fit: contain; }
+.real-info { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.real-tienda {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .9px;
+  text-transform: uppercase;
+  color: var(--ciruela);
+}
+.real-titulo {
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.32;
+  color: var(--tinta);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.real-pie {
+  margin-top: auto;
+  padding-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.real-pie strong {
+  font-family: var(--num);
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: -.6px;
+  color: var(--tinta);
+  font-variant-numeric: tabular-nums;
+}
+.real-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--tinta);
+}
+.real-cta .ico { width: 13px; height: 13px; }
+.reales-fuente {
+  padding: 10px 14px 0;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.reales-fuente a { color: var(--ciruela); font-weight: 600; text-decoration: underline; }
+
+@media (min-width: 560px) {
+  .reales-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 720px) {
+  .reales-grid { padding: 0 22px; gap: 14px; }
+  .reales-fuente { padding: 10px 22px 0; }
+}
+@media (min-width: 1000px) {
+  .reales-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1380px) {
+  .reales-grid { padding: 0 26px; }
+  .reales-fuente { padding: 10px 26px 0; }
+}
+
+.real-img.sin-foto { display: grid; place-items: center; background: var(--arena); }
+.real-img.sin-foto::after { content: "sin foto"; font-size: 9.5px; font-weight: 700; letter-spacing: .6px; color: var(--muted); text-transform: uppercase; }
+.real-img.sin-foto img { display: none; }
