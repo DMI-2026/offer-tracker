@@ -2,6 +2,8 @@
 
 Aplicación que compara precios de un producto entre varias tiendas y avisa cuando el precio baja, para que una persona decida su compra en segundos.
 
+https://dmi-2026.github.io/offer-tracker/
+
 ## Roles del equipo
 
 | Rol | Persona |
