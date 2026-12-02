@@ -582,19 +582,24 @@
         '<span class="ico" data-icono="' + esc(Datos.TIENDAS[oferta.t].icono) + '"></span>' +
         '<div class="datos"><b>' + esc(Datos.TIENDAS[oferta.t].nombre) + '</b><small>' + esc(Util.hace(oferta.hace)) + (oferta.envio ? ' · envío ' + esc(Util.pesos(oferta.envio)) : ' · envío gratis') + '</small></div>' +
         '<div class="costo"><strong>' + esc(Util.pesos(oferta.precio)) + '</strong>' + (esMejor ? '<em>MEJOR PRECIO</em>' : '') + '</div>' +
-        '<button class="comprar" type="button" data-comprar="' + esc(producto.id) + '" data-tienda="' + esc(oferta.t) + '" aria-label="Comprar en ' + esc(Datos.TIENDAS[oferta.t].nombre) + '" data-icono="bag"></button>' +
+        '<button class="btn-tienda' + (esMejor ? ' mejor' : '') + '" type="button" data-comprar="' + esc(producto.id) + '" data-tienda="' + esc(oferta.t) + '">Comprar<span class="ico" data-icono="flecha"></span></button>' +
         '</div>';
     }).join('');
 
+    var esFav = Cuentas.esFavorito(estado.favoritos, id);
     $('#sheet-panel').innerHTML =
-      '<div class="sheet-asa"></div>' +
-      '<div class="sheet-hero">' + Componentes.crearImagen(producto.img, producto.nombre, { cargando: 'eager' }) + '</div>' +
-      '<div class="sheet-acciones">' +
-      '<button class="redondo" id="ficha-cerrar" type="button" aria-label="Cerrar ficha" data-icono="x"></button>' +
-      '<button class="redondo' + (Cuentas.esFavorito(estado.favoritos, id) ? ' fav-activo' : '') + '" id="ficha-fav" type="button" aria-label="Guardar en favoritos" data-icono="heart"></button>' +
-      '<button class="redondo" id="ficha-compartir" type="button" aria-label="Compartir" data-icono="share"></button>' +
-      '</div><div class="sheet-cuerpo">' +
+      '<div class="sheet-hero">' +
+      Componentes.crearImagen(producto.img, producto.nombre, { cargando: 'eager' }) +
+      (ahorro ? '<span class="sheet-sello">−' + ahorro + '%</span>' : '') +
+      '<button class="sheet-cerrar" id="ficha-cerrar" type="button" aria-label="Cerrar ficha" data-icono="x"></button>' +
+      '</div>' +
+      '<div class="sheet-cuerpo">' +
+      '<div class="sheet-fila">' +
       '<div class="chips-mini"><span>' + esc(producto.categoria) + '</span><span>' + esc(producto.marca) + '</span></div>' +
+      '<div class="sheet-botones">' +
+      '<button class="accion-pill' + (esFav ? ' activa' : '') + '" id="ficha-fav" type="button"><span class="ico" data-icono="heart"></span>Guardar</button>' +
+      '<button class="accion-pill" id="ficha-compartir" type="button"><span class="ico" data-icono="share"></span>Compartir</button>' +
+      '</div></div>' +
       '<h2>' + esc(producto.nombre) + '</h2><p class="sheet-desc">' + esc(producto.desc) + '</p>' +
       '<div class="mejor-precio"><div class="arriba"><span class="mini">MEJOR PRECIO HOY</span>' +
       (ahorro ? '<span class="ahorro-mini">−' + ahorro + '% vs. la más cara</span>' : '') + '</div>' +

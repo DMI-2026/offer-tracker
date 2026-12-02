@@ -650,39 +650,93 @@ main { max-width: 1180px; margin: 0 auto; padding-bottom: 96px; }
   border-radius: 14px 14px 0 0;
   padding-bottom: 16px;
 }
-.sheet-asa { width: 40px; height: 4px; margin: 9px auto 0; background: var(--linea); border-radius: 99px; }
+.sheet-panel { scrollbar-width: thin; scrollbar-color: #CFD9D0 transparent; }
+.sheet-panel::-webkit-scrollbar { width: 8px; }
+.sheet-panel::-webkit-scrollbar-thumb { background: #D5DED6; border-radius: 99px; }
+.sheet-panel::-webkit-scrollbar-track { background: transparent; }
 
-.sheet-hero { position: relative; height: 220px; overflow: hidden; margin-top: 8px; background: var(--arena); }
+.sheet-hero { position: relative; height: 250px; overflow: hidden; background: var(--arena); }
 .sheet-hero img { width: 100%; height: 100%; object-fit: cover; }
 .sheet-hero::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(16, 42, 67, 0) 40%, rgba(16, 42, 67, .55) 100%);
+  background: linear-gradient(180deg, rgba(16, 42, 67, 0) 55%, rgba(16, 42, 67, .38) 100%);
+  pointer-events: none;
 }
-.sheet-acciones {
+.sheet-cerrar {
   position: absolute;
-  top: 10px;
-  left: 10px;
-  right: 10px;
-  z-index: 2;
-  display: flex;
-  justify-content: space-between;
-}
-.redondo {
-  width: 36px;
-  height: 36px;
+  top: 14px;
+  right: 14px;
+  z-index: 3;
+  width: 40px;
+  height: 40px;
   display: grid;
   place-items: center;
   color: var(--tinta);
-  background: rgba(255, 255, 255, .95);
-  border-radius: var(--r-sm);
-  box-shadow: 0 2px 8px rgba(16, 42, 67, .18);
-  transition: background .14s, transform .14s;
+  background: rgba(255, 255, 255, .94);
+  border-radius: 50%;
+  box-shadow: 0 6px 18px rgba(16, 42, 67, .22);
+  backdrop-filter: blur(6px);
+  transition: transform .28s var(--raya), background .16s var(--raya);
 }
-.redondo .ico { width: 16px; height: 16px; }
-.redondo:hover { background: var(--amarillo); transform: translateY(-1px); }
-.redondo.fav-activo { background: var(--amarillo); }
+.sheet-cerrar .ico { width: 16px; height: 16px; }
+.sheet-cerrar:hover { background: #FFFFFF; transform: rotate(90deg); }
+.sheet-sello {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 3;
+  padding: 5px 10px;
+  font-family: var(--num);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: -.2px;
+  color: var(--tinta);
+  background: var(--amarillo);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(16, 42, 67, .18);
+}
+
+.sheet-fila { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.sheet-botones { display: flex; gap: 8px; }
+.accion-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--tinta);
+  background: var(--papel);
+  border: 1.5px solid var(--linea);
+  border-radius: 999px;
+  transition: border-color .16s var(--raya), background .16s var(--raya), color .16s var(--raya);
+}
+.accion-pill .ico { width: 15px; height: 15px; }
+.accion-pill:hover { border-color: var(--tinta); background: var(--arena); }
+.accion-pill.activa { color: #B3244A; background: #FDEBF0; border-color: #F2BFCB; }
+.accion-pill.activa .ico { fill: #E0416A; stroke: #E0416A; }
+
+.btn-tienda {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--tinta);
+  background: var(--tarjeta);
+  border: 1.5px solid var(--linea);
+  border-radius: 10px;
+  transition: border-color .16s var(--raya), background .16s var(--raya), transform .16s var(--raya);
+}
+.btn-tienda .ico { width: 13px; height: 13px; }
+.btn-tienda:hover { border-color: var(--tinta); background: var(--arena); transform: translateX(1px); }
+.btn-tienda.mejor { color: #FFFFFF; background: var(--tinta); border-color: var(--tinta); }
+.btn-tienda.mejor:hover { background: #1B3A5C; border-color: #1B3A5C; }
 
 .sheet-cuerpo { padding: 14px; }
 .sheet-cuerpo h2 { font-size: 20px; line-height: 1.18; font-weight: 700; letter-spacing: -.6px; }
