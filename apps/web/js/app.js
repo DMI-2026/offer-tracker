@@ -47,7 +47,7 @@
     orden: 'precio',
     favoritos: Array.isArray(guardado.favoritos) ? guardado.favoritos : [],
     alertas: Array.isArray(guardado.alertas) ? guardado.alertas : [],
-    carrito: Array.isArray(guardado.carrito) ? guardado.carrito : [],
+    snapshots: guardado.snapshots && typeof guardado.snapshots === 'object' ? guardado.snapshots : {},
     sesion: guardado.sesion || null,
     vista: 'inicio',
   };
@@ -56,7 +56,7 @@
     almacen.guardar({
       favoritos: estado.favoritos,
       alertas: estado.alertas,
-      carrito: estado.carrito,
+      snapshots: estado.snapshots,
       sesion: estado.sesion,
     });
   }
@@ -397,6 +397,7 @@
       categoria: oferta.categoria || 'Otros',
       img: modulo ? modulo.imagenProxy(oferta.imagen) : (oferta.imagen || ''),
       desc: 'Oferta real publicada en ' + (oferta.tienda || 'la tienda') + '.',
+      enlace: oferta.enlace || '',
       ofertas: [{
         t: tienda,
         precio: oferta.precioCentavos,
@@ -471,7 +472,7 @@
     renderInicio();
     renderFavoritos();
     renderAlertas();
-    renderCarrito();
+    renderGuardados();
     renderPerfil();
   }
 
@@ -491,46 +492,8 @@
     },
   });
 
-  /* ---------- Carrito (requiere sesión) ---------- */
-
-  var carritoSheet = document.createElement('div');
-  carritoSheet.className = 'sheet';
-  carritoSheet.id = 'sheet-carrito';
-  carritoSheet.innerHTML =
-    '<div class="sheet-fondo" data-cerrar-carrito></div>' +
-    '<div class="sheet-panel" id="carrito-panel" role="dialog" aria-modal="true" aria-label="Carrito"></div>';
-  document.body.appendChild(carritoSheet);
-  var trampaCarrito = Producto.crearTrampaFoco($('#carrito-panel'), {
-    botonCerrar: null,
-    alCerrar: function () {
-      document.body.style.overflow = '';
-    },
-  });
-
-  /** Acción que quedó pendiente de iniciar sesión (comprar, agregar…). */
+  /** Acción que quedó pendiente de iniciar sesión. */
   var intencionPendiente = null;
-
-  function unidadesCarrito() {
-    return estado.carrito.reduce(function (total, item) {
-      return total + item.cantidad;
-    }, 0);
-  }
-
-  function totalCarrito() {
-    return estado.carrito.reduce(function (total, item) {
-      return total + item.precio * item.cantidad;
-    }, 0);
-  }
-
-  /** Devuelve true si hay sesión; si no, guarda la intención y abre el login. */
-  function requiereSesion(accion, mensaje) {
-    if (estado.sesion) return true;
-    intencionPendiente = accion;
-    avisar(mensaje || 'Inicia sesión para continuar.');
-    cerrarFicha();
-    abrirAuth('login');
-    return false;
-  }
 
   function retomarIntencion() {
     var accion = intencionPendiente;
@@ -538,32 +501,33 @@
     if (typeof accion === 'function') setTimeout(accion, 220);
   }
 
+  /* ---------- Guardados (favoritos) ---------- */
   function agregarAlCarrito(id, tienda) {
     var producto = productoPorId(id);
     if (!producto) return;
     if (!requiereSesion(function () {
       agregarAlCarrito(id, tienda);
     }, 'Inicia sesión para agregar al carrito.')) return;
+  }
 
-    var ofertas = Estado.ordenadas(producto);
-    var elegida = null;
-    for (var i = 0; i < ofertas.length; i++) {
-      if (ofertas[i].t === tienda) elegida = ofertas[i];
-    }
-    if (!elegida) elegida = Estado.mejor(producto);
+  function productoPorId(id) {
+    return Estado.porId(catalogoActivo, id) ||
+      Estado.porId(productosReales, id) ||
+      Estado.porId(Datos.PRODUCTOS, id) ||
+      estado.snapshots[id] || null;
+  }
 
-    var existente = null;
-    for (var j = 0; j < estado.carrito.length; j++) {
-      if (estado.carrito[j].productoId === id && estado.carrito[j].t === elegida.t) existente = estado.carrito[j];
-    }
-    if (existente) {
-      existente.cantidad += 1;
-    } else {
-      estado.carrito.push({ productoId: id, t: elegida.t, precio: elegida.precio, cantidad: 1 });
-    }
+  /** Guarda o quita un producto de guardados y refresca la interfaz. */
+  function alternarGuardado(producto) {
+    if (!producto) return false;
+    estado.favoritos = Cuentas.alternarFavorito(estado.favoritos, producto.id);
+    var guardado = Cuentas.esFavorito(estado.favoritos, producto.id);
+    if (guardado) estado.snapshots[producto.id] = producto;
+    else delete estado.snapshots[producto.id];
     persistir();
-    renderCarrito();
-    avisar(producto.nombre + ' en el carrito.');
+    renderTodo();
+    avisar(guardado ? 'Guardado en favoritos.' : 'Quitado de favoritos.');
+    return guardado;
   }
 
   function comprar(id, tienda) {
@@ -572,13 +536,42 @@
     if (!requiereSesion(function () {
       comprar(id, tienda);
     }, 'Inicia sesión para comprar.')) return;
+  }
 
-    var ofertas = Estado.ordenadas(producto);
-    var elegida = null;
-    for (var i = 0; i < ofertas.length; i++) {
-      if (ofertas[i].t === tienda) elegida = ofertas[i];
+  function renderGuardados() {
+    var numero = $('#guardados-num');
+    if (!numero) return;
+    var total = estado.favoritos.length;
+    numero.textContent = String(total);
+    numero.hidden = total === 0;
+  }
+
+  var BUSQUEDA_TIENDA = {
+    amazon: 'https://www.amazon.com.mx/s?k=',
+    liverpool: 'https://www.liverpool.com.mx/tienda?s=',
+    mercado: 'https://listado.mercadolibre.com.mx/',
+    walmart: 'https://www.walmart.com.mx/search?q=',
+    coppel: 'https://www.coppel.com/SearchDisplay?searchTerm=',
+    sears: 'https://www.sears.com.mx/search?q=',
+  };
+
+  /** Enlace público del producto: la oferta real o la búsqueda en su tienda. */
+  function enlaceDeProducto(producto, oferta) {
+    if (!producto) return null;
+    if (producto.enlace) return producto.enlace;
+    var base = oferta && BUSQUEDA_TIENDA[oferta.t];
+    if (!base) return null;
+    var nombre = producto.nombre || '';
+    return base + encodeURIComponent(nombre);
+  }
+
+  function irALaPagina(producto, oferta) {
+    var enlace = enlaceDeProducto(producto, oferta);
+    if (!enlace) {
+      avisar('Esta oferta todavía no tiene página disponible.');
+      return;
     }
-    if (!elegida) elegida = Estado.mejor(producto);
+    var elegida = oferta || Estado.mejor(producto);
     var nombreTienda = Datos.TIENDAS[elegida.t] ? Datos.TIENDAS[elegida.t].nombre : elegida.t;
     avisar('Compra de ejemplo en ' + nombreTienda + ' por ' + Util.pesos(elegida.precio) + '.');
     cerrarFicha();
@@ -684,7 +677,7 @@
         '<span class="ico" data-icono="' + esc(Datos.TIENDAS[oferta.t].icono) + '"></span>' +
         '<div class="datos"><b>' + esc(Datos.TIENDAS[oferta.t].nombre) + '</b><small>' + esc(Util.hace(oferta.hace)) + (oferta.envio ? ' · envío ' + esc(Util.pesos(oferta.envio)) : ' · envío gratis') + '</small></div>' +
         '<div class="costo"><strong>' + esc(Util.pesos(oferta.precio)) + '</strong>' + (esMejor ? '<em>MEJOR PRECIO</em>' : '') + '</div>' +
-        '<button class="btn-tienda' + (esMejor ? ' mejor' : '') + '" type="button" data-comprar="' + esc(producto.id) + '" data-tienda="' + esc(oferta.t) + '">Comprar<span class="ico" data-icono="flecha"></span></button>' +
+        '<button class="btn-tienda' + (esMejor ? ' mejor' : '') + '" type="button" data-ir="' + esc(producto.id) + '" data-tienda="' + esc(oferta.t) + '">Ir a la página<span class="ico" data-icono="flecha"></span></button>' +
         '</div>';
     }).join('');
 
@@ -699,7 +692,6 @@
       '<div class="sheet-fila">' +
       '<div class="chips-mini"><span>' + esc(producto.categoria) + '</span><span>' + esc(producto.marca) + '</span></div>' +
       '<div class="sheet-botones">' +
-      '<button class="accion-pill' + (esFav ? ' activa' : '') + '" id="ficha-fav" type="button"><span class="ico" data-icono="heart"></span>Guardar</button>' +
       '<button class="accion-pill" id="ficha-compartir" type="button"><span class="ico" data-icono="share"></span>Compartir</button>' +
       '</div></div>' +
       '<h2>' + esc(producto.nombre) + '</h2><p class="sheet-desc">' + esc(producto.desc) + '</p>' +
@@ -708,7 +700,7 @@
       '<div class="monto"><strong>' + esc(Util.pesos(mejor.precio)) + '</strong><span>en ' + esc(Datos.TIENDAS[mejor.t].nombre) + '</span></div>' +
       '<div class="pie">' + esc(Util.hace(mejor.hace)) + '</div></div>' +
       '<div class="acciones-compra">' +
-      '<button class="btn btn-amarillo btn-bloque" id="ficha-carrito" type="button"><span class="ico" data-icono="cart"></span>Agregar al carrito</button>' +
+      '<button class="btn ' + (esFav ? 'btn-fantasma' : 'btn-amarillo') + ' btn-bloque" id="ficha-guardar" type="button"><span class="ico" data-icono="heart"></span>' + (esFav ? 'Guardado' : 'Guardar producto') + '</button>' +
       '</div>' +
       '<div class="bloque"><h3>Ofertas comparadas</h3>' + ofertas + '</div>' +
       '<div class="bloque"><div class="grafica-cab"><strong>Historial de 30 días</strong><span class="' + (delta >= 0 ? 'baja' : 'sube') + '">' + (delta >= 0 ? '−' : '+') + Math.abs(delta) + '%</span></div>' +
@@ -728,12 +720,13 @@
 
     $('#ficha-cerrar').addEventListener('click', cerrarFicha);
     $('[data-cerrar-ficha]', sheet).addEventListener('click', cerrarFicha);
-    $('#ficha-fav').addEventListener('click', function () {
-      estado.favoritos = Cuentas.alternarFavorito(estado.favoritos, id);
-      persistir();
-      renderTodo();
-      avisar(Cuentas.esFavorito(estado.favoritos, id) ? 'Guardado en favoritos.' : 'Quitado de favoritos.');
-      cerrarFicha();
+    $('#ficha-guardar').addEventListener('click', function () {
+      var boton = $('#ficha-guardar');
+      var activo = alternarGuardado(producto);
+      boton.classList.toggle('btn-amarillo', !activo);
+      boton.classList.toggle('btn-fantasma', activo);
+      boton.innerHTML = '<span class="ico" data-icono="heart"></span>' + (activo ? 'Guardado' : 'Guardar producto');
+      Iconos.pintar(boton);
     });
     $('#ficha-alerta').addEventListener('click', function () {
       var valor = Number($('#alerta-objetivo').value);
@@ -746,6 +739,7 @@
         avisar('Ya tienes una alerta con ese monto.');
         return;
       }
+      estado.snapshots[id] = producto;
       estado.alertas = Cuentas.agregarAlerta(estado.alertas, {
         id: 'a-' + Date.now(),
         productoId: id,
@@ -769,12 +763,13 @@
         avisar(texto);
       }
     });
-    $('#ficha-carrito').addEventListener('click', function () {
-      agregarAlCarrito(id);
-    });
-    Array.prototype.forEach.call($('#sheet-panel').querySelectorAll('[data-comprar]'), function (boton) {
+    Array.prototype.forEach.call($('#sheet-panel').querySelectorAll('[data-ir]'), function (boton) {
       boton.addEventListener('click', function () {
-        comprar(id, boton.dataset.tienda);
+        var tienda = boton.dataset.tienda;
+        var oferta = Estado.ordenadas(producto).filter(function (o) {
+          return o.t === tienda;
+        })[0] || mejor;
+        irALaPagina(producto, oferta);
       });
     });
   }
@@ -789,10 +784,7 @@
     var fav = evento.target.closest('[data-fav]');
     if (fav) {
       evento.stopPropagation();
-      estado.favoritos = Cuentas.alternarFavorito(estado.favoritos, fav.dataset.fav);
-      persistir();
-      renderTodo();
-      avisar(Cuentas.esFavorito(estado.favoritos, fav.dataset.fav) ? 'Guardado en favoritos.' : 'Quitado de favoritos.');
+      alternarGuardado(productoPorId(fav.dataset.fav));
       return;
     }
     var tarjeta = evento.target.closest('[data-producto]');
@@ -885,42 +877,10 @@
     else abrirAuth('login');
   });
 
-  /* ---------- Carrito ---------- */
+  /* ---------- Guardados ---------- */
 
-  $('#btn-carrito').addEventListener('click', abrirCarrito);
-  carritoSheet.querySelector('[data-cerrar-carrito]').addEventListener('click', cerrarCarrito);
-  $('#carrito-panel').addEventListener('click', function (evento) {
-    var mas = evento.target.closest('[data-cant-mas]');
-    if (mas) {
-      cambiarCantidad(mas.dataset.cantMas, mas.dataset.tienda, 1);
-      return;
-    }
-    var menos = evento.target.closest('[data-cant-menos]');
-    if (menos) {
-      cambiarCantidad(menos.dataset.cantMenos, menos.dataset.tienda, -1);
-      return;
-    }
-    var quitar = evento.target.closest('[data-quitar-item]');
-    if (quitar) {
-      estado.carrito = estado.carrito.filter(function (item) {
-        return !(item.productoId === quitar.dataset.quitarItem && item.t === quitar.dataset.tienda);
-      });
-      persistir();
-      renderCarrito();
-      return;
-    }
-    if (evento.target.closest('#carrito-pagar')) {
-      estado.carrito = [];
-      persistir();
-      renderCarrito();
-      cerrarCarrito();
-      avisar('Compra de ejemplo completada. Gracias.');
-      return;
-    }
-    if (evento.target.closest('#carrito-seguir')) {
-      cerrarCarrito();
-      cambiarVista('inicio');
-    }
+  $('#btn-guardados').addEventListener('click', function () {
+    cambiarVista('favoritos');
   });
 
   /* ---------- Acceso (demostración local) ---------- */
@@ -1066,12 +1026,6 @@
   });
 
   Navegacion.crearEscape({
-    carrito: {
-      estaAbierta: function () {
-        return carritoSheet.classList.contains('abierto');
-      },
-      cerrar: cerrarCarrito,
-    },
     ficha: {
       estaAbierta: function () {
         return sheet.classList.contains('abierto');
