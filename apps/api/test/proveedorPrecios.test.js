@@ -62,6 +62,44 @@ describe('F3: proveedor de precios', () => {
     );
   });
 
+  test('consume el JSON real de Promodescuentos y filtra por texto', async () => {
+    const resultado = await buscarEnProveedor('audifonos', {
+      formato: 'promodescuentos',
+      datosOfertas: {
+        actualizadoEn: '2026-12-02T22:00:00.000Z',
+        ofertas: [
+          {
+            id: 'r1',
+            titulo: 'Audífonos Sony',
+            tienda: 'Amazon',
+            precioCentavos: 99900,
+            moneda: 'MXN',
+            imagen: 'https://static.ejemplo/audifonos.jpg',
+            enlace: 'https://www.promodescuentos.com/ofertas/r1',
+            categoria: 'Audio',
+            fecha: '2026-12-02T21:00:00.000Z',
+          },
+          {
+            id: 'r2',
+            titulo: 'Detergente',
+            tienda: 'Mercado Libre',
+            precioCentavos: 10000,
+            moneda: 'MXN',
+            enlace: 'https://www.promodescuentos.com/ofertas/r2',
+            categoria: 'Hogar',
+            fecha: '2026-12-02T21:00:00.000Z',
+          },
+        ],
+      },
+    });
+
+    assert.equal(resultado.configurado, true);
+    assert.equal(resultado.fuente, 'promodescuentos');
+    assert.equal(resultado.ofertas.length, 2);
+    assert.equal(resultado.ofertas[0].nombre, 'Audífonos Sony');
+    assert.ok(resultado.ofertas[0].img.startsWith('https://images.weserv.nl/'));
+  });
+
   test('un proveedor que falla no rompe la búsqueda: usa respaldo y avisa', async () => {
     const api = await productosServicio.buscarOfertasRemotas('audifonos', {
       url: 'https://proveedor.ejemplo.com/precios',

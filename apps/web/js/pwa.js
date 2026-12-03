@@ -30,7 +30,15 @@
           if (!nuevo) return;
           nuevo.addEventListener('statechange', function () {
             if (nuevo.state === 'installed' && navigator.serviceWorker.controller) {
-              console.info('Cazaofertas actualizada: recarga para usar la versión nueva.');
+              // Versión nueva lista: recarga una sola vez para no servir caché vieja.
+              try {
+                if (!sessionStorage.getItem('caza-recarga')) {
+                  sessionStorage.setItem('caza-recarga', '1');
+                  window.location.reload();
+                }
+              } catch (error) {
+                window.location.reload();
+              }
             }
           });
         });

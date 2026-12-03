@@ -17,7 +17,10 @@
       cyberpuerta: 'tag',
       ddtech: 'tag',
     };
-    return mapa[String(nombre).toLowerCase()] || 'tag';
+    return (
+      mapa[String(nombre).toLowerCase()] ||
+      'api-' + String(nombre).toLowerCase().replace(/[^a-z0-9]+/g, '-')
+    );
   }
 
   function minutosDesde(fecha) {
@@ -43,7 +46,7 @@
           nombre: nombre,
           marca: local ? local.marca : 'API',
           categoria: local ? local.categoria : 'Otros',
-          img: local ? local.img : '',
+          img: (local && local.img) || oferta.img || '',
           desc: local ? local.desc : 'Oferta obtenida de la API.',
           ofertas: [],
         };

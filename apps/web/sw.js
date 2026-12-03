@@ -7,7 +7,7 @@
  * respondan 200 y el resto se reintenta la próxima vez que se abra la app.
  */
 
-const VERSION = 'cazaofertas-v1';
+const VERSION = 'cazaofertas-v1'; // el deploy de Pages la reemplaza por el SHA del commit
 const CACHE = 'cazaofertas-' + VERSION;
 
 const SHELL = [
@@ -24,6 +24,7 @@ const SHELL = [
   'js/componentes.js',
   'js/producto.js',
   'js/navegacion.js',
+  'js/ofertas.js',
   'js/inicio.js',
   'js/textos.js',
   'js/pwa.js',
@@ -96,6 +97,12 @@ self.addEventListener('fetch', (evento) => {
   }
 
   if (peticion.destination === 'image') {
+    evento.respondWith(redPrimero(peticion));
+    return;
+  }
+
+  // Los datos cambian seguido (ofertas reales): siempre red, caché de respaldo.
+  if (url.pathname.indexOf('/datos/') !== -1) {
     evento.respondWith(redPrimero(peticion));
     return;
   }
