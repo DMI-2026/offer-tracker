@@ -5,11 +5,12 @@
  * Sin dependencias: descarga el RSS público, parsea los ítems y guarda un JSON
  * normalizado que la web consume directo (mismo origen, sin CORS ni backend).
  */
-import { writeFile, mkdir } from 'node:fs/promises';
+import { writeFile, readFile, mkdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 
 const FEED = process.env.OFERTAS_FEED_URL || 'https://www.promodescuentos.com/rss/todas';
 const SALIDA = resolve(process.argv[2] || 'apps/web/datos/ofertas.json');
+const HISTORIAL = resolve(process.argv[3] || 'apps/web/datos/historial.json');
 const LIMITE = Number(process.env.OFERTAS_LIMITE || 36);
 const UA =
   'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122 Safari/537.36';
@@ -72,8 +73,11 @@ export function mapearItem(item, indice) {
 
   const imagen = (item.match(/<media:content[^>]*url="([^"]+)"/) || [])[1] || '';
 
+  const clave = (enlace.match(/-(\d+)\/?$/) || [])[1] || '';
+
   return {
     id: 'r' + (indice + 1) + '-' + (enlace.split('-').pop() || indice),
+    clave,
     titulo,
     tienda,
     precioCentavos,
@@ -91,6 +95,33 @@ export function parsearFeed(xml, limite = LIMITE) {
     .map((item, i) => mapearItem(item, i))
     .filter((oferta) => oferta && oferta.enlace && oferta.precioCentavos && oferta.tienda !== 'Tienda')
     .slice(0, limite);
+}
+
+/**
+ * Guarda un punto por día y por oferta en datos/historial.json.
+ * Es el historial real que usa la web; nunca se inventan precios.
+ */
+export async function actualizarHistorial(ofertas, ruta = HISTORIAL) {
+  let previo = {};
+  try {
+    previo = JSON.parse(await readFile(ruta, 'utf8'));
+  } catch (error) {}
+  const series = previo && previo.series && typeof previo.series === 'object' ? previo.series : {};
+  const hoy = new Date().toISOString().slice(0, 10);
+
+  for (const oferta of ofertas) {
+    if (!oferta || !oferta.clave || !oferta.precioCentavos) continue;
+    const puntos = Array.isArray(series[oferta.clave]) ? series[oferta.clave] : [];
+    const ultimo = puntos[puntos.length - 1];
+    if (ultimo && ultimo.d === hoy) ultimo.p = oferta.precioCentavos;
+    else puntos.push({ d: hoy, p: oferta.precioCentavos });
+    series[oferta.clave] = puntos.slice(-60);
+  }
+
+  const paquete = { actualizadoEn: new Date().toISOString(), series };
+  await mkdir(dirname(ruta), { recursive: true });
+  await writeFile(ruta, JSON.stringify(paquete, null, 2) + '\n', 'utf8');
+  return series;
 }
 
 async function main() {
@@ -112,7 +143,8 @@ async function main() {
 
   await mkdir(dirname(SALIDA), { recursive: true });
   await writeFile(SALIDA, JSON.stringify(salida, null, 2) + '\n', 'utf8');
-  console.log(`OK ${ofertas.length} ofertas -> ${SALIDA}`);
+  const series = await actualizarHistorial(ofertas);
+  console.log(`OK ${ofertas.length} ofertas -> ${SALIDA} (historial: ${Object.keys(series).length} productos)`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

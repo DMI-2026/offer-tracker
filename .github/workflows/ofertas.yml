@@ -1,7 +1,7 @@
 name: Ofertas reales
 
-# Refresca apps/web/datos/ofertas.json con las ofertas del día y lo sube a dev
-# (el push dispara el deploy de Pages).
+# Refresca apps/web/datos/ofertas.json y el historial real de precios
+# (apps/web/datos/historial.json), y lo sube a dev (el push despliega Pages).
 
 on:
   schedule:
@@ -31,8 +31,8 @@ jobs:
         run: |
           git config user.name "Sergio Jhoel Garduño Cruz"
           git config user.email "1681897@gmail.com"
-          if [ -n "$(git status --porcelain apps/web/datos/ofertas.json)" ]; then
-            git add apps/web/datos/ofertas.json
+          if [ -n "$(git status --porcelain apps/web/datos/ofertas.json apps/web/datos/historial.json)" ]; then
+            git add apps/web/datos/ofertas.json apps/web/datos/historial.json
             git commit -m "chore(ofertas): actualizar ofertas reales"
             git push origin HEAD:dev
           else

@@ -13,6 +13,7 @@
   'use strict';
 
   const DEFAULT_URL = 'datos/ofertas.json';
+  const HISTORIAL_URL = 'datos/historial.json';
 
   /** Descarga el paquete de ofertas. Devuelve null si no se puede. */
   async function cargar(opciones) {
@@ -26,6 +27,23 @@
       const datos = await respuesta.json();
       if (!datos || !Array.isArray(datos.ofertas)) return null;
       return datos;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  /** Descarga el historial de precios registrado por el script de ofertas. */
+  async function cargarHistorial(opciones) {
+    const op = opciones || {};
+    const url = op.url || HISTORIAL_URL;
+    const fetchFn = op.fetchFn || (typeof fetch === 'function' ? fetch : null);
+    if (!fetchFn) return null;
+    try {
+      const respuesta = await fetchFn(url, { cache: 'no-store' });
+      if (!respuesta.ok) return null;
+      const datos = await respuesta.json();
+      if (!datos || typeof datos.series !== 'object' || !datos.series) return null;
+      return datos.series;
     } catch (error) {
       return null;
     }
@@ -63,5 +81,5 @@
     return 'https://images.weserv.nl/?url=' + encodeURIComponent(grande) + '&w=' + w + '&output=jpg&q=82';
   }
 
-  return { cargar, filtrar, minutosDesde, imagenProxy, DEFAULT_URL };
+  return { cargar, cargarHistorial, filtrar, minutosDesde, imagenProxy, DEFAULT_URL, HISTORIAL_URL };
 });

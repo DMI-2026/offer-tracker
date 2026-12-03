@@ -11,7 +11,8 @@ function pesos(centavos) {
 function hace(minutos) {
   if (minutos < 60) return 'hace ' + minutos + ' min';
   if (minutos < 1440) return 'hace ' + Math.floor(minutos / 60) + ' h';
-  return 'hace ' + Math.floor(minutos / 1440) + ' días';
+  var dias = Math.floor(minutos / 1440);
+  return 'hace ' + dias + (dias === 1 ? ' día' : ' días');
 }
 
 /** 2500 -> "+$25" */
