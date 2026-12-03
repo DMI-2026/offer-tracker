@@ -292,10 +292,15 @@
     Iconos.pintar($('#grid-productos'));
   }
 
+  // Catálogo local + ofertas reales + resultados de API en un solo lugar.
+  function productoPorId(id) {
+    return Estado.porId(catalogoActivo, id) ||
+      Estado.porId(productosReales, id) ||
+      Estado.porId(Datos.PRODUCTOS, id);
+  }
+
   function renderFavoritos() {
-    var productos = estado.favoritos.map(function (id) {
-      return Estado.porId(Datos.PRODUCTOS, id);
-    }).filter(Boolean);
+    var productos = estado.favoritos.map(productoPorId).filter(Boolean);
     $('#conteo-favoritos').textContent = productos.length + ' guardados';
     $('#lista-favoritos').innerHTML = productos.length
       ? productos.map(function (producto) {
@@ -314,7 +319,7 @@
     $('#conteo-alertas').textContent = estado.alertas.length + ' alertas';
     $('#lista-alertas').innerHTML = estado.alertas.length
       ? estado.alertas.map(function (alerta) {
-          var producto = Estado.porId(Datos.PRODUCTOS, alerta.productoId);
+          var producto = productoPorId(alerta.productoId);
           if (!producto) return '';
           var alcanzado = Estado.precioMin(producto) <= alerta.objetivo;
           return '<div class="fila"><img src="' + esc(producto.img) + '" alt="" loading="lazy">' +
@@ -444,7 +449,9 @@
     productosReales = datos.ofertas.map(ofertaRealAProducto);
     var seccion = $('#reales');
     if (seccion) seccion.hidden = true;
-    renderInicio();
+    // Los favoritos/alertas guardados apuntan a ofertas reales: hay que
+    // repintar todas las vistas cuando el JSON termina de cargar.
+    renderTodo();
   }
 
   function renderCuenta() {
@@ -532,7 +539,7 @@
   }
 
   function agregarAlCarrito(id, tienda) {
-    var producto = Estado.porId(Datos.PRODUCTOS, id);
+    var producto = productoPorId(id);
     if (!producto) return;
     if (!requiereSesion(function () {
       agregarAlCarrito(id, tienda);
@@ -560,7 +567,7 @@
   }
 
   function comprar(id, tienda) {
-    var producto = Estado.porId(Datos.PRODUCTOS, id);
+    var producto = productoPorId(id);
     if (!producto) return;
     if (!requiereSesion(function () {
       comprar(id, tienda);
@@ -605,7 +612,7 @@
   function renderCarritoPanel() {
     var panel = $('#carrito-panel');
     var filas = estado.carrito.map(function (item) {
-      var producto = Estado.porId(Datos.PRODUCTOS, item.productoId);
+      var producto = productoPorId(item.productoId);
       if (!producto) return '';
       var tienda = Datos.TIENDAS[item.t] ? Datos.TIENDAS[item.t].nombre : item.t;
       return '<div class="carrito-item">' +
@@ -665,9 +672,7 @@
   }
 
   function abrirFicha(id) {
-    var producto = Estado.porId(catalogoActivo, id) ||
-      Estado.porId(productosReales, id) ||
-      Estado.porId(Datos.PRODUCTOS, id);
+    var producto = productoPorId(id);
     if (!producto) return;
     var mejor = Estado.mejor(producto);
     var ahorro = Estado.ahorroPct(producto);
