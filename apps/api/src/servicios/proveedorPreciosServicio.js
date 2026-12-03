@@ -3,15 +3,25 @@
 // credencial se leen del entorno; nunca se versionan. Si no hay URL, la API
 // usa el catálogo simulado (comportamiento anterior).
 
+const fs = require('node:fs/promises');
+const path = require('node:path');
+
 const URL_PROVEEDOR = process.env.PRECIOS_API_URL || '';
 const CLAVE_PROVEEDOR = process.env.PRECIOS_API_KEY || '';
 const TIEMPO_ESPERA_MS = Number(process.env.PRECIOS_TIMEOUT_MS || 5000);
+const FORMATO = process.env.PRECIOS_PROVEEDOR || 'generico';
+const RUTA_CONFIGURADA = process.env.OFERTAS_JSON || '';
+const RUTA_OFERTAS = RUTA_CONFIGURADA
+  ? path.isAbsolute(RUTA_CONFIGURADA)
+    ? RUTA_CONFIGURADA
+    : path.resolve(__dirname, '../../../..', RUTA_CONFIGURADA)
+  : path.resolve(__dirname, '../../../web/datos/ofertas.json');
 
 function validarOferta(cruda) {
   if (!cruda || typeof cruda !== 'object') {
     throw new Error('Oferta del proveedor inválida');
   }
-  const { nombre, tienda, precioCentavos, moneda, enlace, actualizadoEn } = cruda;
+  const { nombre, tienda, precioCentavos, moneda, enlace, actualizadoEn, img } = cruda;
   if (
     typeof nombre !== 'string' ||
     nombre.trim().length < 2 ||
@@ -24,7 +34,8 @@ function validarOferta(cruda) {
     typeof enlace !== 'string' ||
     !/^https:\/\//.test(enlace) ||
     typeof actualizadoEn !== 'string' ||
-    Number.isNaN(Date.parse(actualizadoEn))
+    Number.isNaN(Date.parse(actualizadoEn)) ||
+    (img !== undefined && typeof img !== 'string')
   ) {
     throw new Error('Oferta del proveedor inválida');
   }
@@ -36,7 +47,59 @@ function validarOferta(cruda) {
     moneda: moneda.trim().toUpperCase(),
     enlace,
     actualizadoEn,
+    ...(typeof img === 'string' ? { img } : {}),
   };
+}
+
+function normalizar(texto) {
+  return String(texto || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+}
+
+/** Lee el JSON real generado por Sergio desde el RSS de Promodescuentos. */
+async function buscarEnOfertasJson(consulta, { ruta = RUTA_OFERTAS, datos } = {}) {
+  let paquete = datos;
+  if (!paquete) {
+    const texto = await fs.readFile(ruta, 'utf8');
+    paquete = JSON.parse(texto);
+  }
+  if (!paquete || !Array.isArray(paquete.ofertas)) {
+    throw new Error('El JSON de ofertas reales no es válido');
+  }
+  const q = normalizar(consulta);
+  const coincidentes = paquete.ofertas.filter((oferta) => {
+    if (!q) return true;
+    return normalizar(
+      `${oferta.titulo || ''} ${oferta.tienda || ''} ${oferta.categoria || ''}`,
+    ).includes(q);
+  });
+  // Si el término tiene pocas ofertas reales, se completan con otras ofertas
+  // del mismo feed para que siempre haya varias tarjetas que comparar.
+  const ids = new Set(coincidentes.map((oferta) => oferta.id));
+  const extras = paquete.ofertas.filter(
+    (oferta) => !ids.has(oferta.id) && !coincidentes.includes(oferta),
+  );
+  const seleccionadas = [...coincidentes, ...extras].slice(0, 10);
+  return seleccionadas
+    .map((oferta) =>
+      validarOferta({
+        id: oferta.id,
+        nombre: oferta.titulo,
+        tienda: oferta.tienda,
+        precioCentavos: oferta.precioCentavos,
+        moneda: oferta.moneda,
+        enlace: oferta.enlace,
+        actualizadoEn: oferta.fecha || paquete.actualizadoEn,
+        img: oferta.imagen
+          ? 'https://images.weserv.nl/?url=' +
+            encodeURIComponent(oferta.imagen) +
+            '&w=400&output=jpg&q=80'
+          : '',
+      }),
+    );
 }
 
 /**
@@ -50,8 +113,18 @@ async function buscarEnProveedor(
     url = URL_PROVEEDOR,
     clave = CLAVE_PROVEEDOR,
     timeoutMs = TIEMPO_ESPERA_MS,
+    formato = FORMATO,
+    rutaOfertas = RUTA_OFERTAS,
+    datosOfertas,
   } = {},
 ) {
+  if (formato === 'promodescuentos') {
+    const ofertas = await buscarEnOfertasJson(consulta, {
+      ruta: rutaOfertas,
+      datos: datosOfertas,
+    });
+    return { configurado: true, ofertas, fuente: 'promodescuentos' };
+  }
   if (!url) return { configurado: false, ofertas: [] };
   if (!consulta || typeof consulta !== 'string' || !consulta.trim()) {
     return { configurado: true, ofertas: [] };
@@ -85,6 +158,7 @@ async function buscarEnProveedor(
   return {
     configurado: true,
     ofertas: datos.ofertas.map(validarOferta),
+    fuente: 'proveedor',
   };
 }
 

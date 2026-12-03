@@ -111,7 +111,7 @@ async function buscarOfertasRemotas(consulta, opciones) {
       ofertas: [...proveedor.ofertas].sort(
         (a, b) => a.precioCentavos - b.precioCentavos,
       ),
-      fuente: 'proveedor',
+      fuente: proveedor.fuente || 'proveedor',
       aviso: null,
     };
   } catch (error) {

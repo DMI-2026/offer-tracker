@@ -613,6 +613,34 @@ class _ListaOfertas extends StatelessWidget {
   }
 }
 
+class _InicialOferta extends StatelessWidget {
+  const _InicialOferta({required this.inicial, required this.mejor});
+
+  final String inicial;
+  final bool mejor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 54,
+      height: 54,
+      decoration: BoxDecoration(
+        color: mejor ? ColoresApp.lima : const Color(0xFFE8EEF3),
+        borderRadius: BorderRadius.circular(17),
+      ),
+      alignment: Alignment.center,
+      child: Text(
+        inicial.toUpperCase(),
+        style: const TextStyle(
+          color: ColoresApp.tinta,
+          fontSize: 20,
+          fontWeight: FontWeight.w900,
+        ),
+      ),
+    );
+  }
+}
+
 class _OfertaCard extends StatelessWidget {
   const _OfertaCard({
     required this.consulta,
@@ -682,20 +710,20 @@ class _OfertaCard extends StatelessWidget {
           child: Row(children: [
             Hero(
               tag: DetalleOfertaPage.etiquetaHero(oferta),
-              child: Container(
-                width: 54,
-                height: 54,
-                decoration: BoxDecoration(
-                  color: mejor ? ColoresApp.lima : const Color(0xFFE8EEF3),
-                  borderRadius: BorderRadius.circular(17),
-                ),
-                alignment: Alignment.center,
-                child: Text(inicial.toUpperCase(),
-                    style: const TextStyle(
-                      color: ColoresApp.tinta,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w900,
-                    )),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(17),
+                child: oferta.img.isNotEmpty
+                    ? Image.network(
+                        oferta.img,
+                        width: 54,
+                        height: 54,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => _InicialOferta(
+                          inicial: inicial,
+                          mejor: mejor,
+                        ),
+                      )
+                    : _InicialOferta(inicial: inicial, mejor: mejor),
               ),
             ),
             const SizedBox(width: 13),
