@@ -14,7 +14,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  var ORDEN = ['carrito', 'ficha', 'filtros', 'login'];
+  var ORDEN = ['ficha', 'filtros', 'login'];
   var TEXTO_OFFLINE = 'Sin conexión';
 
   /** Acepta un booleano, una función, un elemento con .abierto o un objeto con estaAbierta(). */
