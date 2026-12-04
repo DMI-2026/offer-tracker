@@ -78,6 +78,7 @@ Después ejecuta desde macOS, Linux o Git Bash en Windows:
     ./scripts/check.sh
     cd apps/api && node --test
     cd apps/web && node --test
+    node --test scripts/actualizar-ofertas.test.mjs
 
 El hook pre-commit ejecuta `./scripts/check.sh` antes de cada commit. El workflow `.github/workflows/ci.yml` ejecuta lo mismo en cada PR hacia `dev` y `main`; las ramas deben exigir ese check en la protección de rama.
 
