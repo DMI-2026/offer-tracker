@@ -43,6 +43,9 @@ jobs:
           npm ci
           node --test
 
+      - name: Scripts · pruebas del normalizador de ofertas
+        run: node --test scripts/actualizar-ofertas.test.mjs
+
       - name: Web · sintaxis y pruebas
         working-directory: apps/web
         run: |
