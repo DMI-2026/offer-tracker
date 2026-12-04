@@ -26,9 +26,8 @@ ThemeData crearTemaApp({Brightness brightness = Brightness.light}) {
   return ThemeData(
     useMaterial3: true,
     colorScheme: colores,
-    scaffoldBackgroundColor: oscuro
-        ? const Color(0xFF0F1A23)
-        : ColoresApp.crema,
+    scaffoldBackgroundColor:
+        oscuro ? const Color(0xFF0F1A23) : ColoresApp.crema,
     fontFamily: 'sans-serif',
     textTheme: TextTheme(
       displaySmall: TextStyle(
@@ -87,8 +86,8 @@ ThemeData crearTemaApp({Brightness brightness = Brightness.light}) {
           color: estados.contains(WidgetState.selected)
               ? ColoresApp.tinta
               : oscuro
-              ? const Color(0xFFB8C6D1)
-              : ColoresApp.gris,
+                  ? const Color(0xFFB8C6D1)
+                  : ColoresApp.gris,
         ),
       ),
       labelTextStyle: WidgetStateProperty.resolveWith(
@@ -96,8 +95,8 @@ ThemeData crearTemaApp({Brightness brightness = Brightness.light}) {
           color: estados.contains(WidgetState.selected)
               ? colores.onSurface
               : oscuro
-              ? const Color(0xFFB8C6D1)
-              : ColoresApp.gris,
+                  ? const Color(0xFFB8C6D1)
+                  : ColoresApp.gris,
           fontSize: 11,
           fontWeight: estados.contains(WidgetState.selected)
               ? FontWeight.w800

@@ -65,7 +65,7 @@ class AuthRepositoryFake implements AuthRepository {
 
 class OfertasNubeFake implements RepositorioOfertasNube {
   OfertasNubeFake({this.errorAlCrear, List<OfertaNube>? iniciales})
-    : ofertas = List<OfertaNube>.of(iniciales ?? const []);
+      : ofertas = List<OfertaNube>.of(iniciales ?? const []);
 
   final Object? errorAlCrear;
   final List<OfertaNube> ofertas;

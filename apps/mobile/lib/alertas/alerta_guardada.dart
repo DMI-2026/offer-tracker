@@ -16,12 +16,12 @@ class AlertaGuardada {
   final String creado;
 
   Map<String, Object?> aMapa() => {
-    'uid': uid,
-    'termino': termino,
-    'objetivo_centavos': objetivoCentavos,
-    'activa': activa,
-    'creado': creado,
-  };
+        'uid': uid,
+        'termino': termino,
+        'objetivo_centavos': objetivoCentavos,
+        'activa': activa,
+        'creado': creado,
+      };
 
   factory AlertaGuardada.desdeMapa(String id, Map<String, Object?> mapa) {
     return AlertaGuardada(

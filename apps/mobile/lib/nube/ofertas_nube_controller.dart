@@ -61,10 +61,10 @@ class OfertasNubeController extends ChangeNotifier {
   }
 
   String _mensaje(NubeFailure falla, String accion) => switch (falla) {
-    PermisoNube() =>
-      'No tienes permiso para $accion. Solo una cuenta editora puede cambiar el catálogo.',
-    ConexionNube() =>
-      'No pudimos $accion: revisa tu conexión e intenta de nuevo.',
-    NubeDesconocida() => 'Ocurrió un error al $accion.',
-  };
+        PermisoNube() =>
+          'No tienes permiso para $accion. Solo una cuenta editora puede cambiar el catálogo.',
+        ConexionNube() =>
+          'No pudimos $accion: revisa tu conexión e intenta de nuevo.',
+        NubeDesconocida() => 'Ocurrió un error al $accion.',
+      };
 }

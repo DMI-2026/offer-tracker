@@ -110,7 +110,8 @@ class AjustesController extends ChangeNotifier {
     try {
       await notificaciones.programarRecordatorio(
         titulo: 'Cazaofertas',
-        cuerpo: 'Así te avisaremos cuando el precio de un producto baje. Este es un recordatorio de prueba.',
+        cuerpo:
+            'Así te avisaremos cuando el precio de un producto baje. Este es un recordatorio de prueba.',
         demora: const Duration(seconds: 5),
       );
       return true;

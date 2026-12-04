@@ -25,8 +25,7 @@ class _AjustesPageState extends State<AjustesPage> {
   void initState() {
     super.initState();
     _propio = widget.controller == null;
-    _controller =
-        widget.controller ??
+    _controller = widget.controller ??
         AjustesController(
           notificaciones:
               widget.notificaciones ?? ServicioNotificacionesLocal(),
@@ -69,8 +68,7 @@ class _AjustesPageState extends State<AjustesPage> {
 
   /// Explica qué se usa, para qué y qué pasa si se niega antes de pedirlo.
   Future<bool> _explicarPermiso() async {
-    final bloqueado =
-        _controller.estadoPermiso ==
+    final bloqueado = _controller.estadoPermiso ==
         EstadoPermisoNotificaciones.denegadoPermanentemente;
 
     if (bloqueado) {
@@ -170,12 +168,12 @@ class _AjustesPageState extends State<AjustesPage> {
   }
 
   String get _textoEstado => switch (_controller.estadoPermiso) {
-    EstadoPermisoNotificaciones.concedido => 'Permiso concedido.',
-    EstadoPermisoNotificaciones.denegado =>
-      'Permiso no concedido. Actívalo con el interruptor.',
-    EstadoPermisoNotificaciones.denegadoPermanentemente =>
-      'Permiso bloqueado en el sistema.',
-  };
+        EstadoPermisoNotificaciones.concedido => 'Permiso concedido.',
+        EstadoPermisoNotificaciones.denegado =>
+          'Permiso no concedido. Actívalo con el interruptor.',
+        EstadoPermisoNotificaciones.denegadoPermanentemente =>
+          'Permiso bloqueado en el sistema.',
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -197,9 +195,8 @@ class _AjustesPageState extends State<AjustesPage> {
                 children: [
                   SwitchListTile(
                     value: _controller.recordatorioActivo,
-                    onChanged: _controller.cargando
-                        ? null
-                        : _cambiarRecordatorio,
+                    onChanged:
+                        _controller.cargando ? null : _cambiarRecordatorio,
                     secondary: const _IconoAjuste(
                       icono: Icons.notifications_outlined,
                       color: Color(0xFFE8E1FF),
@@ -218,8 +215,7 @@ class _AjustesPageState extends State<AjustesPage> {
                       color: ColoresApp.verdeOscuro,
                     ),
                     title: Text(_textoEstado),
-                    trailing:
-                        _controller.estadoPermiso ==
+                    trailing: _controller.estadoPermiso ==
                             EstadoPermisoNotificaciones.denegadoPermanentemente
                         ? TextButton(
                             onPressed: _controller.abrirAjustesDelSistema,
@@ -230,8 +226,7 @@ class _AjustesPageState extends State<AjustesPage> {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                     child: OutlinedButton.icon(
-                      onPressed:
-                          _controller.recordatorioActivo &&
+                      onPressed: _controller.recordatorioActivo &&
                               !_controller.cargando
                           ? _enviarPrueba
                           : null,
@@ -383,7 +378,9 @@ class _Seccion extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
       child: Text(
         titulo,
-        style: Theme.of(context).textTheme.titleSmall
+        style: Theme.of(context)
+            .textTheme
+            .titleSmall
             ?.copyWith(color: colores.primary),
       ),
     );

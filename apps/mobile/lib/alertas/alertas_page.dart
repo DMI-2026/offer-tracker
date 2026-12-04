@@ -27,8 +27,7 @@ class _AlertasPageState extends State<AlertasPage> {
   void initState() {
     super.initState();
     _propio = widget.controller == null;
-    _controller =
-        widget.controller ??
+    _controller = widget.controller ??
         AlertasController(
           repositorio: FirestoreAlertasRepository(),
           uid: widget.uid,

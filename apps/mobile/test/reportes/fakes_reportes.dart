@@ -3,7 +3,7 @@ import 'package:cazaofertas/reportes/reporte.dart';
 
 class RepositorioReportesFalso implements RepositorioReportes {
   RepositorioReportesFalso({List<Reporte>? iniciales, this.errorAlCrear})
-    : reportes = List<Reporte>.of(iniciales ?? const []);
+      : reportes = List<Reporte>.of(iniciales ?? const []);
 
   final List<Reporte> reportes;
   final Object? errorAlCrear;

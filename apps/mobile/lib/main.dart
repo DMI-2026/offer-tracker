@@ -31,8 +31,7 @@ Future<void> main() async {
     defaultValue: kDebugMode ? 'http://localhost:3000' : '',
   );
   var base = Uri.parse(url);
-  final anfitrionLocal =
-      kDebugMode &&
+  final anfitrionLocal = kDebugMode &&
       base.scheme == 'http' &&
       (base.host == 'localhost' || base.host == '10.0.2.2');
   if (base.host.isEmpty || (base.scheme != 'https' && !anfitrionLocal)) {

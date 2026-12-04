@@ -84,7 +84,7 @@ class _DetalleOfertaPageState extends State<DetalleOfertaPage> {
     final porcentaje = diferencia == 0
         ? 0
         : (((puntos.first - oferta.precioCentavos) / puntos.first) * 100)
-              .round();
+            .round();
 
     return Scaffold(
       body: CustomScrollView(
@@ -193,9 +193,8 @@ class _DetalleOfertaPageState extends State<DetalleOfertaPage> {
                     margin: const EdgeInsets.only(bottom: 8),
                     child: ListTile(
                       leading: CircleAvatar(
-                        backgroundColor: mejor
-                            ? ColoresApp.lima
-                            : const Color(0xFFE8EEF3),
+                        backgroundColor:
+                            mejor ? ColoresApp.lima : const Color(0xFFE8EEF3),
                         child: Text(
                           ofertaActual.tienda[0].toUpperCase(),
                           style: const TextStyle(

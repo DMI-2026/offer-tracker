@@ -9,7 +9,7 @@ abstract interface class PreferenciasAjustes {
 
 class PreferenciasAjustesLocales implements PreferenciasAjustes {
   PreferenciasAjustesLocales({SharedPreferencesAsync? preferencias})
-    : _preferencias = preferencias ?? SharedPreferencesAsync();
+      : _preferencias = preferencias ?? SharedPreferencesAsync();
 
   static const String _clave = 'recordatorio_precio_activo';
   final SharedPreferencesAsync _preferencias;

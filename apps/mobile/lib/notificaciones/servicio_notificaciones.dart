@@ -26,7 +26,7 @@ abstract interface class ServicioNotificaciones {
 /// Implementación con notificaciones locales del sistema (P3).
 class ServicioNotificacionesLocal implements ServicioNotificaciones {
   ServicioNotificacionesLocal({FlutterLocalNotificationsPlugin? plugin})
-    : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+      : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
   static const int _idDiario = 1000;
   static const int _idPrueba = 1001;

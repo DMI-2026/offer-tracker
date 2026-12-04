@@ -388,7 +388,9 @@ class _BajadaCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       'Mejor precio encontrado',
-                      style: Theme.of(context).textTheme.bodyMedium
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodyMedium
                           ?.copyWith(fontSize: 12),
                     ),
                   ],

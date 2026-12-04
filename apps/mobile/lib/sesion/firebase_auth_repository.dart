@@ -11,9 +11,9 @@ class FirebaseAuthRepository implements AuthRepository {
     FirebaseAuth? auth,
     FirebaseFirestore? firestore,
     ServicioSesionSegura? almacenSeguro,
-  }) : _auth = auth ?? FirebaseAuth.instance,
-       _db = firestore ?? FirebaseFirestore.instance,
-       _almacenSeguro = almacenSeguro ?? AlmacenSesionSegura();
+  })  : _auth = auth ?? FirebaseAuth.instance,
+        _db = firestore ?? FirebaseFirestore.instance,
+        _almacenSeguro = almacenSeguro ?? AlmacenSesionSegura();
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _db;

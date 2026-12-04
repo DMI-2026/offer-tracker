@@ -135,7 +135,8 @@ class _ReportesPageState extends State<ReportesPage> {
   Future<void> _tomarFoto() async {
     final ok = await _pedirPermiso(
       titulo: 'Usar la cámara',
-      explicacion: 'Usamos la cámara sólo para tomar la foto del producto que estás reportando. La reducimos antes de subirla y sólo la ves tú. Si la niegas, puedes elegir una foto de la galería.',
+      explicacion:
+          'Usamos la cámara sólo para tomar la foto del producto que estás reportando. La reducimos antes de subirla y sólo la ves tú. Si la niegas, puedes elegir una foto de la galería.',
       solicitar: widget.foto.solicitarCamara,
       abrirAjustes: widget.foto.abrirAjustes,
     );
@@ -152,7 +153,8 @@ class _ReportesPageState extends State<ReportesPage> {
   Future<void> _usarUbicacion() async {
     final ok = await _pedirPermiso(
       titulo: 'Usar tu ubicación',
-      explicacion: 'Usamos tu ubicación aproximada sólo al registrar un reporte, para saber en qué zona está la tienda. No la guardamos con precisión de metros. Si la niegas, puedes elegir una zona de la lista.',
+      explicacion:
+          'Usamos tu ubicación aproximada sólo al registrar un reporte, para saber en qué zona está la tienda. No la guardamos con precisión de metros. Si la niegas, puedes elegir una zona de la lista.',
       solicitar: widget.ubicacion.solicitar,
       abrirAjustes: widget.ubicacion.abrirAjustes,
     );
@@ -490,9 +492,8 @@ class _ReportesPageState extends State<ReportesPage> {
                         const SizedBox(height: 8),
                         FilledButton(
                           key: const Key('reporte-guardar'),
-                          onPressed: widget.controller.cargando
-                              ? null
-                              : _guardar,
+                          onPressed:
+                              widget.controller.cargando ? null : _guardar,
                           child: widget.controller.cargando
                               ? const SizedBox(
                                   height: 18,
@@ -558,11 +559,11 @@ class _ReportesPageState extends State<ReportesPage> {
                               case 'whatsapp':
                                 final telefono = await _pedirTelefono();
                                 if (telefono != null) {
-                                  final enviado = await widget.contacto
-                                      .enviarMensaje(
-                                        telefono: telefono,
-                                        mensaje: _resumen(reporte),
-                                      );
+                                  final enviado =
+                                      await widget.contacto.enviarMensaje(
+                                    telefono: telefono,
+                                    mensaje: _resumen(reporte),
+                                  );
                                   if (!enviado && mounted) {
                                     _aviso(
                                       'Número no válido o WhatsApp no disponible.',

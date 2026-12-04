@@ -12,9 +12,9 @@ abstract interface class RepositorioReportes {
 
 class FirestoreReportesRepository implements RepositorioReportes {
   FirestoreReportesRepository({FirebaseFirestore? firestore})
-    : _reportes = (firestore ?? FirebaseFirestore.instance).collection(
-        'reportes',
-      );
+      : _reportes = (firestore ?? FirebaseFirestore.instance).collection(
+          'reportes',
+        );
 
   final CollectionReference<Map<String, dynamic>> _reportes;
 

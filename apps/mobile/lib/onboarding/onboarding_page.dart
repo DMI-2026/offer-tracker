@@ -27,17 +27,20 @@ class _OnboardingPageState extends State<OnboardingPage> {
     (
       icono: Icons.search_rounded,
       titulo: 'Compara en segundos',
-      texto: 'Busca un producto y ordenamos las ofertas de menor a mayor precio para que decidas sin perder tiempo.',
+      texto:
+          'Busca un producto y ordenamos las ofertas de menor a mayor precio para que decidas sin perder tiempo.',
     ),
     (
       icono: Icons.add_location_alt_rounded,
       titulo: 'Reporta precios reales',
-      texto: 'Toma una foto, marca la tienda y guarda el reporte. Puedes confirmar con biometría o escanear su código.',
+      texto:
+          'Toma una foto, marca la tienda y guarda el reporte. Puedes confirmar con biometría o escanear su código.',
     ),
     (
       icono: Icons.privacy_tip_rounded,
       titulo: 'Tus datos, bajo tu control',
-      texto: 'Solicitamos permisos solo cuando los necesitas. Tu foto y tu ubicación se asocian únicamente a tu reporte.',
+      texto:
+          'Solicitamos permisos solo cuando los necesitas. Tu foto y tu ubicación se asocian únicamente a tu reporte.',
     ),
   ];
 

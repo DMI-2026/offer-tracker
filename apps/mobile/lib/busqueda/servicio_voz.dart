@@ -11,7 +11,7 @@ abstract interface class ServicioVoz {
 
 class ServicioVozDispositivo implements ServicioVoz {
   ServicioVozDispositivo({SpeechToText? speech})
-    : _speech = speech ?? SpeechToText();
+      : _speech = speech ?? SpeechToText();
 
   final SpeechToText _speech;
 

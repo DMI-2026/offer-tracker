@@ -96,8 +96,8 @@ class _BusquedaPageState extends State<BusquedaPage> {
 
   RepositorioProductosConCache? get _cache =>
       widget.repositorio is RepositorioProductosConCache
-      ? widget.repositorio as RepositorioProductosConCache
-      : null;
+          ? widget.repositorio as RepositorioProductosConCache
+          : null;
 
   Future<void> _buscar() async {
     _espera?.cancel();
@@ -559,9 +559,8 @@ class _ListaOfertas extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final minimoPrecio = ofertas
-        .map((o) => o.precioCentavos)
-        .reduce((a, b) => a < b ? a : b);
+    final minimoPrecio =
+        ofertas.map((o) => o.precioCentavos).reduce((a, b) => a < b ? a : b);
 
     final lista = ListView.builder(
       padding: const EdgeInsets.only(bottom: 24),
@@ -790,7 +789,9 @@ class _OfertaCard extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(
                       'Actualizado: $actualizado',
-                      style: Theme.of(context).textTheme.bodyMedium
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodyMedium
                           ?.copyWith(fontSize: 11),
                     ),
                   ],

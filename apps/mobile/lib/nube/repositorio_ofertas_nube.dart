@@ -17,10 +17,10 @@ class NubeDesconocida extends NubeFailure {
 }
 
 NubeFailure nubeFailureDesde(String codigo) => switch (codigo) {
-  'permission-denied' => const PermisoNube(),
-  'unavailable' || 'deadline-exceeded' => const ConexionNube(),
-  _ => const NubeDesconocida(),
-};
+      'permission-denied' => const PermisoNube(),
+      'unavailable' || 'deadline-exceeded' => const ConexionNube(),
+      _ => const NubeDesconocida(),
+    };
 
 abstract interface class RepositorioOfertasNube {
   Future<List<OfertaNube>> listar();

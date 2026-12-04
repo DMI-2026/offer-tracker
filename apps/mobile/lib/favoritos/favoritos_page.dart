@@ -33,8 +33,7 @@ class _FavoritosPageState extends State<FavoritosPage> {
   void initState() {
     super.initState();
     _propio = widget.controller == null;
-    _controller =
-        widget.controller ??
+    _controller = widget.controller ??
         FavoritosController(
           repositorio: RepositorioFavoritosMemoria(),
           uid: widget.uid,
@@ -207,7 +206,9 @@ class _FavoritosPageState extends State<FavoritosPage> {
                       width: 76,
                       height: 76,
                       decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.errorContainer
+                        color: Theme.of(context)
+                            .colorScheme
+                            .errorContainer
                             .withValues(alpha: .45),
                         shape: BoxShape.circle,
                       ),
@@ -404,7 +405,9 @@ class _FavoritoCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       favorito.tienda,
-                      style: Theme.of(context).textTheme.bodyMedium
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodyMedium
                           ?.copyWith(fontSize: 12),
                     ),
                     const SizedBox(height: 8),

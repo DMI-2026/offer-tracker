@@ -14,9 +14,9 @@ class ReportesController extends ChangeNotifier {
     required RepositorioReportes repositorio,
     required ServicioAlmacenamientoFotos fotos,
     required String uid,
-  }) : _repositorio = repositorio,
-       _fotos = fotos,
-       _uid = uid;
+  })  : _repositorio = repositorio,
+        _fotos = fotos,
+        _uid = uid;
 
   final RepositorioReportes _repositorio;
   final ServicioAlmacenamientoFotos _fotos;

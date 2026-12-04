@@ -52,9 +52,9 @@ class _ListaTresEstadosPageState extends State<ListaTresEstadosPage> {
           Cargando() => const _VistaCargando(),
           Exito(datos: final ofertas) => _ListaOfertas(ofertas: ofertas),
           Error(mensaje: final mensaje) => _VistaError(
-            mensaje: mensaje,
-            alReintentar: _cargar,
-          ),
+              mensaje: mensaje,
+              alReintentar: _cargar,
+            ),
         },
       ),
     );
@@ -102,9 +102,8 @@ class _ListaOfertas extends StatelessWidget {
                   width: 50,
                   height: 50,
                   decoration: BoxDecoration(
-                    color: indice == 0
-                        ? ColoresApp.lima
-                        : const Color(0xFFE8EEF3),
+                    color:
+                        indice == 0 ? ColoresApp.lima : const Color(0xFFE8EEF3),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: const Icon(

@@ -27,13 +27,14 @@ class AuthDesconocida extends AuthFailure {
 }
 
 AuthFailure authFailureDesde(String codigo) => switch (codigo) {
-  'invalid-credential' ||
-  'wrong-password' ||
-  'user-not-found' ||
-  'invalid-email' => const CredencialesInvalidas(),
-  'email-already-in-use' => const CorreoYaRegistrado(),
-  'weak-password' => const ContrasenaDebil(),
-  'too-many-requests' => const DemasiadosIntentos(),
-  'network-request-failed' => const SinConexionAuth(),
-  _ => const AuthDesconocida(),
-};
+      'invalid-credential' ||
+      'wrong-password' ||
+      'user-not-found' ||
+      'invalid-email' =>
+        const CredencialesInvalidas(),
+      'email-already-in-use' => const CorreoYaRegistrado(),
+      'weak-password' => const ContrasenaDebil(),
+      'too-many-requests' => const DemasiadosIntentos(),
+      'network-request-failed' => const SinConexionAuth(),
+      _ => const AuthDesconocida(),
+    };

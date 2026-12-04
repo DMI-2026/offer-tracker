@@ -75,8 +75,8 @@ class _LoginRegistroPageState extends State<LoginRegistroPage> {
           ok
               ? 'Revisa tu correo para restablecer la contraseña.'
               : widget.controller.error.isEmpty
-              ? 'No se pudo enviar el correo.'
-              : widget.controller.error,
+                  ? 'No se pudo enviar el correo.'
+                  : widget.controller.error,
         ),
       ),
     );
@@ -187,9 +187,8 @@ class _LoginRegistroPageState extends State<LoginRegistroPage> {
                         ],
                         const SizedBox(height: 18),
                         FilledButton(
-                          onPressed: widget.controller.cargando
-                              ? null
-                              : _enviar,
+                          onPressed:
+                              widget.controller.cargando ? null : _enviar,
                           child: widget.controller.cargando
                               ? const SizedBox.square(
                                   dimension: 20,
@@ -200,9 +199,8 @@ class _LoginRegistroPageState extends State<LoginRegistroPage> {
                               : Text(_registro ? 'Registrarme' : 'Entrar'),
                         ),
                         TextButton(
-                          onPressed: widget.controller.cargando
-                              ? null
-                              : _cambiarModo,
+                          onPressed:
+                              widget.controller.cargando ? null : _cambiarModo,
                           child: Text(
                             _registro ? 'Ya tengo cuenta' : 'Crear una cuenta',
                           ),
@@ -210,9 +208,8 @@ class _LoginRegistroPageState extends State<LoginRegistroPage> {
                         if (!_registro)
                           TextButton(
                             key: const Key('recuperar-contrasena'),
-                            onPressed: widget.controller.cargando
-                                ? null
-                                : _recuperar,
+                            onPressed:
+                                widget.controller.cargando ? null : _recuperar,
                             child: const Text('¿Olvidaste tu contraseña?'),
                           ),
                       ],

@@ -6,9 +6,9 @@ import 'repositorio_ofertas_nube.dart';
 
 class FirestoreOfertasRepository implements RepositorioOfertasNube {
   FirestoreOfertasRepository({FirebaseFirestore? firestore})
-    : _ofertas = (firestore ?? FirebaseFirestore.instance).collection(
-        'ofertas',
-      );
+      : _ofertas = (firestore ?? FirebaseFirestore.instance).collection(
+          'ofertas',
+        );
 
   final CollectionReference<Map<String, dynamic>> _ofertas;
 
@@ -28,21 +28,21 @@ class FirestoreOfertasRepository implements RepositorioOfertasNube {
 
   @override
   Future<List<OfertaNube>> listar() => _intentar(() async {
-    final consulta = await _ofertas.orderBy('producto').get();
-    final validas = <OfertaNube>[];
-    for (final documento in consulta.docs) {
-      try {
-        validas.add(_aOferta(documento));
-      } catch (error) {
-        debugPrint('Oferta ignorada por datos inválidos: ${documento.id}');
-      }
-    }
-    return List.unmodifiable(validas);
-  });
+        final consulta = await _ofertas.orderBy('producto').get();
+        final validas = <OfertaNube>[];
+        for (final documento in consulta.docs) {
+          try {
+            validas.add(_aOferta(documento));
+          } catch (error) {
+            debugPrint('Oferta ignorada por datos inválidos: ${documento.id}');
+          }
+        }
+        return List.unmodifiable(validas);
+      });
 
   @override
   Future<OfertaNube> crear(OfertaNube oferta) => _intentar(() async {
-    final referencia = await _ofertas.add(oferta.aMapa());
-    return _aOferta(await referencia.get());
-  });
+        final referencia = await _ofertas.add(oferta.aMapa());
+        return _aOferta(await referencia.get());
+      });
 }
