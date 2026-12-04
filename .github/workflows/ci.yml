@@ -20,5 +20,31 @@ jobs:
         with:
           flutter-version: '3.47.0'
           cache: true
-      - name: Verificar todo
-        run: ./scripts/check.sh
+
+      - name: Mobile · dependencias
+        working-directory: apps/mobile
+        run: flutter pub get
+
+      - name: Mobile · formato
+        working-directory: apps/mobile
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Mobile · análisis
+        working-directory: apps/mobile
+        run: flutter analyze
+
+      - name: Mobile · pruebas
+        working-directory: apps/mobile
+        run: flutter test
+
+      - name: API · dependencias y pruebas
+        working-directory: apps/api
+        run: |
+          npm ci
+          node --test
+
+      - name: Web · sintaxis y pruebas
+        working-directory: apps/web
+        run: |
+          for archivo in js/*.js js/app/*.js; do node --check "$archivo"; done
+          node --test
