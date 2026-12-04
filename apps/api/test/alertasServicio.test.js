@@ -24,7 +24,41 @@ describe('alertasServicio', () => {
     test('falla si productoId no se especifica', () => {
       assert.throws(
         () => alertasServicio.crearAlerta({ usuarioId: 'usr-123', montoObjetivoCentavos: 30000 }),
-        /productoId es obligatorio/
+        /producto debe tener entre/
+      );
+    });
+
+    test('falla si productoId supera el máximo o tiene caracteres de control', () => {
+      assert.throws(
+        () =>
+          alertasServicio.crearAlerta({
+            usuarioId: 'usr-123',
+            productoId: 'x'.repeat(121),
+            montoObjetivoCentavos: 30000,
+          }),
+        /producto debe tener entre/
+      );
+      assert.throws(
+        () =>
+          alertasServicio.crearAlerta({
+            usuarioId: 'usr-123',
+            productoId: 'prod\u0000-001',
+            montoObjetivoCentavos: 30000,
+          }),
+        /caracteres inválidos/
+      );
+    });
+
+    test('falla si la moneda no tiene 3 letras', () => {
+      assert.throws(
+        () =>
+          alertasServicio.crearAlerta({
+            usuarioId: 'usr-123',
+            productoId: 'prod-001',
+            montoObjetivoCentavos: 30000,
+            moneda: 'MX',
+          }),
+        /moneda debe tener 3 letras/
       );
     });
 
@@ -36,7 +70,7 @@ describe('alertasServicio', () => {
             productoId: 'prod-001',
             montoObjetivoCentavos: -100,
           }),
-        /montoObjetivoCentavos debe ser un entero positivo/
+        /precio debe ser un entero positivo/
       );
 
       assert.throws(
@@ -46,7 +80,17 @@ describe('alertasServicio', () => {
             productoId: 'prod-001',
             montoObjetivoCentavos: 450.5,
           }),
-        /montoObjetivoCentavos debe ser un entero positivo/
+        /precio debe ser un entero positivo/
+      );
+
+      assert.throws(
+        () =>
+          alertasServicio.crearAlerta({
+            usuarioId: 'usr-123',
+            productoId: 'prod-001',
+            montoObjetivoCentavos: Infinity,
+          }),
+        /precio debe ser un entero positivo/
       );
     });
   });
