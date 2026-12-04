@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
+import '../core/validacion.dart';
+import '../nube/repositorio_ofertas_nube.dart';
 import 'alerta_guardada.dart';
 import 'repositorio_alertas.dart';
 
@@ -33,14 +35,11 @@ class AlertasController extends ChangeNotifier {
   }
 
   static String validar({required String termino, required String precio}) {
-    if (termino.trim().length < 2) {
-      return 'Escribe el producto o término (mínimo 2 letras).';
-    }
-    final centavos = int.tryParse(precio.trim());
-    if (centavos == null || centavos <= 0) {
-      return 'Escribe un precio objetivo entero y positivo.';
-    }
-    return '';
+    final error = Validadores.producto(termino) ??
+        (Validadores.precioDesdeTexto(precio) == null
+            ? 'Escribe un precio objetivo entero y positivo.'
+            : null);
+    return error ?? '';
   }
 
   Future<void> cargar() async {
@@ -50,8 +49,7 @@ class AlertasController extends ChangeNotifier {
     try {
       _alertas = await repositorio.listar(uid);
     } catch (error) {
-      debugPrint('Firestore alertas: $error');
-      _error = 'No se pudieron cargar tus alertas.';
+      _error = _mensaje(error, 'cargar');
     } finally {
       _cargando = false;
       _notificar();
@@ -62,6 +60,13 @@ class AlertasController extends ChangeNotifier {
     required String termino,
     required int objetivoCentavos,
   }) async {
+    final invalido = Validadores.producto(termino) ??
+        Validadores.precioCentavos(objetivoCentavos);
+    if (invalido != null) {
+      _error = invalido;
+      _notificar();
+      return false;
+    }
     try {
       await repositorio.crear(
         AlertaGuardada(
@@ -75,8 +80,8 @@ class AlertasController extends ChangeNotifier {
       );
       await cargar();
       return true;
-    } catch (_) {
-      _error = 'No se pudo guardar la alerta.';
+    } catch (error) {
+      _error = _mensaje(error, 'guardar');
       _notificar();
       return false;
     }
@@ -87,8 +92,8 @@ class AlertasController extends ChangeNotifier {
       await repositorio.actualizar(alerta);
       await cargar();
       return true;
-    } catch (_) {
-      _error = 'No se pudo actualizar la alerta.';
+    } catch (error) {
+      _error = _mensaje(error, 'actualizar');
       _notificar();
       return false;
     }
@@ -99,10 +104,21 @@ class AlertasController extends ChangeNotifier {
       await repositorio.borrar(id);
       await cargar();
       return true;
-    } catch (_) {
-      _error = 'No se pudo borrar la alerta.';
+    } catch (error) {
+      _error = _mensaje(error, 'borrar');
       _notificar();
       return false;
     }
+  }
+
+  String _mensaje(Object error, String accion) {
+    final falla = error is NubeFailure ? error : nubeFailureDesde('$error');
+    return switch (falla) {
+      PermisoNube() => 'No tienes permiso para $accion esta alerta.',
+      ConexionNube() => 'Sin conexión: no se pudo $accion. Revisa tu red.',
+      NubeDesconocida() => accion == 'cargar'
+          ? 'No se pudieron cargar tus alertas.'
+          : 'No se pudo $accion la alerta. Inténtalo de nuevo.',
+    };
   }
 }

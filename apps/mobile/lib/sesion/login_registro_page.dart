@@ -1,6 +1,8 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../core/validacion.dart';
 import '../diseno/tema_app.dart';
 import 'auth_controller.dart';
 
@@ -50,7 +52,14 @@ class _LoginRegistroPageState extends State<LoginRegistroPage> {
               key: const Key('recuperar-correo'),
               controller: correo,
               keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(labelText: 'Correo'),
+              maxLength: LimitesApp.correoMax,
+              inputFormatters: [
+                LengthLimitingTextInputFormatter(LimitesApp.correoMax),
+              ],
+              decoration: const InputDecoration(
+                labelText: 'Correo',
+                counterText: '',
+              ),
             ),
           ],
         ),
@@ -66,8 +75,12 @@ class _LoginRegistroPageState extends State<LoginRegistroPage> {
         ],
       ),
     );
-    if (acepto != true) return;
+    if (acepto != true) {
+      correo.dispose();
+      return;
+    }
     final ok = await widget.controller.recuperarContrasena(correo.text);
+    correo.dispose();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -137,8 +150,15 @@ class _LoginRegistroPageState extends State<LoginRegistroPage> {
                           TextField(
                             key: const Key('nombre'),
                             controller: _nombre,
+                            maxLength: LimitesApp.nombreMax,
+                            inputFormatters: [
+                              LengthLimitingTextInputFormatter(
+                                LimitesApp.nombreMax,
+                              ),
+                            ],
                             decoration: const InputDecoration(
                               labelText: 'Nombre',
+                              counterText: '',
                             ),
                             textInputAction: TextInputAction.next,
                           ),
@@ -148,9 +168,16 @@ class _LoginRegistroPageState extends State<LoginRegistroPage> {
                           key: const Key('correo'),
                           controller: _correo,
                           keyboardType: TextInputType.emailAddress,
+                          maxLength: LimitesApp.correoMax,
+                          inputFormatters: [
+                            LengthLimitingTextInputFormatter(
+                              LimitesApp.correoMax,
+                            ),
+                          ],
                           decoration: const InputDecoration(
                             labelText: 'Correo',
                             prefixIcon: Icon(Icons.email_outlined),
+                            counterText: '',
                           ),
                           textInputAction: TextInputAction.next,
                         ),
@@ -159,9 +186,16 @@ class _LoginRegistroPageState extends State<LoginRegistroPage> {
                           key: const Key('contrasena'),
                           controller: _contrasena,
                           obscureText: _ocultar,
+                          maxLength: LimitesApp.contrasenaMax,
+                          inputFormatters: [
+                            LengthLimitingTextInputFormatter(
+                              LimitesApp.contrasenaMax,
+                            ),
+                          ],
                           decoration: InputDecoration(
                             labelText: 'Contraseña',
                             prefixIcon: const Icon(Icons.lock_outline),
+                            counterText: '',
                             suffixIcon: IconButton(
                               onPressed: () =>
                                   setState(() => _ocultar = !_ocultar),

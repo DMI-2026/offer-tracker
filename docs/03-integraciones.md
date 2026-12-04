@@ -27,6 +27,7 @@
 - Cómo se prueba: pruebas de errores, validaciones, puerta de sesión y mensaje de permiso, más una cuenta normal y una editora en dispositivo.
 
 ### Estado de las integraciones (28 nov)
+- **Fuente de la demo (D-09):** la web publicada y el cron usan el RSS público de Promodescuentos (`scripts/actualizar-ofertas.mjs`), guardan `apps/web/datos/ofertas.json` y muestran la atribución con enlace a la publicación original. La API puede consumir el mismo feed con `PRECIOS_PROVEEDOR=promodescuentos`; el agregador contratado de I-02/I-03 sigue siendo el plan de producción.
 - **F3 proveedor de precios:** implementado en `apps/api/src/servicios/proveedorPreciosServicio.js`, con URL/credencial por entorno, timeout y respaldo. Configurar `PRECIOS_API_URL`, `PRECIOS_API_KEY` y `PRECIOS_TIMEOUT_MS` desde `apps/api/.env.example`.
 - **S4 Firebase Admin:** `apps/api/src/servicios/autenticacionServicio.js` verifica `verifyIdToken` usando `FIREBASE_SERVICE_ACCOUNT_JSON` (fuera del repo). Sin token, las rutas de alertas responden 401.
 - **FCM (push por bajada de precio):** **pendiente de credenciales y servidor**. La notificación local (P3) ya cubre el mínimo del enunciado. Para activar push hace falta: proyecto FCM con `google-services.json` actualizado, dependencia `firebase_messaging`, permiso `POST_NOTIFICATIONS`, token de dispositivo guardado por usuario y un disparador en la nube que envíe el evento. No se versiona ninguna credencial.
@@ -35,8 +36,9 @@
 
 ### API de precios
 - Datos que viajan: nombre del producto buscado y lista de ofertas (tienda, precio, moneda, fecha).
+- Fuente de la demo: RSS de Promodescuentos con el `User-Agent` del proyecto (`Cazaofertas/1.0` + repositorio); la web no aloja imágenes, usa el proxy `images.weserv.nl`. Para producción: autorización por escrito o API/afiliados oficiales (D-09).
 - Credenciales: llave en variable de entorno del backend (`.env`, nunca en el repo).
-- Si falla: se sirve la caché de las últimas 6 horas y se marca la hora del dato; a los 3 fallos seguidos se avisa al equipo.
+- Si falla: se sirve la última copia en caché (`PRECIOS_CACHE_TTL_MS`, 5 min por defecto) y se marca la fuente como respaldo.
 - Límite y costo: plan gratuito con tope mensual de peticiones; se mide el consumo en el panel de la API.
 - Cómo se prueba: prueba del backend con una respuesta simulada y una prueba manual documentada en el PR.
 

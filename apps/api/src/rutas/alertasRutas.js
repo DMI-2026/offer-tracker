@@ -19,7 +19,14 @@ router.post('/', (req, res) => {
       alerta,
     });
   } catch (error) {
-    res.status(Number(error.estado) || 400).json({ error: error.message });
+    const estado = Number(error.estado) || 400;
+    const mensaje =
+      estado >= 500
+        ? 'Error interno.'
+        : error.publico === false
+          ? 'Solicitud inválida.'
+          : error.message;
+    res.status(estado).json({ error: mensaje, codigo: error.codigo || 'VALIDACION' });
   }
 });
 

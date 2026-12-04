@@ -5,14 +5,22 @@ import 'package:flutter/foundation.dart';
 import 'auth_failure.dart';
 import 'auth_repository.dart';
 import 'usuario_sesion.dart';
+import '../core/validacion.dart';
 
 class AuthController extends ChangeNotifier {
   AuthController(this._repository) {
-    _suscripcion = _repository.sesion.listen((usuario) {
-      _usuario = usuario;
-      _inicializando = false;
-      notifyListeners();
-    });
+    _suscripcion = _repository.sesion.listen(
+      (usuario) {
+        _usuario = usuario;
+        _inicializando = false;
+        notifyListeners();
+      },
+      onError: (_) {
+        _inicializando = false;
+        _error = 'No pudimos comprobar tu sesión.';
+        notifyListeners();
+      },
+    );
   }
 
   final AuthRepository _repository;
@@ -27,26 +35,24 @@ class AuthController extends ChangeNotifier {
   bool get cargando => _cargando;
   String get error => _error;
 
-  static final _formatoCorreo = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+  static String? validarCorreo(String correo) => Validadores.correo(correo);
 
-  static String? validarCorreo(String correo) =>
-      _formatoCorreo.hasMatch(correo.trim())
-          ? null
-          : 'Escribe un correo válido.';
+  static String? validarContrasena(String contrasena) =>
+      Validadores.contrasena(contrasena);
 
-  static String? validarContrasena(String contrasena) => contrasena.length >= 8
-      ? null
-      : 'La contraseña debe tener al menos 8 caracteres.';
-
-  static String? validarNombre(String nombre) =>
-      nombre.trim().length >= 2 ? null : 'Escribe tu nombre (mínimo 2 letras).';
+  static String? validarNombre(String nombre) => Validadores.nombre(nombre);
 
   Future<bool> iniciarSesion({
     required String correo,
     required String contrasena,
   }) =>
       _ejecutar(
-        [validarCorreo(correo), validarContrasena(contrasena)],
+        [
+          validarCorreo(correo),
+          contrasena.length > LimitesApp.contrasenaMax
+              ? 'La contraseña no puede pasar de ${LimitesApp.contrasenaMax} caracteres.'
+              : (contrasena.isEmpty ? 'Escribe tu contraseña.' : null),
+        ],
         () => _repository.iniciarSesion(
           correo: correo.trim(),
           contrasena: contrasena,
@@ -62,7 +68,7 @@ class AuthController extends ChangeNotifier {
         [
           validarNombre(nombre),
           validarCorreo(correo),
-          validarContrasena(contrasena),
+          Validadores.contrasena(contrasena, correo: correo),
         ],
         () => _repository.registrar(
           correo: correo.trim(),

@@ -15,6 +15,8 @@
   var Componentes = App.Componentes, Iconos = App.Iconos, Producto = App.Producto;
   var R = App.runtime, I = App.intencion;
   var W = window, Filtros = App.Filtros, Navegacion = App.Navegacion;
+  var Validacion = App.Validacion;
+  var MAX_PAGINAS = 12;
 
 /* ---------- Búsqueda ---------- */
 
@@ -23,8 +25,9 @@
   var temporizadorBusqueda;
 
   function aplicarBusqueda() {
-    estado.consulta = inputBusqueda.value;
-    btnLimpiar.hidden = !inputBusqueda.value;
+    estado.consulta = Validacion.recortar(inputBusqueda.value, Validacion.LIMITES.busquedaMax);
+    if (inputBusqueda.value !== estado.consulta) inputBusqueda.value = estado.consulta;
+    btnLimpiar.hidden = !estado.consulta;
     renderInicio();
   }
 
@@ -69,9 +72,12 @@
     );
   }
 
-  /** Agrega la siguiente página; cuando la lista se agota, vuelve a empezar. */
+  /** Agrega la siguiente página; se detiene tras un tope para no crecer sin fin. */
   function pintarPagina() {
-    if (!R.listaBase.length) return;
+    if (!R.listaBase.length || R.paginaCargada >= MAX_PAGINAS) {
+      $('#fin-lista').style.display = 'none';
+      return;
+    }
     var inicio = R.paginaCargada * R.PAGINA;
     var nodos = [];
     for (var i = inicio; i < inicio + R.PAGINA; i++) {

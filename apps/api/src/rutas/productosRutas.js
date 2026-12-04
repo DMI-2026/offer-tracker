@@ -2,15 +2,14 @@
 const { Router } = require('express');
 const productosServicio = require('../servicios/productosServicio');
 const { envolverAsync } = require('../seguridad');
-
-const MAX_CONSULTA = 80;
+const { LIMITES, recortar } = require('../dominio/validacion');
 
 const router = Router();
 
 // GET /api/productos?q=
 router.get('/', envolverAsync(async (req, res) => {
   const consulta =
-    typeof req.query.q === 'string' ? req.query.q.slice(0, MAX_CONSULTA) : '';
+    typeof req.query.q === 'string' ? recortar(req.query.q, LIMITES.busquedaMax) : '';
   const { ofertas, fuente, aviso } =
     await productosServicio.buscarOfertasRemotas(
       consulta,
@@ -28,7 +27,11 @@ router.get('/', envolverAsync(async (req, res) => {
 
 // GET /api/productos/:id/historial
 router.get('/:id/historial', (req, res) => {
-  const id = String(req.params.id || '').slice(0, 120);
+  const id = recortar(req.params.id, 120);
+  if (!id || /[\u0000-\u001f\u007f]/.test(id)) {
+    res.status(400).json({ error: 'Producto inválido.', codigo: 'VALIDACION' });
+    return;
+  }
   const historial = productosServicio.obtenerHistorial(id);
   res.set('Cache-Control', 'public, max-age=300');
   res.json({

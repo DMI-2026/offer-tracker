@@ -1,19 +1,16 @@
-import 'dart:async';
-
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'busqueda/busqueda_controller.dart';
 import 'busqueda/repositorio_productos.dart';
-import 'busqueda/repositorio_productos_con_cache.dart';
 import 'busqueda/servicio_cercania.dart';
 import 'busqueda/servicio_conectividad.dart';
 import 'busqueda/servicio_voz.dart';
+import 'core/validacion.dart';
 import 'diseno/tema_app.dart';
 import 'favoritos/favoritos_controller.dart';
 import 'ficha/detalle_oferta_page.dart';
-
-enum _OrdenOfertas { menorPrecio, mayorPrecio, tiendaAZ }
 
 class BusquedaPage extends StatefulWidget {
   const BusquedaPage({
@@ -41,19 +38,19 @@ class BusquedaPage extends StatefulWidget {
 
 class _BusquedaPageState extends State<BusquedaPage> {
   final _texto = TextEditingController();
-  Timer? _espera;
-  String _consulta = '';
-  Future<List<Oferta>>? _resultados;
-  bool _modoOffline = false;
-  _OrdenOfertas _orden = _OrdenOfertas.menorPrecio;
+  late final BusquedaController _controller;
 
   @override
   void initState() {
     super.initState();
-    final inicial = widget.consultaInicial?.trim() ?? '';
-    if (inicial.isNotEmpty) {
-      _texto.text = inicial;
-      _consulta = inicial;
+    _controller = BusquedaController(
+      repositorio: widget.repositorio,
+      conectividad: widget.conectividad,
+      consultaInicial: widget.consultaInicial,
+    );
+    _controller.addListener(_alCambiar);
+    if (_controller.consulta.isNotEmpty) {
+      _texto.text = _controller.consulta;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _buscar();
       });
@@ -66,61 +63,28 @@ class _BusquedaPageState extends State<BusquedaPage> {
     final nueva = widget.consultaInicial?.trim() ?? '';
     if (nueva.isNotEmpty &&
         widget.versionConsulta != oldWidget.versionConsulta) {
-      _texto.text = nueva;
-      _consulta = nueva;
+      _controller.actualizarConsultaExterna(nueva);
+      _texto.text = _controller.consulta;
       _buscar();
     }
   }
 
   void _aplicarSugerencia(String sugerencia) {
-    _espera?.cancel();
     _texto.text = sugerencia;
-    setState(() {
-      _consulta = sugerencia.trim();
-    });
-    _buscar();
+    _controller.aplicarSugerencia(sugerencia);
   }
 
   void _editar(String valor) {
-    final consulta = valor.trim();
-    if (consulta == _consulta) return;
-    _espera?.cancel();
-    setState(() {
-      _consulta = consulta;
-      _resultados = null;
-    });
-    if (consulta.isNotEmpty) {
-      _espera = Timer(const Duration(milliseconds: 350), _buscar);
+    final consulta = _controller.editar(valor);
+    if (consulta != valor) {
+      _texto.text = consulta;
+      _texto.selection = TextSelection.collapsed(offset: consulta.length);
     }
   }
 
-  RepositorioProductosConCache? get _cache =>
-      widget.repositorio is RepositorioProductosConCache
-          ? widget.repositorio as RepositorioProductosConCache
-          : null;
-
   Future<void> _buscar() async {
-    _espera?.cancel();
-    if (_consulta.isEmpty) return;
     FocusManager.instance.primaryFocus?.unfocus();
-    _modoOffline = false;
-
-    final conectividad = widget.conectividad;
-    if (conectividad != null && !await conectividad.hayConexion()) {
-      if (!mounted) return;
-      final guardadas = _cache?.obtenerCache(_consulta);
-      if (guardadas != null) {
-        setState(() {
-          _modoOffline = true;
-          _resultados = Future<List<Oferta>>.value(guardadas);
-        });
-        return;
-      }
-    }
-
-    setState(() {
-      _resultados = widget.repositorio.buscar(_consulta);
-    });
+    await _controller.buscar();
   }
 
   Future<void> _escuchar() async {
@@ -128,20 +92,34 @@ class _BusquedaPageState extends State<BusquedaPage> {
     if (voz == null) return;
     final texto = await voz.escuchar();
     if (texto == null || texto.isEmpty || !mounted) return;
-    _texto.text = texto;
-    _editar(texto);
+    final limpio = Validadores.recortar(texto, LimitesApp.busquedaMax);
+    _texto.text = limpio;
+    _controller.aplicarSugerencia(limpio);
   }
 
   void _limpiar() {
-    _espera?.cancel();
     _texto.clear();
-    setState(() {
-      _consulta = '';
-      _resultados = null;
-    });
+    _controller.limpiar();
   }
 
   void _mostrarOrden() {
+    const opciones = [
+      (
+        OrdenOfertas.menorPrecio,
+        'Menor precio primero',
+        Icons.trending_down_rounded,
+      ),
+      (
+        OrdenOfertas.mayorPrecio,
+        'Mayor precio primero',
+        Icons.trending_up_rounded,
+      ),
+      (
+        OrdenOfertas.tiendaAZ,
+        'Tienda (A–Z)',
+        Icons.sort_by_alpha_rounded,
+      ),
+    ];
     showModalBottomSheet<void>(
       context: context,
       builder: (context) => SafeArea(
@@ -158,34 +136,18 @@ class _BusquedaPageState extends State<BusquedaPage> {
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
-              for (final (opcion, etiqueta, icono) in const [
-                (
-                  _OrdenOfertas.menorPrecio,
-                  'Menor precio primero',
-                  Icons.trending_down_rounded,
-                ),
-                (
-                  _OrdenOfertas.mayorPrecio,
-                  'Mayor precio primero',
-                  Icons.trending_up_rounded,
-                ),
-                (
-                  _OrdenOfertas.tiendaAZ,
-                  'Tienda (A–Z)',
-                  Icons.sort_by_alpha_rounded,
-                ),
-              ])
+              for (final (opcion, etiqueta, icono) in opciones)
                 ListTile(
                   leading: Icon(icono),
                   title: Text(etiqueta),
-                  trailing: _orden == opcion
+                  trailing: _controller.orden == opcion
                       ? Icon(
                           Icons.check_circle_rounded,
                           color: Theme.of(context).colorScheme.primary,
                         )
                       : null,
                   onTap: () {
-                    setState(() => _orden = opcion);
+                    _controller.cambiarOrden(opcion);
                     Navigator.pop(context);
                   },
                 ),
@@ -196,22 +158,14 @@ class _BusquedaPageState extends State<BusquedaPage> {
     );
   }
 
-  List<Oferta> _ordenar(List<Oferta> originales) {
-    final copia = List<Oferta>.of(originales);
-    switch (_orden) {
-      case _OrdenOfertas.menorPrecio:
-        copia.sort((a, b) => a.precioCentavos.compareTo(b.precioCentavos));
-      case _OrdenOfertas.mayorPrecio:
-        copia.sort((a, b) => b.precioCentavos.compareTo(a.precioCentavos));
-      case _OrdenOfertas.tiendaAZ:
-        copia.sort((a, b) => a.tienda.compareTo(b.tienda));
-    }
-    return copia;
+  void _alCambiar() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
-    _espera?.cancel();
+    _controller.removeListener(_alCambiar);
+    _controller.dispose();
     _texto.dispose();
     super.dispose();
   }
@@ -251,8 +205,13 @@ class _BusquedaPageState extends State<BusquedaPage> {
               const SizedBox(height: 20),
               TextField(
                 controller: _texto,
+                maxLength: LimitesApp.busquedaMax,
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(LimitesApp.busquedaMax),
+                ],
                 decoration: InputDecoration(
                   hintText: 'Audífonos, celular, monitor…',
+                  counterText: '',
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -264,7 +223,7 @@ class _BusquedaPageState extends State<BusquedaPage> {
                           onPressed: _escuchar,
                           icon: const Icon(Icons.mic_rounded),
                         ),
-                      if (_consulta.isNotEmpty)
+                      if (_controller.consulta.isNotEmpty)
                         IconButton(
                           tooltip: 'Limpiar búsqueda',
                           onPressed: _limpiar,
@@ -303,29 +262,29 @@ class _BusquedaPageState extends State<BusquedaPage> {
   }
 
   Widget _contenido() {
-    if (_consulta.isEmpty) {
+    if (_controller.consulta.isEmpty) {
       return _Sugerencias(
         key: const ValueKey('sugerencias'),
         onSeleccionar: _aplicarSugerencia,
       );
     }
     return FutureBuilder<List<Oferta>>(
-      key: ValueKey('$_consulta-${_orden.name}'),
-      future: _resultados,
+      key: ValueKey('$_controller.consulta-${_controller.orden.name}'),
+      future: _controller.resultados,
       builder: (context, estado) {
         if (estado.connectionState != ConnectionState.done) {
           return const _Cargando();
         }
         if (estado.hasError) {
-          final guardadas = _cache?.obtenerCache(_consulta);
+          final guardadas = _controller.cacheDe(_controller.consulta);
           if (guardadas != null) {
             return Column(
               children: [
                 _AvisoOffline(alTocar: _buscar),
                 Expanded(
                   child: _ListaOfertas(
-                    consulta: _consulta,
-                    ofertas: _ordenar(guardadas),
+                    consulta: _controller.consulta,
+                    ofertas: _controller.ordenar(guardadas),
                     alActualizar: _buscar,
                     cercania: widget.cercania,
                     favoritos: widget.favoritos,
@@ -342,7 +301,7 @@ class _BusquedaPageState extends State<BusquedaPage> {
             alTocar: _buscar,
           );
         }
-        final ofertas = _ordenar(estado.requireData);
+        final ofertas = _controller.ordenar(estado.requireData);
         if (ofertas.isEmpty) {
           return const _EstadoMensaje(
             icono: Icons.search_off_rounded,
@@ -351,13 +310,13 @@ class _BusquedaPageState extends State<BusquedaPage> {
           );
         }
         final lista = _ListaOfertas(
-          consulta: _consulta,
+          consulta: _controller.consulta,
           ofertas: ofertas,
           alActualizar: _buscar,
           cercania: widget.cercania,
           favoritos: widget.favoritos,
         );
-        if (!_modoOffline) return lista;
+        if (!_controller.modoOffline) return lista;
         return Column(
           children: [
             _AvisoOffline(alTocar: _buscar),

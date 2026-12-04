@@ -1,7 +1,9 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../ajustes/ajustes_page.dart';
+import '../core/validacion.dart';
 import '../diseno/tema_app.dart';
 import '../notificaciones/servicio_notificaciones.dart';
 import '../sesion/usuario_sesion.dart';
@@ -32,9 +34,9 @@ class CuentaNubePage extends StatefulWidget {
 
 class _CuentaNubePageState extends State<CuentaNubePage> {
   late final OfertasNubeController _controller;
-  final _producto = TextEditingController(text: 'Audífonos Bluetooth');
-  final _tienda = TextEditingController(text: 'Tienda de prueba');
-  final _precio = TextEditingController(text: '49900');
+  final _producto = TextEditingController();
+  final _tienda = TextEditingController();
+  final _precio = TextEditingController();
 
   @override
   void initState() {
@@ -52,15 +54,13 @@ class _CuentaNubePageState extends State<CuentaNubePage> {
   }
 
   Future<void> _guardar() async {
-    final precio = int.tryParse(_precio.text);
-    if (_producto.text.trim().isEmpty ||
-        _tienda.text.trim().isEmpty ||
-        precio == null ||
-        precio < 0) {
+    final precio = Validadores.precioDesdeTexto(_precio.text);
+    final error = Validadores.producto(_producto.text) ??
+        Validadores.tienda(_tienda.text) ??
+        (precio == null ? 'Escribe un precio válido.' : null);
+    if (error != null || precio == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Completa los campos con un precio válido.'),
-        ),
+        SnackBar(content: Text(error ?? 'Completa los campos.')),
       );
       return;
     }
@@ -145,17 +145,35 @@ class _CuentaNubePageState extends State<CuentaNubePage> {
             const SizedBox(height: 14),
             TextField(
               controller: _producto,
-              decoration: const InputDecoration(labelText: 'Producto'),
+              maxLength: LimitesApp.productoMax,
+              inputFormatters: [
+                LengthLimitingTextInputFormatter(LimitesApp.productoMax),
+              ],
+              decoration: const InputDecoration(
+                labelText: 'Producto',
+                counterText: '',
+              ),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: _tienda,
-              decoration: const InputDecoration(labelText: 'Tienda'),
+              maxLength: LimitesApp.tiendaMax,
+              inputFormatters: [
+                LengthLimitingTextInputFormatter(LimitesApp.tiendaMax),
+              ],
+              decoration: const InputDecoration(
+                labelText: 'Tienda',
+                counterText: '',
+              ),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: _precio,
               keyboardType: TextInputType.number,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(11),
+              ],
               decoration: const InputDecoration(
                 labelText: 'Precio en centavos',
               ),

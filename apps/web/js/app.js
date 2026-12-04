@@ -7,7 +7,7 @@
     var tab = evento.target.closest('[data-vista]');
     if (!tab) return;
     if (tab.dataset.vista === 'perfil' && !estado.sesion) {
-      I.pendiente = function () {
+      App.intencion.pendiente = function () {
         App.cambiarVista('perfil');
       };
       App.abrirAuth('login');

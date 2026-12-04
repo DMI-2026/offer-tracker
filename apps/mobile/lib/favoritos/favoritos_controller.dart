@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
+import '../core/validacion.dart';
+import '../nube/repositorio_ofertas_nube.dart';
 import 'favorito_guardado.dart';
 import 'repositorio_favoritos.dart';
 
@@ -37,17 +39,12 @@ class FavoritosController extends ChangeNotifier {
     required String tienda,
     required String precio,
   }) {
-    if (producto.trim().length < 2) {
-      return 'Escribe el nombre del producto (mínimo 2 letras).';
-    }
-    if (tienda.trim().length < 2) {
-      return 'Escribe el nombre de la tienda (mínimo 2 letras).';
-    }
-    final centavos = int.tryParse(precio.trim());
-    if (centavos == null || centavos <= 0) {
-      return 'Escribe un precio entero y positivo en centavos.';
-    }
-    return '';
+    final error = Validadores.producto(producto) ??
+        Validadores.tienda(tienda) ??
+        (Validadores.precioDesdeTexto(precio) == null
+            ? 'Escribe un precio entero y positivo en centavos.'
+            : null);
+    return error ?? '';
   }
 
   FavoritoGuardado? buscarCoincidencia({
@@ -70,8 +67,8 @@ class FavoritosController extends ChangeNotifier {
     _notificar();
     try {
       _favoritos = await repositorio.listar(uid);
-    } catch (_) {
-      _error = 'No pudimos cargar tus favoritos. Revisa tu conexión.';
+    } catch (error) {
+      _error = _mensaje(error, 'cargar');
     } finally {
       _cargando = false;
       _notificar();
@@ -84,6 +81,14 @@ class FavoritosController extends ChangeNotifier {
     required int precioCentavos,
     String moneda = 'MXN',
   }) async {
+    final invalido = Validadores.producto(producto) ??
+        Validadores.tienda(tienda) ??
+        Validadores.precioCentavos(precioCentavos);
+    if (invalido != null) {
+      _error = invalido;
+      _notificar();
+      return false;
+    }
     final previo = buscarCoincidencia(producto: producto, tienda: tienda);
     try {
       await repositorio.guardar(
@@ -99,8 +104,8 @@ class FavoritosController extends ChangeNotifier {
       );
       await cargar();
       return true;
-    } catch (_) {
-      _error = 'No se pudo guardar el favorito.';
+    } catch (error) {
+      _error = _mensaje(error, 'guardar');
       _notificar();
       return false;
     }
@@ -133,10 +138,21 @@ class FavoritosController extends ChangeNotifier {
       await repositorio.eliminar(id);
       await cargar();
       return true;
-    } catch (_) {
-      _error = 'No se pudo quitar el favorito.';
+    } catch (error) {
+      _error = _mensaje(error, 'quitar');
       _notificar();
       return false;
     }
+  }
+
+  String _mensaje(Object error, String accion) {
+    final falla = error is NubeFailure ? error : nubeFailureDesde('$error');
+    return switch (falla) {
+      PermisoNube() => 'No tienes permiso para $accion este favorito.',
+      ConexionNube() => 'Sin conexión: no se pudo $accion. Revisa tu red.',
+      NubeDesconocida() => accion == 'cargar'
+          ? 'No pudimos cargar tus favoritos. Revisa tu conexión.'
+          : 'No se pudo $accion el favorito. Inténtalo de nuevo.',
+    };
   }
 }

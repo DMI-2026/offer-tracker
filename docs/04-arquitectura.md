@@ -7,6 +7,7 @@
 | A-01 | La app habla con una sola API propia | La app leyendo la base de datos | Las reglas de negocio y la llave de precios viven en un solo lugar |
 | A-02 | Un solo backend monolítico con módulos | Microservicios separados | Un equipo de cuatro personas no sostiene varios despliegues |
 | A-03 | Un trabajo programado (cron) cada 30 minutos actualiza precios y evalúa alertas | Actualizar solo cuando el usuario abre la app | Las alertas deben dispararse aunque nadie esté usando la app |
+| A-04 | Capas explícitas: dominio (reglas puras) → aplicación (servicios) → infraestructura (proveedores/persistencia) → http (rutas y DTO) | Lógica mezclada en rutas y widgets | La validación se prueba sin red y las rutas solo orquestan |
 
 ## Cómo se compone
 

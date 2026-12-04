@@ -5,13 +5,19 @@ function crearAlmacen(storage, clave) {
   const k = clave || 'cazaofertas.v1';
   function leer() {
     try {
-      return JSON.parse((storage && storage.getItem(k)) || '{}');
+      const datos = JSON.parse((storage && storage.getItem(k)) || '{}');
+      return datos && typeof datos === 'object' ? datos : {};
     } catch (e) {
       return {};
     }
   }
   function guardar(datos) {
-    if (storage) storage.setItem(k, JSON.stringify(datos));
+    if (!storage) return datos;
+    try {
+      storage.setItem(k, JSON.stringify(datos));
+    } catch (e) {
+      // Cuota llena o almacenamiento bloqueado: la app sigue en memoria.
+    }
     return datos;
   }
   return { leer, guardar };
@@ -34,6 +40,13 @@ function agregarAlerta(alertas, alerta) {
   return [{ activa: true, notificada: false, creada: alerta.creada || null, ...alerta }, ...alertas];
 }
 
+/** Tope local de alertas para no llenar el almacenamiento del navegador. */
+var MAX_ALERTAS = 100;
+
+function puedeAgregarAlerta(alertas) {
+  return !Array.isArray(alertas) || alertas.length < MAX_ALERTAS;
+}
+
 /** true si ya existe una alerta para ese producto con ese monto. */
 function existeAlerta(alertas, productoId, objetivo) {
   return alertas.some((a) => a.productoId === productoId && a.objetivo === objetivo);
@@ -50,6 +63,7 @@ function eliminarAlerta(alertas, id) {
 var CazaCuentas = {
   crearAlmacen, alternarFavorito, esFavorito,
   agregarAlerta, existeAlerta, alternarAlerta, eliminarAlerta,
+  puedeAgregarAlerta, MAX_ALERTAS,
 };
 if (typeof module === 'object' && module.exports) module.exports = CazaCuentas;
 else globalThis.CazaCuentas = CazaCuentas;

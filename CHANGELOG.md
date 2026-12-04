@@ -4,6 +4,39 @@ Todos los cambios relevantes de Cazaofertas se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto usa versionado semántico.
 
+## [1.2.0] - 2026-12-04
+
+### Agregado
+
+- Validación compartida entre web y API (`js/dominio/validacion.js`) y réplica
+  en Flutter (`lib/core/validacion.dart`): longitudes, formato de correo,
+  contraseña, producto, tienda, descripción, zona, moneda y precio.
+- Pruebas de paridad de validación, regresiones de arranque web y casos borde
+  documentados de las reglas de Firestore.
+- Un punto de entrada ES module para la web (`js/main.mjs`) sin bundler.
+- Formato de precio/fecha común en móvil (`lib/core/formato.dart`).
+- `BusquedaController`: debounce, caché offline, orden y consulta fuera de la pantalla.
+
+### Corregido
+
+- `ReferenceError` al abrir la cuenta sin sesión y al abrir la ficha desde
+  favoritos en la web.
+- Escape de fechas del historial, lookups con `Map`/`CSS.escape` y tope del
+  scroll infinito.
+- El service worker ya no cachea `/api/` ni peticiones con `Authorization`.
+- El lector QR hacía doble `pop` y podía cerrar la pantalla de reportes.
+- Los controladores móviles validan aunque la vista omita el formulario; el
+  interruptor de alertas espera el resultado y se liberan controladores de
+  diálogos.
+- La confirmación “PIN” falsa se sustituyó por una confirmación honesta; la
+  biometría protege también editar y borrar reportes cuando está disponible.
+- La app ya no muestra la pantalla demo de nivelación en la navegación.
+
+### Cambiado
+
+- Se retiró la dependencia `cors` de la API (el CORS es propio).
+- Contraseña móvil alineada con la política de 10–64 caracteres.
+
 ## [1.1.0] - 2026-11-28
 
 ### Agregado

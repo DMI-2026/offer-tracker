@@ -8,38 +8,14 @@ const {
   revocarTokens,
 } = require('../servicios/autenticacionServicio');
 const { envolverAsync } = require('../seguridad');
+const {
+  LIMITES,
+  validarCorreo,
+  validarContrasena,
+  validarNombre,
+} = require('../dominio/validacion');
 
 const IDENTITY = 'https://identitytoolkit.googleapis.com/v1/';
-const MAX_CORREO = 254;
-const MIN_PASS = 10;
-const MAX_PASS = 64;
-const COMUNES = ['1234567890', '123456789', 'password1', 'password123', 'qwerty123', 'abc123456', 'iloveyou1', 'admin12345', 'cazaofertas1', 'letmein123'];
-const MAX_NOMBRE = 60;
-
-function validarCorreo(correo) {
-  const texto = String(correo || '').trim();
-  if (!texto || texto.length > MAX_CORREO) return 'Correo inválido.';
-  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(texto) ? '' : 'Correo inválido.';
-}
-
-function validarContrasena(contrasena) {
-  const texto = String(contrasena || '');
-  if (texto.length < MIN_PASS) return `La contraseña debe tener al menos ${MIN_PASS} caracteres.`;
-  if (texto.length > MAX_PASS) return `La contraseña no puede pasar de ${MAX_PASS} caracteres.`;
-  if (!/[a-z]/.test(texto) || !/[A-Z]/.test(texto)) {
-    return 'La contraseña debe incluir minúsculas y mayúsculas.';
-  }
-  if (!/[0-9]/.test(texto)) return 'La contraseña debe incluir al menos un número.';
-  if (!/[^A-Za-z0-9]/.test(texto)) return 'La contraseña debe incluir al menos un símbolo.';
-  if (COMUNES.indexOf(texto.toLowerCase()) !== -1) return 'Esa contraseña es demasiado común.';
-  return '';
-}
-
-function validarNombre(nombre) {
-  const texto = String(nombre || '').trim();
-  if (texto.length < 2 || texto.length > MAX_NOMBRE) return 'Nombre inválido.';
-  return '';
-}
 
 function crearAuthRutas({
   verificarToken,
@@ -102,7 +78,7 @@ function crearAuthRutas({
       const nombre = String((req.body && req.body.nombre) || '').trim();
       const correo = String((req.body && req.body.correo) || '').trim();
       const contrasena = String((req.body && req.body.contrasena) || '');
-      const invalido = validarNombre(nombre) || validarCorreo(correo) || validarContrasena(contrasena);
+      const invalido = validarNombre(nombre) || validarCorreo(correo) || validarContrasena(contrasena, { correo });
       if (invalido) {
         res.status(400).json({ error: invalido, codigo: 'VALIDACION' });
         return;
@@ -146,7 +122,7 @@ function crearAuthRutas({
     envolverAsync(async (req, res) => {
       const correo = String((req.body && req.body.correo) || '').trim();
       const contrasena = String((req.body && req.body.contrasena) || '');
-      if (validarCorreo(correo) || !contrasena) {
+      if (validarCorreo(correo) || !contrasena || contrasena.length > LIMITES.contrasena.max) {
         res.status(400).json({ error: 'Correo o contraseña inválidos.', codigo: 'VALIDACION' });
         return;
       }

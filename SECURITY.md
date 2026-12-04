@@ -45,6 +45,19 @@ revisión encuentre controles explícitos, no cabos sueltos.
 - En producción detrás de Render/Heroku: `TRUST_PROXY=1` para que el rate
   limit use la IP real.
 
+## Límites de entrada (C-12)
+
+- La fuente de verdad es `apps/web/js/dominio/validacion.js`; la API la
+  reexporta y la app Flutter replica las mismas reglas en
+  `lib/core/validacion.dart`.
+- Nombre 2–60, correo ≤254, contraseña 10–64 con composición y sin el correo,
+  búsqueda ≤80, producto 2–120, tienda 2–80, descripción ≤500, zona ≤80,
+  moneda 3 letras y precio entero positivo ≤10 000 000 000 centavos.
+- Los controladores móviles validan antes de llamar al repositorio, aunque la
+  vista omita el formulario.
+- Los campos de Flutter usan `maxLength` e `inputFormatters`; los formularios
+  web usan `maxlength` y recortan la búsqueda.
+
 ## Datos en Firebase
 
 - Firestore: cada documento tiene reglas por `uid`; ofertas solo las escribe
@@ -53,6 +66,14 @@ revisión encuentre controles explícitos, no cabos sueltos.
 - Storage: fotos por `uid`, máximo 5 MB y solo JPEG/PNG/WebP (sin SVG).
 - Las descargas de Storage usan tokens de Firebase; no se comparten en el
   documento público.
+
+### Hueco conocido de las reglas (C-14)
+
+Las reglas actuales validan tipos y precios, pero **no** longitudes de texto,
+rangos de latitud/longitud ni formato de `creado`/`foto_url`. En esta entrega
+no se modifican para no invalidar documentos existentes; el hueco está cubierto
+por pruebas en `apps/mobile/rules-tests/firestore.rules.test.js` y se compensa
+en la app y la API. Antes de producción conviene añadir `.size()` y rangos.
 
 ## Pendientes de configuración externa (no son código)
 
@@ -70,10 +91,12 @@ revisión encuentre controles explícitos, no cabos sueltos.
 
 ## Pruebas
 
-- Web: 45 pruebas (`node --test`).
-- API: 32 pruebas, incluidas cabeceras, CORS, rate limit y puente de auth.
-- Móvil: pruebas Flutter y reglas de Firestore en la carpeta `apps/mobile`
-  (requieren Flutter/Firebase CLI en la máquina de desarrollo).
+- Web: 57 pruebas (`node --test`), incluidas regresiones de los dos
+  `ReferenceError` de arranque y del caché del service worker.
+- API: 43 pruebas, incluidas cabeceras, CORS, rate limit, puente de auth y
+  paridad de la validación compartida.
+- Móvil: 73 pruebas Flutter y 15 pruebas de reglas de Firestore en
+  `apps/mobile` (estas últimas requieren el emulador).
 
 ## Legal de contenido
 

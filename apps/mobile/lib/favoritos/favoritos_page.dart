@@ -2,6 +2,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../core/formato.dart';
+import '../core/validacion.dart';
 import '../diseno/tema_app.dart';
 import 'favorito_guardado.dart';
 import 'favoritos_controller.dart';
@@ -53,7 +55,7 @@ class _FavoritosPageState extends State<FavoritosPage> {
   }
 
   String _pesos(int centavos, String moneda) =>
-      '\$${(centavos / 100).toStringAsFixed(2)} $moneda';
+      '${FormatoPrecio.pesos(centavos)} $moneda';
 
   void _aviso(String texto) {
     ScaffoldMessenger.of(context)
@@ -75,19 +77,37 @@ class _FavoritosPageState extends State<FavoritosPage> {
             TextField(
               key: const Key('favorito-producto'),
               controller: producto,
-              decoration: const InputDecoration(labelText: 'Producto'),
+              maxLength: LimitesApp.productoMax,
+              inputFormatters: [
+                LengthLimitingTextInputFormatter(LimitesApp.productoMax),
+              ],
+              decoration: const InputDecoration(
+                labelText: 'Producto',
+                counterText: '',
+              ),
             ),
             const SizedBox(height: 12),
             TextField(
               key: const Key('favorito-tienda'),
               controller: tienda,
-              decoration: const InputDecoration(labelText: 'Tienda'),
+              maxLength: LimitesApp.tiendaMax,
+              inputFormatters: [
+                LengthLimitingTextInputFormatter(LimitesApp.tiendaMax),
+              ],
+              decoration: const InputDecoration(
+                labelText: 'Tienda',
+                counterText: '',
+              ),
             ),
             const SizedBox(height: 12),
             TextField(
               key: const Key('favorito-precio'),
               controller: precio,
               keyboardType: TextInputType.number,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(11),
+              ],
               decoration: const InputDecoration(
                 labelText: 'Precio en centavos',
               ),
@@ -107,20 +127,27 @@ class _FavoritosPageState extends State<FavoritosPage> {
         ],
       ),
     );
-    if (confirmo != true) return;
+    final productoTexto = producto.text;
+    final tiendaTexto = tienda.text;
+    final precioTexto = precio.text;
     final error = FavoritosController.validar(
-      producto: producto.text,
-      tienda: tienda.text,
-      precio: precio.text,
+      producto: productoTexto,
+      tienda: tiendaTexto,
+      precio: precioTexto,
     );
-    if (error.isNotEmpty) {
-      _aviso(error);
+    final centavos = Validadores.precioDesdeTexto(precioTexto);
+    producto.dispose();
+    tienda.dispose();
+    precio.dispose();
+    if (confirmo != true) return;
+    if (error.isNotEmpty || centavos == null) {
+      _aviso(error.isEmpty ? 'Escribe un precio válido.' : error);
       return;
     }
     final ok = await _controller.guardar(
-      producto: producto.text,
-      tienda: tienda.text,
-      precioCentavos: int.parse(precio.text.trim()),
+      producto: productoTexto,
+      tienda: tiendaTexto,
+      precioCentavos: centavos,
     );
     HapticFeedback.selectionClick();
     if (mounted) {
