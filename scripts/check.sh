@@ -23,7 +23,7 @@ done
   node --test
 )
 
-for archivo in apps/web/js/*.js apps/web/js/app/*.js; do
+for archivo in apps/web/js/*.js apps/web/js/*.mjs apps/web/js/app/*.js apps/web/js/dominio/*.js; do
   [ -e "$archivo" ] || continue
   node --check "$archivo"
 done
