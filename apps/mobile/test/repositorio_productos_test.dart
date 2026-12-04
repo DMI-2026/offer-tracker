@@ -7,23 +7,29 @@ import 'package:http/http.dart' as http;
 void main() {
   final base = Uri.parse('https://api.example/');
   test('codifica la consulta y conserva moneda, centavos y fecha', () async {
-    final repo = RepositorioProductosHttp(base, get: (uri, {headers}) async {
-      expect(uri.path, '/api/productos');
-      expect(uri.queryParameters['q'], 'audífonos & más');
-      return http.Response.bytes(
-          utf8.encode(jsonEncode({
-            'ofertas': [
-              {
-                'tienda': 'Tienda A',
-                'precioCentavos': 49901,
-                'moneda': 'MXN',
-                'actualizadoEn': '2026-11-11T12:00:00Z',
-                'img': 'https://images.example/oferta.jpg'
-              }
-            ]
-          })),
-          200);
-    });
+    final repo = RepositorioProductosHttp(
+      base,
+      get: (uri, {headers}) async {
+        expect(uri.path, '/api/productos');
+        expect(uri.queryParameters['q'], 'audífonos & más');
+        return http.Response.bytes(
+          utf8.encode(
+            jsonEncode({
+              'ofertas': [
+                {
+                  'tienda': 'Tienda A',
+                  'precioCentavos': 49901,
+                  'moneda': 'MXN',
+                  'actualizadoEn': '2026-11-11T12:00:00Z',
+                  'img': 'https://images.example/oferta.jpg',
+                },
+              ],
+            }),
+          ),
+          200,
+        );
+      },
+    );
     final oferta = (await repo.buscar(' audífonos & más ')).single;
     expect(oferta.tienda, 'Tienda A');
     expect(oferta.precioCentavos, 49901);
@@ -35,10 +41,12 @@ void main() {
   test('rechaza un error HTTP y una oferta incompleta', () async {
     for (final respuesta in [
       http.Response('{}', 503),
-      http.Response('{"ofertas":[{}]}', 200)
+      http.Response('{"ofertas":[{}]}', 200),
     ]) {
-      final repo = RepositorioProductosHttp(base,
-          get: (uri, {headers}) async => respuesta);
+      final repo = RepositorioProductosHttp(
+        base,
+        get: (uri, {headers}) async => respuesta,
+      );
       await expectLater(repo.buscar('audífonos'), throwsFormatException);
     }
   });

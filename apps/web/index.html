@@ -3,22 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#13A874">
-  <meta name="description" content="Compara precios de un producto entre tiendas y recibe avisos cuando el precio baje.">
+  <meta name="theme-color" content="#FFD84D">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://images.weserv.nl https://images.unsplash.com https://static.promodescuentos.com; font-src 'self'; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://localhost:3300; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta name="description" content="Compara precios de un producto entre tiendas y guarda lo que te interesa.">
   <meta property="og:title" content="Cazaofertas · Comparador de precios">
-  <meta property="og:description" content="Compara precios de un producto entre tiendas y recibe avisos cuando el precio baje.">
+  <meta property="og:description" content="Compara precios de un producto entre tiendas y guarda lo que te interesa.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_MX">
-  <meta property="og:image" content="assets/og-cazaofertas.png">
+  <meta property="og:image" content="https://dmi-2026.github.io/offer-tracker/assets/og-cazaofertas.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <title>Cazaofertas · Comparador de precios</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="assets/icono.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="css/fuentes.css">
   <link rel="preconnect" href="https://images.unsplash.com">
-  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/componentes.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/ajustes.css">
 </head>
 <body>
   <a class="saltar-contenido" href="#app">Saltar al contenido</a>
@@ -35,6 +38,10 @@
         <span class="accion-txt">Guardados</span>
         <em class="guardados-num" id="guardados-num" hidden>0</em>
       </button>
+      <button class="accion-top" id="btn-salir-header" type="button" hidden>
+        <span class="accion-ico" data-icono="salir"></span>
+        <span class="accion-txt">Salir</span>
+      </button>
       <span class="accion-sep" aria-hidden="true"></span>
       <button class="accion-top" id="btn-avatar" type="button">
         <span class="accion-ico" data-icono="user"></span>
@@ -44,63 +51,69 @@
   </header>
 
   <main id="app" tabindex="-1">
-    <section class="vista activa" id="vista-inicio">
+    <section class="vista activa" id="vista-inicio" role="tabpanel" aria-labelledby="tab-inicio">
       <div class="seccion-cab">
         <h1>Cazaofertas</h1>
         <span class="cab-dato" id="fuente-datos">catálogo local</span>
       </div>
-      <p class="hero-sub">Compara precios entre tiendas y recibe avisos cuando bajen.</p>
+      <p class="hero-sub">Compara precios entre tiendas y guarda lo que te interesa.</p>
 
-      <section class="reales" id="reales" hidden>
-        <div class="seccion-cab">
-          <h2><span data-icono="zap"></span>Ofertas reales de hoy</h2>
-          <span class="cab-dato" id="reales-dato"></span>
-        </div>
-        <div class="reales-grid" id="reales-grid"></div>
-        <p class="reales-fuente">Precios publicados por la comunidad de <a href="https://www.promodescuentos.com/" target="_blank" rel="noopener">Promodescuentos</a>. Cada oferta abre el sitio de la tienda.</p>
-      </section>
 
       <div class="seccion-cab">
-        <h2 id="titulo-ofertas">Catálogo de ejemplo</h2>
+        <h2 id="titulo-ofertas">Ofertas</h2>
         <span class="cab-dato" id="conteo-ofertas"></span>
       </div>
+      <p class="fuente-legal" id="fuente-ofertas">Ofertas de la comunidad de
+        <a href="https://www.promodescuentos.com/" target="_blank" rel="noopener noreferrer">Promodescuentos</a>.
+        Cada oferta abre su publicación original; los precios pueden cambiar.</p>
       <div class="grid" id="grid-productos"></div>
+      <div class="fin-lista" id="fin-lista" aria-hidden="true"><span></span><span></span><span></span></div>
       <div class="vacio" id="vacio-busqueda" hidden>
         <div class="vacio-icono" data-icono="search"></div>
         <button class="btn btn-fantasma btn-sm" id="btn-reset-filtros">Limpiar filtros</button>
       </div>
     </section>
 
-    <section class="vista" id="vista-favoritos" hidden>
+    <section class="vista" id="vista-favoritos" role="tabpanel" aria-labelledby="tab-favoritos" hidden>
       <div class="seccion-cab"><h2>Favoritos</h2><span class="cab-dato" id="conteo-favoritos"></span></div>
       <div id="lista-favoritos" class="lista"></div>
     </section>
 
-    <section class="vista" id="vista-alertas" hidden>
+    <section class="vista" id="vista-alertas" role="tabpanel" aria-labelledby="tab-alertas" hidden>
       <div class="seccion-cab"><h2>Alertas</h2><span class="cab-dato" id="conteo-alertas"></span></div>
+      <div class="aviso-avisos" id="aviso-avisos" hidden>
+        <p>Activa los avisos del navegador para enterarte cuando se alcance tu precio objetivo.</p>
+        <button class="btn btn-amarillo btn-sm" id="btn-activar-avisos" type="button">Activar avisos</button>
+      </div>
       <div id="lista-alertas" class="lista"></div>
     </section>
 
-    <section class="vista" id="vista-perfil" hidden>
+    <section class="vista" id="vista-perfil" role="tabpanel" aria-labelledby="tab-perfil" hidden>
       <div class="seccion-cab"><h2>Cuenta</h2></div>
       <div id="perfil-contenido"></div>
     </section>
   </main>
 
-  <nav class="tabbar" id="tabbar" aria-label="Navegación principal">
-    <button class="tab activa" data-vista="inicio">
+  <nav class="tabbar" id="tabbar" role="tablist" aria-label="Navegación principal">
+    <button class="tab activa" id="tab-inicio" role="tab" aria-selected="true" aria-controls="vista-inicio" data-vista="inicio">
       <span class="tab-ico" data-icono="search"></span><span class="tab-txt">Buscar</span>
     </button>
-    <button class="tab" data-vista="favoritos">
+    <button class="tab" id="tab-favoritos" role="tab" aria-selected="false" aria-controls="vista-favoritos" data-vista="favoritos">
       <span class="tab-ico" data-icono="heart"></span><span class="tab-txt">Guardados</span>
     </button>
-    <button class="tab" data-vista="alertas">
+    <button class="tab" id="tab-alertas" role="tab" aria-selected="false" aria-controls="vista-alertas" data-vista="alertas">
       <span class="tab-ico" data-icono="bell"></span><span class="tab-txt">Alertas</span>
     </button>
-    <button class="tab" data-vista="perfil">
+    <button class="tab" id="tab-perfil" role="tab" aria-selected="false" aria-controls="vista-perfil" data-vista="perfil">
       <span class="tab-ico" data-icono="user"></span><span class="tab-txt">Cuenta</span>
     </button>
   </nav>
+
+  <footer class="pie-legal">
+    <a href="legal.html">Aviso legal y privacidad</a>
+    <span>·</span>
+    <a href="https://www.promodescuentos.com/" target="_blank" rel="noopener noreferrer">Fuente de ofertas</a>
+  </footer>
 
   <div class="auth" id="auth" aria-hidden="true" hidden>
     <div class="auth-bg" id="auth-bg"></div>
@@ -112,14 +125,14 @@
         <div class="auth-art-quote">
           <span class="auth-art-rule"></span>
           <h3>El precio justo<br>aparece una vez</h3>
-          <p class="auth-art-sub">Guarda lo que quieres y te avisamos en el segundo exacto en que baja.</p>
+          <p class="auth-art-sub">Guarda lo que quieres y revisa su precio cuando vuelvas.</p>
         </div>
         <span class="auth-art-credit">Cazaofertas · v1.0</span>
       </aside>
     </div>
   </div>
 
-  <script src="js/config.js?v=2"></script>
+  <script src="js/config.js"></script>
   <script src="js/iconos.js"></script>
   <script src="js/datos.js"></script>
   <script src="js/util.js"></script>
@@ -130,8 +143,15 @@
   <script src="js/componentes.js"></script>
   <script src="js/producto.js"></script>
   <script src="js/navegacion.js"></script>
-  <script src="js/api.js?v=4"></script>
-  <script src="js/app.js?v=9"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/notificaciones.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app/contexto.js"></script>
+  <script src="js/app/inicio.js"></script>
+  <script src="js/app/listas.js"></script>
+  <script src="js/app/ficha.js"></script>
+  <script src="js/app/acceso.js"></script>
+  <script src="js/app.js"></script>
   <script src="js/pwa.js"></script>
 </body>
 </html>

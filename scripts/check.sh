@@ -23,12 +23,12 @@ done
   node --test
 )
 
-for archivo in apps/web/js/*.js; do
+for archivo in apps/web/js/*.js apps/web/js/app/*.js; do
   [ -e "$archivo" ] || continue
   node --check "$archivo"
 done
 
-for requerido in apps/web/index.html apps/web/css/estilos.css; do
+for requerido in apps/web/index.html apps/web/css/base.css apps/web/css/componentes.css apps/web/css/responsive.css apps/web/css/ajustes.css apps/web/sw.js; do
   if [ ! -f "$requerido" ]; then
     echo "Falta $requerido" >&2
     exit 1

@@ -11,8 +11,9 @@ abstract interface class RepositorioAlertas {
 
 class FirestoreAlertasRepository implements RepositorioAlertas {
   FirestoreAlertasRepository({FirebaseFirestore? firestore})
-      : _alertas =
-            (firestore ?? FirebaseFirestore.instance).collection('alertas');
+      : _alertas = (firestore ?? FirebaseFirestore.instance).collection(
+          'alertas',
+        );
 
   final CollectionReference<Map<String, dynamic>> _alertas;
 

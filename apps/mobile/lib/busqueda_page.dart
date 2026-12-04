@@ -107,6 +107,7 @@ class _BusquedaPageState extends State<BusquedaPage> {
 
     final conectividad = widget.conectividad;
     if (conectividad != null && !await conectividad.hayConexion()) {
+      if (!mounted) return;
       final guardadas = _cache?.obtenerCache(_consulta);
       if (guardadas != null) {
         setState(() {
@@ -236,60 +237,66 @@ class _BusquedaPageState extends State<BusquedaPage> {
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('Compara sin perder tiempo.',
-                style: Theme.of(context).textTheme.headlineMedium),
-            const SizedBox(height: 7),
-            const Text(
-                'Escribe un producto y ordenamos las ofertas por precio.'),
-            const SizedBox(height: 20),
-            TextField(
-              controller: _texto,
-              decoration: InputDecoration(
-                hintText: 'Audífonos, celular, monitor…',
-                prefixIcon: const Icon(Icons.search_rounded),
-                suffixIcon: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (widget.servicioVoz != null)
-                      IconButton(
-                        key: const Key('buscar-voz'),
-                        tooltip: 'Buscar con la voz',
-                        onPressed: _escuchar,
-                        icon: const Icon(Icons.mic_rounded),
-                      ),
-                    if (_consulta.isNotEmpty)
-                      IconButton(
-                        tooltip: 'Limpiar búsqueda',
-                        onPressed: _limpiar,
-                        icon: const Icon(Icons.close_rounded),
-                      ),
-                  ],
-                ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Compara sin perder tiempo.',
+                style: Theme.of(context).textTheme.headlineMedium,
               ),
-              textInputAction: TextInputAction.search,
-              onChanged: _editar,
-              onSubmitted: (_) => _buscar(),
-            ),
-            const SizedBox(height: 18),
-            Expanded(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 280),
-                switchInCurve: Curves.easeOutCubic,
-                transitionBuilder: (child, animation) => FadeTransition(
-                  opacity: animation,
-                  child: SlideTransition(
-                    position:
-                        Tween(begin: const Offset(0, .025), end: Offset.zero)
-                            .animate(animation),
-                    child: child,
+              const SizedBox(height: 7),
+              const Text(
+                'Escribe un producto y ordenamos las ofertas por precio.',
+              ),
+              const SizedBox(height: 20),
+              TextField(
+                controller: _texto,
+                decoration: InputDecoration(
+                  hintText: 'Audífonos, celular, monitor…',
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  suffixIcon: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (widget.servicioVoz != null)
+                        IconButton(
+                          key: const Key('buscar-voz'),
+                          tooltip: 'Buscar con la voz',
+                          onPressed: _escuchar,
+                          icon: const Icon(Icons.mic_rounded),
+                        ),
+                      if (_consulta.isNotEmpty)
+                        IconButton(
+                          tooltip: 'Limpiar búsqueda',
+                          onPressed: _limpiar,
+                          icon: const Icon(Icons.close_rounded),
+                        ),
+                    ],
                   ),
                 ),
-                child: _contenido(),
+                textInputAction: TextInputAction.search,
+                onChanged: _editar,
+                onSubmitted: (_) => _buscar(),
               ),
-            ),
-          ]),
+              const SizedBox(height: 18),
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 280),
+                  switchInCurve: Curves.easeOutCubic,
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: SlideTransition(
+                      position: Tween(
+                        begin: const Offset(0, .025),
+                        end: Offset.zero,
+                      ).animate(animation),
+                      child: child,
+                    ),
+                  ),
+                  child: _contenido(),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -376,53 +383,65 @@ class _Sugerencias extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(children: [
-      const SizedBox(height: 10),
-      Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: ColoresApp.lima,
-          borderRadius: BorderRadius.circular(26),
-        ),
-        child: const Row(children: [
-          CircleAvatar(
-            radius: 26,
-            backgroundColor: ColoresApp.tinta,
-            child: Icon(Icons.lightbulb_rounded, color: ColoresApp.lima),
+    return ListView(
+      children: [
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: ColoresApp.lima,
+            borderRadius: BorderRadius.circular(26),
           ),
-          SizedBox(width: 15),
-          Expanded(
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Busca con palabras simples',
-                  style: TextStyle(
-                    color: ColoresApp.tinta,
-                    fontWeight: FontWeight.w900,
-                  )),
-              SizedBox(height: 4),
-              Text('Por ejemplo: “audífonos” o “control”.',
-                  style: TextStyle(color: ColoresApp.tinta, fontSize: 12)),
-            ]),
-          ),
-        ]),
-      ),
-      const SizedBox(height: 26),
-      Text('Búsquedas populares',
-          style: Theme.of(context).textTheme.titleLarge),
-      const SizedBox(height: 12),
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: _populares
-            .map(
-              (termino) => ActionChip(
-                label: Text(termino),
-                onPressed: () => onSeleccionar(termino),
+          child: const Row(
+            children: [
+              CircleAvatar(
+                radius: 26,
+                backgroundColor: ColoresApp.tinta,
+                child: Icon(Icons.lightbulb_rounded, color: ColoresApp.lima),
               ),
-            )
-            .toList(),
-      ),
-    ]);
+              SizedBox(width: 15),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Busca con palabras simples',
+                      style: TextStyle(
+                        color: ColoresApp.tinta,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      'Por ejemplo: “audífonos” o “control”.',
+                      style: TextStyle(color: ColoresApp.tinta, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 26),
+        Text(
+          'Búsquedas populares',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: _populares
+              .map(
+                (termino) => ActionChip(
+                  label: Text(termino),
+                  onPressed: () => onSeleccionar(termino),
+                ),
+              )
+              .toList(),
+        ),
+      ],
+    );
   }
 }
 
@@ -441,20 +460,19 @@ class _AvisoOffline extends StatelessWidget {
         color: const Color(0xFFFFB65C).withValues(alpha: .22),
         borderRadius: BorderRadius.circular(18),
       ),
-      child: Row(children: [
-        Icon(Icons.cloud_off_rounded, color: esquema.primary),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            'Sin conexión · mostrando el último resultado guardado.',
-            style: TextStyle(color: esquema.onSurface, fontSize: 12),
+      child: Row(
+        children: [
+          Icon(Icons.cloud_off_rounded, color: esquema.primary),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Sin conexión · mostrando el último resultado guardado.',
+              style: TextStyle(color: esquema.onSurface, fontSize: 12),
+            ),
           ),
-        ),
-        TextButton(
-          onPressed: alTocar,
-          child: const Text('Reintentar'),
-        ),
-      ]),
+          TextButton(onPressed: alTocar, child: const Text('Reintentar')),
+        ],
+      ),
     );
   }
 }
@@ -508,11 +526,7 @@ class _CargandoState extends State<_Cargando>
                   Color.lerp(baseColor, destello, brillo)!,
                   baseColor,
                 ],
-                stops: [
-                  0.0,
-                  0.5 + 0.25 * (_control.value - 0.5),
-                  1.0,
-                ],
+                stops: [0.0, 0.5 + 0.25 * (_control.value - 0.5), 1.0],
               ),
             ),
           );
@@ -520,9 +534,7 @@ class _CargandoState extends State<_Cargando>
           return Stack(
             children: [
               caja,
-              const Center(
-                child: CircularProgressIndicator(strokeWidth: 2.5),
-              ),
+              const Center(child: CircularProgressIndicator(strokeWidth: 2.5)),
             ],
           );
         },
@@ -557,26 +569,34 @@ class _ListaOfertas extends StatelessWidget {
         if (i == 0) {
           return Padding(
             padding: const EdgeInsets.only(bottom: 14),
-            child: Row(children: [
-              Expanded(
-                child: Text('Ofertas para "$consulta"',
-                    style: Theme.of(context).textTheme.titleLarge),
-              ),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE2F3ED),
-                  borderRadius: BorderRadius.circular(99),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Ofertas para "$consulta"',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
                 ),
-                child: Text('${ofertas.length} tiendas',
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE2F3ED),
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                  child: Text(
+                    '${ofertas.length} tiendas',
                     style: const TextStyle(
                       color: ColoresApp.verdeOscuro,
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
-                    )),
-              ),
-            ]),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           );
         }
         final indice = i - 1;
@@ -707,117 +727,135 @@ class _OfertaCard extends StatelessWidget {
         },
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: Row(children: [
-            Hero(
-              tag: DetalleOfertaPage.etiquetaHero(oferta),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(17),
-                child: oferta.img.isNotEmpty
-                    ? Image.network(
-                        oferta.img,
-                        width: 54,
-                        height: 54,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => _InicialOferta(
-                          inicial: inicial,
-                          mejor: mejor,
-                        ),
-                      )
-                    : _InicialOferta(inicial: inicial, mejor: mejor),
+          child: Row(
+            children: [
+              Hero(
+                tag: DetalleOfertaPage.etiquetaHero(oferta),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(17),
+                  child: oferta.img.isNotEmpty
+                      ? Image.network(
+                          oferta.img,
+                          width: 54,
+                          height: 54,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) =>
+                              _InicialOferta(inicial: inicial, mejor: mejor),
+                        )
+                      : _InicialOferta(inicial: inicial, mejor: mejor),
+                ),
               ),
-            ),
-            const SizedBox(width: 13),
-            Expanded(
-              child: Column(
+              const SizedBox(width: 13),
+              Expanded(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(children: [
-                      Flexible(
-                        child: Text(oferta.tienda,
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            oferta.tienda,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: esquema.onSurface,
                               fontWeight: FontWeight.w900,
-                            )),
-                      ),
-                      if (mejor) ...[
-                        const SizedBox(width: 7),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 7, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: ColoresApp.verdeOscuro,
-                            borderRadius: BorderRadius.circular(99),
+                            ),
                           ),
-                          child: const Text('MEJOR',
+                        ),
+                        if (mejor) ...[
+                          const SizedBox(width: 7),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: ColoresApp.verdeOscuro,
+                              borderRadius: BorderRadius.circular(99),
+                            ),
+                            child: const Text(
+                              'MEJOR',
                               style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 8,
                                 fontWeight: FontWeight.w900,
-                              )),
-                        ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
-                    ]),
-                    const SizedBox(height: 6),
-                    Text('Actualizado: $actualizado',
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodyMedium
-                            ?.copyWith(fontSize: 11)),
-                  ]),
-            ),
-            const SizedBox(width: 8),
-            Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Text(
-                  '${(oferta.precioCentavos / 100).toStringAsFixed(2)} ${oferta.moneda}',
-                  style: TextStyle(
-                    color: esquema.onSurface,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                  )),
-              const SizedBox(height: 4),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (favoritos != null)
-                    ListenableBuilder(
-                      listenable: favoritos!,
-                      builder: (context, _) {
-                        final activo = favoritos!.esFavorito(
-                          producto: consulta,
-                          tienda: oferta.tienda,
-                        );
-                        return IconButton(
-                          key: Key('oferta-fav-${oferta.tienda}'),
-                          visualDensity: VisualDensity.compact,
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(
-                            minWidth: 32,
-                            minHeight: 32,
-                          ),
-                          tooltip: activo
-                              ? 'Quitar de favoritos'
-                              : 'Guardar en favoritos',
-                          onPressed: () => _alternarFavorito(context),
-                          icon: Icon(
-                            activo
-                                ? Icons.favorite_rounded
-                                : Icons.favorite_border_rounded,
-                            size: 20,
-                            color: activo
-                                ? const Color(0xFFE35168)
-                                : esquema.primary,
-                          ),
-                        );
-                      },
                     ),
-                  Icon(Icons.arrow_forward_rounded,
-                      color: esquema.primary, size: 18),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Actualizado: $actualizado',
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodyMedium
+                          ?.copyWith(fontSize: 11),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    '${(oferta.precioCentavos / 100).toStringAsFixed(2)} ${oferta.moneda}',
+                    style: TextStyle(
+                      color: esquema.onSurface,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (favoritos != null)
+                        ListenableBuilder(
+                          listenable: favoritos!,
+                          builder: (context, _) {
+                            final activo = favoritos!.esFavorito(
+                              producto: consulta,
+                              tienda: oferta.tienda,
+                            );
+                            return IconButton(
+                              key: Key('oferta-fav-${oferta.tienda}'),
+                              visualDensity: VisualDensity.compact,
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(
+                                minWidth: 32,
+                                minHeight: 32,
+                              ),
+                              tooltip: activo
+                                  ? 'Quitar de favoritos'
+                                  : 'Guardar en favoritos',
+                              onPressed: () => _alternarFavorito(context),
+                              icon: Icon(
+                                activo
+                                    ? Icons.favorite_rounded
+                                    : Icons.favorite_border_rounded,
+                                size: 20,
+                                color: activo
+                                    ? const Color(0xFFE35168)
+                                    : esquema.primary,
+                              ),
+                            );
+                          },
+                        ),
+                      Icon(
+                        Icons.arrow_forward_rounded,
+                        color: esquema.primary,
+                        size: 18,
+                      ),
+                    ],
+                  ),
                 ],
               ),
-            ]),
-          ]),
+            ],
+          ),
         ),
       ),
     );
@@ -843,27 +881,32 @@ class _EstadoMensaje extends StatelessWidget {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Container(
-            width: 78,
-            height: 78,
-            decoration: const BoxDecoration(
-              color: Color(0xFFE2F3ED),
-              shape: BoxShape.circle,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 78,
+              height: 78,
+              decoration: const BoxDecoration(
+                color: Color(0xFFE2F3ED),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icono, color: ColoresApp.verdeOscuro, size: 34),
             ),
-            child: Icon(icono, color: ColoresApp.verdeOscuro, size: 34),
-          ),
-          const SizedBox(height: 18),
-          Text(titulo,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 7),
-          Text(detalle, textAlign: TextAlign.center),
-          if (accion != null) ...[
             const SizedBox(height: 18),
-            FilledButton(onPressed: alTocar, child: Text(accion!)),
+            Text(
+              titulo,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 7),
+            Text(detalle, textAlign: TextAlign.center),
+            if (accion != null) ...[
+              const SizedBox(height: 18),
+              FilledButton(onPressed: alTocar, child: Text(accion!)),
+            ],
           ],
-        ]),
+        ),
       ),
     );
   }

@@ -52,9 +52,9 @@ void main() {
 
     expect(guardada, isTrue);
     expect(controller.error, isEmpty);
-    expect(
-      controller.ofertas.map((oferta) => oferta.producto).toList(),
-      ['Audífonos', 'Zapatos'],
-    );
+    expect(controller.ofertas.map((oferta) => oferta.producto).toList(), [
+      'Audífonos',
+      'Zapatos',
+    ]);
   });
 }

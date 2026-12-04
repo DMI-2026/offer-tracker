@@ -8,7 +8,8 @@ service cloud.firestore {
 
     function esEditor() {
       return tieneSesion()
-        && exists(/databases/$(database)/documents/editores/$(request.auth.uid));
+        && exists(/databases/$(database)/documents/editores/$(request.auth.uid))
+        && get(/databases/$(database)/documents/editores/$(request.auth.uid)).data.activo == true;
     }
 
     match /ofertas/{id} {
@@ -70,8 +71,18 @@ service cloud.firestore {
           'uid', 'producto', 'tienda', 'precio_centavos', 'descripcion',
           'zona', 'latitud', 'longitud', 'foto_url', 'creado'
         ])
+        && request.resource.data.producto is string
+        && request.resource.data.tienda is string
+        && request.resource.data.descripcion is string
+        && request.resource.data.zona is string
+        && request.resource.data.foto_url is string
+        && request.resource.data.creado is string
         && request.resource.data.precio_centavos is int
-        && request.resource.data.precio_centavos > 0;
+        && request.resource.data.precio_centavos > 0
+        && (request.resource.data.latitud == null
+            || request.resource.data.latitud is float)
+        && (request.resource.data.longitud == null
+            || request.resource.data.longitud is float);
       allow delete: if tieneSesion() && resource.data.uid == request.auth.uid;
     }
 
@@ -94,6 +105,9 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly([
           'uid', 'termino', 'objetivo_centavos', 'activa', 'creado'
         ])
+        && request.resource.data.termino is string
+        && request.resource.data.activa is bool
+        && request.resource.data.creado is string
         && request.resource.data.objetivo_centavos is int
         && request.resource.data.objetivo_centavos > 0;
       allow delete: if tieneSesion() && resource.data.uid == request.auth.uid;
@@ -119,6 +133,10 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly([
           'uid', 'producto', 'tienda', 'precio_centavos', 'moneda', 'creado'
         ])
+        && request.resource.data.producto is string
+        && request.resource.data.tienda is string
+        && request.resource.data.moneda is string
+        && request.resource.data.creado is string
         && request.resource.data.precio_centavos is int
         && request.resource.data.precio_centavos >= 0;
       allow delete: if tieneSesion() && resource.data.uid == request.auth.uid;

@@ -225,10 +225,7 @@ class _FavoritosPageState extends State<FavoritosPage> {
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                     const SizedBox(height: 8),
-                    Text(
-                      _controller.error!,
-                      textAlign: TextAlign.center,
-                    ),
+                    Text(_controller.error!, textAlign: TextAlign.center),
                     const SizedBox(height: 18),
                     FilledButton.icon(
                       key: const Key('favoritos-reintentar'),
@@ -305,8 +302,10 @@ class _FavoritosPageState extends State<FavoritosPage> {
                     padding: const EdgeInsets.only(bottom: 14),
                     child: _FavoritoCard(
                       favorito: favorito,
-                      precioTexto:
-                          _pesos(favorito.precioCentavos, favorito.moneda),
+                      precioTexto: _pesos(
+                        favorito.precioCentavos,
+                        favorito.moneda,
+                      ),
                       onAbrir: () {
                         if (widget.irABuscarTermino != null) {
                           widget.irABuscarTermino!(favorito.producto);

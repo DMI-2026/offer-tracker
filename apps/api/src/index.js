@@ -1,12 +1,22 @@
 // apps/api/src/index.js
-require('dotenv').config();
+try {
+  require('dotenv').config();
+} catch (error) {
+  // dotenv es opcional en pruebas locales; en producción se instala con npm ci.
+}
 const app = require('./app');
 
-const PUERTO = process.env.PORT || 3000;
+const PUERTO = Number(process.env.PORT || 3000);
 
 const servidor = app.listen(PUERTO, () => {
   console.log(`Servidor de Cazaofertas escuchando en http://localhost:${PUERTO}`);
 });
+// Evita conexiones colgadas (slowloris) y limita el tiempo total de request.
+servidor.headersTimeout = 20000;
+servidor.requestTimeout = 30000;
+servidor.keepAliveTimeout = 5000;
+servidor.maxConnections = 1024;
+servidor.maxRequestsPerSocket = 200;
 
 function cerrar() {
   console.log('Cerrando servidor...');
@@ -14,8 +24,8 @@ function cerrar() {
     console.log('Servidor cerrado.');
     process.exit(0);
   });
+  setTimeout(() => process.exit(1), 10000).unref();
 }
 
 process.on('SIGTERM', cerrar);
 process.on('SIGINT', cerrar);
-

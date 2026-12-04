@@ -149,8 +149,10 @@ class _AppShellState extends State<AppShell> {
         transitionBuilder: (child, animation) => FadeTransition(
           opacity: animation,
           child: SlideTransition(
-            position: Tween(begin: const Offset(.025, 0), end: Offset.zero)
-                .animate(animation),
+            position: Tween(
+              begin: const Offset(.025, 0),
+              end: Offset.zero,
+            ).animate(animation),
             child: child,
           ),
         ),

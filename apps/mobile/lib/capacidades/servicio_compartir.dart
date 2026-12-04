@@ -8,8 +8,6 @@ abstract interface class ServicioCompartir {
 class ServicioCompartirSistema implements ServicioCompartir {
   @override
   Future<void> compartir({required String texto, String? asunto}) async {
-    await SharePlus.instance.share(
-      ShareParams(text: texto, subject: asunto),
-    );
+    await SharePlus.instance.share(ShareParams(text: texto, subject: asunto));
   }
 }

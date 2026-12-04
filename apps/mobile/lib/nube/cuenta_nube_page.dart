@@ -59,7 +59,8 @@ class _CuentaNubePageState extends State<CuentaNubePage> {
         precio < 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-            content: Text('Completa los campos con un precio válido.')),
+          content: Text('Completa los campos con un precio válido.'),
+        ),
       );
       return;
     }
@@ -99,38 +100,44 @@ class _CuentaNubePageState extends State<CuentaNubePage> {
                 color: ColoresApp.tinta,
                 borderRadius: BorderRadius.circular(28),
               ),
-              child: Row(children: [
-                const CircleAvatar(
-                  radius: 29,
-                  backgroundColor: ColoresApp.lima,
-                  child: Icon(Icons.person_rounded, color: ColoresApp.tinta),
-                ),
-                const SizedBox(width: 15),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        widget.usuario.nombre.isEmpty
-                            ? 'Cuenta de Cazaofertas'
-                            : widget.usuario.nombre,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(widget.usuario.correo,
-                          style: const TextStyle(color: Colors.white70)),
-                    ],
+              child: Row(
+                children: [
+                  const CircleAvatar(
+                    radius: 29,
+                    backgroundColor: ColoresApp.lima,
+                    child: Icon(Icons.person_rounded, color: ColoresApp.tinta),
                   ),
-                ),
-              ]),
+                  const SizedBox(width: 15),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.usuario.nombre.isEmpty
+                              ? 'Cuenta de Cazaofertas'
+                              : widget.usuario.nombre,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          widget.usuario.correo,
+                          style: const TextStyle(color: Colors.white70),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 22),
-            Text('Oferta en Firestore',
-                style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              'Oferta en Firestore',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 8),
             const Text(
               'La lectura requiere sesión. Las reglas permiten guardar solo a cuentas de la colección editores.',
@@ -149,8 +156,9 @@ class _CuentaNubePageState extends State<CuentaNubePage> {
             TextField(
               controller: _precio,
               keyboardType: TextInputType.number,
-              decoration:
-                  const InputDecoration(labelText: 'Precio en centavos'),
+              decoration: const InputDecoration(
+                labelText: 'Precio en centavos',
+              ),
             ),
             const SizedBox(height: 12),
             FilledButton.icon(
@@ -170,17 +178,21 @@ class _CuentaNubePageState extends State<CuentaNubePage> {
               ),
             ],
             const SizedBox(height: 22),
-            Row(children: [
-              Expanded(
-                child: Text('Ofertas compartidas',
-                    style: Theme.of(context).textTheme.titleLarge),
-              ),
-              IconButton(
-                tooltip: 'Recargar',
-                onPressed: _controller.cargar,
-                icon: const Icon(Icons.refresh_rounded),
-              ),
-            ]),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Ofertas compartidas',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Recargar',
+                  onPressed: _controller.cargar,
+                  icon: const Icon(Icons.refresh_rounded),
+                ),
+              ],
+            ),
             if (_controller.cargando)
               const Center(child: CircularProgressIndicator())
             else if (_controller.error.isNotEmpty &&

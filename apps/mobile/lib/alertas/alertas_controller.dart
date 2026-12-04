@@ -58,17 +58,21 @@ class AlertasController extends ChangeNotifier {
     }
   }
 
-  Future<bool> crear(
-      {required String termino, required int objetivoCentavos}) async {
+  Future<bool> crear({
+    required String termino,
+    required int objetivoCentavos,
+  }) async {
     try {
-      await repositorio.crear(AlertaGuardada(
-        id: _uuid.v4(),
-        uid: uid,
-        termino: termino.trim(),
-        objetivoCentavos: objetivoCentavos,
-        activa: true,
-        creado: DateTime.now().toIso8601String(),
-      ));
+      await repositorio.crear(
+        AlertaGuardada(
+          id: _uuid.v4(),
+          uid: uid,
+          termino: termino.trim(),
+          objetivoCentavos: objetivoCentavos,
+          activa: true,
+          creado: DateTime.now().toIso8601String(),
+        ),
+      );
       await cargar();
       return true;
     } catch (_) {

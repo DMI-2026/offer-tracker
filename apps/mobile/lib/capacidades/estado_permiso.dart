@@ -1,10 +1,5 @@
 /// Estados que la app debe manejar para cualquier permiso (regla 4.2 del enunciado).
-enum EstadoPermiso {
-  concedido,
-  denegado,
-  denegadoPermanentemente,
-  noSoportado,
-}
+enum EstadoPermiso { concedido, denegado, denegadoPermanentemente, noSoportado }
 
 extension EstadoPermisoTexto on EstadoPermiso {
   String get texto => switch (this) {

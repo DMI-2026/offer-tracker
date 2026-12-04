@@ -30,38 +30,52 @@ void main() {
   test('valida producto, tienda y precio positivo', () {
     expect(
       FavoritosController.validar(
-          producto: 'A', tienda: 'Amazon', precio: '100'),
+        producto: 'A',
+        tienda: 'Amazon',
+        precio: '100',
+      ),
       isNotEmpty,
     );
     expect(
       FavoritosController.validar(
-          producto: 'Audífonos', tienda: 'A', precio: '100'),
+        producto: 'Audífonos',
+        tienda: 'A',
+        precio: '100',
+      ),
       isNotEmpty,
     );
     expect(
       FavoritosController.validar(
-          producto: 'Audífonos', tienda: 'Amazon', precio: '0'),
+        producto: 'Audífonos',
+        tienda: 'Amazon',
+        precio: '0',
+      ),
       isNotEmpty,
     );
     expect(
       FavoritosController.validar(
-          producto: 'Audífonos', tienda: 'Amazon', precio: '45000'),
+        producto: 'Audífonos',
+        tienda: 'Amazon',
+        precio: '45000',
+      ),
       isEmpty,
     );
   });
 
   test('guarda, alterna, aísla por uid y elimina favoritos', () async {
-    final repo = RepositorioFavoritosMemoria(iniciales: const [
-      FavoritoGuardado(
-        id: 'ajeno-1',
-        uid: 'otro-uid',
-        producto: 'Teclado',
-        tienda: 'Liverpool',
-        precioCentavos: 99900,
-        moneda: 'MXN',
-        creado: '2026-11-28T09:00:00.000Z',
-      ),
-    ]);
+    final repo = RepositorioFavoritosMemoria(
+      iniciales: const [
+        FavoritoGuardado(
+          id: 'ajeno-1',
+          uid: 'otro-uid',
+          producto: 'Teclado',
+          tienda: 'Liverpool',
+          precioCentavos: 99900,
+          moneda: 'MXN',
+          creado: '2026-11-28T09:00:00.000Z',
+        ),
+      ],
+    );
     final controller = FavoritosController(repositorio: repo, uid: 'uid-1');
     addTearDown(controller.dispose);
 
@@ -102,15 +116,17 @@ void main() {
     expect(controller.favoritos, isEmpty);
 
     repo.fallar = false;
-    await repo.guardar(const FavoritoGuardado(
-      id: 'fav-1',
-      uid: 'uid-1',
-      producto: 'Monitor 24"',
-      tienda: 'Amazon',
-      precioCentavos: 249900,
-      moneda: 'MXN',
-      creado: '2026-11-28T10:00:00.000Z',
-    ));
+    await repo.guardar(
+      const FavoritoGuardado(
+        id: 'fav-1',
+        uid: 'uid-1',
+        producto: 'Monitor 24"',
+        tienda: 'Amazon',
+        precioCentavos: 249900,
+        moneda: 'MXN',
+        creado: '2026-11-28T10:00:00.000Z',
+      ),
+    );
     await controller.cargar();
 
     expect(controller.error, isNull);

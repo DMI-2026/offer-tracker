@@ -73,6 +73,10 @@ class FirebaseAuthRepository implements AuthRepository {
         } catch (_) {}
         rethrow;
       }
+      // Verificación de correo: no bloquea el registro, pero se envía.
+      try {
+        await usuario.sendEmailVerification();
+      } catch (_) {}
       await _almacenSeguro.guardarUid(usuario.uid);
       return UsuarioSesion(id: usuario.uid, correo: correo, nombre: nombre);
     } on FirebaseException catch (error) {

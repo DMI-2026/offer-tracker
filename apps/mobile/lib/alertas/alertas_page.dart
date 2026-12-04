@@ -10,11 +10,7 @@ import 'repositorio_alertas.dart';
 /// Búsquedas guardadas y alertas de precio con alta, edición, pausa y baja en
 /// la nube, restringidas al usuario autenticado.
 class AlertasPage extends StatefulWidget {
-  const AlertasPage({
-    super.key,
-    required this.uid,
-    this.controller,
-  });
+  const AlertasPage({super.key, required this.uid, this.controller});
 
   final String uid;
   final AlertasController? controller;
@@ -49,8 +45,9 @@ class _AlertasPageState extends State<AlertasPage> {
 
   Future<void> _formulario({AlertaGuardada? alerta}) async {
     final termino = TextEditingController(text: alerta?.termino ?? '');
-    final precio =
-        TextEditingController(text: alerta?.objetivoCentavos.toString() ?? '');
+    final precio = TextEditingController(
+      text: alerta?.objetivoCentavos.toString() ?? '',
+    );
     final resultado = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -103,10 +100,7 @@ class _AlertasPageState extends State<AlertasPage> {
             objetivoCentavos: centavos,
           )
         : await _controller.actualizar(
-            alerta.copiarCon(
-              termino: termino.text,
-              objetivoCentavos: centavos,
-            ),
+            alerta.copiarCon(termino: termino.text, objetivoCentavos: centavos),
           );
     HapticFeedback.selectionClick();
     if (mounted) _aviso(ok ? 'Alerta guardada.' : 'No se pudo guardar.');
@@ -163,35 +157,42 @@ class _AlertasPageState extends State<AlertasPage> {
                   color: Theme.of(context).colorScheme.primary,
                   borderRadius: BorderRadius.circular(28),
                 ),
-                child: Row(children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '$activas alertas activas',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 21,
-                            fontWeight: FontWeight.w900,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '$activas alertas activas',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 21,
+                              fontWeight: FontWeight.w900,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 6),
-                        const Text(
-                          'Guardamos tus búsquedas y te avisamos cuando bajen.',
-                          style: TextStyle(color: Colors.white70, height: 1.35),
-                        ),
-                      ],
+                          const SizedBox(height: 6),
+                          const Text(
+                            'Guardamos tus búsquedas y te avisamos cuando bajen.',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              height: 1.35,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 16),
-                  const CircleAvatar(
-                    radius: 28,
-                    backgroundColor: ColoresApp.lima,
-                    child: Icon(Icons.notifications_active_rounded,
-                        color: ColoresApp.tinta),
-                  ),
-                ]),
+                    const SizedBox(width: 16),
+                    const CircleAvatar(
+                      radius: 28,
+                      backgroundColor: ColoresApp.lima,
+                      child: Icon(
+                        Icons.notifications_active_rounded,
+                        color: ColoresApp.tinta,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 26),
               Text('Siguiendo', style: Theme.of(context).textTheme.titleLarge),
@@ -244,35 +245,37 @@ class _AlertasPageState extends State<AlertasPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(children: [
-                            Expanded(
-                              child: Text(
-                                alerta.termino,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w800,
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  alerta.termino,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                  ),
                                 ),
                               ),
-                            ),
-                            Switch(
-                              key: Key('alerta-activa-${alerta.id}'),
-                              value: alerta.activa,
-                              onChanged: (valor) => _controller.actualizar(
-                                alerta.copiarCon(activa: valor),
+                              Switch(
+                                key: Key('alerta-activa-${alerta.id}'),
+                                value: alerta.activa,
+                                onChanged: (valor) => _controller.actualizar(
+                                  alerta.copiarCon(activa: valor),
+                                ),
                               ),
-                            ),
-                            IconButton(
-                              key: Key('alerta-editar-${alerta.id}'),
-                              tooltip: 'Editar',
-                              onPressed: () => _formulario(alerta: alerta),
-                              icon: const Icon(Icons.edit_rounded),
-                            ),
-                            IconButton(
-                              key: Key('alerta-borrar-${alerta.id}'),
-                              tooltip: 'Borrar',
-                              onPressed: () => _borrar(alerta),
-                              icon: const Icon(Icons.delete_outline_rounded),
-                            ),
-                          ]),
+                              IconButton(
+                                key: Key('alerta-editar-${alerta.id}'),
+                                tooltip: 'Editar',
+                                onPressed: () => _formulario(alerta: alerta),
+                                icon: const Icon(Icons.edit_rounded),
+                              ),
+                              IconButton(
+                                key: Key('alerta-borrar-${alerta.id}'),
+                                tooltip: 'Borrar',
+                                onPressed: () => _borrar(alerta),
+                                icon: const Icon(Icons.delete_outline_rounded),
+                              ),
+                            ],
+                          ),
                           const SizedBox(height: 10),
                           Text('Objetivo: ${_pesos(alerta.objetivoCentavos)}'),
                         ],
@@ -285,8 +288,9 @@ class _AlertasPageState extends State<AlertasPage> {
                   padding: const EdgeInsets.only(top: 12),
                   child: Text(
                     _controller.error!,
-                    style:
-                        TextStyle(color: Theme.of(context).colorScheme.error),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
                 ),
             ],

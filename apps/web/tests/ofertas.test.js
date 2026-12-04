@@ -73,6 +73,26 @@ test('parsearFeed mapea los ítems del RSS', async () => {
   assert.equal(ofertas[0].categoria, 'Audio');
 });
 
+test('mapearItem rechaza enlaces no https y fechas inválidas no rompen', async () => {
+  const { mapearItem } = await import('../../../scripts/actualizar-ofertas.mjs');
+  const base = `<item><category>Audio</category>
+    <pepper:merchant name="Amazon" price="$1,319"/>
+    <title><![CDATA[Producto]]></title>
+    <link>LINK</link>
+    <pubDate>NO-ES-FECHA</pubDate></item>`;
+  assert.equal(mapearItem(base.replace('LINK', 'http://x.test/a'), 0), null);
+  const valido = mapearItem(base.replace('LINK', 'https://x.test/a'), 0);
+  assert.ok(valido);
+  assert.equal(valido.fecha, null);
+});
+
+test('solo se aceptan URLs https', () => {
+  assert.equal(CazaOfertas.esHttps('https://tienda.test/a'), true);
+  assert.equal(CazaOfertas.esHttps('http://tienda.test/a'), false);
+  assert.equal(CazaOfertas.esHttps('javascript:alert(1)'), false);
+  assert.equal(CazaOfertas.esHttps('no-es-url'), false);
+});
+
 test('util.pesos sigue formateando en pesos', () => {
   assert.equal(CazaUtil.pesos(131900), '$1,319');
 });

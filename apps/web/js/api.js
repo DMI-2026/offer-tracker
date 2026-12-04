@@ -4,7 +4,7 @@
 (function (raiz) {
   'use strict';
 
-  var BASE = String(raiz.CAZA_API_URL || 'http://localhost:3001').replace(/\/$/, '');
+  var BASE = String(raiz.CAZA_API_URL || '').replace(/\/$/, '');
 
   function claveTienda(nombre) {
     var mapa = {
@@ -46,7 +46,7 @@
           nombre: nombre,
           marca: local ? local.marca : 'API',
           categoria: local ? local.categoria : 'Otros',
-          img: (local && local.img) || oferta.img || '',
+          img: raiz.CAZA_MOSTRAR_IMAGENES_FEED === true && raiz.CazaOfertas && raiz.CazaOfertas.esHttps((local && local.img) || oferta.img) ? ((local && local.img) || oferta.img || '') : '',
           desc: local ? local.desc : 'Oferta obtenida de la API.',
           ofertas: [],
         };
@@ -63,6 +63,7 @@
         t: tienda,
         precio: Number(oferta.precioCentavos) || 0,
         envio: 0,
+        sinEnvio: true,
         hace: minutosDesde(oferta.actualizadoEn),
       });
     });
@@ -87,5 +88,6 @@
     };
   }
 
-  raiz.CazaApi = { buscar: buscar, BASE: BASE };
+  // Sin URL configurada la API se omite: la web usa el JSON de ofertas.
+  if (BASE) raiz.CazaApi = { buscar: buscar, BASE: BASE };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

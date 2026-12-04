@@ -10,8 +10,10 @@ void main() {
   test('los tres estados del permiso tienen texto en español', () {
     expect(EstadoPermiso.concedido.texto, 'Concedido');
     expect(EstadoPermiso.denegado.texto, 'Denegado');
-    expect(EstadoPermiso.denegadoPermanentemente.texto,
-        'Denegado permanentemente');
+    expect(
+      EstadoPermiso.denegadoPermanentemente.texto,
+      'Denegado permanentemente',
+    );
     expect(EstadoPermiso.denegado.puedePedir, isTrue);
     expect(EstadoPermiso.denegadoPermanentemente.puedePedir, isFalse);
   });
@@ -36,21 +38,21 @@ void main() {
     expect(servicio.esTelefonoValido('55 1234 5678'), isTrue);
     expect(servicio.esTelefonoValido('123'), isFalse);
     expect(
-      await servicio.enviarMensaje(
-        telefono: '55 1234 5678',
-        mensaje: 'Oferta',
-      ),
+      await servicio.enviarMensaje(telefono: '55 1234 5678', mensaje: 'Oferta'),
       isTrue,
     );
   });
 
-  test('la negación permanente no otorga el permiso (alternativa manual)',
-      () async {
-    final foto = FotoFalsa(
-      estado: EstadoPermiso.denegadoPermanentemente,
-    );
-    expect(await foto.solicitarCamara(), EstadoPermiso.denegadoPermanentemente);
-    expect(await foto.tomarFoto(), isNull);
-    expect(await foto.elegirDeGaleria(), isNotNull);
-  });
+  test(
+    'la negación permanente no otorga el permiso (alternativa manual)',
+    () async {
+      final foto = FotoFalsa(estado: EstadoPermiso.denegadoPermanentemente);
+      expect(
+        await foto.solicitarCamara(),
+        EstadoPermiso.denegadoPermanentemente,
+      );
+      expect(await foto.tomarFoto(), isNull);
+      expect(await foto.elegirDeGaleria(), isNotNull);
+    },
+  );
 }

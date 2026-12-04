@@ -15,6 +15,7 @@
 | **P3** Notificaciones locales | `POST_NOTIFICATIONS` (ejecución, Android 13+) | Autorización en ejecución | US-11: aviso cuando baje un precio | Al activar el interruptor en Ajustes | Interruptor apagado, recordatorio dentro de la app, se puede reintentar | Preferencia local del recordatorio, no se sube a la nube, se borra al desinstalar | Pendiente en dispositivo físico |
 | **O1** Biometría | `USE_BIOMETRIC` (instalación) | `NSFaceIDUsageDescription` | Confirmar la publicación de un reporte | Al tocar «Guardar reporte» si el dispositivo la soporta | Alternativa: confirmación con PIN en la propia pantalla | No se guarda ningún dato biométrico | Capturas pendientes |
 | **O2** Escáner QR/código | `CAMERA` (ejecución) | `NSCameraUsageDescription` | US-12: buscar un producto escaneando su código | Al tocar el botón de escanear en el formulario | Se escribe el producto manualmente | Solo el valor del código se copia al campo; no se sube | Capturas pendientes |
+| **Voz** Búsqueda por voz | `RECORD_AUDIO` (ejecución) | `NSMicrophoneUsageDescription`, `NSSpeechRecognitionUsageDescription` | Buscar un producto dictando | Al tocar el micrófono | Se escribe el producto | El audio lo procesa el servicio de voz; no se almacena en la app | Pendiente |
 | **O7** Contacto / WhatsApp | Sin permisos (`url_launcher` con `wa.me`) | Sin clave | US-13: enviar una oferta a un contacto | Al elegir «Enviar por WhatsApp» y escribir el número | Se usa «Compartir» del sistema | Teléfono escrito por el usuario; no se almacena | Capturas pendientes |
 | **O10** Compartir | Sin permisos | Sin clave | US-13: compartir la comparación | Al elegir «Compartir» en un reporte | No aplica | Texto generado por la app; no se guarda | Capturas pendientes |
 
@@ -55,7 +56,7 @@ En la app, los estados se modelan con `enum EstadoPermiso` en
 | Dato | Finalidad | Retención | ¿Se sube a la nube? |
 | --- | --- | --- | --- |
 | Correo y nombre | Identificar la cuenta y el perfil | Mientras exista la cuenta | Sí, `usuarios/{uid}` (solo esos dos campos) |
-| Foto del producto | Documentar el reporte de precio | Hasta que se borre el reporte | Sí, `fotos/{uid}/{id}` con acceso solo al dueño |
+| Foto del producto | Documentar el reporte de precio | Hasta que se borre el reporte | Sí, `fotos/{uid}/{id}` con acceso solo al dueño. La descarga usa un enlace con token; si se comparte, deja de ser privada. |
 | Coordenada aproximada / zona | Ubicar la tienda del reporte | Hasta que se borre el reporte | Sí, dentro del documento `reportes/{id}` |
 | Precio, tienda, producto y descripción | Comparar ofertas | Hasta que se borre el reporte | Sí, `reportes/{id}` |
 | Preferencia de recordatorio | Programar la notificación local | Hasta desinstalar o desactivar | No |
@@ -76,9 +77,9 @@ flutter build apk --release
 ```
 
 - Permisos declarados por la app: `CAMERA`, `POST_NOTIFICATIONS`,
-  `ACCESS_COARSE_LOCATION`, `USE_BIOMETRIC` (instalación), según los plugins
+  `ACCESS_COARSE_LOCATION`, `USE_BIOMETRIC`, `RECORD_AUDIO`, según los plugins
   vigentes (`image_picker`, `mobile_scanner`, `permission_handler`, `geolocator`,
-  `flutter_local_notifications`, `local_auth`).
+  `flutter_local_notifications`, `local_auth`, `speech_to_text`).
 - Reglas de nube versionadas: `firestore.rules` y `storage.rules`; publicar con
   `firebase deploy --only firestore:rules,storage`.
 - Resultado de la revisión del manifiesto fusionado: **pendiente hasta compilar

@@ -115,10 +115,11 @@ async function buscarOfertasRemotas(consulta, opciones) {
       aviso: null,
     };
   } catch (error) {
+    // El detalle se queda en el log del servidor; al cliente solo un aviso.
+    console.error('[productos] proveedor:', error.message);
     return {
       ...mock(),
       aviso: 'El proveedor de precios no respondió; se muestran datos de ejemplo.',
-      detalle: error.message,
     };
   }
 }

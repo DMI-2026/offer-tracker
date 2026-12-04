@@ -11,11 +11,14 @@ void main() {
     Oferta('Liverpool', 52000, 'MXN', DateTime(2026, 11, 28)),
   ];
 
-  testWidgets('la ficha muestra comparativa, histórico y acción de reportar',
-      (tester) async {
-    await tester.pumpWidget(MaterialApp(
-      home: DetalleOfertaPage(oferta: ofertas.first, ofertas: ofertas),
-    ));
+  testWidgets('la ficha muestra comparativa, histórico y acción de reportar', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DetalleOfertaPage(oferta: ofertas.first, ofertas: ofertas),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Comparación entre tiendas'), findsOneWidget);

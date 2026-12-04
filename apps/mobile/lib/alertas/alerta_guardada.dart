@@ -34,8 +34,11 @@ class AlertaGuardada {
     );
   }
 
-  AlertaGuardada copiarCon(
-      {String? termino, int? objetivoCentavos, bool? activa}) {
+  AlertaGuardada copiarCon({
+    String? termino,
+    int? objetivoCentavos,
+    bool? activa,
+  }) {
     return AlertaGuardada(
       id: id,
       uid: uid,

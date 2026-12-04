@@ -8,10 +8,7 @@ import 'resultado.dart';
 
 // IA: Pantalla propuesta con ChatGPT, revisada y adaptada al estilo de Cazaofertas.
 class ListaTresEstadosPage extends StatefulWidget {
-  const ListaTresEstadosPage({
-    super.key,
-    required this.repositorio,
-  });
+  const ListaTresEstadosPage({super.key, required this.repositorio});
 
   final RepositorioOfertasFalso repositorio;
 
@@ -152,10 +149,7 @@ class _ListaOfertas extends StatelessWidget {
 }
 
 class _VistaError extends StatelessWidget {
-  const _VistaError({
-    required this.mensaje,
-    required this.alReintentar,
-  });
+  const _VistaError({required this.mensaje, required this.alReintentar});
 
   final String mensaje;
   final VoidCallback alReintentar;

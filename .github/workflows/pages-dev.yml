@@ -1,7 +1,7 @@
 name: Pages (dev)
 
-# Publica la web de apps/web en GitHub Pages cada vez que dev cambia.
-# dev es la fuente de verdad; gh-pages ya no se edita a mano.
+# Publica solo los archivos públicos de apps/web (sin tests, docs internos,
+# mock ni package.json) cada vez que dev cambia.
 
 on:
   push:
@@ -21,13 +21,19 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Preparar sitio público
+        run: |
+          rm -rf dist
+          mkdir -p dist
+          cp -R apps/web/index.html apps/web/legal.html apps/web/manifest.json apps/web/sw.js \
+                apps/web/css apps/web/fonts apps/web/js apps/web/datos apps/web/assets dist/
       - name: Sellar versión del service worker
-        run: sed -i "s/cazaofertas-v1/cazaofertas-${GITHUB_SHA::7}/" apps/web/sw.js
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+        run: sed -i "s/cazaofertas-v1/cazaofertas-${GITHUB_SHA::7}/" dist/sw.js
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
-          path: apps/web
+          path: dist
   deploy:
     needs: build
     runs-on: ubuntu-latest
@@ -36,4 +42,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

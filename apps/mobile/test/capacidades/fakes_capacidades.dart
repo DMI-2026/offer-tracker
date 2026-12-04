@@ -53,10 +53,7 @@ class AlmacenFotosFalso implements ServicioAlmacenamientoFotos {
   }
 
   @override
-  Future<void> borrar({
-    required String uid,
-    required String reporteId,
-  }) async {
+  Future<void> borrar({required String uid, required String reporteId}) async {
     borradas.add('$uid/$reporteId');
   }
 }
@@ -141,9 +138,11 @@ class ContactoFalso implements ServicioContacto {
     required String mensaje,
   }) async {
     if (!esTelefonoValido(telefono)) return false;
-    urls.add(Uri.https('wa.me', '/${telefono.replaceAll(RegExp(r'\D'), '')}', {
-      'text': mensaje,
-    }));
+    urls.add(
+      Uri.https('wa.me', '/${telefono.replaceAll(RegExp(r'\D'), '')}', {
+        'text': mensaje,
+      }),
+    );
     return true;
   }
 }

@@ -38,14 +38,16 @@ class OfertasNubeController extends ChangeNotifier {
     _error = '';
     notifyListeners();
     try {
-      final nueva = await _repository.crear(OfertaNube(
-        id: '',
-        producto: producto.trim(),
-        tienda: tienda.trim(),
-        precioCentavos: precioCentavos,
-        moneda: 'MXN',
-        activa: true,
-      ));
+      final nueva = await _repository.crear(
+        OfertaNube(
+          id: '',
+          producto: producto.trim(),
+          tienda: tienda.trim(),
+          precioCentavos: precioCentavos,
+          moneda: 'MXN',
+          activa: true,
+        ),
+      );
       _ofertas = [..._ofertas, nueva]
         ..sort((a, b) => a.producto.compareTo(b.producto));
       return true;

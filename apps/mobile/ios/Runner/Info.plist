@@ -66,5 +66,17 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Usamos la cámara solo para tomar la foto del producto que reportas; la reducimos antes de subirla y solo la ves tú.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Elegimos una foto de tu galería solo para documentar el reporte de precio.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Usamos tu ubicación aproximada solo al registrar un reporte para saber la zona de la tienda; no guardamos precisión de metros.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Usamos Face ID solo para confirmar que tú autorizas publicar o borrar un reporte.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Usamos el micrófono solo cuando eliges buscar por voz un producto.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Usamos el reconocimiento de voz solo para convertir lo que dices en el término de búsqueda.</string>
 </dict>
 </plist>

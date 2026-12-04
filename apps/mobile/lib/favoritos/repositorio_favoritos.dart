@@ -10,8 +10,9 @@ abstract interface class RepositorioFavoritos {
 
 class FirestoreFavoritosRepository implements RepositorioFavoritos {
   FirestoreFavoritosRepository({FirebaseFirestore? firestore})
-      : _favoritos =
-            (firestore ?? FirebaseFirestore.instance).collection('favoritos');
+      : _favoritos = (firestore ?? FirebaseFirestore.instance).collection(
+          'favoritos',
+        );
 
   final CollectionReference<Map<String, dynamic>> _favoritos;
 

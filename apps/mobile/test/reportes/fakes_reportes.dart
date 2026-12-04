@@ -11,9 +11,8 @@ class RepositorioReportesFalso implements RepositorioReportes {
   int llamadasBorrar = 0;
 
   @override
-  Future<List<Reporte>> listar(String uid) async => List.unmodifiable(
-        reportes.where((reporte) => reporte.uid == uid),
-      );
+  Future<List<Reporte>> listar(String uid) async =>
+      List.unmodifiable(reportes.where((reporte) => reporte.uid == uid));
 
   @override
   Future<void> crear(Reporte reporte) async {

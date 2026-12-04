@@ -5,14 +5,15 @@
  * Sin dependencias: descarga el RSS público, parsea los ítems y guarda un JSON
  * normalizado que la web consume directo (mismo origen, sin CORS ni backend).
  */
-import { writeFile, mkdir } from 'node:fs/promises';
+import { writeFile, readFile, mkdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const FEED = process.env.OFERTAS_FEED_URL || 'https://www.promodescuentos.com/rss/todas';
 const SALIDA = resolve(process.argv[2] || 'apps/web/datos/ofertas.json');
+const HISTORIAL = resolve(process.argv[3] || 'apps/web/datos/historial.json');
 const LIMITE = Number(process.env.OFERTAS_LIMITE || 36);
-const UA =
-  'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122 Safari/537.36';
+const UA = 'Cazaofertas/1.0 (+https://github.com/DMI-2026/offer-tracker)';
 
 /** Convierte "$1,319" o "$1.319,50" en centavos (MXN). */
 export function precioACentavos(texto) {
@@ -71,9 +72,16 @@ export function mapearItem(item, indice) {
   const precioCentavos = precioACentavos(precioTexto);
 
   const imagen = (item.match(/<media:content[^>]*url="([^"]+)"/) || [])[1] || '';
+  const enlaceSeguro = /^https:\/\//i.test(enlace);
+  const imagenSegura = !imagen || /^https:\/\//i.test(imagen);
+  if (!enlaceSeguro || !imagenSegura) return null;
+
+  const clave = (enlace.match(/-(\d+)\/?$/) || [])[1] || '';
+  const fechaValida = fecha && !Number.isNaN(Date.parse(fecha)) ? new Date(fecha).toISOString() : null;
 
   return {
     id: 'r' + (indice + 1) + '-' + (enlace.split('-').pop() || indice),
+    clave,
     titulo,
     tienda,
     precioCentavos,
@@ -81,7 +89,7 @@ export function mapearItem(item, indice) {
     imagen,
     enlace,
     categoria,
-    fecha: fecha ? new Date(fecha).toISOString() : null,
+    fecha: fechaValida,
   };
 }
 
@@ -93,29 +101,68 @@ export function parsearFeed(xml, limite = LIMITE) {
     .slice(0, limite);
 }
 
+/**
+ * Guarda un punto por día y por oferta en datos/historial.json.
+ * Es el historial real que usa la web; nunca se inventan precios.
+ */
+export async function actualizarHistorial(ofertas, ruta = HISTORIAL) {
+  let previo = {};
+  try {
+    previo = JSON.parse(await readFile(ruta, 'utf8'));
+  } catch (error) {}
+  const series = previo && previo.series && typeof previo.series === 'object' ? previo.series : {};
+  const hoy = new Date().toISOString().slice(0, 10);
+
+  for (const oferta of ofertas) {
+    if (!oferta || !oferta.clave || !oferta.precioCentavos) continue;
+    const puntos = Array.isArray(series[oferta.clave]) ? series[oferta.clave] : [];
+    const ultimo = puntos[puntos.length - 1];
+    if (ultimo && ultimo.d === hoy) ultimo.p = oferta.precioCentavos;
+    else puntos.push({ d: hoy, p: oferta.precioCentavos });
+    series[oferta.clave] = puntos.slice(-60);
+  }
+
+  const anterior = JSON.stringify(previo.series || {});
+  const actual = JSON.stringify(series);
+  if (anterior === actual && previo.actualizadoEn) return series;
+  const paquete = { actualizadoEn: new Date().toISOString(), series };
+  await mkdir(dirname(ruta), { recursive: true });
+  await writeFile(ruta, JSON.stringify(paquete, null, 2) + '\n', 'utf8');
+  return series;
+}
+
 async function main() {
   const respuesta = await fetch(FEED, {
     headers: { 'user-agent': UA, accept: 'application/rss+xml, application/xml;q=0.9, */*;q=0.8' },
+    signal: AbortSignal.timeout(15000),
   });
   if (!respuesta.ok) throw new Error(`El feed respondió ${respuesta.status}`);
   const xml = await respuesta.text();
   const ofertas = parsearFeed(xml);
   if (!ofertas.length) throw new Error('El feed no trajo ofertas utilizables');
 
+  let anterior = null;
+  try {
+    anterior = JSON.parse(await readFile(SALIDA, 'utf8'));
+  } catch (error) {}
+  const mismasOfertas = anterior && JSON.stringify(anterior.ofertas) === JSON.stringify(ofertas);
   const salida = {
-    actualizadoEn: new Date().toISOString(),
+    actualizadoEn: mismasOfertas ? anterior.actualizadoEn : new Date().toISOString(),
     fuente: 'Promodescuentos',
     fuenteUrl: 'https://www.promodescuentos.com/',
     total: ofertas.length,
     ofertas,
   };
 
-  await mkdir(dirname(SALIDA), { recursive: true });
-  await writeFile(SALIDA, JSON.stringify(salida, null, 2) + '\n', 'utf8');
-  console.log(`OK ${ofertas.length} ofertas -> ${SALIDA}`);
+  if (!mismasOfertas) {
+    await mkdir(dirname(SALIDA), { recursive: true });
+    await writeFile(SALIDA, JSON.stringify(salida, null, 2) + '\n', 'utf8');
+  }
+  const series = await actualizarHistorial(ofertas);
+  console.log(`OK ${ofertas.length} ofertas -> ${SALIDA} (historial: ${Object.keys(series).length} productos)`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((error) => {
     console.error('ERROR', error.message);
     process.exit(1);

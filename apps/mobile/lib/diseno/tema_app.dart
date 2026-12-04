@@ -81,24 +81,28 @@ ThemeData crearTemaApp({Brightness brightness = Brightness.light}) {
       elevation: 8,
       shadowColor: Colors.black.withValues(alpha: .08),
       indicatorColor: ColoresApp.lima,
-      iconTheme: WidgetStateProperty.resolveWith((estados) => IconThemeData(
-            color: estados.contains(WidgetState.selected)
-                ? ColoresApp.tinta
-                : oscuro
-                    ? const Color(0xFFB8C6D1)
-                    : ColoresApp.gris,
-          )),
-      labelTextStyle: WidgetStateProperty.resolveWith((estados) => TextStyle(
-            color: estados.contains(WidgetState.selected)
-                ? colores.onSurface
-                : oscuro
-                    ? const Color(0xFFB8C6D1)
-                    : ColoresApp.gris,
-            fontSize: 11,
-            fontWeight: estados.contains(WidgetState.selected)
-                ? FontWeight.w800
-                : FontWeight.w600,
-          )),
+      iconTheme: WidgetStateProperty.resolveWith(
+        (estados) => IconThemeData(
+          color: estados.contains(WidgetState.selected)
+              ? ColoresApp.tinta
+              : oscuro
+                  ? const Color(0xFFB8C6D1)
+                  : ColoresApp.gris,
+        ),
+      ),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (estados) => TextStyle(
+          color: estados.contains(WidgetState.selected)
+              ? colores.onSurface
+              : oscuro
+                  ? const Color(0xFFB8C6D1)
+                  : ColoresApp.gris,
+          fontSize: 11,
+          fontWeight: estados.contains(WidgetState.selected)
+              ? FontWeight.w800
+              : FontWeight.w600,
+        ),
+      ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,

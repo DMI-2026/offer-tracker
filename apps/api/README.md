@@ -17,3 +17,21 @@ Endpoints previstos (fase 1):
 - `GET /api/productos?q=` — busca un producto y devuelve las ofertas por tienda.
 - `GET /api/productos/:id/historial` — precios históricos para la gráfica.
 - `POST /api/alertas` — registra una alerta de bajada de precio.
+
+## Seguridad y límites
+
+- CORS solo para los orígenes de `CORS_ORIGINS` (y los locales por defecto).
+- Rate limit en memoria por IP: global, productos y alertas (`RATE_LIMIT_*`).
+- Cuerpo JSON máximo 16 KB; timeouts de cabeceras y request.
+- `/api/alertas` exige token de Firebase verificado (y revisa revocación).
+- Los errores internos no devuelven rutas ni detalles al cliente.
+- En producción detrás de un proxy (Render/Heroku) configura `TRUST_PROXY=1` para que el límite use la IP real.
+- Las alertas siguen en memoria y tienen tope por usuario; si se necesita persistencia, se conecta una base de datos.
+
+### Puente de autenticación (opcional)
+
+Si la web configura `window.CAZA_API_URL`, usa `/api/auth/registro`, `/login`,
+`/recuperar`, `/verificar`, `/yo` y `/cerrar`. El backend valida correo,
+contraseña y nombre, aplica rate limit y habla con Firebase Identity Toolkit
+con `FIREBASE_WEB_API_KEY`; Firebase sigue guardando el hash y aplicando sus
+límites. Sin esa variable, la web usa Firebase directo.

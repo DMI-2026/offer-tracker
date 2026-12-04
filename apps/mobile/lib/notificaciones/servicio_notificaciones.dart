@@ -96,7 +96,13 @@ class ServicioNotificacionesLocal implements ServicioNotificaciones {
     await inicializar();
     final ahora = tz.TZDateTime.now(tz.local);
     var proxima = tz.TZDateTime(
-        tz.local, ahora.year, ahora.month, ahora.day, hora, minuto);
+      tz.local,
+      ahora.year,
+      ahora.month,
+      ahora.day,
+      hora,
+      minuto,
+    );
     if (!proxima.isAfter(ahora)) {
       proxima = proxima.add(const Duration(days: 1));
     }

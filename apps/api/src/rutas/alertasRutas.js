@@ -19,7 +19,7 @@ router.post('/', (req, res) => {
       alerta,
     });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    res.status(Number(error.estado) || 400).json({ error: error.message });
   }
 });
 

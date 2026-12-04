@@ -35,12 +35,15 @@
   function crearImagen(src, alt, opciones) {
     var op = opciones || {};
     var clases = 'img-producto' + (op.clase ? ' ' + op.clase : '');
+    if (!src) {
+      return '<span class="img-vacia" role="img" aria-label="' + escaparAtributo(alt || 'Producto') + '" data-icono="tag"></span>';
+    }
     return (
       '<img src="' +
       escaparAtributo(src) +
       '" alt="' +
       escaparAtributo(alt) +
-      '" loading="' +
+      '" referrerpolicy="no-referrer" loading="' +
       (op.cargando || 'lazy') +
       '" decoding="async" class="' +
       clases +

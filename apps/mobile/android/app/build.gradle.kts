@@ -56,7 +56,9 @@ android {
             signingConfig = if (keystorePropertiesFile.exists()) {
                 signingConfigs.getByName("release")
             } else {
-                signingConfigs.getByName("debug")
+                throw org.gradle.api.GradleException(
+                    "Falta android/key.properties. Crea el keystore de release y configúralo; no se permite firmar un release con la llave debug."
+                )
             }
         }
     }

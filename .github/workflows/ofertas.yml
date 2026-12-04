@@ -1,7 +1,8 @@
 name: Ofertas reales
 
-# Refresca apps/web/datos/ofertas.json con las ofertas del día y lo sube a dev
-# (el push dispara el deploy de Pages).
+# Refresca datos y pide el deploy de Pages. El schedule solo corre desde la
+# rama por defecto; si main no es dev, usa workflow_dispatch o cambia la rama
+# por defecto en la configuración del repositorio.
 
 on:
   schedule:
@@ -10,31 +11,36 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: ofertas-reales
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   actualizar:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: dev
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '20'
       - name: Descargar y normalizar ofertas
         run: node scripts/actualizar-ofertas.mjs
       - name: Subir si cambió
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git config user.name "Sergio Jhoel Garduño Cruz"
-          git config user.email "1681897@gmail.com"
-          if [ -n "$(git status --porcelain apps/web/datos/ofertas.json)" ]; then
-            git add apps/web/datos/ofertas.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          if [ -n "$(git status --porcelain apps/web/datos/ofertas.json apps/web/datos/historial.json)" ]; then
+            git add apps/web/datos/ofertas.json apps/web/datos/historial.json
             git commit -m "chore(ofertas): actualizar ofertas reales"
             git push origin HEAD:dev
+            gh workflow run pages-dev.yml --ref dev
           else
             echo "Sin cambios en las ofertas."
           fi

@@ -1,16 +1,16 @@
 # Integraciones externas · app web (apps/web/docs/03-integraciones.md)
 
-La app web de Cazaofertas no guarda llaves ni secretos: las tres integraciones
-son recursos públicos que se cargan desde CDN o se consumen por HTTPS.
+La app web de Cazaofertas no guarda llaves privadas. Las tipografías y el
+código se sirven desde el mismo origen; las imágenes y Firebase Auth usan HTTPS.
 
 ## Tabla de decisiones
 
 | # | Decisión | Alternativa descartada | Por qué |
 | --- | --- | --- | --- |
 | IW-01 | Imágenes de producto desde Unsplash con `?auto=format&fit=crop&w=…&q=80` | Alojar las fotos en el repositorio | El repositorio se mantiene liviano y Unsplash entrega el formato y tamaño que pide el navegador |
-| IW-02 | Tipografías Space Grotesk y Archivo desde Google Fonts con `display=swap` | Fuentes locales en `assets/fonts/` | `swap` evita el texto invisible; el sistema tipográfico queda igual en todos los equipos |
-| IW-03 | Animaciones con GSAP 3.12.5 desde jsDelivr, con versión fija | Animaciones propias con CSS y `requestAnimationFrame` | GSAP resuelve la coreografía (carrusel, ficha, avisos) sin pelear con el ciclo de vida de cada vista |
-| IW-04 | Si un CDN falla, la app sigue usable sin animación ni tipografía de marca | Bloquear el arranque hasta cargar todo | El contenido y la comparación de precios son lo importante; la decoración es opcional |
+| IW-02 | Tipografías DM Sans y Outfit locales en `fonts/` (OFL) con `font-display: swap` | Google Fonts por CDN | Sin fuga de IP, funciona sin conexión y no depende de un tercero |
+| IW-03 | Animaciones con la Web Animations API del navegador (burbujas y entrada de tarjetas) | GSAP desde un CDN | Sin script de terceros, sin riesgo de supply chain y funciona sin conexión |
+| IW-04 | Si una imagen falla, se muestra el respaldo local; si el navegador no soporta animaciones, la app sigue usable | Bloquear el arranque hasta cargar todo | El contenido y la comparación de precios son lo importante |
 
 ## Unsplash
 
@@ -24,37 +24,29 @@ son recursos públicos que se cargan desde CDN o se consumen por HTTPS.
 - **Cómo se prueba:** DevTools → Network, filtrar `images.unsplash.com` y
   revisar `200`; luego bloquear el dominio y confirmar el fondo de respaldo.
 
-## Google Fonts
+## Tipografías locales
 
-- **Qué se pide:** `Space Grotesk` (400–700) para texto y `Archivo`
-  (600–900) para títulos y precios.
-- **Datos que viajan:** la IP del visitante y el `User-Agent` (los recibe
-  Google al servir la hoja de estilos); no se envía información del usuario.
-- **Credenciales:** ninguna.
-- **Si falla:** el navegador cae a la pila del sistema definida en
-  `--texto` / `--titulo`; no se rompe el diseño, solo cambia la letra.
-- **Costo:** gratuito.
-- **Cómo se prueba:** DevTools → Network, `fonts.googleapis.com` y
-  `fonts.gstatic.com` en `200`; con `preconnect` el intercambio empieza antes.
+- **Qué se pide:** `fonts/dm-sans-*.woff2` y `fonts/outfit-*.woff2` desde el
+  mismo origen (`css/fuentes.css`).
+- **Datos que viajan:** ninguno a terceros.
+- **Credenciales:** ninguna. Licencia SIL Open Font License.
+- **Si falla:** el navegador usa la pila del sistema definida en `--ui` /
+  `--display`; el diseño no se rompe.
+- **Cómo se prueba:** DevTools → Network, archivos `.woff2` en `200`; sin
+  peticiones a `fonts.googleapis.com`.
 
-## GSAP
+## Animaciones
 
-- **Qué se pide:** `gsap.min.js` 3.12.5 desde
-  `https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js`.
-- **Datos que viajan:** ninguno del usuario; es una descarga del archivo.
-- **Credenciales:** ninguna. La versión va fija para que una actualización del
-  CDN no cambie el comportamiento entre demos.
-- **Si falla:** `app.js` comprueba `window.gsap` antes de animar; si no existe o
-  el usuario tiene `prefers-reduced-motion`, todo se muestra sin transición.
-- **Costo:** gratuito (licencia estándar de GSAP para uso no comercial).
-- **Cómo se prueba:** DevTools → Console sin errores y con
-  `window.gsap.version` igual a `3.12.5`; con `?quieto` en la URL se omiten las
-  animaciones para revisar la app sin movimiento.
+- **Qué se usa:** Web Animations API (`Element.animate`), sin librerías.
+- **Movimiento reducido:** si el sistema pide `prefers-reduced-motion`, las
+  animaciones se omiten.
+- **Cómo se prueba:** abrir una tarjeta y ver la burbuja y la entrada de la
+  ficha; no debe haber errores de consola.
 
 ## Orden de carga
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="js/config.js"></script>
 <script src="js/iconos.js"></script>
 <script src="js/datos.js"></script>
 <script src="js/util.js"></script>
@@ -64,6 +56,15 @@ son recursos públicos que se cargan desde CDN o se consumen por HTTPS.
 <script src="js/componentes.js"></script>
 <script src="js/producto.js"></script>
 <script src="js/navegacion.js"></script>
+<script src="js/ofertas.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/notificaciones.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app/contexto.js"></script>
+<script src="js/app/inicio.js"></script>
+<script src="js/app/listas.js"></script>
+<script src="js/app/ficha.js"></script>
+<script src="js/app/acceso.js"></script>
 <script src="js/app.js"></script>
 ```
 
@@ -74,3 +75,16 @@ los usan al pintar; `pwa.js` se registra al final, en el evento `load`.
 
 Ninguna de las tres integraciones recibe datos personales del usuario. Las
 imágenes y las fuentes se piden por HTTPS y no se adjuntan cookies propias.
+
+## Legal: ofertas de Promodescuentos
+
+- El endpoint que usa el proyecto es `https://www.promodescuentos.com/rss/todas`;
+  su `robots.txt` permite el sitio y el RSS (no se usan `/rest-api/`, `/search`
+  ni rutas internas).
+- Los términos de Promodescuentos indican que **no se permite reproducir su
+  contenido en otros sitios sin autorización previa**. Por eso la app:
+  - muestra miniaturas del feed mediante un proxy de imágenes y no las aloja (`CAZA_MOSTRAR_IMAGENES_FEED = true`);
+  - muestra atribución y enlace a la publicación original;
+  - no se monetiza ni se presenta como tienda.
+- Para un uso público, comercial o de producción se debe pedir autorización a
+  Promodescuentos o usar su API/afiliados oficiales. Esto no es asesoría legal.

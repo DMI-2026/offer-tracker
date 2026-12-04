@@ -10,10 +10,7 @@ void main() {
   });
 
   test('si no hay micrófono no se fuerza la búsqueda', () async {
-    final voz = ServicioVozFalso(
-      hayServicio: false,
-      resultado: null,
-    );
+    final voz = ServicioVozFalso(hayServicio: false, resultado: null);
     expect(await voz.disponible(), isFalse);
     expect(await voz.escuchar(), isNull);
   });

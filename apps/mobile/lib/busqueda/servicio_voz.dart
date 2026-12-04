@@ -18,10 +18,7 @@ class ServicioVozDispositivo implements ServicioVoz {
   @override
   Future<bool> disponible() async {
     try {
-      return await _speech.initialize(
-        onError: (_) {},
-        onStatus: (_) {},
-      );
+      return await _speech.initialize(onError: (_) {}, onStatus: (_) {});
     } catch (_) {
       return false;
     }

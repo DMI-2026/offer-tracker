@@ -22,7 +22,7 @@ persona aprueba su PR.
 
 ## Cómo correr
 
-Requisitos: Flutter estable, Node.js 20 o posterior y Git Bash en Windows.
+Requisitos: Flutter 3.47.0 (fijado en `apps/mobile/.fvmrc`), Node.js 20 o posterior y Git Bash en Windows.
 
 App web (catálogo y comparador):
 
@@ -79,4 +79,8 @@ Después ejecuta desde macOS, Linux o Git Bash en Windows:
     cd apps/api && node --test
     cd apps/web && node --test
 
-El hook pre-commit ejecuta `./scripts/check.sh` antes de cada commit.
+El hook pre-commit ejecuta `./scripts/check.sh` antes de cada commit. El workflow `.github/workflows/ci.yml` ejecuta lo mismo en cada PR hacia `dev` y `main`; las ramas deben exigir ese check en la protección de rama.
+
+## Seguridad
+
+Ver [SECURITY.md](SECURITY.md) para los controles y lo que se configura en Firebase Console.

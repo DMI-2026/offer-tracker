@@ -17,55 +17,64 @@ void main() {
     );
     expect(
       ReportesController.validar(
-          producto: 'Audífonos', tienda: '', precio: '1'),
+        producto: 'Audífonos',
+        tienda: '',
+        precio: '1',
+      ),
       contains('tienda'),
     );
     expect(
       ReportesController.validar(
-          producto: 'Audífonos', tienda: 'Tienda', precio: '-5'),
+        producto: 'Audífonos',
+        tienda: 'Tienda',
+        precio: '-5',
+      ),
       contains('entero positivo'),
     );
     expect(
       ReportesController.validar(
-          producto: 'Audífonos', tienda: 'Tienda', precio: '49900'),
+        producto: 'Audífonos',
+        tienda: 'Tienda',
+        precio: '49900',
+      ),
       isEmpty,
     );
   });
 
-  test('crear sube la foto reducida, guarda la zona y recarga la lista',
-      () async {
-    final repositorio = RepositorioReportesFalso();
-    final fotos = AlmacenFotosFalso();
-    final controller = ReportesController(
-      repositorio: repositorio,
-      fotos: fotos,
-      uid: uid,
-    );
-    addTearDown(controller.dispose);
+  test(
+    'crear sube la foto reducida, guarda la zona y recarga la lista',
+    () async {
+      final repositorio = RepositorioReportesFalso();
+      final fotos = AlmacenFotosFalso();
+      final controller = ReportesController(
+        repositorio: repositorio,
+        fotos: fotos,
+        uid: uid,
+      );
+      addTearDown(controller.dispose);
 
-    final ok = await controller.crear(
-      producto: 'Audífonos',
-      tienda: 'Tienda',
-      precioCentavos: 49900,
-      descripcion: 'Con cancelación',
-      zona: 'Centro',
-      foto: FotoFalsa.foto,
-      posicion: const PosicionAproximada(latitud: 19.7, longitud: -101.2),
-    );
+      final ok = await controller.crear(
+        producto: 'Audífonos',
+        tienda: 'Tienda',
+        precioCentavos: 49900,
+        descripcion: 'Con cancelación',
+        zona: 'Centro',
+        foto: FotoFalsa.foto,
+        posicion: const PosicionAproximada(latitud: 19.7, longitud: -101.2),
+      );
 
-    expect(ok, isTrue);
-    expect(controller.reportes, hasLength(1));
-    expect(controller.reportes.first.uid, uid);
-    expect(controller.reportes.first.fotoUrl, contains('https://storage'));
-    expect(fotos.subidas, hasLength(1));
-    expect(controller.reportes.first.latitud, 19.7);
-  });
+      expect(ok, isTrue);
+      expect(controller.reportes, hasLength(1));
+      expect(controller.reportes.first.uid, uid);
+      expect(controller.reportes.first.fotoUrl, contains('https://storage'));
+      expect(fotos.subidas, hasLength(1));
+      expect(controller.reportes.first.latitud, 19.7);
+    },
+  );
 
   test('permission-denied se traduce a un mensaje de permiso', () async {
     final controller = ReportesController(
-      repositorio: RepositorioReportesFalso(
-        errorAlCrear: const PermisoNube(),
-      ),
+      repositorio: RepositorioReportesFalso(errorAlCrear: const PermisoNube()),
       fotos: AlmacenFotosFalso(),
       uid: uid,
     );

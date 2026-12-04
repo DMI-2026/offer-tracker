@@ -149,8 +149,11 @@ class _DetalleOfertaPageState extends State<DetalleOfertaPage> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.insights,
-                            size: 56, color: ColoresApp.lima),
+                        const Icon(
+                          Icons.insights,
+                          size: 56,
+                          color: ColoresApp.lima,
+                        ),
                         const SizedBox(height: 10),
                         Text(
                           oferta.tienda,
@@ -177,76 +180,82 @@ class _DetalleOfertaPageState extends State<DetalleOfertaPage> {
           ),
           SliverPadding(
             padding: const EdgeInsets.all(20),
-            sliver: SliverList.list(children: [
-              Text('Comparación entre tiendas',
-                  style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 12),
-              ..._ofertas.map((ofertaActual) {
-                final mejor = ofertaActual == oferta;
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor:
-                          mejor ? ColoresApp.lima : const Color(0xFFE8EEF3),
-                      child: Text(
-                        ofertaActual.tienda[0].toUpperCase(),
-                        style: const TextStyle(
-                          color: ColoresApp.tinta,
-                          fontWeight: FontWeight.w900,
+            sliver: SliverList.list(
+              children: [
+                Text(
+                  'Comparación entre tiendas',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 12),
+                ..._ofertas.map((ofertaActual) {
+                  final mejor = ofertaActual == oferta;
+                  return Card(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    child: ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor:
+                            mejor ? ColoresApp.lima : const Color(0xFFE8EEF3),
+                        child: Text(
+                          ofertaActual.tienda[0].toUpperCase(),
+                          style: const TextStyle(
+                            color: ColoresApp.tinta,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                      title: Text(ofertaActual.tienda),
+                      trailing: Text(
+                        _pesos(ofertaActual.precioCentavos),
+                        style: TextStyle(
+                          color: mejor
+                              ? Theme.of(context).colorScheme.primary
+                              : Theme.of(context).colorScheme.onSurface,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                     ),
-                    title: Text(ofertaActual.tienda),
-                    trailing: Text(
-                      _pesos(ofertaActual.precioCentavos),
-                      style: TextStyle(
-                        color: mejor
-                            ? Theme.of(context).colorScheme.primary
-                            : Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
+                  );
+                }),
+                if (widget.cercania != null) ...[
+                  const SizedBox(height: 6),
+                  OutlinedButton.icon(
+                    key: const Key('detalle-cercania'),
+                    onPressed: _ordenarPorCercania,
+                    icon: const Icon(Icons.near_me_rounded),
+                    label: const Text('Ordenar por cercanía'),
                   ),
-                );
-              }),
-              if (widget.cercania != null) ...[
+                ],
+                const SizedBox(height: 20),
+                Text(
+                  'Historial de 30 días',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
                 const SizedBox(height: 6),
-                OutlinedButton.icon(
-                  key: const Key('detalle-cercania'),
-                  onPressed: _ordenarPorCercania,
-                  icon: const Icon(Icons.near_me_rounded),
-                  label: const Text('Ordenar por cercanía'),
+                Text(
+                  baja
+                      ? 'El precio bajó $porcentaje% respecto al mes pasado.'
+                      : 'El precio se mantuvo estable o subió este mes.',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  height: 170,
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surface,
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: _GraficoPrecios(puntos: puntos),
+                ),
+                const SizedBox(height: 18),
+                FilledButton.icon(
+                  key: const Key('detalle-reportar'),
+                  onPressed: () => Navigator.of(context).pop(true),
+                  icon: const Icon(Icons.add_location_alt_rounded),
+                  label: const Text('Reportar esta oferta'),
                 ),
               ],
-              const SizedBox(height: 20),
-              Text('Historial de 30 días',
-                  style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 6),
-              Text(
-                baja
-                    ? 'El precio bajó $porcentaje% respecto al mes pasado.'
-                    : 'El precio se mantuvo estable o subió este mes.',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 12),
-              Container(
-                height: 170,
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface,
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                child: _GraficoPrecios(puntos: puntos),
-              ),
-              const SizedBox(height: 18),
-              FilledButton.icon(
-                key: const Key('detalle-reportar'),
-                onPressed: () => Navigator.of(context).pop(true),
-                icon: const Icon(Icons.add_location_alt_rounded),
-                label: const Text('Reportar esta oferta'),
-              ),
-            ]),
+            ),
           ),
         ],
       ),

@@ -100,8 +100,12 @@ class ReportesController extends ChangeNotifier {
         descripcion: descripcion.trim(),
         zona: zona.trim(),
         creado: DateTime.now().toIso8601String(),
-        latitud: posicion?.latitud,
-        longitud: posicion?.longitud,
+        latitud: posicion == null
+            ? null
+            : double.parse(posicion.latitud.toStringAsFixed(3)),
+        longitud: posicion == null
+            ? null
+            : double.parse(posicion.longitud.toStringAsFixed(3)),
         fotoUrl: fotoUrl,
       );
       await _repositorio.crear(reporte);
@@ -132,14 +136,16 @@ class ReportesController extends ChangeNotifier {
           ruta: foto.ruta,
         );
       }
-      await _repositorio.actualizar(reporte.copiarCon(
-        producto: producto.trim(),
-        tienda: tienda.trim(),
-        precioCentavos: precioCentavos,
-        descripcion: descripcion.trim(),
-        zona: zona.trim(),
-        fotoUrl: fotoUrl,
-      ));
+      await _repositorio.actualizar(
+        reporte.copiarCon(
+          producto: producto.trim(),
+          tienda: tienda.trim(),
+          precioCentavos: precioCentavos,
+          descripcion: descripcion.trim(),
+          zona: zona.trim(),
+          fotoUrl: fotoUrl,
+        ),
+      );
       await cargar();
       return true;
     } catch (error) {
@@ -151,10 +157,18 @@ class ReportesController extends ChangeNotifier {
 
   Future<bool> borrar(Reporte reporte) async {
     try {
-      await _repositorio.borrar(reporte.id);
+      // Primero la foto; si falla, se registra y el documento se borra igual.
       if (reporte.fotoUrl.isNotEmpty) {
-        await _fotos.borrar(uid: _uid, reporteId: reporte.id);
+        try {
+          await _fotos.borrar(uid: _uid, reporteId: reporte.id);
+        } catch (error) {
+          debugPrint(
+            'No se pudo borrar la foto del reporte: '
+            '${_mensaje(error, "borrar la foto")}',
+          );
+        }
       }
+      await _repositorio.borrar(reporte.id);
       await cargar();
       return true;
     } catch (error) {

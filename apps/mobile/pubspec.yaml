@@ -37,7 +37,7 @@ dev_dependencies:
 
 dependency_overrides:
   # Las versiones nuevas de estos plugins usan objective_c con hooks de native
-  # assets que fallan en rutas de Windows con espacios ("Lalo Aleman").
+  # Evita los hooks de native assets que fallan en rutas de Windows con espacios.
   path_provider_foundation: 2.5.1
   shared_preferences_foundation: 2.5.4
 

@@ -90,8 +90,11 @@ class _OnboardingPageState extends State<OnboardingPage> {
                             color: ColoresApp.lima,
                             shape: BoxShape.circle,
                           ),
-                          child: Icon(paso.icono,
-                              size: 64, color: ColoresApp.verdeOscuro),
+                          child: Icon(
+                            paso.icono,
+                            size: 64,
+                            color: ColoresApp.verdeOscuro,
+                          ),
                         ),
                         const SizedBox(height: 34),
                         Text(
@@ -115,18 +118,19 @@ class _OnboardingPageState extends State<OnboardingPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(
-                  _pasos.length,
-                  (i) => Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
-                        width: i == _pagina ? 22 : 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: i == _pagina
-                              ? ColoresApp.verdeOscuro
-                              : ColoresApp.gris.withValues(alpha: .35),
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                      )),
+                _pasos.length,
+                (i) => Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 4),
+                  width: i == _pagina ? 22 : 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: i == _pagina
+                        ? ColoresApp.verdeOscuro
+                        : ColoresApp.gris.withValues(alpha: .35),
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                ),
+              ),
             ),
             const SizedBox(height: 22),
             Padding(
@@ -143,8 +147,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     _terminar();
                   }
                 },
-                child:
-                    Text(_pagina < _pasos.length - 1 ? 'Siguiente' : 'Empezar'),
+                child: Text(
+                  _pagina < _pasos.length - 1 ? 'Siguiente' : 'Empezar',
+                ),
               ),
             ),
           ],

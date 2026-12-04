@@ -202,9 +202,7 @@ class _AjustesPageState extends State<AjustesPage> {
                       color: Color(0xFFE8E1FF),
                     ),
                     title: const Text('Recordatorio de precios'),
-                    subtitle: const Text(
-                      'Todos los días a las 9:00',
-                    ),
+                    subtitle: const Text('Todos los días a las 9:00'),
                   ),
                   const Divider(height: 1, indent: 76),
                   ListTile(
@@ -298,33 +296,43 @@ class _PerfilCard extends StatelessWidget {
         color: ColoresApp.tinta,
         borderRadius: BorderRadius.circular(28),
       ),
-      child: const Row(children: [
-        CircleAvatar(
-          radius: 29,
-          backgroundColor: ColoresApp.lima,
-          child: Text('CA',
+      child: const Row(
+        children: [
+          CircleAvatar(
+            radius: 29,
+            backgroundColor: ColoresApp.lima,
+            child: Text(
+              'CA',
               style: TextStyle(
                 color: ColoresApp.tinta,
                 fontWeight: FontWeight.w900,
-              )),
-        ),
-        SizedBox(width: 15),
-        Expanded(
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Tu espacio de ahorro',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
-                )),
-            SizedBox(height: 4),
-            Text('Configura avisos y privacidad',
-                style: TextStyle(color: Colors.white70)),
-          ]),
-        ),
-        Icon(Icons.edit_outlined, color: Colors.white70),
-      ]),
+              ),
+            ),
+          ),
+          SizedBox(width: 15),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Tu espacio de ahorro',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  'Configura avisos y privacidad',
+                  style: TextStyle(color: Colors.white70),
+                ),
+              ],
+            ),
+          ),
+          Icon(Icons.edit_outlined, color: Colors.white70),
+        ],
+      ),
     );
   }
 }
@@ -349,8 +357,10 @@ class _IconoAjuste extends StatelessWidget {
     return Container(
       width: 42,
       height: 42,
-      decoration:
-          BoxDecoration(color: color, borderRadius: BorderRadius.circular(14)),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(14),
+      ),
       child: Icon(icono, color: ColoresApp.tinta, size: 21),
     );
   }

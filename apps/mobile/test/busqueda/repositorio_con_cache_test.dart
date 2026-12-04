@@ -5,12 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 class _RepositorioControlado implements RepositorioProductos {
   bool fallar = false;
   List<Oferta> ofertas = [
-    Oferta(
-      'Tienda',
-      49900,
-      'MXN',
-      DateTime(2026, 11, 28),
-    ),
+    Oferta('Tienda', 49900, 'MXN', DateTime(2026, 11, 28)),
   ];
 
   @override
@@ -36,14 +31,13 @@ void main() {
     expect(guardadas.single.precioCentavos, 49900);
   });
 
-  test('sin caché propaga el error para mostrar el estado de reintento',
-      () async {
-    final original = _RepositorioControlado()..fallar = true;
-    final cache = RepositorioProductosConCache(original);
+  test(
+    'sin caché propaga el error para mostrar el estado de reintento',
+    () async {
+      final original = _RepositorioControlado()..fallar = true;
+      final cache = RepositorioProductosConCache(original);
 
-    expect(
-      () => cache.buscar('audifonos'),
-      throwsA(isA<StateError>()),
-    );
-  });
+      expect(() => cache.buscar('audifonos'), throwsA(isA<StateError>()));
+    },
+  );
 }
