@@ -160,7 +160,7 @@
       if (series) R.historialReal = series;
     } catch (error) {}
     renderInicio();
-    App.renderAlertas();
+    App.renderTodo();
   }
 
   App.renderInicio = renderInicio;
