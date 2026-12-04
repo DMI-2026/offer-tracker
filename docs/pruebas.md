@@ -1,6 +1,6 @@
 # Reporte de pruebas (docs/pruebas.md)
 
-Última ejecución: 2026-11-28 · rama `feat/34-favoritos-estados-ui`.
+Última ejecución: 2026-12-04 · rama `feat/refactor-seguridad-capas`.
 Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 
 ## Comandos y resultado
@@ -8,10 +8,10 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | Comando | Dónde | Resultado |
 | --- | --- | --- |
 | `flutter analyze` | `apps/mobile` | `No issues found!` (0 avisos) |
-| `flutter test` | `apps/mobile` | 61 pruebas, 61 en verde |
-| `npm --prefix rules-tests test` con el emulador de Firestore | `apps/mobile` | 7 pruebas de reglas, 7 en verde (ejecutadas 28-nov) |
-| `node --test` | `apps/api` | 21 pruebas, 21 en verde |
-| `node --test` | `apps/web` | 31 pruebas, 31 en verde |
+| `flutter test` | `apps/mobile` | 73 pruebas, 73 en verde |
+| `npm --prefix rules-tests test` con el emulador de Firestore | `apps/mobile` | 15 pruebas de reglas (requieren emulador) |
+| `node --test` | `apps/api` | 43 pruebas, 43 en verde |
+| `node --test` | `apps/web` | 57 pruebas, 57 en verde |
 | `flutter build apk --debug` | `apps/mobile` | APK generado |
 | `./scripts/check.sh` | raíz | `OK`: format, analyze, Flutter, API y web |
 
@@ -41,6 +41,12 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `test/diseno/tema_app_test.dart` | Tema claro/oscuro y persistencia de la preferencia. |
 | `test/favoritos/favoritos_controller_test.dart` | Validación, guardado, alternancia, aislamiento por `uid` y recuperación tras error en Favoritos. |
 | `test/favoritos/favoritos_page_test.dart` | Cuatro estados de `FavoritosPage` (carga, error con reintento, vacío y datos con confirmación al quitar) y acciones rápidas de `InicioPage`. |
+| `test/core/validacion_test.dart` | Límites de nombre, correo, contraseña, producto, tienda, descripción, zona y precio; formato de moneda y fecha. |
+| `test/core/controladores_validacion_test.dart` | Los controladores de reportes, favoritos y alertas validan antes de llamar al repositorio. |
+| `test/busqueda/busqueda_controller_test.dart` | Recorte de consulta, orden por precio/tienda, caché offline y limpieza del estado de búsqueda. |
+| `apps/web/tests/cuentas.test.js` | Almacenamiento defensivo (JSON nulo, cuota llena), tope de 100 alertas y operaciones sin mutar. |
+| `apps/web/tests/regresiones.test.js` | Los dos `ReferenceError` de arranque, el bypass de caché del service worker y el único módulo de entrada. |
+| `apps/api/test/validacion.test.js` | Paridad de la validación compartida con la web, incluida la regla de no contener el correo. |
 
 ## Prueba manual en dispositivo
 

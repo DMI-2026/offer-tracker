@@ -54,7 +54,7 @@ void main() {
     expect(find.byKey(const Key('reporte-galeria')), findsOneWidget);
     expect(find.byKey(const Key('reporte-ubicacion')), findsOneWidget);
     expect(find.byKey(const Key('reporte-escanear')), findsOneWidget);
-    expect(find.byKey(const Key('reporte-pin')), findsOneWidget);
+    expect(find.byKey(const Key('reporte-confirmo')), findsOneWidget);
   });
 
   testWidgets('permiso bloqueado explica cómo activarlo y ofrece alternativa', (

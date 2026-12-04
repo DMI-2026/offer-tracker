@@ -108,6 +108,10 @@ self.addEventListener('fetch', (evento) => {
   const url = new URL(peticion.url);
   if (url.origin !== self.location.origin) return;
 
+  // La API y cualquier petición autenticada nunca se cachean: podrían servir
+  // datos de otra sesión en un dispositivo compartido.
+  if (url.pathname.startsWith('/api/') || peticion.headers.has('authorization')) return;
+
   if (peticion.mode === 'navigate') {
     evento.respondWith(
       redPrimero(peticion).catch(async () => {

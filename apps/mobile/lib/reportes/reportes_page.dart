@@ -11,6 +11,8 @@ import '../capacidades/servicio_contacto.dart';
 import '../capacidades/servicio_foto.dart';
 import '../capacidades/servicio_qr.dart';
 import '../capacidades/servicio_ubicacion.dart';
+import '../core/formato.dart';
+import '../core/validacion.dart';
 import '../diseno/tema_app.dart';
 import '../lector_qr_page.dart';
 import '../sesion/usuario_sesion.dart';
@@ -53,7 +55,7 @@ class _ReportesPageState extends State<ReportesPage> {
   FotoCapturada? _foto;
   PosicionAproximada? _posicion;
   bool _biometriaDisponible = false;
-  bool _confirmadoConPin = false;
+  bool _confirmadoSinBiometria = false;
 
   static const _zonas = ['Centro', 'Norte', 'Sur', 'Oriente', 'Poniente'];
 
@@ -77,8 +79,7 @@ class _ReportesPageState extends State<ReportesPage> {
     super.dispose();
   }
 
-  String _precioTexto(int centavos) =>
-      '\$${(centavos / 100).toStringAsFixed(2)} MXN';
+  String _precioTexto(int centavos) => '${FormatoPrecio.pesos(centavos)} MXN';
 
   Future<bool> _pedirPermiso({
     required String titulo,
@@ -214,6 +215,11 @@ class _ReportesPageState extends State<ReportesPage> {
       _aviso(error);
       return;
     }
+    final centavos = Validadores.precioDesdeTexto(_precio.text);
+    if (centavos == null) {
+      _aviso('Escribe un precio válido.');
+      return;
+    }
     if (_biometriaDisponible) {
       final ok = await widget.biometria.autenticar(
         razon: 'Confirma que quieres publicar este reporte de precio.',
@@ -222,11 +228,10 @@ class _ReportesPageState extends State<ReportesPage> {
         _aviso('La confirmación biométrica no se completó.');
         return;
       }
-    } else if (!_confirmadoConPin) {
-      _aviso('Confirma con tu PIN para publicar el reporte.');
+    } else if (!_confirmadoSinBiometria) {
+      _aviso('Confirma que los datos del reporte son correctos.');
       return;
     }
-    final centavos = int.parse(_precio.text.trim());
     final creado = await widget.controller.crear(
       producto: _producto.text,
       tienda: _tienda.text,
@@ -245,12 +250,21 @@ class _ReportesPageState extends State<ReportesPage> {
       setState(() {
         _foto = null;
         _posicion = null;
-        _confirmadoConPin = false;
+        _confirmadoSinBiometria = false;
       });
       await _mostrarExito('Reporte guardado en la nube.');
     } else {
       _aviso(widget.controller.error ?? 'No se pudo guardar.');
     }
+  }
+
+  Future<bool> _autorizar(String razon) async {
+    if (!_biometriaDisponible) return true;
+    final ok = await widget.biometria.autenticar(razon: razon);
+    if (!ok && mounted) {
+      _aviso('La confirmación biométrica no se completó.');
+    }
+    return ok;
   }
 
   Future<void> _mostrarExito(String mensaje) async {
@@ -288,6 +302,7 @@ class _ReportesPageState extends State<ReportesPage> {
       ),
     );
     if (confirmo != true) return;
+    if (!await _autorizar('Confirma que quieres borrar este reporte.')) return;
     final ok = await widget.controller.borrar(reporte);
     if (ok) HapticFeedback.selectionClick();
     if (mounted) _aviso(ok ? 'Reporte borrado.' : 'No se pudo borrar.');
@@ -305,11 +320,22 @@ class _ReportesPageState extends State<ReportesPage> {
           children: [
             TextField(
               controller: tienda,
-              decoration: const InputDecoration(labelText: 'Tienda'),
+              maxLength: LimitesApp.tiendaMax,
+              inputFormatters: [
+                LengthLimitingTextInputFormatter(LimitesApp.tiendaMax),
+              ],
+              decoration: const InputDecoration(
+                labelText: 'Tienda',
+                counterText: '',
+              ),
             ),
             TextField(
               controller: precio,
               keyboardType: TextInputType.number,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(11),
+              ],
               decoration: const InputDecoration(
                 labelText: 'Precio en centavos',
               ),
@@ -328,16 +354,24 @@ class _ReportesPageState extends State<ReportesPage> {
         ],
       ),
     );
+    final tiendaTexto = tienda.text;
+    final centavos = Validadores.precioDesdeTexto(precio.text);
+    tienda.dispose();
+    precio.dispose();
     if (resultado != true) return;
-    final centavos = int.tryParse(precio.text.trim());
-    if (centavos == null || centavos <= 0 || tienda.text.trim().isEmpty) {
-      _aviso('Revisa la tienda y el precio.');
+    final error = Validadores.tienda(tiendaTexto) ??
+        (centavos == null
+            ? 'El precio debe ser un entero positivo en centavos.'
+            : null);
+    if (error != null || centavos == null) {
+      _aviso(error ?? 'Revisa la tienda y el precio.');
       return;
     }
+    if (!await _autorizar('Confirma que quieres editar este reporte.')) return;
     final ok = await widget.controller.actualizar(
       reporte: reporte,
       producto: reporte.producto,
-      tienda: tienda.text,
+      tienda: tiendaTexto,
       precioCentavos: centavos,
       descripcion: reporte.descripcion,
       zona: reporte.zona,
@@ -378,8 +412,15 @@ class _ReportesPageState extends State<ReportesPage> {
                         TextField(
                           key: const Key('reporte-producto'),
                           controller: _producto,
+                          maxLength: LimitesApp.productoMax,
+                          inputFormatters: [
+                            LengthLimitingTextInputFormatter(
+                              LimitesApp.productoMax,
+                            ),
+                          ],
                           decoration: InputDecoration(
                             labelText: 'Producto',
+                            counterText: '',
                             suffixIcon: IconButton(
                               key: const Key('reporte-escanear'),
                               tooltip: 'Escanear código (O2)',
@@ -391,20 +432,37 @@ class _ReportesPageState extends State<ReportesPage> {
                         TextField(
                           key: const Key('reporte-tienda'),
                           controller: _tienda,
+                          maxLength: LimitesApp.tiendaMax,
+                          inputFormatters: [
+                            LengthLimitingTextInputFormatter(
+                              LimitesApp.tiendaMax,
+                            ),
+                          ],
                           decoration: const InputDecoration(
                             labelText: 'Tienda',
+                            counterText: '',
                           ),
                         ),
                         TextField(
                           key: const Key('reporte-precio'),
                           controller: _precio,
                           keyboardType: TextInputType.number,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                            LengthLimitingTextInputFormatter(11),
+                          ],
                           decoration: const InputDecoration(
                             labelText: 'Precio en centavos',
                           ),
                         ),
                         TextField(
                           controller: _descripcion,
+                          maxLength: LimitesApp.descripcionMax,
+                          inputFormatters: [
+                            LengthLimitingTextInputFormatter(
+                              LimitesApp.descripcionMax,
+                            ),
+                          ],
                           decoration: const InputDecoration(
                             labelText: 'Descripción (opcional)',
                           ),
@@ -480,13 +538,13 @@ class _ReportesPageState extends State<ReportesPage> {
                           const Text('Confirmación biométrica al guardar (O1).')
                         else
                           CheckboxListTile(
-                            key: const Key('reporte-pin'),
-                            value: _confirmadoConPin,
+                            key: const Key('reporte-confirmo'),
+                            value: _confirmadoSinBiometria,
                             onChanged: (valor) => setState(
-                              () => _confirmadoConPin = valor ?? false,
+                              () => _confirmadoSinBiometria = valor ?? false,
                             ),
                             title: const Text(
-                              'Confirmo con mi PIN (alternativa)',
+                              'Confirmo que los datos del reporte son correctos',
                             ),
                           ),
                         const SizedBox(height: 8),
@@ -604,13 +662,17 @@ class _ReportesPageState extends State<ReportesPage> {
 
   Future<String?> _pedirTelefono() async {
     final control = TextEditingController();
-    return showDialog<String>(
+    final resultado = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Enviar por WhatsApp'),
         content: TextField(
           controller: control,
           keyboardType: TextInputType.phone,
+          inputFormatters: [
+            FilteringTextInputFormatter.digitsOnly,
+            LengthLimitingTextInputFormatter(15),
+          ],
           decoration: const InputDecoration(
             labelText: 'Teléfono a 10 dígitos',
             hintText: '55 1234 5678',
@@ -628,6 +690,8 @@ class _ReportesPageState extends State<ReportesPage> {
         ],
       ),
     );
+    control.dispose();
+    return resultado;
   }
 }
 

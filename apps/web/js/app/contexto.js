@@ -12,11 +12,13 @@
   var Iconos = W.CazaIconos;
   var Auth = W.CazaAuth;
   var Avisos = W.CazaAvisos;
+  var Validacion = W.CazaValidacion;
 
   var App = (window.CazaApp = window.CazaApp || {});
   App.Datos = Datos; App.Util = Util; App.Estado = Estado; App.Filtros = Filtros;
   App.Cuentas = Cuentas; App.Componentes = Componentes; App.Producto = Producto;
   App.Navegacion = Navegacion; App.Iconos = Iconos; App.Auth = Auth; App.Avisos = Avisos;
+  App.Validacion = Validacion;
 
   var almacen = Cuentas.crearAlmacen(W.localStorage, 'cazaofertas.v1');
   var guardado = almacen.leer();
@@ -51,7 +53,12 @@
   function esc(texto) {
     return String(texto == null ? '' : texto)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function propio(objeto, llave) {
+    return !!objeto && Object.prototype.hasOwnProperty.call(objeto, llave);
   }
   function persistir() {
     almacen.guardar({ favoritos: estado.favoritos, alertas: estado.alertas, snapshots: estado.snapshots });
@@ -212,13 +219,13 @@
 
   function productoPorId(id) {
     var llave = String(id == null ? '' : id);
-    if (R.mapaVista[llave]) return R.mapaVista[llave];
-    if (estado.snapshots[llave]) return estado.snapshots[llave];
+    if (propio(R.mapaVista, llave)) return R.mapaVista[llave];
+    if (propio(estado.snapshots, llave)) return estado.snapshots[llave];
     var base = llave.split('~')[0];
     return Estado.porId(R.catalogoActivo, base) ||
       Estado.porId(R.productosReales, base) ||
       Estado.porId(Datos.PRODUCTOS, base) ||
-      estado.snapshots[base] || null;
+      (propio(estado.snapshots, base) ? estado.snapshots[base] : null) || null;
   }
 
   /** Guarda o quita un producto de guardados y refresca la interfaz. */
@@ -236,7 +243,8 @@
   }
 
   function refrescarCorazones(id, activo) {
-    var nodos = document.querySelectorAll('[data-fav="' + id + '"]');
+    var selector = '[data-fav="' + (typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(String(id)) : String(id)) + '"]';
+    var nodos = document.querySelectorAll(selector);
     Array.prototype.forEach.call(nodos, function (nodo) {
       nodo.classList.toggle('activo', activo);
       nodo.setAttribute('aria-label', activo ? 'Quitar de guardados' : 'Guardar producto');
@@ -301,7 +309,7 @@
     }).join(' ');
     return '<div class="grafica"><svg viewBox="0 0 300 120" role="img" aria-label="Historial de precio">' +
       '<polyline id="linea-historial" fill="none" stroke="var(--amarillo-hondo)" stroke-width="3" points="' + coords + '"/></svg>' +
-      '<div class="leyenda"><span>' + fechaCorta(serie[0].d) + '</span><span>' + fechaCorta(serie[serie.length - 1].d) + '</span></div></div>';
+      '<div class="leyenda"><span>' + esc(fechaCorta(serie[0].d)) + '</span><span>' + esc(fechaCorta(serie[serie.length - 1].d)) + '</span></div></div>';
   }
 
   function bloqueHistorial(producto) {

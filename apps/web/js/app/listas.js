@@ -198,7 +198,7 @@
 
   $('#lista-favoritos').addEventListener('click', function (evento) {
     var ver = evento.target.closest('[data-ver]');
-    if (ver) return abrirFicha(ver.dataset.ver);
+    if (ver) return App.abrirFicha(ver.dataset.ver);
     var quitar = evento.target.closest('[data-quitar-fav]');
     if (quitar) {
       estado.favoritos = estado.favoritos.filter(function (id) {

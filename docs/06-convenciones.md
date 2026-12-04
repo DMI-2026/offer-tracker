@@ -15,6 +15,9 @@
 | C-09 | Autorizar escrituras con `editores/{uid}` y reglas versionadas | Confiar en botones ocultos o en un campo del perfil | La seguridad se aplica en la nube y nadie se otorga su propio rol |
 | C-10 | Fijar overrides de `path_provider_foundation` y `shared_preferences_foundation` en Windows | Actualizar a las versiones nuevas | Sus hooks de `objective_c` fallan con espacios en la ruta; se documenta en `docs/dependencias.md` |
 | C-11 | Conservar `package:flutter/material.dart` con `ignore` puntual de línea en Flutter 3.47+ | Migrar a `package:material_ui` | Mantiene compatibilidad con instalaciones Flutter <3.47 sin silenciar deprecaciones de widgets |
+| C-12 | Una sola fuente de límites y validaciones: `apps/web/js/dominio/validacion.js`, reexportada por la API y replicada en `lib/core/validacion.dart` | Reglas separadas por app | Un dato aceptado en un cliente no debe ser rechazado en otro; las pruebas verifican la paridad |
+| C-13 | La web se carga con un único módulo ES (`js/main.mjs`) que importa los módulos en orden; sin bundler | Etiquetas `<script>` sueltas | El orden de dependencias deja de ser implícito y se evita el `ReferenceError` por variables globales |
+| C-14 | Las reglas de Firestore no se endurecen en esta entrega; la app y la API compensan longitudes y rangos | Cambiar reglas y romper documentos existentes | Se documenta el hueco en `SECURITY.md` y se cubre con pruebas de reglas que describen el comportamiento actual |
 
 ## Organización del repositorio
 

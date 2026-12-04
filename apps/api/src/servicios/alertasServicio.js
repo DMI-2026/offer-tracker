@@ -2,6 +2,12 @@
 const crypto = require('crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const { AppError } = require('../dominio/errors');
+const {
+  validarProducto,
+  validarMoneda,
+  validarPrecioCentavos,
+} = require('../dominio/validacion');
 
 const RUTA_PERSISTENCIA = process.env.ALERTAS_JSON || '';
 
@@ -43,46 +49,42 @@ const MAX_TOTAL = 5000;
  * @returns {object} Alerta registrada
  */
 function crearAlerta({ usuarioId, productoId, montoObjetivoCentavos, moneda = 'MXN' }) {
-  if (typeof usuarioId !== 'string' || usuarioId.trim().length < 1) {
-    throw new Error('usuarioId es obligatorio');
+  if (typeof usuarioId !== 'string' || usuarioId.trim().length < 1 || usuarioId.length > 128) {
+    throw new AppError('usuarioId es obligatorio');
   }
-  if (
-    typeof productoId !== 'string' ||
-    productoId.trim().length < 2 ||
-    productoId.length > 120
-  ) {
-    throw new Error('productoId es obligatorio');
+  const productoInvalido = validarProducto(productoId);
+  if (productoInvalido) {
+    throw new AppError(productoInvalido);
   }
-  if (typeof moneda !== 'string' || moneda.trim().length !== 3) {
-    throw new Error('moneda debe tener 3 caracteres');
+  const monedaInvalida = validarMoneda(moneda);
+  if (monedaInvalida) {
+    throw new AppError(monedaInvalida);
   }
-
-  if (
-    typeof montoObjetivoCentavos !== 'number' ||
-    !Number.isInteger(montoObjetivoCentavos) ||
-    montoObjetivoCentavos <= 0
-  ) {
-    throw new Error('montoObjetivoCentavos debe ser un entero positivo en centavos');
+  const precioInvalido = validarPrecioCentavos(montoObjetivoCentavos);
+  if (precioInvalido) {
+    throw new AppError(precioInvalido);
   }
 
   if (alertasEnMemoria.length >= MAX_TOTAL) {
-    const error = new Error('El servicio de alertas está lleno. Intenta más tarde.');
-    error.estado = 503;
-    throw error;
+    throw new AppError('El servicio de alertas está lleno. Intenta más tarde.', {
+      estado: 503,
+      codigo: 'SERVICIO_LLENO',
+    });
   }
   const delUsuario = alertasEnMemoria.filter((a) => a.usuarioId === usuarioId.trim()).length;
   if (delUsuario >= MAX_POR_USUARIO) {
-    const error = new Error(`Máximo ${MAX_POR_USUARIO} alertas por usuario.`);
-    error.estado = 429;
-    throw error;
+    throw new AppError(`Máximo ${MAX_POR_USUARIO} alertas por usuario.`, {
+      estado: 429,
+      codigo: 'LIMITE_ALERTAS',
+    });
   }
 
   const nuevaAlerta = {
     id: crypto.randomUUID(),
     usuarioId: usuarioId.trim(),
-    productoId,
+    productoId: productoId.trim(),
     montoObjetivoCentavos,
-    moneda,
+    moneda: moneda.trim().toUpperCase(),
     estado: 'activa', // activa | atendida (M-03)
     creadoEn: new Date().toISOString(),
   };

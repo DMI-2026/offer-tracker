@@ -20,7 +20,7 @@ void main() {
   test('un nombre de una letra no llama a Firebase', () async {
     final ok = await controller.registrar(
       correo: 'jose@utez.edu.mx',
-      contrasena: 'offer2026',
+      contrasena: 'Offer2026!A',
       nombre: ' J ',
     );
 
@@ -32,7 +32,7 @@ void main() {
   test('un correo inválido no llama a Firebase', () async {
     final ok = await controller.iniciarSesion(
       correo: 'correo-sin-arroba',
-      contrasena: 'offer2026',
+      contrasena: 'Offer2026!A',
     );
 
     expect(ok, isFalse);
