@@ -95,7 +95,7 @@ en la app y la API. Antes de producción conviene añadir `.size()` y rangos.
   `ReferenceError` de arranque y del caché del service worker.
 - API: 43 pruebas, incluidas cabeceras, CORS, rate limit, puente de auth y
   paridad de la validación compartida.
-- Móvil: 69 pruebas Flutter y 15 pruebas de reglas de Firestore en
+- Móvil: 73 pruebas Flutter y 15 pruebas de reglas de Firestore en
   `apps/mobile` (estas últimas requieren el emulador).
 
 ## Legal de contenido

@@ -15,6 +15,7 @@ y el proyecto usa versionado semántico.
   documentados de las reglas de Firestore.
 - Un punto de entrada ES module para la web (`js/main.mjs`) sin bundler.
 - Formato de precio/fecha común en móvil (`lib/core/formato.dart`).
+- `BusquedaController`: debounce, caché offline, orden y consulta fuera de la pantalla.
 
 ### Corregido
 

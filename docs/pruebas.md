@@ -8,7 +8,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | Comando | Dónde | Resultado |
 | --- | --- | --- |
 | `flutter analyze` | `apps/mobile` | `No issues found!` (0 avisos) |
-| `flutter test` | `apps/mobile` | 69 pruebas, 69 en verde |
+| `flutter test` | `apps/mobile` | 73 pruebas, 73 en verde |
 | `npm --prefix rules-tests test` con el emulador de Firestore | `apps/mobile` | 15 pruebas de reglas (requieren emulador) |
 | `node --test` | `apps/api` | 43 pruebas, 43 en verde |
 | `node --test` | `apps/web` | 57 pruebas, 57 en verde |
@@ -43,6 +43,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `test/favoritos/favoritos_page_test.dart` | Cuatro estados de `FavoritosPage` (carga, error con reintento, vacío y datos con confirmación al quitar) y acciones rápidas de `InicioPage`. |
 | `test/core/validacion_test.dart` | Límites de nombre, correo, contraseña, producto, tienda, descripción, zona y precio; formato de moneda y fecha. |
 | `test/core/controladores_validacion_test.dart` | Los controladores de reportes, favoritos y alertas validan antes de llamar al repositorio. |
+| `test/busqueda/busqueda_controller_test.dart` | Recorte de consulta, orden por precio/tienda, caché offline y limpieza del estado de búsqueda. |
 | `apps/web/tests/cuentas.test.js` | Almacenamiento defensivo (JSON nulo, cuota llena), tope de 100 alertas y operaciones sin mutar. |
 | `apps/web/tests/regresiones.test.js` | Los dos `ReferenceError` de arranque, el bypass de caché del service worker y el único módulo de entrada. |
 | `apps/api/test/validacion.test.js` | Paridad de la validación compartida con la web, incluida la regla de no contener el correo. |
