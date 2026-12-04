@@ -1,16 +1,16 @@
 {
   "name": "Cazaofertas · radar de precios",
   "short_name": "Cazaofertas",
-  "description": "Compara precios entre tiendas y recibe avisos cuando bajen.",
+  "description": "Compara precios entre tiendas y guarda lo que te interesa.",
   "lang": "es-MX",
   "dir": "ltr",
-  "id": "/cazaofertas/",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#FBFBFA",
-  "theme_color": "#241619",
+  "background_color": "#FBFAF6",
+  "theme_color": "#FFD84D",
   "icons": [
     {
       "src": "assets/icono-192.png",

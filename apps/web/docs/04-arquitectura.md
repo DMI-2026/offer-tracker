@@ -12,7 +12,7 @@ conexión.
 | AW-01 | Una sola página con vistas que se muestran y ocultan por clase | Varias páginas HTML | Mantener el estado del buscador y los filtros entre vistas sin recargar |
 | AW-02 | JavaScript nativo con módulos por responsabilidad | Framework con compilación (React, Vue) | El curso no pide build; un archivo por tema se lee y se revisa mejor |
 | AW-03 | Estado en memoria y persistencia en `localStorage` | Solo memoria | Favoritos, alertas y sesión sobreviven a la recarga sin backend todavía |
-| AW-04 | Service worker con caché del shell | Sin caché | La app debe abrir y mostrar los últimos datos aunque no haya red |
+| AW-04 | Service worker network-first para código/datos y caché de respaldo | Solo caché | La app abre sin red y no sirve versiones viejas cuando hay conexión |
 
 ## Diagrama (6 nodos)
 
@@ -20,8 +20,8 @@ conexión.
 flowchart LR
   A["index.html + css/estilos.css"] --> B["js/app.js y módulos de interfaz"]
   B --> C[("js/datos.js · catálogo")]
-  B --> D[("localStorage · favoritos, alertas y sesión")]
-  B --> F["CDNs: Unsplash, Google Fonts y GSAP"]
+  B --> D[("localStorage · favoritos, alertas y tokens de Firebase")]
+  B --> F["HTTPS: Firebase Auth e imágenes"]
   E["sw.js · caché del shell"] -. sirve copia .-> A
   E -. sirve copia .-> B
 ```
@@ -37,7 +37,7 @@ flowchart LR
    consumirá `apps/api` (montos en centavos, ofertas por tienda).
 4. **Interfaz (`js/componentes.js`, `js/producto.js`, `js/navegacion.js`,
    `js/inicio.js`, `js/app.js`).** Reciben datos, generan HTML y conectan los
-   eventos. `app.js` conserva el estado de la vista y la coreografía GSAP.
+   eventos. `app.js` conserva el estado de la vista y anima con la Web Animations API.
 5. **Persistencia (`localStorage`, clave `cazaofertas.v1`).** Un solo objeto
    con `favoritos`, `alertas` y `usuario`.
 6. **Caché (`sw.js` + `js/pwa.js`).** Precarga el shell y responde sin red.

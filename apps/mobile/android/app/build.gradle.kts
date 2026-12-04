@@ -56,6 +56,7 @@ android {
             signingConfig = if (keystorePropertiesFile.exists()) {
                 signingConfigs.getByName("release")
             } else {
+                logger.warn("Falta android/key.properties: el release se firmará con debug y no sirve para publicar.")
                 signingConfigs.getByName("debug")
             }
         }

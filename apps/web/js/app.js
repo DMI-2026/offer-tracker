@@ -1,8 +1,8 @@
 /* Arranque de la app web de Cazaofertas.
  *
  * Cablea los módulos compartidos (datos, filtros, estado, cuentas y
- * componentes) con el marcado de index.html. La sesión de esta web es una
- * demostración local: la autenticación real vive en apps/mobile con Firebase.
+ * componentes) con el marcado de index.html. La cuenta es real y la gestiona
+ * Firebase Auth (REST); los guardados y alertas viven en este dispositivo.
  */
 (function () {
   'use strict';
@@ -17,6 +17,7 @@
   var Producto = W.CazaProducto;
   var Navegacion = W.CazaNavegacion;
   var Iconos = W.CazaIconos;
+  var Auth = W.CazaAuth;
 
   if (!Datos || !Util || !Estado || !Filtros || !Cuentas || !Iconos) return;
   Iconos.pintar(document);
@@ -48,7 +49,7 @@
     favoritos: Array.isArray(guardado.favoritos) ? guardado.favoritos : [],
     alertas: Array.isArray(guardado.alertas) ? guardado.alertas : [],
     snapshots: guardado.snapshots && typeof guardado.snapshots === 'object' ? guardado.snapshots : {},
-    sesion: guardado.sesion || null,
+    sesion: null,
     vista: 'inicio',
   };
 
@@ -57,7 +58,6 @@
       favoritos: estado.favoritos,
       alertas: estado.alertas,
       snapshots: estado.snapshots,
-      sesion: estado.sesion,
     });
   }
 
@@ -121,37 +121,42 @@
     renderInicio();
   });
 
-  /* ---------- Animaciones (GSAP, burbujas) ---------- */
+  /* ---------- Animaciones (sin dependencias) ---------- */
 
   function movimientoActivo() {
-    return !!W.gsap && !(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    return !(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
 
   function animarTarjetas(nodos) {
-    if (!movimientoActivo() || !nodos.length) return;
-    W.gsap.from(nodos, {
-      y: 18,
-      opacity: 0,
-      scale: .95,
-      duration: .5,
-      ease: 'back.out(1.5)',
-      stagger: .035,
-      clearProps: 'transform,opacity',
+    if (!movimientoActivo()) return;
+    Array.prototype.forEach.call(nodos, function (nodo, indice) {
+      if (!nodo.animate) return;
+      nodo.animate(
+        [
+          { opacity: 0, transform: 'translateY(14px) scale(.97)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        { duration: 420, delay: indice * 30, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }
+      );
     });
   }
 
   function animarPanelFicha(panel) {
-    if (!movimientoActivo()) return;
-    W.gsap.fromTo(panel, { y: 40, scale: .96, opacity: 0 }, {
-      y: 0,
-      scale: 1,
-      opacity: 1,
-      duration: .55,
-      ease: 'back.out(1.35)',
-      clearProps: 'transform,opacity',
-    });
+    if (!movimientoActivo() || !panel || !panel.animate) return;
+    panel.animate(
+      [
+        { opacity: 0, transform: 'translateY(30px) scale(.97)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: 480, easing: 'cubic-bezier(.34,1.56,.64,1)' }
+    );
     var hero = $('#sheet-panel .sheet-hero');
-    if (hero) W.gsap.from(hero, { opacity: 0, scale: 1.06, duration: .7, ease: 'power2.out' });
+    if (hero && hero.animate) {
+      hero.animate(
+        [{ opacity: 0, transform: 'scale(1.05)' }, { opacity: 1, transform: 'none' }],
+        { duration: 600, easing: 'ease-out' }
+      );
+    }
   }
 
   /** Burbuja que nace en el punto del clic y se desvanece. */
@@ -162,15 +167,20 @@
     b.style.left = x + 'px';
     b.style.top = y + 'px';
     document.body.appendChild(b);
-    W.gsap.fromTo(b, { scale: 0, opacity: .8 }, {
-      scale: 1,
-      opacity: 0,
-      duration: .65,
-      ease: 'power2.out',
-      onComplete: function () {
-        b.remove();
-      },
-    });
+    if (!b.animate) {
+      b.remove();
+      return;
+    }
+    var animacion = b.animate(
+      [
+        { transform: 'scale(.2)', opacity: .8 },
+        { transform: 'scale(1.6)', opacity: 0 },
+      ],
+      { duration: 650, easing: 'ease-out' }
+    );
+    animacion.onfinish = function () {
+      b.remove();
+    };
   }
 
   /* ---------- Tarjetas, ficha y listas ---------- */
@@ -241,8 +251,8 @@
 
   async function renderInicio() {
     var token = ++solicitudApi;
-    catalogoActivo = Datos.PRODUCTOS.concat(productosReales);
-    fuenteDatos = productosReales.length ? 'ofertas reales' : 'catálogo local';
+    catalogoActivo = productosReales.length ? productosReales : Datos.PRODUCTOS;
+    fuenteDatos = productosReales.length ? 'ofertas reales' : 'catálogo de ejemplo';
 
     if (estado.consulta && W.CazaApi && !productosReales.length) {
       $('#fuente-datos').textContent = 'buscando…';
@@ -251,7 +261,7 @@
         if (token !== solicitudApi) return;
         if (respuesta.productos.length) {
           catalogoActivo = respuesta.productos;
-          fuenteDatos = respuesta.fuente === 'catalogo-simulado' ? 'API con respaldo' : 'API';
+          fuenteDatos = respuesta.aviso ? 'API con datos de ejemplo' : 'API';
         }
       } catch (error) {
         if (token !== solicitudApi) return;
@@ -302,7 +312,7 @@
           if (!producto) return '';
           var alcanzado = Estado.precioMin(producto) <= alerta.objetivo;
           return '<div class="fila"><img src="' + esc(producto.img) + '" alt="" loading="lazy">' +
-            '<div class="fila-info"><h4>' + esc(producto.nombre) + '</h4><p>Avisar bajo ' + esc(Util.pesos(alerta.objetivo)) + '</p>' +
+            '<div class="fila-info"><h4>' + esc(producto.nombre) + '</h4><p>Precio objetivo ' + esc(Util.pesos(alerta.objetivo)) + '</p>' +
             '<span class="etiqueta' + (alcanzado ? ' alcanzado' : '') + '">' + (alcanzado ? 'Precio alcanzado' : alerta.activa ? 'Activa' : 'Pausada') + '</span></div>' +
             '<div class="fila-acciones"><button class="interruptor' + (alerta.activa ? ' activo' : '') + '" type="button" data-alerta-toggle="' + esc(alerta.id) + '" aria-label="Activar o pausar alerta" aria-pressed="' + !!alerta.activa + '"></button>' +
             '<button class="icono-mini" type="button" data-alerta-borrar="' + esc(alerta.id) + '" aria-label="Borrar alerta" data-icono="x"></button></div></div>';
@@ -316,28 +326,45 @@
     if (!estado.sesion) {
       contenedor.innerHTML =
         '<div class="perfil-form"><h3>Inicia sesión</h3>' +
-        '<p>Guarda favoritos y alertas en este dispositivo. La autenticación real de la app móvil usa Firebase Auth.</p>' +
+        '<p>Tu cuenta es real y la gestiona Firebase. Tus guardados y alertas se quedan en este dispositivo.</p>' +
         '<button class="btn btn-amarillo btn-bloque" id="btn-entrar" type="button">Entrar</button></div>';
       $('#btn-entrar').addEventListener('click', function () {
         abrirAuth('login');
       });
       return;
     }
+    var verificado = !!estado.sesion.verificado;
     contenedor.innerHTML =
       '<div class="perfil-tarjeta"><div class="perfil-avatar" data-icono="user"></div>' +
       '<h3>' + esc(estado.sesion.nombre || estado.sesion.correo) + '</h3>' +
-      '<p>' + esc(estado.sesion.correo) + '</p></div>' +
+      '<p>' + esc(estado.sesion.correo) + '</p>' +
+      '<span class="etiqueta' + (verificado ? ' alcanzado' : '') + '">' + (verificado ? 'Correo verificado' : 'Correo sin verificar') + '</span></div>' +
       '<div class="perfil-stats"><div class="caja"><strong>' + estado.favoritos.length + '</strong><span>Guardados</span></div>' +
       '<div class="caja"><strong>' + estado.alertas.length + '</strong><span>Alertas</span></div>' +
-      '<div class="caja"><strong>' + Datos.PRODUCTOS.length + '</strong><span>Productos</span></div></div>' +
+      '<div class="caja"><strong>' + catalogoActivo.length + '</strong><span>Productos</span></div></div>' +
+      (verificado ? '' : '<button class="btn btn-fantasma btn-bloque" id="btn-verificar" type="button">Reenviar correo de verificación</button>') +
       '<div class="bloque-opciones">' +
-      '<div class="opcion"><span class="op-ico" data-icono="privacidad"></span><span class="op-txt"><b>Privacidad</b><small>Sesión local de demostración. No se envían datos a ningún servidor.</small></span></div>' +
+      '<div class="opcion"><span class="op-ico" data-icono="privacidad"></span><span class="op-txt"><b>Privacidad</b><small>La cuenta la gestiona Firebase Auth. Guardados y alertas viven solo en este navegador.</small></span></div>' +
       '<button class="opcion" id="btn-salir" type="button"><span class="op-ico" data-icono="salir"></span><span class="op-txt"><b>Cerrar sesión</b><small>Vuelve a la vista pública.</small></span><span class="ico" data-icono="flecha"></span></button>' +
-      '</div><p class="version">Cazaofertas v1.0 · web de demostración</p>';
+      '</div><p class="version">Cazaofertas v1.0 · web</p>';
     Iconos.pintar(contenedor);
+    if (!verificado && $('#btn-verificar')) {
+      $('#btn-verificar').addEventListener('click', async function () {
+        var boton = $('#btn-verificar');
+        boton.disabled = true;
+        try {
+          await Auth.verificarCorreo();
+          avisar('Te enviamos otro correo de verificación.');
+        } catch (error) {
+          avisar(Auth.mapearError(error));
+        } finally {
+          boton.disabled = false;
+        }
+      });
+    }
     $('#btn-salir').addEventListener('click', function () {
+      if (Auth) Auth.cerrarSesion();
       estado.sesion = null;
-      persistir();
       renderPerfil();
       renderCuenta();
       avisar('Sesión cerrada.');
@@ -400,6 +427,33 @@
       if (series) historialReal = series;
     } catch (error) {}
     renderInicio();
+  }
+
+  async function restaurarSesion() {
+    if (!Auth) return;
+    var guardada = Auth.sesionGuardada();
+    if (!guardada) return;
+    estado.sesion = guardada;
+    renderCuenta();
+    renderPerfil();
+    try {
+      var vigente = await Auth.sesionValida();
+      if (!vigente) {
+        estado.sesion = null;
+        renderCuenta();
+        renderPerfil();
+        return;
+      }
+      estado.sesion = vigente;
+      renderCuenta();
+      renderPerfil();
+      var actualizada = await Auth.actualizarVerificacion();
+      if (actualizada) {
+        estado.sesion = actualizada;
+        renderCuenta();
+        renderPerfil();
+      }
+    } catch (error) {}
   }
 
   function renderCuenta() {
@@ -602,8 +656,8 @@
       '</div>' +
       '<div class="bloque"><h3>' + (esReal ? 'Dónde verla' : 'Ofertas comparadas') + '</h3>' + ofertas + '</div>' +
       bloqueHistorial(producto) +
-      '<div class="bloque alerta-form"><h3>Alerta de precio</h3>' +
-      '<p>Te avisamos cuando baje de tu monto.</p>' +
+      '<div class="bloque alerta-form"><h3>Precio objetivo</h3>' +
+      '<p>Guarda tu precio objetivo y revísalo cuando quieras.</p>' +
       '<div class="alerta-linea">' +
       '<input id="alerta-objetivo" type="number" min="1" step="1" placeholder="Precio objetivo" aria-label="Precio objetivo en pesos">' +
       '<button class="btn btn-amarillo" id="ficha-alerta" type="button">Avisarme</button>' +
@@ -619,16 +673,17 @@
     trampaFicha.abrir();
 
     var linea = $('#linea-historial');
-    if (linea && movimientoActivo() && linea.getTotalLength) {
+    if (linea && movimientoActivo() && linea.getTotalLength && linea.animate) {
       var largo = linea.getTotalLength();
       if (largo) {
-        W.gsap.fromTo(linea, { strokeDasharray: largo, strokeDashoffset: largo }, {
-          strokeDashoffset: 0,
-          duration: .9,
-          ease: 'power2.out',
-          delay: .25,
-          clearProps: 'strokeDasharray,strokeDashoffset',
-        });
+        linea.style.strokeDasharray = String(largo);
+        linea.animate(
+          [{ strokeDashoffset: largo }, { strokeDashoffset: 0 }],
+          { duration: 900, delay: 250, easing: 'ease-out' }
+        ).onfinish = function () {
+          linea.style.strokeDasharray = '';
+          linea.style.strokeDashoffset = '';
+        };
       }
     }
 
@@ -793,7 +848,7 @@
     cambiarVista('favoritos');
   });
 
-  /* ---------- Acceso (demostración local) ---------- */
+  /* ---------- Acceso (Firebase Auth) ---------- */
 
   var auth = $('#auth');
   var authCard = $('#auth-card');
@@ -804,20 +859,23 @@
     '<button class="auth-close" id="auth-cerrar" type="button" aria-label="Cerrar acceso" data-icono="x"></button></div>' +
     '<div class="auth-scroll">' +
     '<h2 class="auth-greeting">Buenas decisiones<br>empiezan aquí.</h2>' +
-    '<p class="auth-sub">Guarda tus productos y alertas. Esta web usa una sesión local de demostración.</p>' +
+    '<p class="auth-sub">Tu cuenta es real (Firebase). Tus guardados y alertas se quedan en este dispositivo.</p>' +
     '<div class="auth-tabs"><span class="auth-pill" id="auth-pill"></span>' +
     '<button id="tab-login" class="on" type="button">Iniciar sesión</button><button id="tab-registro" type="button">Crear cuenta</button></div>' +
     '<form class="auth-form" id="form-login" novalidate>' +
     '<label class="campo-auth"><span>Correo</span><input id="login-correo" type="email" autocomplete="email" placeholder="tu@correo.com"></label>' +
-    '<label class="campo-auth"><span>Contraseña</span><input id="login-pass" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres"></label>' +
+    '<label class="campo-auth"><span>Contraseña</span><input id="login-pass" type="password" autocomplete="current-password" placeholder="Tu contraseña"></label>' +
     '<p class="auth-err" id="login-err" hidden></p>' +
     '<button class="btn btn-amarillo auth-submit" type="submit">Entrar</button>' +
+    '<button class="auth-link" id="btn-olvido" type="button">¿Olvidaste tu contraseña?</button>' +
     '<button class="auth-link" id="ir-registro" type="button">¿No tienes cuenta? Crea una</button>' +
     '</form>' +
     '<form class="auth-form" id="form-registro" hidden novalidate>' +
     '<label class="campo-auth"><span>Nombre</span><input id="reg-nombre" type="text" autocomplete="name" placeholder="Tu nombre"></label>' +
     '<label class="campo-auth"><span>Correo</span><input id="reg-correo" type="email" autocomplete="email" placeholder="tu@correo.com"></label>' +
-    '<label class="campo-auth"><span>Contraseña</span><input id="reg-pass" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></label>' +
+    '<label class="campo-auth"><span>Contraseña</span><input id="reg-pass" type="password" autocomplete="new-password" minlength="8" maxlength="64" placeholder="Mínimo 8 caracteres"></label>' +
+    '<label class="campo-auth"><span>Repite la contraseña</span><input id="reg-pass2" type="password" autocomplete="new-password" minlength="8" maxlength="64" placeholder="Otra vez"></label>' +
+    '<p class="auth-hint">Mínimo 8 caracteres, con letras y números.</p>' +
     '<p class="auth-err" id="reg-err" hidden></p>' +
     '<button class="btn btn-amarillo auth-submit" type="submit">Crear cuenta</button>' +
     '<button class="auth-link" id="ir-login" type="button">Ya tengo cuenta</button>' +
@@ -879,60 +937,106 @@
     modoAuth('login');
   });
 
-  function validarCorreo(correo) {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo);
+  function mostrarError(id, texto) {
+    var caja = $(id);
+    if (!caja) return;
+    caja.textContent = texto;
+    caja.hidden = false;
   }
-  $('#form-login').addEventListener('submit', function (evento) {
-    evento.preventDefault();
-    var correo = $('#login-correo').value.trim();
-    var pass = $('#login-pass').value;
-    var error = $('#login-err');
-    if (!validarCorreo(correo)) {
-      error.textContent = 'Escribe un correo válido.';
-      error.hidden = false;
-      return;
-    }
-    if (pass.length < 6) {
-      error.textContent = 'La contraseña debe tener al menos 6 caracteres.';
-      error.hidden = false;
-      return;
-    }
-    estado.sesion = { correo: correo, nombre: correo.split('@')[0] };
-    persistir();
+
+  function limpiarError(id) {
+    var caja = $(id);
+    if (caja) caja.hidden = true;
+  }
+
+  function sesionIniciada(sesion, mensaje) {
+    estado.sesion = sesion;
     cerrarAuth();
     renderPerfil();
     renderCuenta();
-    avisar('Sesión iniciada.');
+    avisar(mensaje);
     retomarIntencion();
-  });
-  $('#form-registro').addEventListener('submit', function (evento) {
+  }
+
+  $('#form-login').addEventListener('submit', async function (evento) {
     evento.preventDefault();
+    if (!Auth) {
+      mostrarError('#login-err', 'El acceso no está disponible.');
+      return;
+    }
+    var correo = $('#login-correo').value.trim();
+    var pass = $('#login-pass').value;
+    limpiarError('#login-err');
+    var invalido = Auth.validarCorreo(correo) || (!pass ? 'Escribe tu contraseña.' : '');
+    if (invalido) {
+      mostrarError('#login-err', invalido);
+      return;
+    }
+    var boton = $('#form-login button[type="submit"]');
+    boton.disabled = true;
+    try {
+      var sesion = await Auth.iniciarSesion({ correo: correo, contrasena: pass });
+      sesionIniciada(sesion, 'Sesión iniciada.');
+    } catch (error) {
+      mostrarError('#login-err', Auth.mapearError(error));
+    } finally {
+      boton.disabled = false;
+    }
+  });
+
+  $('#form-registro').addEventListener('submit', async function (evento) {
+    evento.preventDefault();
+    if (!Auth) {
+      mostrarError('#reg-err', 'El acceso no está disponible.');
+      return;
+    }
     var nombre = $('#reg-nombre').value.trim();
     var correo = $('#reg-correo').value.trim();
     var pass = $('#reg-pass').value;
-    var error = $('#reg-err');
-    if (nombre.length < 2) {
-      error.textContent = 'Escribe tu nombre (mínimo 2 letras).';
-      error.hidden = false;
+    var pass2 = $('#reg-pass2').value;
+    limpiarError('#reg-err');
+    var invalido =
+      Auth.validarNombre(nombre) || Auth.validarCorreo(correo) || Auth.validarContrasena(pass);
+    if (invalido) {
+      mostrarError('#reg-err', invalido);
       return;
     }
-    if (!validarCorreo(correo)) {
-      error.textContent = 'Escribe un correo válido.';
-      error.hidden = false;
+    if (pass !== pass2) {
+      mostrarError('#reg-err', 'Las contraseñas no coinciden.');
       return;
     }
-    if (pass.length < 6) {
-      error.textContent = 'La contraseña debe tener al menos 6 caracteres.';
-      error.hidden = false;
+    var boton = $('#form-registro button[type="submit"]');
+    boton.disabled = true;
+    try {
+      var sesion = await Auth.registrar({ nombre: nombre, correo: correo, contrasena: pass });
+      sesionIniciada(sesion, 'Cuenta creada. Revisa tu correo para verificarla.');
+    } catch (error) {
+      mostrarError('#reg-err', Auth.mapearError(error));
+    } finally {
+      boton.disabled = false;
+    }
+  });
+
+  $('#btn-olvido').addEventListener('click', async function () {
+    var correo = $('#login-correo').value.trim();
+    if (!Auth) return;
+    var invalido = Auth.validarCorreo(correo);
+    if (invalido) {
+      mostrarError('#login-err', 'Escribe tu correo para enviarte el enlace.');
       return;
     }
-    estado.sesion = { correo: correo, nombre: nombre };
-    persistir();
-    cerrarAuth();
-    renderPerfil();
-    renderCuenta();
-    avisar('Cuenta creada.');
-    retomarIntencion();
+    try {
+      await Auth.recuperarContrasena(correo);
+      mostrarError('#login-err', 'Si el correo existe, te enviamos un enlace para restablecerla.');
+      $('#login-err').hidden = false;
+    } catch (error) {
+      // No revelar si el correo existe: mismo mensaje para todos los casos.
+      if (error && (error.codigo === 'EMAIL_NOT_FOUND' || error.codigo === 'INVALID_EMAIL')) {
+        mostrarError('#login-err', 'Si el correo existe, te enviamos un enlace para restablecerla.');
+      } else {
+        mostrarError('#login-err', Auth.mapearError(error));
+      }
+    }
   });
 
   Navegacion.crearEscape({
@@ -953,4 +1057,5 @@
   renderTodo();
   renderInicio();
   cargarOfertasReales();
+  restaurarSesion();
 })();

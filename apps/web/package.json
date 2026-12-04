@@ -5,7 +5,7 @@
   "description": "Lógica compartida del catálogo, filtros y cuentas",
   "scripts": {
     "test": "node --test",
-    "check": "node --check js/util.js && node --check js/estado.js && node --check js/filtros.js && node --check js/datos.js && node --check js/cuentas.js"
+    "check": "node --check js/util.js && node --check js/estado.js && node --check js/filtros.js && node --check js/datos.js && node --check js/cuentas.js && node --check js/auth.js"
   },
   "license": "MIT"
 }

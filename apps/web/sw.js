@@ -1,8 +1,9 @@
 /* Service worker de Cazaofertas.
  * Estrategia:
- *  - Shell de la app (HTML, CSS, JS y manifest): cache-first con red de respaldo.
- *  - Imágenes: network-first, porque cambian y conviene verlas frescas.
- *  - Navegación: network-first con index.html en caché para el modo sin conexión.
+ *  - Navegación y código (HTML, CSS, JS): network-first para no servir
+ *    versiones viejas; si no hay red, responde desde la caché.
+ *  - Datos e imágenes: network-first, con respaldo en caché.
+ *  - Tipografías e iconos: cache-first (cambian poco).
  * El precache tolera archivos que todavía no existan: se guardan los que
  * respondan 200 y el resto se reintenta la próxima vez que se abra la app.
  */
@@ -14,7 +15,12 @@ const SHELL = [
   './',
   'index.html',
   'manifest.json',
+  'css/fuentes.css',
   'css/estilos.css',
+  'fonts/dm-sans-latin.woff2',
+  'fonts/dm-sans-latin-ext.woff2',
+  'fonts/outfit-latin.woff2',
+  'fonts/outfit-latin-ext.woff2',
   'js/iconos.js',
   'js/datos.js',
   'js/util.js',
@@ -25,10 +31,16 @@ const SHELL = [
   'js/producto.js',
   'js/navegacion.js',
   'js/ofertas.js',
-  'js/inicio.js',
-  'js/textos.js',
+  'js/auth.js',
+  'js/api.js',
+  'js/config.js',
   'js/pwa.js',
   'js/app.js',
+  'datos/ofertas.json',
+  'datos/historial.json',
+  'assets/icono.svg',
+  'assets/icono-192.png',
+  'assets/icono-512.png',
 ];
 
 async function precachear() {
@@ -101,11 +113,18 @@ self.addEventListener('fetch', (evento) => {
     return;
   }
 
+  // Código y estilos: red primero para que una actualización se vea al instante.
+  if (peticion.destination === 'script' || peticion.destination === 'style') {
+    evento.respondWith(redPrimero(peticion));
+    return;
+  }
+
   // Los datos cambian seguido (ofertas reales): siempre red, caché de respaldo.
   if (url.pathname.indexOf('/datos/') !== -1) {
     evento.respondWith(redPrimero(peticion));
     return;
   }
 
+  // Tipografías, iconos y demás: caché primero.
   evento.respondWith(cachePrimero(peticion));
 });

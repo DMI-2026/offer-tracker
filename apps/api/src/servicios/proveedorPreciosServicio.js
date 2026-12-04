@@ -17,6 +17,20 @@ const RUTA_OFERTAS = RUTA_CONFIGURADA
     : path.resolve(__dirname, '../../../..', RUTA_CONFIGURADA)
   : path.resolve(__dirname, '../../../web/datos/ofertas.json');
 
+let cacheOfertas = { ruta: '', mtimeMs: 0, datos: null };
+
+/** Lee el JSON una sola vez por versión del archivo (mtime). */
+async function leerOfertas(ruta) {
+  const info = await fs.stat(ruta);
+  if (cacheOfertas.ruta === ruta && cacheOfertas.mtimeMs === info.mtimeMs && cacheOfertas.datos) {
+    return cacheOfertas.datos;
+  }
+  const texto = await fs.readFile(ruta, 'utf8');
+  const datos = JSON.parse(texto);
+  cacheOfertas = { ruta, mtimeMs: info.mtimeMs, datos };
+  return datos;
+}
+
 function validarOferta(cruda) {
   if (!cruda || typeof cruda !== 'object') {
     throw new Error('Oferta del proveedor inválida');
@@ -63,8 +77,7 @@ function normalizar(texto) {
 async function buscarEnOfertasJson(consulta, { ruta = RUTA_OFERTAS, datos } = {}) {
   let paquete = datos;
   if (!paquete) {
-    const texto = await fs.readFile(ruta, 'utf8');
-    paquete = JSON.parse(texto);
+    paquete = await leerOfertas(ruta);
   }
   if (!paquete || !Array.isArray(paquete.ofertas)) {
     throw new Error('El JSON de ofertas reales no es válido');

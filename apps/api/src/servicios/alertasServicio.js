@@ -2,6 +2,8 @@
 const crypto = require('crypto');
 
 const alertasEnMemoria = [];
+const MAX_POR_USUARIO = 50;
+const MAX_TOTAL = 5000;
 
 /**
  * Registra una alerta de bajada de precio para un producto (H-03).
@@ -34,6 +36,18 @@ function crearAlerta({ usuarioId, productoId, montoObjetivoCentavos, moneda = 'M
     montoObjetivoCentavos <= 0
   ) {
     throw new Error('montoObjetivoCentavos debe ser un entero positivo en centavos');
+  }
+
+  if (alertasEnMemoria.length >= MAX_TOTAL) {
+    const error = new Error('El servicio de alertas está lleno. Intenta más tarde.');
+    error.estado = 503;
+    throw error;
+  }
+  const delUsuario = alertasEnMemoria.filter((a) => a.usuarioId === usuarioId.trim()).length;
+  if (delUsuario >= MAX_POR_USUARIO) {
+    const error = new Error(`Máximo ${MAX_POR_USUARIO} alertas por usuario.`);
+    error.estado = 429;
+    throw error;
   }
 
   const nuevaAlerta = {

@@ -17,3 +17,13 @@ Endpoints previstos (fase 1):
 - `GET /api/productos?q=` — busca un producto y devuelve las ofertas por tienda.
 - `GET /api/productos/:id/historial` — precios históricos para la gráfica.
 - `POST /api/alertas` — registra una alerta de bajada de precio.
+
+## Seguridad y límites
+
+- CORS solo para los orígenes de `CORS_ORIGINS` (y los locales por defecto).
+- Rate limit en memoria por IP: global, productos y alertas (`RATE_LIMIT_*`).
+- Cuerpo JSON máximo 16 KB; timeouts de cabeceras y request.
+- `/api/alertas` exige token de Firebase verificado (y revisa revocación).
+- Los errores internos no devuelven rutas ni detalles al cliente.
+- En producción detrás de un proxy (Render/Heroku) configura `TRUST_PROXY=1` para que el límite use la IP real.
+- Las alertas siguen en memoria y tienen tope por usuario; si se necesita persistencia, se conecta una base de datos.

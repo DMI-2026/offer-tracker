@@ -1915,7 +1915,7 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 600; letter-spacing: 
 .tab { letter-spacing: .02em; }
 .tab.activa .tab-ico { color: var(--tinta); }
 
-/* Burbuja del clic (GSAP) y fin de lista infinito */
+/* Burbuja del clic (Web Animations) y fin de lista infinito */
 .burbuja {
   position: fixed;
   width: 16px;
@@ -1940,4 +1940,34 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 600; letter-spacing: 
 @keyframes fin-latido {
   0%, 100% { opacity: .35; transform: translateY(0); }
   50% { opacity: 1; transform: translateY(-3px); }
+}
+
+/* Login real con Firebase: pistas y estado del correo */
+.auth-hint {
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.perfil-tarjeta { flex-wrap: wrap; }
+.perfil-tarjeta .etiqueta {
+  margin-top: 6px;
+  color: rgba(255, 255, 255, .75);
+  border-color: rgba(255, 255, 255, .25);
+}
+.perfil-tarjeta .etiqueta.alcanzado {
+  color: var(--tinta);
+  background: var(--amarillo);
+  border-color: var(--amarillo);
+}
+#btn-verificar { margin-top: 10px; }
+
+/* Títulos con Outfit (la base los fijaba a la fuente de números) */
+.seccion-cab h1,
+.sheet-cuerpo h2,
+.perfil-tarjeta h3,
+.perfil-form h3,
+.auth-greeting,
+.auth-logo {
+  font-family: var(--display);
 }

@@ -30,12 +30,15 @@ Future<void> main() async {
   );
   const url = String.fromEnvironment('API_BASE_URL',
       defaultValue: kDebugMode ? 'http://localhost:3000' : '');
-  final base = Uri.parse(url);
+  var base = Uri.parse(url);
   final anfitrionLocal = kDebugMode &&
       base.scheme == 'http' &&
       (base.host == 'localhost' || base.host == '10.0.2.2');
   if (base.host.isEmpty || (base.scheme != 'https' && !anfitrionLocal)) {
-    throw StateError('Configura API_BASE_URL con el origen HTTPS de Express.');
+    // Sin URL válida la app sigue abriendo; las búsquedas muestran su error
+    // en vez de tumbar el arranque (builds de release sin --dart-define).
+    debugPrint('API_BASE_URL no configurada: las búsquedas en línea se omiten.');
+    base = Uri.parse('https://api-cazaofertas.invalid');
   }
   final notificaciones = ServicioNotificacionesLocal();
   await notificaciones.inicializar();

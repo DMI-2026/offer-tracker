@@ -1,32 +1,57 @@
 // apps/api/src/app.js
-require('dotenv').config();
+try {
+  require('dotenv').config();
+} catch (error) {
+  // dotenv es opcional en pruebas locales; en producción se instala con npm ci.
+}
 const express = require('express');
-const cors = require('cors');
 const productosRutas = require('./rutas/productosRutas');
 const alertasRutas = require('./rutas/alertasRutas');
 const { middlewareVerificarToken } = require('./servicios/autenticacionServicio');
+const {
+  cabecerasSeguridad,
+  crearCors,
+  crearLimitador,
+  manejadorNoEncontrado,
+  manejadorErrores,
+} = require('./seguridad');
 
 /**
  * Fábrica de la app para poder inyectar dobles en las pruebas (S4, F3).
- * @param {{verificarToken?: Function, opcionesProveedor?: object}} dependencias
+ * @param {{verificarToken?: Function, opcionesProveedor?: object, limites?: object}} dependencias
  */
-function crearApp({ verificarToken, opcionesProveedor } = {}) {
+function crearApp({ verificarToken, opcionesProveedor, limites } = {}) {
   const app = express();
+  const topes = {
+    global: Number(process.env.RATE_LIMIT_GLOBAL) || 120,
+    productos: Number(process.env.RATE_LIMIT_PRODUCTOS) || 60,
+    alertas: Number(process.env.RATE_LIMIT_ALERTAS) || 30,
+    ...(limites || {}),
+  };
+
+  app.disable('x-powered-by');
+  if (process.env.TRUST_PROXY === '1') app.set('trust proxy', 1);
   app.locals.opcionesProveedor = opcionesProveedor;
 
-  app.use(cors());
-  app.use(express.json());
+  app.use(cabecerasSeguridad);
+  app.use(crearCors());
+  app.use(crearLimitador({ max: topes.global, nombre: 'global' }));
+  app.use(express.json({ limit: '16kb' }));
 
   app.get('/api/salud', (_req, res) => {
-    res.json({
-      estado: 'ok',
-      servicio: 'cazaofertas-api',
-      fecha: new Date().toISOString(),
-    });
+    res.json({ estado: 'ok', servicio: 'cazaofertas-api' });
   });
 
-  app.use('/api/productos', productosRutas);
-  app.use('/api/alertas', middlewareVerificarToken({ verificarToken }), alertasRutas);
+  app.use('/api/productos', crearLimitador({ max: topes.productos, nombre: 'productos' }), productosRutas);
+  app.use(
+    '/api/alertas',
+    crearLimitador({ max: topes.alertas, nombre: 'alertas' }),
+    middlewareVerificarToken({ verificarToken }),
+    alertasRutas
+  );
+
+  app.use(manejadorNoEncontrado);
+  app.use(manejadorErrores);
 
   return app;
 }

@@ -4,7 +4,7 @@
 (function (raiz) {
   'use strict';
 
-  var BASE = String(raiz.CAZA_API_URL || 'http://localhost:3001').replace(/\/$/, '');
+  var BASE = String(raiz.CAZA_API_URL || '').replace(/\/$/, '');
 
   function claveTienda(nombre) {
     var mapa = {
@@ -87,5 +87,6 @@
     };
   }
 
-  raiz.CazaApi = { buscar: buscar, BASE: BASE };
+  // Sin URL configurada la API se omite: la web usa el JSON de ofertas.
+  if (BASE) raiz.CazaApi = { buscar: buscar, BASE: BASE };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

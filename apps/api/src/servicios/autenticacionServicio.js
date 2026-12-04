@@ -17,8 +17,12 @@ async function verificarConFirebase(token) {
     });
     adminAuth = admin.auth();
   }
-  const decodificado = await adminAuth.verifyIdToken(token);
-  return { uid: decodificado.uid, correo: decodificado.email || '' };
+  const decodificado = await adminAuth.verifyIdToken(token, true);
+  return {
+    uid: decodificado.uid,
+    correo: decodificado.email || '',
+    correoVerificado: decodificado.email_verified === true,
+  };
 }
 
 /**
