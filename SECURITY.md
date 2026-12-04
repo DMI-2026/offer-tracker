@@ -80,5 +80,6 @@ revisión encuentre controles explícitos, no cabos sueltos.
 - La fuente de descuentos es el RSS público de Promodescuentos. Su `robots.txt`
   permite ese endpoint, pero sus términos prohíben reproducir contenido sin
   autorización.
-- La app muestra atribución, enlace a la publicación original y no copia las
-  imágenes del feed. Para producción se recomienda autorización o API oficial.
+- La app muestra atribución, enlace a la publicación original y enlaza las
+  miniaturas desde el CDN de la fuente (no las aloja). Para producción se
+  recomienda autorización o API oficial.

@@ -26,7 +26,7 @@ Mismo contrato que expondrá `apps/api` en la semana 10. Todos los montos van en
 
 1. `precioMin` = menor `precio` entre las ofertas del producto.
 2. `ahorroPct` = `(max - min) / max` redondeado.
-3. El historial tiene 30 puntos y el último **siempre** es `precioMin`.
+3. El historial real se registra por día en `datos/historial.json`; no se inventan puntos. La gráfica aparece cuando hay 2+ días registrados.
 4. Ninguna oferta se repite por tienda dentro del mismo producto.
 
 ## Ejemplos

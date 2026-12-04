@@ -651,9 +651,14 @@
     var clave = producto.clave;
     if (!clave) return '';
     var serie = Array.isArray(historialReal[clave]) ? historialReal[clave] : [];
-    if (serie.length < 2) {
+    if (!serie.length) {
       return '<div class="bloque"><h3>Historial de precio</h3>' +
-        '<p class="nota">Aún no hay historial suficiente: empezamos a registrar el precio real. La gráfica aparecerá en cuanto haya más de un día de datos.</p></div>';
+        '<p class="nota">Aún no hay historial para esta oferta.</p></div>';
+    }
+    if (serie.length === 1) {
+      return '<div class="bloque"><h3>Historial de precio</h3>' +
+        '<p class="nota">Precio registrado hoy: <strong>' + esc(Util.pesos(serie[0].p)) + '</strong>. ' +
+        'El historial se completa con los próximos días; mañana ya debería aparecer la línea.</p></div>';
     }
     var primero = serie[0].p;
     var ultimo = serie[serie.length - 1].p;

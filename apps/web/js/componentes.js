@@ -43,7 +43,7 @@
       escaparAtributo(src) +
       '" alt="' +
       escaparAtributo(alt) +
-      '" loading="' +
+      '" referrerpolicy="no-referrer" loading="' +
       (op.cargando || 'lazy') +
       '" decoding="async" class="' +
       clases +
