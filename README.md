@@ -80,3 +80,7 @@ Después ejecuta desde macOS, Linux o Git Bash en Windows:
     cd apps/web && node --test
 
 El hook pre-commit ejecuta `./scripts/check.sh` antes de cada commit.
+
+## Seguridad
+
+Ver [SECURITY.md](SECURITY.md) para los controles y lo que se configura en Firebase Console.

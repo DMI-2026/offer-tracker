@@ -5,7 +5,7 @@
 
 let adminAuth;
 
-async function verificarConFirebase(token) {
+function obtenerAdminAuth() {
   const credencial = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
   if (!credencial) {
     throw new Error('Verificación de token no configurada');
@@ -17,12 +17,23 @@ async function verificarConFirebase(token) {
     });
     adminAuth = admin.auth();
   }
-  const decodificado = await adminAuth.verifyIdToken(token, true);
+  return adminAuth;
+}
+
+async function verificarConFirebase(token) {
+  const auth = obtenerAdminAuth();
+  const decodificado = await auth.verifyIdToken(token, true);
   return {
     uid: decodificado.uid,
     correo: decodificado.email || '',
     correoVerificado: decodificado.email_verified === true,
   };
+}
+
+async function revocarTokens(uid) {
+  if (typeof uid !== 'string' || !uid) return;
+  const auth = obtenerAdminAuth();
+  await auth.revokeRefreshTokens(uid);
 }
 
 /**
@@ -46,4 +57,4 @@ function middlewareVerificarToken({ verificarToken = verificarConFirebase } = {}
   };
 }
 
-module.exports = { middlewareVerificarToken, verificarConFirebase };
+module.exports = { middlewareVerificarToken, verificarConFirebase, revocarTokens };

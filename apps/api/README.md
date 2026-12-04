@@ -27,3 +27,11 @@ Endpoints previstos (fase 1):
 - Los errores internos no devuelven rutas ni detalles al cliente.
 - En producción detrás de un proxy (Render/Heroku) configura `TRUST_PROXY=1` para que el límite use la IP real.
 - Las alertas siguen en memoria y tienen tope por usuario; si se necesita persistencia, se conecta una base de datos.
+
+### Puente de autenticación (opcional)
+
+Si la web configura `window.CAZA_API_URL`, usa `/api/auth/registro`, `/login`,
+`/recuperar`, `/verificar`, `/yo` y `/cerrar`. El backend valida correo,
+contraseña y nombre, aplica rate limit y habla con Firebase Identity Toolkit
+con `FIREBASE_WEB_API_KEY`; Firebase sigue guardando el hash y aplicando sus
+límites. Sin esa variable, la web usa Firebase directo.

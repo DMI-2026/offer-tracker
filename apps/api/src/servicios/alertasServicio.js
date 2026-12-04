@@ -1,7 +1,34 @@
 // apps/api/src/servicios/alertasServicio.js
 const crypto = require('crypto');
+const fs = require('node:fs');
+const path = require('node:path');
 
-const alertasEnMemoria = [];
+const RUTA_PERSISTENCIA = process.env.ALERTAS_JSON || '';
+
+function cargarAlertas() {
+  if (!RUTA_PERSISTENCIA) return [];
+  try {
+    const datos = JSON.parse(fs.readFileSync(RUTA_PERSISTENCIA, 'utf8'));
+    return Array.isArray(datos) ? datos : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function guardarAlertas(alertas) {
+  if (!RUTA_PERSISTENCIA) return;
+  try {
+    const carpeta = path.dirname(RUTA_PERSISTENCIA);
+    if (!fs.existsSync(carpeta)) fs.mkdirSync(carpeta, { recursive: true });
+    const temporal = `${RUTA_PERSISTENCIA}.tmp`;
+    fs.writeFileSync(temporal, JSON.stringify(alertas), 'utf8');
+    fs.renameSync(temporal, RUTA_PERSISTENCIA);
+  } catch (error) {
+    console.error('[alertas] no se pudo persistir:', error.message);
+  }
+}
+
+const alertasEnMemoria = cargarAlertas();
 const MAX_POR_USUARIO = 50;
 const MAX_TOTAL = 5000;
 
@@ -61,6 +88,7 @@ function crearAlerta({ usuarioId, productoId, montoObjetivoCentavos, moneda = 'M
   };
 
   alertasEnMemoria.push(nuevaAlerta);
+  guardarAlertas(alertasEnMemoria);
   return nuevaAlerta;
 }
 

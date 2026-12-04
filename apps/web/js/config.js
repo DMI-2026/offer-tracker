@@ -1,7 +1,8 @@
 /* Configuración pública de la web.
  *
- * - CAZA_API_URL: API Express opcional (por defecto vacía: la web funciona
- *   con las ofertas reales del JSON y Firebase Auth).
+ * - CAZA_API_URL: API Express opcional. Si la pones, el login pasa por
+ *   /api/auth/* (validación y límites también en el backend) y las búsquedas
+ *   usan /api/productos. Vacía = Firebase Auth directo + JSON local.
  * - CAZA_FIREBASE: proyecto público de Firebase (la API key es pública;
  *   los permisos reales los ponen Firebase Auth, Firestore y Storage).
  */

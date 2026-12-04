@@ -15,6 +15,8 @@ const servidor = app.listen(PUERTO, () => {
 servidor.headersTimeout = 20000;
 servidor.requestTimeout = 30000;
 servidor.keepAliveTimeout = 5000;
+servidor.maxConnections = 1024;
+servidor.maxRequestsPerSocket = 200;
 
 function cerrar() {
   console.log('Cerrando servidor...');

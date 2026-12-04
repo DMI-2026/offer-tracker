@@ -30,6 +30,15 @@
     return !!(cfg.apiKey && cfg.projectId);
   }
 
+  function apiBase() {
+    if (typeof window === 'undefined') return '';
+    return String(window.CAZA_API_URL || '').replace(/\/$/, '');
+  }
+
+  function usarBackend() {
+    return !!apiBase();
+  }
+
   function validarCorreo(correo) {
     var texto = String(correo == null ? '' : correo).trim();
     if (!texto) return 'Escribe tu correo.';
@@ -55,6 +64,7 @@
   }
 
   function mapearError(error) {
+    if (error && error.codigo === 'VALIDACION' && error.mensaje) return error.mensaje;
     var codigo = String((error && (error.codigo || error.code || error.message)) || '');
     var tabla = {
       EMAIL_EXISTS: 'Ese correo ya está registrado. Inicia sesión o recupera tu contraseña.',
@@ -82,6 +92,36 @@
       return AbortSignal.timeout(TIEMPO_ESPERA_MS);
     }
     return undefined;
+  }
+
+  async function pedirBackend(ruta, cuerpo, token, metodo) {
+    var base = apiBase();
+    if (!base) throw { codigo: 'SIN_CONFIG' };
+    var respuesta;
+    try {
+      respuesta = await fetch(base + ruta, {
+        method: metodo || 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: 'Bearer ' + token } : {}),
+        },
+        body: metodo === 'GET' ? undefined : JSON.stringify(cuerpo || {}),
+        signal: esperar(),
+      });
+    } catch (error) {
+      throw { codigo: 'NETWORK' };
+    }
+    var datos = {};
+    try {
+      datos = await respuesta.json();
+    } catch (error) {}
+    if (!respuesta.ok) {
+      throw {
+        codigo: (datos && (datos.codigo || datos.error)) || 'ERROR',
+        mensaje: datos && datos.error,
+      };
+    }
+    return datos;
   }
 
   async function pedir(ruta, cuerpo) {
@@ -141,6 +181,11 @@
   }
 
   function cerrarSesion() {
+    var sesion = leerSesion();
+    if (sesion && usarBackend()) {
+      // Revoca el refresh token en Firebase; si falla, la sesión local se borra igual.
+      pedirBackend('/api/auth/cerrar', {}, sesion.idToken).catch(function () {});
+    }
     try {
       localStorage.removeItem(CLAVE);
     } catch (error) {}
@@ -198,6 +243,15 @@
       validarNombre(nombre) || validarCorreo(correo) || validarContrasena(contrasena);
     if (invalido) throw { codigo: 'VALIDACION', mensaje: invalido };
 
+    if (usarBackend()) {
+      var creado = await pedirBackend('/api/auth/registro', {
+        nombre: nombre,
+        correo: correo,
+        contrasena: contrasena,
+      });
+      return guardarSesion(sesionDesde(creado, { nombre: nombre, correo: correo }));
+    }
+
     var respuesta = await pedir('accounts:signUp', {
       email: correo,
       password: contrasena,
@@ -230,6 +284,14 @@
     if (invalido) throw { codigo: 'VALIDACION', mensaje: invalido };
     if (!contrasena) throw { codigo: 'VALIDACION', mensaje: 'Escribe tu contraseña.' };
 
+    if (usarBackend()) {
+      var sesion = await pedirBackend('/api/auth/login', {
+        correo: correo,
+        contrasena: contrasena,
+      });
+      return guardarSesion(sesionDesde(sesion, { correo: correo }));
+    }
+
     var respuesta = await pedir('accounts:signInWithPassword', {
       email: correo,
       password: contrasena,
@@ -242,6 +304,10 @@
     var limpio = String(correo || '').trim();
     var invalido = validarCorreo(limpio);
     if (invalido) throw { codigo: 'VALIDACION', mensaje: invalido };
+    if (usarBackend()) {
+      await pedirBackend('/api/auth/recuperar', { correo: limpio });
+      return;
+    }
     await pedir('accounts:sendOobCode', {
       requestType: 'PASSWORD_RESET',
       email: limpio,
@@ -251,6 +317,10 @@
   async function verificarCorreo() {
     var sesion = await sesionValida();
     if (!sesion) throw { codigo: 'SIN_SESION' };
+    if (usarBackend()) {
+      await pedirBackend('/api/auth/verificar', {}, sesion.idToken);
+      return sesion;
+    }
     await pedir('accounts:sendOobCode', {
       requestType: 'VERIFY_EMAIL',
       idToken: sesion.idToken,
@@ -263,12 +333,18 @@
     var sesion = await sesionValida();
     if (!sesion) return null;
     try {
-      var datos = await pedir('accounts:lookup', { idToken: sesion.idToken });
-      var usuario = datos && datos.users && datos.users[0];
-      if (usuario) {
-        sesion.verificado = !!usuario.emailVerified;
-        sesion.nombre = usuario.displayName || sesion.nombre;
+      if (usarBackend()) {
+        var yo = await pedirBackend('/api/auth/yo', null, sesion.idToken, 'GET');
+        sesion.verificado = !!yo.correoVerificado;
         guardarSesion(sesion);
+      } else {
+        var datos = await pedir('accounts:lookup', { idToken: sesion.idToken });
+        var usuario = datos && datos.users && datos.users[0];
+        if (usuario) {
+          sesion.verificado = !!usuario.emailVerified;
+          sesion.nombre = usuario.displayName || sesion.nombre;
+          guardarSesion(sesion);
+        }
       }
     } catch (error) {}
     return sesion;
@@ -278,6 +354,7 @@
     MIN,
     MAX,
     configurada,
+    usarBackend,
     validarCorreo,
     validarContrasena,
     validarNombre,
