@@ -7,6 +7,7 @@ class RepositorioReportesFalso implements RepositorioReportes {
 
   final List<Reporte> reportes;
   final Object? errorAlCrear;
+  int llamadasCrear = 0;
   int llamadasActualizar = 0;
   int llamadasBorrar = 0;
 
@@ -16,6 +17,7 @@ class RepositorioReportesFalso implements RepositorioReportes {
 
   @override
   Future<void> crear(Reporte reporte) async {
+    llamadasCrear++;
     if (errorAlCrear case final Object error) throw error;
     reportes.add(reporte);
   }

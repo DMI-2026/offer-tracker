@@ -199,3 +199,64 @@ test('no se puede crear un reporte con uid ajeno', async () => {
     setDoc(doc(db, 'reportes/ajeno'), reporteValido('usuario-2')),
   );
 });
+
+// Las reglas actuales validan tipos y precios, pero no longitudes ni rangos.
+// Estas pruebas documentan el hueco: la app y la API compensan en el cliente.
+// No se cambian las reglas en esta entrega (decisión del equipo).
+test('hueco documentado: una cadena muy larga se acepta en reportes', async () => {
+  const db = ambiente.authenticatedContext('usuario-1').firestore();
+  await assertSucceeds(
+    setDoc(
+      doc(db, 'reportes/reporte-largo'),
+      {
+        ...reporteValido('usuario-1'),
+        producto: 'x'.repeat(5000),
+        descripcion: 'y'.repeat(5000),
+      },
+    ),
+  );
+});
+
+test('hueco documentado: latitud/longitud fuera de rango se aceptan', async () => {
+  const db = ambiente.authenticatedContext('usuario-1').firestore();
+  await assertSucceeds(
+    setDoc(
+      doc(db, 'reportes/reporte-rango'),
+      { ...reporteValido('usuario-1'), latitud: 999, longitud: -999 },
+    ),
+  );
+});
+
+test('hueco documentado: creado y foto_url no validan formato', async () => {
+  const db = ambiente.authenticatedContext('usuario-1').firestore();
+  await assertSucceeds(
+    setDoc(
+      doc(db, 'reportes/reporte-formato'),
+      {
+        ...reporteValido('usuario-1'),
+        creado: 'no-es-fecha',
+        foto_url: 'javascript:alert(1)',
+      },
+    ),
+  );
+});
+
+test('precio 0 se rechaza en reportes pero se acepta en favoritos', async () => {
+  const db = ambiente.authenticatedContext('usuario-1').firestore();
+  await assertFails(
+    setDoc(
+      doc(db, 'reportes/reporte-cero'),
+      { ...reporteValido('usuario-1'), precio_centavos: 0 },
+    ),
+  );
+  await assertSucceeds(
+    setDoc(doc(db, 'favoritos/fav-cero'), {
+      uid: 'usuario-1',
+      producto: 'Audífonos',
+      tienda: 'Tienda',
+      precio_centavos: 0,
+      moneda: 'MXN',
+      creado: '2026-11-28T10:00:00.000Z',
+    }),
+  );
+});

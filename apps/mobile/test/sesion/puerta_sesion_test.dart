@@ -34,7 +34,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 350));
     await tester.enterText(find.byKey(const Key('nombre')), 'José Eduardo');
     await tester.enterText(find.byKey(const Key('correo')), 'jose@utez.edu.mx');
-    await tester.enterText(find.byKey(const Key('contrasena')), 'offer2026');
+    await tester.enterText(find.byKey(const Key('contrasena')), 'Offer2026!A');
     await tester.tap(find.text('Registrarme'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));

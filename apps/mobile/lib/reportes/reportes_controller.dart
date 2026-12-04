@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 
 import '../capacidades/servicio_foto.dart';
 import '../capacidades/servicio_ubicacion.dart';
+import '../core/validacion.dart';
 import '../nube/repositorio_ofertas_nube.dart';
 import 'repositorio_reportes.dart';
 import 'reporte.dart';
@@ -49,17 +50,27 @@ class ReportesController extends ChangeNotifier {
     required String tienda,
     required String precio,
   }) {
-    if (producto.trim().length < 2) {
-      return 'Escribe el producto (mínimo 2 letras).';
-    }
-    if (tienda.trim().isEmpty) {
-      return 'Escribe la tienda.';
-    }
-    final centavos = int.tryParse(precio.trim());
-    if (centavos == null || centavos <= 0) {
-      return 'El precio debe ser un entero positivo en centavos.';
-    }
-    return '';
+    final error = Validadores.producto(producto) ??
+        Validadores.tienda(tienda) ??
+        (Validadores.precioDesdeTexto(precio) == null
+            ? 'El precio debe ser un entero positivo en centavos.'
+            : null);
+    return error ?? '';
+  }
+
+  static String _validarReporte({
+    required String producto,
+    required String tienda,
+    required int precioCentavos,
+    required String descripcion,
+    required String zona,
+  }) {
+    return Validadores.producto(producto) ??
+        Validadores.tienda(tienda) ??
+        Validadores.precioCentavos(precioCentavos) ??
+        Validadores.descripcion(descripcion) ??
+        Validadores.zona(zona) ??
+        '';
   }
 
   Future<void> cargar() async {
@@ -85,6 +96,18 @@ class ReportesController extends ChangeNotifier {
     FotoCapturada? foto,
     PosicionAproximada? posicion,
   }) async {
+    final invalido = _validarReporte(
+      producto: producto,
+      tienda: tienda,
+      precioCentavos: precioCentavos,
+      descripcion: descripcion,
+      zona: zona,
+    );
+    if (invalido.isNotEmpty) {
+      _error = invalido;
+      _notificar();
+      return false;
+    }
     final id = _uuid.v4();
     try {
       String fotoUrl = '';
@@ -127,6 +150,18 @@ class ReportesController extends ChangeNotifier {
     required String zona,
     FotoCapturada? foto,
   }) async {
+    final invalido = _validarReporte(
+      producto: producto,
+      tienda: tienda,
+      precioCentavos: precioCentavos,
+      descripcion: descripcion,
+      zona: zona,
+    );
+    if (invalido.isNotEmpty) {
+      _error = invalido;
+      _notificar();
+      return false;
+    }
     try {
       var fotoUrl = reporte.fotoUrl;
       if (foto != null) {

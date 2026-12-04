@@ -2,8 +2,6 @@
 import 'package:flutter/material.dart';
 
 import '../diseno/tema_app.dart';
-import '../nivelacion_t3/lista_tres_estados_page.dart';
-import '../nivelacion_t3/repositorio_ofertas_falso.dart';
 
 class InicioPage extends StatelessWidget {
   const InicioPage({
@@ -55,9 +53,6 @@ class InicioPage extends StatelessWidget {
                   _BajadaCard(alTocar: () => _buscarTermino('audífonos')),
                   const SizedBox(height: 16),
                   _ConsejoCard(alTocar: irAAlertas ?? irABuscar),
-                  const SizedBox(height: 16),
-                  // IA: Acceso a la pantalla T3 propuesto con ChatGPT.
-                  const _NivelacionCard(),
                 ],
               ),
             ),
@@ -400,21 +395,14 @@ class _BajadaCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    r'$450',
-                    style: TextStyle(
-                      color: esquema.onSurface,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                  Text(
-                    '−18%',
+                    'Ver ofertas',
                     style: TextStyle(
                       color: esquema.primary,
-                      fontSize: 12,
+                      fontSize: 13,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
+                  const Icon(Icons.arrow_forward_rounded, size: 18),
                 ],
               ),
             ],
@@ -459,42 +447,6 @@ class _ConsejoCard extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-// IA: Tarjeta propuesta con ChatGPT y adaptada al diseño del proyecto.
-class _NivelacionCard extends StatelessWidget {
-  const _NivelacionCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final esquema = Theme.of(context).colorScheme;
-    return Card(
-      child: ListTile(
-        contentPadding: const EdgeInsets.all(16),
-        leading: const CircleAvatar(
-          backgroundColor: ColoresApp.lima,
-          child: Icon(Icons.view_list_rounded, color: ColoresApp.verdeOscuro),
-        ),
-        title: Text(
-          'Lista con tres estados',
-          style: TextStyle(
-            color: esquema.onSurface,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-        subtitle: const Text('Nivelación T3 · José Eduardo · 10.º C'),
-        trailing: const Icon(Icons.arrow_forward_rounded),
-        onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) =>
-                  ListaTresEstadosPage(repositorio: RepositorioOfertasFalso()),
-            ),
-          );
-        },
       ),
     );
   }

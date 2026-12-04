@@ -18,7 +18,7 @@ void main() {
 
     final loginOk = await auth.iniciarSesion(
       correo: 'usuario@example.com',
-      contrasena: 'password1',
+      contrasena: 'Password1!A',
     );
     expect(loginOk, isTrue);
     final usuario = auth.usuario;

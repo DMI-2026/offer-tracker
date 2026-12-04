@@ -9,6 +9,7 @@ import 'busqueda/repositorio_productos_con_cache.dart';
 import 'busqueda/servicio_cercania.dart';
 import 'busqueda/servicio_conectividad.dart';
 import 'busqueda/servicio_voz.dart';
+import 'core/validacion.dart';
 import 'diseno/tema_app.dart';
 import 'favoritos/favoritos_controller.dart';
 import 'ficha/detalle_oferta_page.dart';
@@ -82,7 +83,9 @@ class _BusquedaPageState extends State<BusquedaPage> {
   }
 
   void _editar(String valor) {
-    final consulta = valor.trim();
+    final consulta = Validadores.recortar(valor, LimitesApp.busquedaMax);
+    if (consulta != valor) _texto.text = consulta;
+    _texto.selection = TextSelection.collapsed(offset: consulta.length);
     if (consulta == _consulta) return;
     _espera?.cancel();
     setState(() {
@@ -103,7 +106,7 @@ class _BusquedaPageState extends State<BusquedaPage> {
     _espera?.cancel();
     if (_consulta.isEmpty) return;
     FocusManager.instance.primaryFocus?.unfocus();
-    _modoOffline = false;
+    if (mounted) setState(() => _modoOffline = false);
 
     final conectividad = widget.conectividad;
     if (conectividad != null && !await conectividad.hayConexion()) {
@@ -128,8 +131,9 @@ class _BusquedaPageState extends State<BusquedaPage> {
     if (voz == null) return;
     final texto = await voz.escuchar();
     if (texto == null || texto.isEmpty || !mounted) return;
-    _texto.text = texto;
-    _editar(texto);
+    final limpio = Validadores.recortar(texto, LimitesApp.busquedaMax);
+    _texto.text = limpio;
+    _editar(limpio);
   }
 
   void _limpiar() {
@@ -251,8 +255,13 @@ class _BusquedaPageState extends State<BusquedaPage> {
               const SizedBox(height: 20),
               TextField(
                 controller: _texto,
+                maxLength: LimitesApp.busquedaMax,
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(LimitesApp.busquedaMax),
+                ],
                 decoration: InputDecoration(
                   hintText: 'Audífonos, celular, monitor…',
+                  counterText: '',
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: Row(
                     mainAxisSize: MainAxisSize.min,

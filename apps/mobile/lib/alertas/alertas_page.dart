@@ -2,6 +2,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../core/formato.dart';
+import '../core/validacion.dart';
 import '../diseno/tema_app.dart';
 import 'alerta_guardada.dart';
 import 'alertas_controller.dart';
@@ -41,7 +43,7 @@ class _AlertasPageState extends State<AlertasPage> {
     super.dispose();
   }
 
-  String _pesos(int centavos) => '\$${(centavos / 100).toStringAsFixed(2)}';
+  String _pesos(int centavos) => FormatoPrecio.pesos(centavos);
 
   Future<void> _formulario({AlertaGuardada? alerta}) async {
     final termino = TextEditingController(text: alerta?.termino ?? '');
@@ -58,13 +60,24 @@ class _AlertasPageState extends State<AlertasPage> {
             TextField(
               key: const Key('alerta-termino'),
               controller: termino,
-              decoration: const InputDecoration(labelText: 'Producto'),
+              maxLength: LimitesApp.productoMax,
+              inputFormatters: [
+                LengthLimitingTextInputFormatter(LimitesApp.productoMax),
+              ],
+              decoration: const InputDecoration(
+                labelText: 'Producto',
+                counterText: '',
+              ),
             ),
             const SizedBox(height: 12),
             TextField(
               key: const Key('alerta-precio'),
               controller: precio,
               keyboardType: TextInputType.number,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(11),
+              ],
               decoration: const InputDecoration(
                 labelText: 'Precio objetivo en centavos',
               ),
@@ -84,23 +97,27 @@ class _AlertasPageState extends State<AlertasPage> {
         ],
       ),
     );
-    if (resultado != true) return;
+    final terminoTexto = termino.text;
+    final precioTexto = precio.text;
     final error = AlertasController.validar(
-      termino: termino.text,
-      precio: precio.text,
+      termino: terminoTexto,
+      precio: precioTexto,
     );
-    if (error.isNotEmpty) {
-      _aviso(error);
+    final centavos = Validadores.precioDesdeTexto(precioTexto);
+    termino.dispose();
+    precio.dispose();
+    if (resultado != true) return;
+    if (error.isNotEmpty || centavos == null) {
+      _aviso(error.isEmpty ? 'Escribe un precio objetivo válido.' : error);
       return;
     }
-    final centavos = int.parse(precio.text.trim());
     final ok = alerta == null
         ? await _controller.crear(
-            termino: termino.text,
+            termino: terminoTexto,
             objetivoCentavos: centavos,
           )
         : await _controller.actualizar(
-            alerta.copiarCon(termino: termino.text, objetivoCentavos: centavos),
+            alerta.copiarCon(termino: terminoTexto, objetivoCentavos: centavos),
           );
     HapticFeedback.selectionClick();
     if (mounted) _aviso(ok ? 'Alerta guardada.' : 'No se pudo guardar.');
@@ -258,9 +275,18 @@ class _AlertasPageState extends State<AlertasPage> {
                               Switch(
                                 key: Key('alerta-activa-${alerta.id}'),
                                 value: alerta.activa,
-                                onChanged: (valor) => _controller.actualizar(
-                                  alerta.copiarCon(activa: valor),
-                                ),
+                                onChanged: (valor) async {
+                                  final ok = await _controller.actualizar(
+                                    alerta.copiarCon(activa: valor),
+                                  );
+                                  if (!mounted) return;
+                                  if (!ok) {
+                                    _aviso(
+                                      _controller.error ??
+                                          'No se pudo actualizar la alerta.',
+                                    );
+                                  }
+                                },
                               ),
                               IconButton(
                                 key: Key('alerta-editar-${alerta.id}'),

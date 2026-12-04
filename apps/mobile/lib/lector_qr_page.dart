@@ -36,10 +36,9 @@ class LectorQrPage extends StatelessWidget {
                   if (valor == null || !servicio.esCodigoValido(valor)) {
                     continue;
                   }
+                  // El llamador decide cómo cerrar la pantalla; aquí solo se
+                  // entrega el código para no hacer doble `pop`.
                   alDetectar(valor);
-                  if (context.mounted) {
-                    Navigator.of(context).pop();
-                  }
                   return;
                 }
               },

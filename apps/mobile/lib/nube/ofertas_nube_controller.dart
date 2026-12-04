@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../core/validacion.dart';
 import 'oferta_nube.dart';
 import 'repositorio_ofertas_nube.dart';
 
@@ -10,22 +11,33 @@ class OfertasNubeController extends ChangeNotifier {
   List<OfertaNube> _ofertas = const [];
   bool _cargando = false;
   String _error = '';
+  bool _disposed = false;
 
   List<OfertaNube> get ofertas => _ofertas;
   bool get cargando => _cargando;
   String get error => _error;
 
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  void _notificar() {
+    if (!_disposed) notifyListeners();
+  }
+
   Future<void> cargar() async {
     _cargando = true;
     _error = '';
-    notifyListeners();
+    _notificar();
     try {
       _ofertas = await _repository.listar();
     } on NubeFailure catch (falla) {
       _error = _mensaje(falla, 'leer las ofertas');
     } finally {
       _cargando = false;
-      notifyListeners();
+      _notificar();
     }
   }
 
@@ -34,15 +46,23 @@ class OfertasNubeController extends ChangeNotifier {
     required String tienda,
     required int precioCentavos,
   }) async {
+    final invalido = Validadores.producto(producto) ??
+        Validadores.tienda(tienda) ??
+        Validadores.precioCentavos(precioCentavos);
+    if (invalido != null) {
+      _error = invalido;
+      _notificar();
+      return false;
+    }
     _cargando = true;
     _error = '';
-    notifyListeners();
+    _notificar();
     try {
       final nueva = await _repository.crear(
         OfertaNube(
           id: '',
-          producto: producto.trim(),
-          tienda: tienda.trim(),
+          producto: Validadores.limpiar(producto),
+          tienda: Validadores.limpiar(tienda),
           precioCentavos: precioCentavos,
           moneda: 'MXN',
           activa: true,
@@ -56,7 +76,7 @@ class OfertasNubeController extends ChangeNotifier {
       return false;
     } finally {
       _cargando = false;
-      notifyListeners();
+      _notificar();
     }
   }
 

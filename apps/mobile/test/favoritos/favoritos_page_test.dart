@@ -113,7 +113,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Audífonos Bluetooth'), findsOneWidget);
-      expect(find.text('\$450.00 MXN'), findsOneWidget);
+      expect(find.text('\$450 MXN'), findsOneWidget);
 
       // Tocar la tarjeta navega a Buscar con el término del producto
       await tester.tap(find.text('Audífonos Bluetooth'));
