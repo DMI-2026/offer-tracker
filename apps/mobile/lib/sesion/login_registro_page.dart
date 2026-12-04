@@ -75,8 +75,8 @@ class _LoginRegistroPageState extends State<LoginRegistroPage> {
           ok
               ? 'Revisa tu correo para restablecer la contraseña.'
               : widget.controller.error.isEmpty
-                  ? 'No se pudo enviar el correo.'
-                  : widget.controller.error,
+              ? 'No se pudo enviar el correo.'
+              : widget.controller.error,
         ),
       ),
     );
@@ -114,8 +114,11 @@ class _LoginRegistroPageState extends State<LoginRegistroPage> {
                     builder: (context, _) => Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Icon(Icons.local_offer_rounded,
-                            size: 54, color: ColoresApp.verdeOscuro),
+                        const Icon(
+                          Icons.local_offer_rounded,
+                          size: 54,
+                          color: ColoresApp.verdeOscuro,
+                        ),
                         const SizedBox(height: 14),
                         Text(
                           _registro ? 'Crea tu cuenta' : 'Inicia sesión',
@@ -134,8 +137,9 @@ class _LoginRegistroPageState extends State<LoginRegistroPage> {
                           TextField(
                             key: const Key('nombre'),
                             controller: _nombre,
-                            decoration:
-                                const InputDecoration(labelText: 'Nombre'),
+                            decoration: const InputDecoration(
+                              labelText: 'Nombre',
+                            ),
                             textInputAction: TextInputAction.next,
                           ),
                           const SizedBox(height: 12),
@@ -161,9 +165,11 @@ class _LoginRegistroPageState extends State<LoginRegistroPage> {
                             suffixIcon: IconButton(
                               onPressed: () =>
                                   setState(() => _ocultar = !_ocultar),
-                              icon: Icon(_ocultar
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined),
+                              icon: Icon(
+                                _ocultar
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                              ),
                             ),
                           ),
                           onSubmitted: (_) => _enviar(),
@@ -181,28 +187,32 @@ class _LoginRegistroPageState extends State<LoginRegistroPage> {
                         ],
                         const SizedBox(height: 18),
                         FilledButton(
-                          onPressed:
-                              widget.controller.cargando ? null : _enviar,
+                          onPressed: widget.controller.cargando
+                              ? null
+                              : _enviar,
                           child: widget.controller.cargando
                               ? const SizedBox.square(
                                   dimension: 20,
-                                  child:
-                                      CircularProgressIndicator(strokeWidth: 2),
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
                                 )
                               : Text(_registro ? 'Registrarme' : 'Entrar'),
                         ),
                         TextButton(
-                          onPressed:
-                              widget.controller.cargando ? null : _cambiarModo,
-                          child: Text(_registro
-                              ? 'Ya tengo cuenta'
-                              : 'Crear una cuenta'),
+                          onPressed: widget.controller.cargando
+                              ? null
+                              : _cambiarModo,
+                          child: Text(
+                            _registro ? 'Ya tengo cuenta' : 'Crear una cuenta',
+                          ),
                         ),
                         if (!_registro)
                           TextButton(
                             key: const Key('recuperar-contrasena'),
-                            onPressed:
-                                widget.controller.cargando ? null : _recuperar,
+                            onPressed: widget.controller.cargando
+                                ? null
+                                : _recuperar,
                             child: const Text('¿Olvidaste tu contraseña?'),
                           ),
                       ],

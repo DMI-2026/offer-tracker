@@ -26,19 +26,17 @@ abstract interface class ServicioFoto {
 
 class ServicioFotoDispositivo implements ServicioFoto {
   ServicioFotoDispositivo({ImagePicker? picker})
-      : _picker = picker ?? ImagePicker();
+    : _picker = picker ?? ImagePicker();
 
   final ImagePicker _picker;
 
   static EstadoPermiso _mapear(PermissionStatus estado) => switch (estado) {
-        PermissionStatus.granted ||
-        PermissionStatus.provisional =>
-          EstadoPermiso.concedido,
-        PermissionStatus.permanentlyDenied =>
-          EstadoPermiso.denegadoPermanentemente,
-        PermissionStatus.restricted => EstadoPermiso.noSoportado,
-        _ => EstadoPermiso.denegado,
-      };
+    PermissionStatus.granted ||
+    PermissionStatus.provisional => EstadoPermiso.concedido,
+    PermissionStatus.permanentlyDenied => EstadoPermiso.denegadoPermanentemente,
+    PermissionStatus.restricted => EstadoPermiso.noSoportado,
+    _ => EstadoPermiso.denegado,
+  };
 
   @override
   Future<EstadoPermiso> estadoCamara() async =>
@@ -97,7 +95,7 @@ abstract interface class ServicioAlmacenamientoFotos {
 
 class AlmacenamientoFotosFirebase implements ServicioAlmacenamientoFotos {
   AlmacenamientoFotosFirebase({FirebaseStorage? storage})
-      : _storage = storage ?? FirebaseStorage.instance;
+    : _storage = storage ?? FirebaseStorage.instance;
 
   final FirebaseStorage _storage;
 

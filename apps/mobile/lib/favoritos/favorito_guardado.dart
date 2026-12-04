@@ -23,13 +23,13 @@ class FavoritoGuardado {
   String get claveOferta => clave(producto: producto, tienda: tienda);
 
   Map<String, Object?> aMapa() => {
-        'uid': uid,
-        'producto': producto,
-        'tienda': tienda,
-        'precio_centavos': precioCentavos,
-        'moneda': moneda,
-        'creado': creado,
-      };
+    'uid': uid,
+    'producto': producto,
+    'tienda': tienda,
+    'precio_centavos': precioCentavos,
+    'moneda': moneda,
+    'creado': creado,
+  };
 
   factory FavoritoGuardado.desdeMapa(String id, Map<String, Object?> mapa) {
     return FavoritoGuardado(

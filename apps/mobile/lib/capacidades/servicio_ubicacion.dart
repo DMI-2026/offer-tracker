@@ -24,14 +24,12 @@ abstract interface class ServicioUbicacion {
 
 class ServicioUbicacionDispositivo implements ServicioUbicacion {
   static EstadoPermiso _mapear(PermissionStatus estado) => switch (estado) {
-        PermissionStatus.granted ||
-        PermissionStatus.provisional =>
-          EstadoPermiso.concedido,
-        PermissionStatus.permanentlyDenied =>
-          EstadoPermiso.denegadoPermanentemente,
-        PermissionStatus.restricted => EstadoPermiso.noSoportado,
-        _ => EstadoPermiso.denegado,
-      };
+    PermissionStatus.granted ||
+    PermissionStatus.provisional => EstadoPermiso.concedido,
+    PermissionStatus.permanentlyDenied => EstadoPermiso.denegadoPermanentemente,
+    PermissionStatus.restricted => EstadoPermiso.noSoportado,
+    _ => EstadoPermiso.denegado,
+  };
 
   @override
   Future<bool> servicioActivo() => Geolocator.isLocationServiceEnabled();

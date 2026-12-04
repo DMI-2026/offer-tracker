@@ -27,10 +27,10 @@ class OfertaNube {
   }
 
   Map<String, Object?> aMapa() => {
-        'producto': producto,
-        'tienda': tienda,
-        'precio_centavos': precioCentavos,
-        'moneda': moneda,
-        'activa': activa,
-      };
+    'producto': producto,
+    'tienda': tienda,
+    'precio_centavos': precioCentavos,
+    'moneda': moneda,
+    'activa': activa,
+  };
 }

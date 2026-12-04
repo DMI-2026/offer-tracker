@@ -3,7 +3,7 @@ import 'package:cazaofertas/reportes/reporte.dart';
 
 class RepositorioReportesFalso implements RepositorioReportes {
   RepositorioReportesFalso({List<Reporte>? iniciales, this.errorAlCrear})
-      : reportes = List<Reporte>.of(iniciales ?? const []);
+    : reportes = List<Reporte>.of(iniciales ?? const []);
 
   final List<Reporte> reportes;
   final Object? errorAlCrear;
@@ -11,9 +11,8 @@ class RepositorioReportesFalso implements RepositorioReportes {
   int llamadasBorrar = 0;
 
   @override
-  Future<List<Reporte>> listar(String uid) async => List.unmodifiable(
-        reportes.where((reporte) => reporte.uid == uid),
-      );
+  Future<List<Reporte>> listar(String uid) async =>
+      List.unmodifiable(reportes.where((reporte) => reporte.uid == uid));
 
   @override
   Future<void> crear(Reporte reporte) async {

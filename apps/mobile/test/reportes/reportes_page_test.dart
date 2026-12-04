@@ -34,8 +34,9 @@ void main() {
     );
   }
 
-  testWidgets('muestra el formulario y los botones de capacidad',
-      (tester) async {
+  testWidgets('muestra el formulario y los botones de capacidad', (
+    tester,
+  ) async {
     final controller = ReportesController(
       repositorio: RepositorioReportesFalso(),
       fotos: AlmacenFotosFalso(),
@@ -43,10 +44,7 @@ void main() {
     );
     addTearDown(controller.dispose);
 
-    await tester.pumpWidget(montar(
-      controller: controller,
-      foto: FotoFalsa(),
-    ));
+    await tester.pumpWidget(montar(controller: controller, foto: FotoFalsa()));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('reporte-producto')), findsOneWidget);
@@ -59,8 +57,9 @@ void main() {
     expect(find.byKey(const Key('reporte-pin')), findsOneWidget);
   });
 
-  testWidgets('permiso bloqueado explica cómo activarlo y ofrece alternativa',
-      (tester) async {
+  testWidgets('permiso bloqueado explica cómo activarlo y ofrece alternativa', (
+    tester,
+  ) async {
     final controller = ReportesController(
       repositorio: RepositorioReportesFalso(),
       fotos: AlmacenFotosFalso(),

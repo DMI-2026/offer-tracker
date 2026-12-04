@@ -31,8 +31,8 @@ class AuthController extends ChangeNotifier {
 
   static String? validarCorreo(String correo) =>
       _formatoCorreo.hasMatch(correo.trim())
-          ? null
-          : 'Escribe un correo válido.';
+      ? null
+      : 'Escribe un correo válido.';
 
   static String? validarContrasena(String contrasena) => contrasena.length >= 8
       ? null
@@ -44,37 +44,34 @@ class AuthController extends ChangeNotifier {
   Future<bool> iniciarSesion({
     required String correo,
     required String contrasena,
-  }) =>
-      _ejecutar(
-        [validarCorreo(correo), validarContrasena(contrasena)],
-        () => _repository.iniciarSesion(
-          correo: correo.trim(),
-          contrasena: contrasena,
-        ),
-      );
+  }) => _ejecutar(
+    [validarCorreo(correo), validarContrasena(contrasena)],
+    () => _repository.iniciarSesion(
+      correo: correo.trim(),
+      contrasena: contrasena,
+    ),
+  );
 
   Future<bool> registrar({
     required String correo,
     required String contrasena,
     required String nombre,
-  }) =>
-      _ejecutar(
-        [
-          validarNombre(nombre),
-          validarCorreo(correo),
-          validarContrasena(contrasena),
-        ],
-        () => _repository.registrar(
-          correo: correo.trim(),
-          contrasena: contrasena,
-          nombre: nombre.trim(),
-        ),
-      );
+  }) => _ejecutar(
+    [
+      validarNombre(nombre),
+      validarCorreo(correo),
+      validarContrasena(contrasena),
+    ],
+    () => _repository.registrar(
+      correo: correo.trim(),
+      contrasena: contrasena,
+      nombre: nombre.trim(),
+    ),
+  );
 
-  Future<bool> recuperarContrasena(String correo) => _ejecutar(
-        [validarCorreo(correo)],
-        () => _repository.recuperarContrasena(correo: correo.trim()),
-      );
+  Future<bool> recuperarContrasena(String correo) => _ejecutar([
+    validarCorreo(correo),
+  ], () => _repository.recuperarContrasena(correo: correo.trim()));
 
   Future<bool> _ejecutar(
     List<String?> validaciones,
@@ -102,13 +99,13 @@ class AuthController extends ChangeNotifier {
   }
 
   String _mensaje(AuthFailure falla) => switch (falla) {
-        CredencialesInvalidas() => 'Correo o contraseña incorrectos.',
-        CorreoYaRegistrado() => 'Ese correo ya está registrado.',
-        ContrasenaDebil() => 'La contraseña no cumple los requisitos.',
-        DemasiadosIntentos() => 'Espera un momento antes de intentar otra vez.',
-        SinConexionAuth() => 'Revisa tu conexión e intenta de nuevo.',
-        AuthDesconocida() => 'No pudimos completar la operación.',
-      };
+    CredencialesInvalidas() => 'Correo o contraseña incorrectos.',
+    CorreoYaRegistrado() => 'Ese correo ya está registrado.',
+    ContrasenaDebil() => 'La contraseña no cumple los requisitos.',
+    DemasiadosIntentos() => 'Espera un momento antes de intentar otra vez.',
+    SinConexionAuth() => 'Revisa tu conexión e intenta de nuevo.',
+    AuthDesconocida() => 'No pudimos completar la operación.',
+  };
 
   void limpiarError() {
     _error = '';

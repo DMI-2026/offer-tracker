@@ -135,8 +135,7 @@ class _ReportesPageState extends State<ReportesPage> {
   Future<void> _tomarFoto() async {
     final ok = await _pedirPermiso(
       titulo: 'Usar la cámara',
-      explicacion:
-          'Usamos la cámara sólo para tomar la foto del producto que estás reportando. La reducimos antes de subirla y sólo la ves tú. Si la niegas, puedes elegir una foto de la galería.',
+      explicacion: 'Usamos la cámara sólo para tomar la foto del producto que estás reportando. La reducimos antes de subirla y sólo la ves tú. Si la niegas, puedes elegir una foto de la galería.',
       solicitar: widget.foto.solicitarCamara,
       abrirAjustes: widget.foto.abrirAjustes,
     );
@@ -153,8 +152,7 @@ class _ReportesPageState extends State<ReportesPage> {
   Future<void> _usarUbicacion() async {
     final ok = await _pedirPermiso(
       titulo: 'Usar tu ubicación',
-      explicacion:
-          'Usamos tu ubicación aproximada sólo al registrar un reporte, para saber en qué zona está la tienda. No la guardamos con precisión de metros. Si la niegas, puedes elegir una zona de la lista.',
+      explicacion: 'Usamos tu ubicación aproximada sólo al registrar un reporte, para saber en qué zona está la tienda. No la guardamos con precisión de metros. Si la niegas, puedes elegir una zona de la lista.',
       solicitar: widget.ubicacion.solicitar,
       abrirAjustes: widget.ubicacion.abrirAjustes,
     );
@@ -310,8 +308,9 @@ class _ReportesPageState extends State<ReportesPage> {
             TextField(
               controller: precio,
               keyboardType: TextInputType.number,
-              decoration:
-                  const InputDecoration(labelText: 'Precio en centavos'),
+              decoration: const InputDecoration(
+                labelText: 'Precio en centavos',
+              ),
             ),
           ],
         ),
@@ -369,8 +368,10 @@ class _ReportesPageState extends State<ReportesPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Nuevo reporte',
-                            style: Theme.of(context).textTheme.titleMedium),
+                        Text(
+                          'Nuevo reporte',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
                         const SizedBox(height: 8),
                         TextField(
                           key: const Key('reporte-producto'),
@@ -388,8 +389,9 @@ class _ReportesPageState extends State<ReportesPage> {
                         TextField(
                           key: const Key('reporte-tienda'),
                           controller: _tienda,
-                          decoration:
-                              const InputDecoration(labelText: 'Tienda'),
+                          decoration: const InputDecoration(
+                            labelText: 'Tienda',
+                          ),
                         ),
                         TextField(
                           key: const Key('reporte-precio'),
@@ -419,10 +421,12 @@ class _ReportesPageState extends State<ReportesPage> {
                                 key: const Key('reporte-zona'),
                                 initialValue: _zonas.first,
                                 items: _zonas
-                                    .map((z) => DropdownMenuItem(
-                                          value: z,
-                                          child: Text(z),
-                                        ))
+                                    .map(
+                                      (z) => DropdownMenuItem(
+                                        value: z,
+                                        child: Text(z),
+                                      ),
+                                    )
                                     .toList(),
                                 onChanged: (valor) =>
                                     setState(() => _zona.text = valor ?? ''),
@@ -477,15 +481,18 @@ class _ReportesPageState extends State<ReportesPage> {
                             key: const Key('reporte-pin'),
                             value: _confirmadoConPin,
                             onChanged: (valor) => setState(
-                                () => _confirmadoConPin = valor ?? false),
-                            title:
-                                const Text('Confirmo con mi PIN (alternativa)'),
+                              () => _confirmadoConPin = valor ?? false,
+                            ),
+                            title: const Text(
+                              'Confirmo con mi PIN (alternativa)',
+                            ),
                           ),
                         const SizedBox(height: 8),
                         FilledButton(
                           key: const Key('reporte-guardar'),
-                          onPressed:
-                              widget.controller.cargando ? null : _guardar,
+                          onPressed: widget.controller.cargando
+                              ? null
+                              : _guardar,
                           child: widget.controller.cargando
                               ? const SizedBox(
                                   height: 18,
@@ -510,8 +517,10 @@ class _ReportesPageState extends State<ReportesPage> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text('Mis reportes',
-                    style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  'Mis reportes',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
                 if (widget.controller.cargando &&
                     widget.controller.reportes.isEmpty)
                   const Padding(
@@ -549,28 +558,36 @@ class _ReportesPageState extends State<ReportesPage> {
                               case 'whatsapp':
                                 final telefono = await _pedirTelefono();
                                 if (telefono != null) {
-                                  final enviado =
-                                      await widget.contacto.enviarMensaje(
-                                    telefono: telefono,
-                                    mensaje: _resumen(reporte),
-                                  );
+                                  final enviado = await widget.contacto
+                                      .enviarMensaje(
+                                        telefono: telefono,
+                                        mensaje: _resumen(reporte),
+                                      );
                                   if (!enviado && mounted) {
                                     _aviso(
-                                        'Número no válido o WhatsApp no disponible.');
+                                      'Número no válido o WhatsApp no disponible.',
+                                    );
                                   }
                                 }
                             }
                           },
                           itemBuilder: (context) => const [
                             PopupMenuItem(
-                                value: 'editar', child: Text('Editar')),
+                              value: 'editar',
+                              child: Text('Editar'),
+                            ),
                             PopupMenuItem(
-                                value: 'borrar', child: Text('Borrar')),
+                              value: 'borrar',
+                              child: Text('Borrar'),
+                            ),
                             PopupMenuItem(
-                                value: 'compartir', child: Text('Compartir')),
+                              value: 'compartir',
+                              child: Text('Compartir'),
+                            ),
                             PopupMenuItem(
-                                value: 'whatsapp',
-                                child: Text('Enviar por WhatsApp')),
+                              value: 'whatsapp',
+                              child: Text('Enviar por WhatsApp'),
+                            ),
                           ],
                         ),
                       ),
@@ -667,8 +684,11 @@ class _ConfirmacionAnimadaState extends State<_ConfirmacionAnimada>
                   color: ColoresApp.lima,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.check_rounded,
-                    size: 44, color: ColoresApp.verdeOscuro),
+                child: const Icon(
+                  Icons.check_rounded,
+                  size: 44,
+                  color: ColoresApp.verdeOscuro,
+                ),
               ),
             ),
             const SizedBox(height: 18),

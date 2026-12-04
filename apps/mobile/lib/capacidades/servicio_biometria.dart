@@ -8,7 +8,7 @@ abstract interface class ServicioBiometria {
 
 class ServicioBiometriaDispositivo implements ServicioBiometria {
   ServicioBiometriaDispositivo({LocalAuthentication? localAuth})
-      : _auth = localAuth ?? LocalAuthentication();
+    : _auth = localAuth ?? LocalAuthentication();
 
   final LocalAuthentication _auth;
 

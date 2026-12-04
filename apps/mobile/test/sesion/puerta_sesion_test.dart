@@ -17,14 +17,16 @@ class RepositorioProductosVacio implements RepositorioProductos {
 void main() {
   testWidgets('registrarse desde el login lleva al inicio', (tester) async {
     final auth = AuthRepositoryFake();
-    await tester.pumpWidget(MaterialApp(
-      theme: crearTemaApp(),
-      home: PuertaSesion(
-        authRepository: auth,
-        repositorioProductos: RepositorioProductosVacio(),
-        repositorioOfertasNube: OfertasNubeFake(),
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: crearTemaApp(),
+        home: PuertaSesion(
+          authRepository: auth,
+          repositorioProductos: RepositorioProductosVacio(),
+          repositorioOfertasNube: OfertasNubeFake(),
+        ),
       ),
-    ));
+    );
     await tester.pump();
 
     expect(find.text('Inicia sesión'), findsOneWidget);
@@ -50,14 +52,16 @@ void main() {
         nombre: 'Vuelve',
       ),
     );
-    await tester.pumpWidget(MaterialApp(
-      theme: crearTemaApp(),
-      home: PuertaSesion(
-        authRepository: auth,
-        repositorioProductos: RepositorioProductosVacio(),
-        repositorioOfertasNube: OfertasNubeFake(),
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: crearTemaApp(),
+        home: PuertaSesion(
+          authRepository: auth,
+          repositorioProductos: RepositorioProductosVacio(),
+          repositorioOfertasNube: OfertasNubeFake(),
+        ),
       ),
-    ));
+    );
     await tester.pump(const Duration(milliseconds: 350));
 
     expect(find.text('Inicia sesión'), findsNothing);
@@ -66,18 +70,21 @@ void main() {
     await auth.cerrar();
   });
 
-  testWidgets('credenciales incorrectas se avisan sin salir del login',
-      (tester) async {
+  testWidgets('credenciales incorrectas se avisan sin salir del login', (
+    tester,
+  ) async {
     final auth = AuthRepositoryFake()
       ..errorSiguiente = const CredencialesInvalidas();
-    await tester.pumpWidget(MaterialApp(
-      theme: crearTemaApp(),
-      home: PuertaSesion(
-        authRepository: auth,
-        repositorioProductos: RepositorioProductosVacio(),
-        repositorioOfertasNube: OfertasNubeFake(),
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: crearTemaApp(),
+        home: PuertaSesion(
+          authRepository: auth,
+          repositorioProductos: RepositorioProductosVacio(),
+          repositorioOfertasNube: OfertasNubeFake(),
+        ),
       ),
-    ));
+    );
     await tester.pump();
 
     await tester.enterText(find.byKey(const Key('correo')), 'jose@utez.edu.mx');

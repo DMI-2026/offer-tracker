@@ -6,8 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 // IA: Prueba de widgets propuesta con ChatGPT y revisada paso a paso.
 void main() {
-  testWidgets('muestra carga, error y lista después de reintentar',
-      (tester) async {
+  testWidgets('muestra carga, error y lista después de reintentar', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         home: ListaTresEstadosPage(

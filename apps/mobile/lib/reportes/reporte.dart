@@ -26,17 +26,17 @@ class Reporte {
   final String fotoUrl;
 
   Map<String, Object?> aMapa() => {
-        'uid': uid,
-        'producto': producto,
-        'tienda': tienda,
-        'precio_centavos': precioCentavos,
-        'descripcion': descripcion,
-        'zona': zona,
-        'latitud': latitud,
-        'longitud': longitud,
-        'foto_url': fotoUrl,
-        'creado': creado,
-      };
+    'uid': uid,
+    'producto': producto,
+    'tienda': tienda,
+    'precio_centavos': precioCentavos,
+    'descripcion': descripcion,
+    'zona': zona,
+    'latitud': latitud,
+    'longitud': longitud,
+    'foto_url': fotoUrl,
+    'creado': creado,
+  };
 
   factory Reporte.desdeMapa(String id, Map<String, Object?> mapa) {
     return Reporte(

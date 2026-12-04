@@ -11,17 +11,14 @@ abstract interface class ServicioVoz {
 
 class ServicioVozDispositivo implements ServicioVoz {
   ServicioVozDispositivo({SpeechToText? speech})
-      : _speech = speech ?? SpeechToText();
+    : _speech = speech ?? SpeechToText();
 
   final SpeechToText _speech;
 
   @override
   Future<bool> disponible() async {
     try {
-      return await _speech.initialize(
-        onError: (_) {},
-        onStatus: (_) {},
-      );
+      return await _speech.initialize(onError: (_) {}, onStatus: (_) {});
     } catch (_) {
       return false;
     }

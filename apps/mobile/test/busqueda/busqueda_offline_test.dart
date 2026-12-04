@@ -12,9 +12,7 @@ class _Repositorio implements RepositorioProductos {
   @override
   Future<List<Oferta>> buscar(String consulta) async {
     if (fallar) throw StateError('Sin red');
-    return [
-      Oferta('Tienda', 49900, 'MXN', DateTime(2026, 11, 28)),
-    ];
+    return [Oferta('Tienda', 49900, 'MXN', DateTime(2026, 11, 28))];
   }
 }
 
@@ -24,28 +22,29 @@ class _SinConexion implements ServicioConectividad {
 }
 
 void main() {
-  testWidgets('sin conexión muestra aviso y el último resultado guardado (F7)',
-      (tester) async {
-    final original = _Repositorio();
-    final cache = RepositorioProductosConCache(original);
-    await cache.buscar('audifonos'); //deja caché
-    original.fallar = true;
+  testWidgets(
+    'sin conexión muestra aviso y el último resultado guardado (F7)',
+    (tester) async {
+      final original = _Repositorio();
+      final cache = RepositorioProductosConCache(original);
+      await cache.buscar('audifonos'); //deja caché
+      original.fallar = true;
 
-    await tester.pumpWidget(MaterialApp(
-      home: BusquedaPage(
-        repositorio: cache,
-        conectividad: _SinConexion(),
-      ),
-    ));
-    await tester.enterText(find.byType(TextField), 'audifonos');
-    await tester.testTextInput.receiveAction(TextInputAction.search);
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BusquedaPage(repositorio: cache, conectividad: _SinConexion()),
+        ),
+      );
+      await tester.enterText(find.byType(TextField), 'audifonos');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
 
-    expect(
-      find.textContaining('Sin conexión · mostrando el último resultado'),
-      findsOneWidget,
-    );
-    expect(find.textContaining('Ofertas para'), findsOneWidget);
-    expect(find.widgetWithText(TextButton, 'Reintentar'), findsOneWidget);
-  });
+      expect(
+        find.textContaining('Sin conexión · mostrando el último resultado'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Ofertas para'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Reintentar'), findsOneWidget);
+    },
+  );
 }

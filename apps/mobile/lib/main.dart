@@ -25,39 +25,44 @@ import 'sesion/puerta_sesion.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  const url = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: kDebugMode ? 'http://localhost:3000' : '',
   );
-  const url = String.fromEnvironment('API_BASE_URL',
-      defaultValue: kDebugMode ? 'http://localhost:3000' : '');
   var base = Uri.parse(url);
-  final anfitrionLocal = kDebugMode &&
+  final anfitrionLocal =
+      kDebugMode &&
       base.scheme == 'http' &&
       (base.host == 'localhost' || base.host == '10.0.2.2');
   if (base.host.isEmpty || (base.scheme != 'https' && !anfitrionLocal)) {
     // Sin URL válida la app sigue abriendo; las búsquedas muestran su error
     // en vez de tumbar el arranque (builds de release sin --dart-define).
-    debugPrint('API_BASE_URL no configurada: las búsquedas en línea se omiten.');
+    debugPrint(
+      'API_BASE_URL no configurada: las búsquedas en línea se omiten.',
+    );
     base = Uri.parse('https://api-cazaofertas.invalid');
   }
   final notificaciones = ServicioNotificacionesLocal();
   await notificaciones.inicializar();
 
   final capacidades = ServiciosCapacidades();
-  runApp(CazaofertasApp(
-    repositorio: RepositorioProductosConCache(RepositorioProductosHttp(base)),
-    conectividad: ServicioConectividadDispositivo(),
-    servicioVoz: ServicioVozDispositivo(),
-    cercania: ServicioCercania(ubicacion: capacidades.ubicacion),
-    authRepository: FirebaseAuthRepository(),
-    repositorioOfertasNube: FirestoreOfertasRepository(),
-    repositorioFavoritos: FirestoreFavoritosRepository(),
-    repositorioReportes: FirestoreReportesRepository(),
-    capacidades: capacidades,
-    preferenciasTema: PreferenciasTemaLocales(),
-    preferenciasOnboarding: PreferenciasOnboardingLocales(),
-    notificaciones: notificaciones,
-  ));
+  runApp(
+    CazaofertasApp(
+      repositorio: RepositorioProductosConCache(RepositorioProductosHttp(base)),
+      conectividad: ServicioConectividadDispositivo(),
+      servicioVoz: ServicioVozDispositivo(),
+      cercania: ServicioCercania(ubicacion: capacidades.ubicacion),
+      authRepository: FirebaseAuthRepository(),
+      repositorioOfertasNube: FirestoreOfertasRepository(),
+      repositorioFavoritos: FirestoreFavoritosRepository(),
+      repositorioReportes: FirestoreReportesRepository(),
+      capacidades: capacidades,
+      preferenciasTema: PreferenciasTemaLocales(),
+      preferenciasOnboarding: PreferenciasOnboardingLocales(),
+      notificaciones: notificaciones,
+    ),
+  );
 }
 
 class CazaofertasApp extends StatefulWidget {
@@ -122,9 +127,7 @@ class _CazaofertasAppState extends State<CazaofertasApp> {
   Widget build(BuildContext context) {
     if (_onboardingVisto == null) {
       return const MaterialApp(
-        home: Scaffold(
-          body: Center(child: CircularProgressIndicator()),
-        ),
+        home: Scaffold(body: Center(child: CircularProgressIndicator())),
       );
     }
     final temaClaro = crearTemaApp(brightness: Brightness.light);

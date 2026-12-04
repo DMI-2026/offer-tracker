@@ -16,13 +16,13 @@ class ServiciosCapacidades {
     ServicioQr? qr,
     ServicioCompartir? compartir,
     ServicioContacto? contacto,
-  })  : foto = foto ?? ServicioFotoDispositivo(),
-        fotosNube = fotosNube ?? AlmacenamientoFotosFirebase(),
-        ubicacion = ubicacion ?? ServicioUbicacionDispositivo(),
-        biometria = biometria ?? ServicioBiometriaDispositivo(),
-        qr = qr ?? ServicioQrDispositivo(),
-        compartir = compartir ?? ServicioCompartirSistema(),
-        contacto = contacto ?? ServicioContactoSistema();
+  }) : foto = foto ?? ServicioFotoDispositivo(),
+       fotosNube = fotosNube ?? AlmacenamientoFotosFirebase(),
+       ubicacion = ubicacion ?? ServicioUbicacionDispositivo(),
+       biometria = biometria ?? ServicioBiometriaDispositivo(),
+       qr = qr ?? ServicioQrDispositivo(),
+       compartir = compartir ?? ServicioCompartirSistema(),
+       contacto = contacto ?? ServicioContactoSistema();
 
   final ServicioFoto foto;
   final ServicioAlmacenamientoFotos fotosNube;

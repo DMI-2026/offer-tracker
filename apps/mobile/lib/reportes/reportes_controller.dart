@@ -14,9 +14,9 @@ class ReportesController extends ChangeNotifier {
     required RepositorioReportes repositorio,
     required ServicioAlmacenamientoFotos fotos,
     required String uid,
-  })  : _repositorio = repositorio,
-        _fotos = fotos,
-        _uid = uid;
+  }) : _repositorio = repositorio,
+       _fotos = fotos,
+       _uid = uid;
 
   final RepositorioReportes _repositorio;
   final ServicioAlmacenamientoFotos _fotos;
@@ -136,14 +136,16 @@ class ReportesController extends ChangeNotifier {
           ruta: foto.ruta,
         );
       }
-      await _repositorio.actualizar(reporte.copiarCon(
-        producto: producto.trim(),
-        tienda: tienda.trim(),
-        precioCentavos: precioCentavos,
-        descripcion: descripcion.trim(),
-        zona: zona.trim(),
-        fotoUrl: fotoUrl,
-      ));
+      await _repositorio.actualizar(
+        reporte.copiarCon(
+          producto: producto.trim(),
+          tienda: tienda.trim(),
+          precioCentavos: precioCentavos,
+          descripcion: descripcion.trim(),
+          zona: zona.trim(),
+          fotoUrl: fotoUrl,
+        ),
+      );
       await cargar();
       return true;
     } catch (error) {

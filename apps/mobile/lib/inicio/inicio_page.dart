@@ -33,31 +33,33 @@ class InicioPage extends StatelessWidget {
           slivers: [
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
-              sliver: SliverList.list(children: [
-                _Encabezado(onVerAlertas: irAAlertas ?? irABuscar),
-                const SizedBox(height: 24),
-                _HeroAhorro(irABuscar: irABuscar),
-                const SizedBox(height: 28),
-                _TituloSeccion(
-                  titulo: 'Explora por categoría',
-                  accion: 'Ver todo',
-                  alTocarAccion: irABuscar,
-                ),
-                const SizedBox(height: 14),
-                _Categorias(onSeleccionar: _buscarTermino),
-                const SizedBox(height: 30),
-                const _TituloSeccion(
-                  titulo: 'Bajaron de precio',
-                  accion: 'Esta semana',
-                ),
-                const SizedBox(height: 14),
-                _BajadaCard(alTocar: () => _buscarTermino('audífonos')),
-                const SizedBox(height: 16),
-                _ConsejoCard(alTocar: irAAlertas ?? irABuscar),
-                const SizedBox(height: 16),
-                // IA: Acceso a la pantalla T3 propuesto con ChatGPT.
-                const _NivelacionCard(),
-              ]),
+              sliver: SliverList.list(
+                children: [
+                  _Encabezado(onVerAlertas: irAAlertas ?? irABuscar),
+                  const SizedBox(height: 24),
+                  _HeroAhorro(irABuscar: irABuscar),
+                  const SizedBox(height: 28),
+                  _TituloSeccion(
+                    titulo: 'Explora por categoría',
+                    accion: 'Ver todo',
+                    alTocarAccion: irABuscar,
+                  ),
+                  const SizedBox(height: 14),
+                  _Categorias(onSeleccionar: _buscarTermino),
+                  const SizedBox(height: 30),
+                  const _TituloSeccion(
+                    titulo: 'Bajaron de precio',
+                    accion: 'Esta semana',
+                  ),
+                  const SizedBox(height: 14),
+                  _BajadaCard(alTocar: () => _buscarTermino('audífonos')),
+                  const SizedBox(height: 16),
+                  _ConsejoCard(alTocar: irAAlertas ?? irABuscar),
+                  const SizedBox(height: 16),
+                  // IA: Acceso a la pantalla T3 propuesto con ChatGPT.
+                  const _NivelacionCard(),
+                ],
+              ),
             ),
           ],
         ),
@@ -74,41 +76,50 @@ class _Encabezado extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final esquema = Theme.of(context).colorScheme;
-    return Row(children: [
-      Container(
-        width: 46,
-        height: 46,
-        decoration: const BoxDecoration(
-          color: ColoresApp.tinta,
-          shape: BoxShape.circle,
+    return Row(
+      children: [
+        Container(
+          width: 46,
+          height: 46,
+          decoration: const BoxDecoration(
+            color: ColoresApp.tinta,
+            shape: BoxShape.circle,
+          ),
+          child: const Icon(Icons.local_offer_rounded, color: ColoresApp.lima),
         ),
-        child: const Icon(Icons.local_offer_rounded, color: ColoresApp.lima),
-      ),
-      const SizedBox(width: 12),
-      Expanded(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('CAZAOFERTAS',
-              style: TextStyle(
-                color: esquema.primary,
-                fontWeight: FontWeight.w900,
-                fontSize: 12,
-                letterSpacing: 1.5,
-              )),
-          Text('Buenas compras empiezan aquí',
-              style: TextStyle(
-                color: esquema.onSurface,
-                fontWeight: FontWeight.w700,
-                fontSize: 14,
-              )),
-        ]),
-      ),
-      IconButton.filledTonal(
-        key: const Key('inicio-alertas'),
-        tooltip: 'Mis alertas',
-        onPressed: onVerAlertas,
-        icon: const Icon(Icons.notifications_none_rounded),
-      ),
-    ]);
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'CAZAOFERTAS',
+                style: TextStyle(
+                  color: esquema.primary,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 12,
+                  letterSpacing: 1.5,
+                ),
+              ),
+              Text(
+                'Buenas compras empiezan aquí',
+                style: TextStyle(
+                  color: esquema.onSurface,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                ),
+              ),
+            ],
+          ),
+        ),
+        IconButton.filledTonal(
+          key: const Key('inicio-alertas'),
+          tooltip: 'Mis alertas',
+          onPressed: onVerAlertas,
+          icon: const Icon(Icons.notifications_none_rounded),
+        ),
+      ],
+    );
   }
 }
 
@@ -153,48 +164,57 @@ class _HeroAhorroState extends State<_HeroAhorro> {
               ),
             ],
           ),
-          child: Stack(children: [
-            Positioned(
-              right: -28,
-              top: -40,
-              child: Container(
-                width: 150,
-                height: 150,
-                decoration: BoxDecoration(
-                  color: ColoresApp.verde.withValues(alpha: .22),
-                  shape: BoxShape.circle,
+          child: Stack(
+            children: [
+              Positioned(
+                right: -28,
+                top: -40,
+                child: Container(
+                  width: 150,
+                  height: 150,
+                  decoration: BoxDecoration(
+                    color: ColoresApp.verde.withValues(alpha: .22),
+                    shape: BoxShape.circle,
+                  ),
                 ),
               ),
-            ),
-            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const _Etiqueta(texto: 'COMPARA ANTES DE COMPRAR'),
-              const SizedBox(height: 18),
-              const Text('Encuentra el precio\nque sí conviene.',
-                  style: TextStyle(
-                    color: Colors.white,
-                    height: 1.02,
-                    fontSize: 34,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -1.2,
-                  )),
-              const SizedBox(height: 12),
-              Text('Busca una vez. Nosotros ordenamos las mejores ofertas.',
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: .72),
-                    height: 1.4,
-                  )),
-              const SizedBox(height: 22),
-              FilledButton.icon(
-                onPressed: widget.irABuscar,
-                style: FilledButton.styleFrom(
-                  backgroundColor: ColoresApp.lima,
-                  foregroundColor: ColoresApp.tinta,
-                ),
-                icon: const Icon(Icons.search_rounded),
-                label: const Text('Buscar un producto'),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const _Etiqueta(texto: 'COMPARA ANTES DE COMPRAR'),
+                  const SizedBox(height: 18),
+                  const Text(
+                    'Encuentra el precio\nque sí conviene.',
+                    style: TextStyle(
+                      color: Colors.white,
+                      height: 1.02,
+                      fontSize: 34,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -1.2,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Busca una vez. Nosotros ordenamos las mejores ofertas.',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: .72),
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  FilledButton.icon(
+                    onPressed: widget.irABuscar,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: ColoresApp.lima,
+                      foregroundColor: ColoresApp.tinta,
+                    ),
+                    icon: const Icon(Icons.search_rounded),
+                    label: const Text('Buscar un producto'),
+                  ),
+                ],
               ),
-            ]),
-          ]),
+            ],
+          ),
         ),
       ),
     );
@@ -213,13 +233,15 @@ class _Etiqueta extends StatelessWidget {
         color: ColoresApp.verde.withValues(alpha: .22),
         borderRadius: BorderRadius.circular(99),
       ),
-      child: Text(texto,
-          style: const TextStyle(
-            color: ColoresApp.lima,
-            fontSize: 10,
-            letterSpacing: 1.1,
-            fontWeight: FontWeight.w900,
-          )),
+      child: Text(
+        texto,
+        style: const TextStyle(
+          color: ColoresApp.lima,
+          fontSize: 10,
+          letterSpacing: 1.1,
+          fontWeight: FontWeight.w900,
+        ),
+      ),
     );
   }
 }
@@ -245,21 +267,24 @@ class _TituloSeccion extends StatelessWidget {
         fontSize: 12,
       ),
     );
-    return Row(children: [
-      Expanded(
-          child: Text(titulo, style: Theme.of(context).textTheme.titleLarge)),
-      if (alTocarAccion != null)
-        InkWell(
-          borderRadius: BorderRadius.circular(8),
-          onTap: alTocarAccion,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-            child: textoAccion,
-          ),
-        )
-      else
-        textoAccion,
-    ]);
+    return Row(
+      children: [
+        Expanded(
+          child: Text(titulo, style: Theme.of(context).textTheme.titleLarge),
+        ),
+        if (alTocarAccion != null)
+          InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: alTocarAccion,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+              child: textoAccion,
+            ),
+          )
+        else
+          textoAccion,
+      ],
+    );
   }
 }
 
@@ -299,12 +324,14 @@ class _Categorias extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Icon(icono, color: ColoresApp.tinta),
-                    Text(texto,
-                        style: const TextStyle(
-                          color: ColoresApp.tinta,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                        )),
+                    Text(
+                      texto,
+                      style: const TextStyle(
+                        color: ColoresApp.tinta,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -331,50 +358,65 @@ class _BajadaCard extends StatelessWidget {
         onTap: alTocar,
         child: Padding(
           padding: const EdgeInsets.all(18),
-          child: Row(children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: const Color(0xFFE8E1FF),
-                borderRadius: BorderRadius.circular(18),
+          child: Row(
+            children: [
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE8E1FF),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: const Icon(
+                  Icons.headphones_rounded,
+                  size: 32,
+                  color: ColoresApp.tinta,
+                ),
               ),
-              child: const Icon(Icons.headphones_rounded,
-                  size: 32, color: ColoresApp.tinta),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Audífonos Bluetooth',
-                        style: TextStyle(
-                          color: esquema.onSurface,
-                          fontWeight: FontWeight.w800,
-                        )),
+                    Text(
+                      'Audífonos Bluetooth',
+                      style: TextStyle(
+                        color: esquema.onSurface,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                     const SizedBox(height: 4),
-                    Text('Mejor precio encontrado',
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodyMedium
-                            ?.copyWith(fontSize: 12)),
-                  ]),
-            ),
-            Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Text(r'$450',
-                  style: TextStyle(
-                    color: esquema.onSurface,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w900,
-                  )),
-              Text('−18%',
-                  style: TextStyle(
-                    color: esquema.primary,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                  )),
-            ]),
-          ]),
+                    Text(
+                      'Mejor precio encontrado',
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    r'$450',
+                    style: TextStyle(
+                      color: esquema.onSurface,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  Text(
+                    '−18%',
+                    style: TextStyle(
+                      color: esquema.primary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -397,20 +439,23 @@ class _ConsejoCard extends StatelessWidget {
         onTap: alTocar,
         child: const Padding(
           padding: EdgeInsets.all(18),
-          child: Row(children: [
-            Icon(Icons.auto_graph_rounded, color: ColoresApp.verdeOscuro),
-            SizedBox(width: 14),
-            Expanded(
-              child:
-                  Text('Activa una alerta y te avisamos cuando el precio baje.',
-                      style: TextStyle(
-                        color: ColoresApp.tinta,
-                        fontWeight: FontWeight.w700,
-                        height: 1.35,
-                      )),
-            ),
-            Icon(Icons.arrow_forward_rounded, color: ColoresApp.tinta),
-          ]),
+          child: Row(
+            children: [
+              Icon(Icons.auto_graph_rounded, color: ColoresApp.verdeOscuro),
+              SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  'Activa una alerta y te avisamos cuando el precio baje.',
+                  style: TextStyle(
+                    color: ColoresApp.tinta,
+                    fontWeight: FontWeight.w700,
+                    height: 1.35,
+                  ),
+                ),
+              ),
+              Icon(Icons.arrow_forward_rounded, color: ColoresApp.tinta),
+            ],
+          ),
         ),
       ),
     );
@@ -443,9 +488,8 @@ class _NivelacionCard extends StatelessWidget {
         onTap: () {
           Navigator.of(context).push(
             MaterialPageRoute<void>(
-              builder: (_) => ListaTresEstadosPage(
-                repositorio: RepositorioOfertasFalso(),
-              ),
+              builder: (_) =>
+                  ListaTresEstadosPage(repositorio: RepositorioOfertasFalso()),
             ),
           );
         },

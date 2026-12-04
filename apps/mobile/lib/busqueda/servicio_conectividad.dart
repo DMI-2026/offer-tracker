@@ -7,7 +7,7 @@ abstract interface class ServicioConectividad {
 
 class ServicioConectividadDispositivo implements ServicioConectividad {
   ServicioConectividadDispositivo({Connectivity? connectivity})
-      : _connectivity = connectivity ?? Connectivity();
+    : _connectivity = connectivity ?? Connectivity();
 
   final Connectivity _connectivity;
 

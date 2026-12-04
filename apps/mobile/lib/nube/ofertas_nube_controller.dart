@@ -38,14 +38,16 @@ class OfertasNubeController extends ChangeNotifier {
     _error = '';
     notifyListeners();
     try {
-      final nueva = await _repository.crear(OfertaNube(
-        id: '',
-        producto: producto.trim(),
-        tienda: tienda.trim(),
-        precioCentavos: precioCentavos,
-        moneda: 'MXN',
-        activa: true,
-      ));
+      final nueva = await _repository.crear(
+        OfertaNube(
+          id: '',
+          producto: producto.trim(),
+          tienda: tienda.trim(),
+          precioCentavos: precioCentavos,
+          moneda: 'MXN',
+          activa: true,
+        ),
+      );
       _ofertas = [..._ofertas, nueva]
         ..sort((a, b) => a.producto.compareTo(b.producto));
       return true;
@@ -59,10 +61,10 @@ class OfertasNubeController extends ChangeNotifier {
   }
 
   String _mensaje(NubeFailure falla, String accion) => switch (falla) {
-        PermisoNube() =>
-          'No tienes permiso para $accion. Solo una cuenta editora puede cambiar el catálogo.',
-        ConexionNube() =>
-          'No pudimos $accion: revisa tu conexión e intenta de nuevo.',
-        NubeDesconocida() => 'Ocurrió un error al $accion.',
-      };
+    PermisoNube() =>
+      'No tienes permiso para $accion. Solo una cuenta editora puede cambiar el catálogo.',
+    ConexionNube() =>
+      'No pudimos $accion: revisa tu conexión e intenta de nuevo.',
+    NubeDesconocida() => 'Ocurrió un error al $accion.',
+  };
 }

@@ -36,11 +36,10 @@ void main() {
     );
   }
 
-  testWidgets('muestra el interruptor y el aviso de privacidad',
-      (tester) async {
-    final controller = crear(
-      estado: EstadoPermisoNotificaciones.concedido,
-    );
+  testWidgets('muestra el interruptor y el aviso de privacidad', (
+    tester,
+  ) async {
+    final controller = crear(estado: EstadoPermisoNotificaciones.concedido);
     await montar(tester, controller: controller);
 
     expect(find.text('Recordatorio de precios'), findsOneWidget);
@@ -54,8 +53,9 @@ void main() {
     expect(find.textContaining('LFPDPPP'), findsOneWidget);
   });
 
-  testWidgets('explica antes de pedir el permiso y respeta la negación',
-      (tester) async {
+  testWidgets('explica antes de pedir el permiso y respeta la negación', (
+    tester,
+  ) async {
     final permisos = PermisosFalsos(
       estado: EstadoPermisoNotificaciones.denegado,
       alSolicitar: EstadoPermisoNotificaciones.denegado,
@@ -73,13 +73,16 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(permisos.solicitudes, 1);
-    expect(find.textContaining('Sin permiso no podemos enviarte avisos'),
-        findsOneWidget);
+    expect(
+      find.textContaining('Sin permiso no podemos enviarte avisos'),
+      findsOneWidget,
+    );
     expect(controller.recordatorioActivo, isFalse);
   });
 
-  testWidgets('muestra el permiso bloqueado y abre los ajustes del sistema',
-      (tester) async {
+  testWidgets('muestra el permiso bloqueado y abre los ajustes del sistema', (
+    tester,
+  ) async {
     final permisos = PermisosFalsos(
       estado: EstadoPermisoNotificaciones.denegadoPermanentemente,
     );
@@ -94,8 +97,9 @@ void main() {
     expect(permisos.ajustesAbiertos, 1);
   });
 
-  testWidgets('activa el recordatorio cuando el permiso ya está concedido',
-      (tester) async {
+  testWidgets('activa el recordatorio cuando el permiso ya está concedido', (
+    tester,
+  ) async {
     final preferencias = PreferenciasFalsas();
     final controller = crear(
       estado: EstadoPermisoNotificaciones.concedido,
@@ -126,7 +130,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(notificaciones.programados, 1);
-    expect(find.textContaining('El recordatorio llegará en 5 segundos'),
-        findsOneWidget);
+    expect(
+      find.textContaining('El recordatorio llegará en 5 segundos'),
+      findsOneWidget,
+    );
   });
 }

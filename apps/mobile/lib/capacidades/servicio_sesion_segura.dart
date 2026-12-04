@@ -11,7 +11,7 @@ abstract interface class ServicioSesionSegura {
 
 class AlmacenSesionSegura implements ServicioSesionSegura {
   AlmacenSesionSegura({FlutterSecureStorage? storage})
-      : _storage = storage ?? const FlutterSecureStorage();
+    : _storage = storage ?? const FlutterSecureStorage();
 
   static const _clave = 'cazaofertas.uid';
   final FlutterSecureStorage _storage;

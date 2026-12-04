@@ -2,9 +2,7 @@ import 'oferta_nivelacion.dart';
 
 // IA: Repositorio falso propuesto con ChatGPT y revisado para la T3.
 class RepositorioOfertasFalso {
-  RepositorioOfertasFalso({
-    this.espera = const Duration(seconds: 2),
-  });
+  RepositorioOfertasFalso({this.espera = const Duration(seconds: 2)});
 
   final Duration espera;
   int _llamadas = 0;

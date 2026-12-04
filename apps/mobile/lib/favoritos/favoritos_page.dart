@@ -33,7 +33,8 @@ class _FavoritosPageState extends State<FavoritosPage> {
   void initState() {
     super.initState();
     _propio = widget.controller == null;
-    _controller = widget.controller ??
+    _controller =
+        widget.controller ??
         FavoritosController(
           repositorio: RepositorioFavoritosMemoria(),
           uid: widget.uid,
@@ -206,9 +207,7 @@ class _FavoritosPageState extends State<FavoritosPage> {
                       width: 76,
                       height: 76,
                       decoration: BoxDecoration(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .errorContainer
+                        color: Theme.of(context).colorScheme.errorContainer
                             .withValues(alpha: .45),
                         shape: BoxShape.circle,
                       ),
@@ -225,10 +224,7 @@ class _FavoritosPageState extends State<FavoritosPage> {
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                     const SizedBox(height: 8),
-                    Text(
-                      _controller.error!,
-                      textAlign: TextAlign.center,
-                    ),
+                    Text(_controller.error!, textAlign: TextAlign.center),
                     const SizedBox(height: 18),
                     FilledButton.icon(
                       key: const Key('favoritos-reintentar'),
@@ -305,8 +301,10 @@ class _FavoritosPageState extends State<FavoritosPage> {
                     padding: const EdgeInsets.only(bottom: 14),
                     child: _FavoritoCard(
                       favorito: favorito,
-                      precioTexto:
-                          _pesos(favorito.precioCentavos, favorito.moneda),
+                      precioTexto: _pesos(
+                        favorito.precioCentavos,
+                        favorito.moneda,
+                      ),
                       onAbrir: () {
                         if (widget.irABuscarTermino != null) {
                           widget.irABuscarTermino!(favorito.producto);
@@ -406,9 +404,7 @@ class _FavoritoCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       favorito.tienda,
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodyMedium
+                      style: Theme.of(context).textTheme.bodyMedium
                           ?.copyWith(fontSize: 12),
                     ),
                     const SizedBox(height: 8),

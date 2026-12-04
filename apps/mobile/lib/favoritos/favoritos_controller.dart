@@ -86,15 +86,17 @@ class FavoritosController extends ChangeNotifier {
   }) async {
     final previo = buscarCoincidencia(producto: producto, tienda: tienda);
     try {
-      await repositorio.guardar(FavoritoGuardado(
-        id: previo?.id ?? _uuid.v4(),
-        uid: uid,
-        producto: producto.trim(),
-        tienda: tienda.trim(),
-        precioCentavos: precioCentavos,
-        moneda: moneda.trim().isEmpty ? 'MXN' : moneda.trim().toUpperCase(),
-        creado: DateTime.now().toUtc().toIso8601String(),
-      ));
+      await repositorio.guardar(
+        FavoritoGuardado(
+          id: previo?.id ?? _uuid.v4(),
+          uid: uid,
+          producto: producto.trim(),
+          tienda: tienda.trim(),
+          precioCentavos: precioCentavos,
+          moneda: moneda.trim().isEmpty ? 'MXN' : moneda.trim().toUpperCase(),
+          creado: DateTime.now().toUtc().toIso8601String(),
+        ),
+      );
       await cargar();
       return true;
     } catch (_) {
