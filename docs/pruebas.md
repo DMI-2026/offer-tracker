@@ -1,6 +1,6 @@
 # Reporte de pruebas (docs/pruebas.md)
 
-Última ejecución: 2026-11-28 · rama `feat/34-favoritos-estados-ui`.
+Última ejecución: 2026-12-04 · rama `feat/refactor-seguridad-capas`.
 Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 
 ## Comandos y resultado
