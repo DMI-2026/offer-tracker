@@ -16,6 +16,7 @@ Que una persona que quiere comprar un producto encuentre en segundos en qué tie
 | D-06 | Autenticación con Firebase Auth (correo y Google) | Usuarios y contraseñas propios | No queremos guardar contraseñas; Auth ya resuelve hash, recuperación y verificación | 2026-11-11 |
 | D-07 | Pagos y compra dentro de la app quedan fuera de la v1 | Carrito con pago integrado | Manejo de dinero y datos de tarjeta: riesgo alto sin tiempo para probarlo | 2026-11-11 |
 | D-08 | Base de datos PostgreSQL en el servicio en la nube | SQLite en el servidor | SQLite no aguanta dos procesos ni respaldos automáticos en la nube | 2026-11-11 |
+| D-09 | Fuente actual: RSS público de Promodescuentos con atribución visible, sin alojar imágenes; para producción se pedirá autorización o se usará API/afiliados oficiales | Scraping directo de tiendas o republicar sin permiso | El RSS es estable y permite demo; sus términos prohíben reproducir sin autorización | 2026-12-04 |
 
 ## Módulos y fases
 

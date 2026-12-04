@@ -46,7 +46,7 @@
           nombre: nombre,
           marca: local ? local.marca : 'API',
           categoria: local ? local.categoria : 'Otros',
-          img: raiz.CAZA_MOSTRAR_IMAGENES_FEED === true ? ((local && local.img) || oferta.img || '') : '',
+          img: raiz.CAZA_MOSTRAR_IMAGENES_FEED === true && raiz.CazaOfertas && raiz.CazaOfertas.esHttps((local && local.img) || oferta.img) ? ((local && local.img) || oferta.img || '') : '',
           desc: local ? local.desc : 'Oferta obtenida de la API.',
           ofertas: [],
         };
@@ -63,6 +63,7 @@
         t: tienda,
         precio: Number(oferta.precioCentavos) || 0,
         envio: 0,
+        sinEnvio: true,
         hace: minutosDesde(oferta.actualizadoEn),
       });
     });

@@ -83,7 +83,7 @@ imágenes y las fuentes se piden por HTTPS y no se adjuntan cookies propias.
   ni rutas internas).
 - Los términos de Promodescuentos indican que **no se permite reproducir su
   contenido en otros sitios sin autorización previa**. Por eso la app:
-  - no copia imágenes del feed (`CAZA_MOSTRAR_IMAGENES_FEED = false`);
+  - muestra miniaturas del feed mediante un proxy de imágenes y no las aloja (`CAZA_MOSTRAR_IMAGENES_FEED = true`);
   - muestra atribución y enlace a la publicación original;
   - no se monetiza ni se presenta como tienda.
 - Para un uso público, comercial o de producción se debe pedir autorización a

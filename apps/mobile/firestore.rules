@@ -8,7 +8,8 @@ service cloud.firestore {
 
     function esEditor() {
       return tieneSesion()
-        && exists(/databases/$(database)/documents/editores/$(request.auth.uid));
+        && exists(/databases/$(database)/documents/editores/$(request.auth.uid))
+        && get(/databases/$(database)/documents/editores/$(request.auth.uid)).data.activo == true;
     }
 
     match /ofertas/{id} {

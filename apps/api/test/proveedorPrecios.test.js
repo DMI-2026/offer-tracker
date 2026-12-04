@@ -100,6 +100,37 @@ describe('F3: proveedor de precios', () => {
     assert.ok(resultado.ofertas[0].img.startsWith('https://images.weserv.nl/'));
   });
 
+  test('filtra solo el ítem inválido y conserva los válidos', async () => {
+    const resultado = await buscarEnProveedor('audifonos', {
+      formato: 'promodescuentos',
+      datosOfertas: {
+        actualizadoEn: '2026-12-02T22:00:00.000Z',
+        ofertas: [
+          {
+            id: 'ok',
+            titulo: 'Audífonos válidos',
+            tienda: 'Amazon',
+            precioCentavos: 99900,
+            moneda: 'MXN',
+            enlace: 'https://www.promodescuentos.com/ofertas/ok',
+            fecha: '2026-12-02T21:00:00.000Z',
+          },
+          {
+            id: 'malo',
+            titulo: 'Enlace inseguro',
+            tienda: 'Tienda',
+            precioCentavos: 10000,
+            moneda: 'MXN',
+            enlace: 'http://inseguro.test/x',
+            fecha: '2026-12-02T21:00:00.000Z',
+          },
+        ],
+      },
+    });
+    assert.equal(resultado.ofertas.length, 1);
+    assert.equal(resultado.ofertas[0].nombre, 'Audífonos válidos');
+  });
+
   test('un proveedor que falla no rompe la búsqueda: usa respaldo y avisa', async () => {
     const api = await productosServicio.buscarOfertasRemotas('audifonos', {
       url: 'https://proveedor.ejemplo.com/precios',

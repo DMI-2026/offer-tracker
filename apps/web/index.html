@@ -10,7 +10,7 @@
   <meta property="og:description" content="Compara precios de un producto entre tiendas y guarda lo que te interesa.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_MX">
-  <meta property="og:image" content="assets/og-cazaofertas.png">
+  <meta property="og:image" content="https://dmi-2026.github.io/offer-tracker/assets/og-cazaofertas.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <title>Cazaofertas · Comparador de precios</title>
@@ -51,7 +51,7 @@
   </header>
 
   <main id="app" tabindex="-1">
-    <section class="vista activa" id="vista-inicio">
+    <section class="vista activa" id="vista-inicio" role="tabpanel" aria-labelledby="tab-inicio">
       <div class="seccion-cab">
         <h1>Cazaofertas</h1>
         <span class="cab-dato" id="fuente-datos">catálogo local</span>
@@ -74,12 +74,12 @@
       </div>
     </section>
 
-    <section class="vista" id="vista-favoritos" hidden>
+    <section class="vista" id="vista-favoritos" role="tabpanel" aria-labelledby="tab-favoritos" hidden>
       <div class="seccion-cab"><h2>Favoritos</h2><span class="cab-dato" id="conteo-favoritos"></span></div>
       <div id="lista-favoritos" class="lista"></div>
     </section>
 
-    <section class="vista" id="vista-alertas" hidden>
+    <section class="vista" id="vista-alertas" role="tabpanel" aria-labelledby="tab-alertas" hidden>
       <div class="seccion-cab"><h2>Alertas</h2><span class="cab-dato" id="conteo-alertas"></span></div>
       <div class="aviso-avisos" id="aviso-avisos" hidden>
         <p>Activa los avisos del navegador para enterarte cuando se alcance tu precio objetivo.</p>
@@ -88,23 +88,23 @@
       <div id="lista-alertas" class="lista"></div>
     </section>
 
-    <section class="vista" id="vista-perfil" hidden>
+    <section class="vista" id="vista-perfil" role="tabpanel" aria-labelledby="tab-perfil" hidden>
       <div class="seccion-cab"><h2>Cuenta</h2></div>
       <div id="perfil-contenido"></div>
     </section>
   </main>
 
-  <nav class="tabbar" id="tabbar" aria-label="Navegación principal">
-    <button class="tab activa" data-vista="inicio">
+  <nav class="tabbar" id="tabbar" role="tablist" aria-label="Navegación principal">
+    <button class="tab activa" id="tab-inicio" role="tab" aria-selected="true" aria-controls="vista-inicio" data-vista="inicio">
       <span class="tab-ico" data-icono="search"></span><span class="tab-txt">Buscar</span>
     </button>
-    <button class="tab" data-vista="favoritos">
+    <button class="tab" id="tab-favoritos" role="tab" aria-selected="false" aria-controls="vista-favoritos" data-vista="favoritos">
       <span class="tab-ico" data-icono="heart"></span><span class="tab-txt">Guardados</span>
     </button>
-    <button class="tab" data-vista="alertas">
+    <button class="tab" id="tab-alertas" role="tab" aria-selected="false" aria-controls="vista-alertas" data-vista="alertas">
       <span class="tab-ico" data-icono="bell"></span><span class="tab-txt">Alertas</span>
     </button>
-    <button class="tab" data-vista="perfil">
+    <button class="tab" id="tab-perfil" role="tab" aria-selected="false" aria-controls="vista-perfil" data-vista="perfil">
       <span class="tab-ico" data-icono="user"></span><span class="tab-txt">Cuenta</span>
     </button>
   </nav>

@@ -8,12 +8,13 @@
 
 | Aspecto | Detalle |
 | --- | --- |
-| Origen | **Datos ficticios** creados para el prototipo. No son cotizaciones reales. |
+| Origen | **Ofertas reales** del RSS público de Promodescuentos; el catálogo de 6 productos sigue siendo de ejemplo. |
 | Formato | Entero en centavos (`precio`, `envio`) con moneda MXN. `129900` = $1,299.00. |
-| Vigencia | El campo `hace` indica minutos desde la última consulta simulada. |
-| Uso | Solo demostración y pruebas automatizadas. **No usar para decisiones de compra.** |
+| Vigencia | `actualizadoEn` y `hace` salen del feed; pueden cambiar sin aviso. |
+| Uso | Demostración informativa. Verifica el precio final en la publicación original. |
 
-Ningún precio proviene de un raspado de sitios de comercio ni de una API de terceros.
+El feed se lee cada 30 minutos con un User-Agent que identifica al proyecto. No se raspan
+páginas de tiendas ni se usan APIs privadas.
 
 ## 2. Tiendas
 
@@ -25,7 +26,7 @@ interfaz solo se muestran nombres y un icono genérico propio.
 
 | Aspecto | Detalle |
 | --- | --- |
-| Fuente prevista | [Unsplash](https://unsplash.com) |
+| Fuente | [Unsplash](https://unsplash.com) para el catálogo de ejemplo; miniaturas del feed vía proxy de imágenes. |
 | Licencia | [Unsplash License](https://unsplash.com/license): uso comercial y no comercial gratuito, sin permiso previo; no se puede revender la foto sin modificarla ni recompilar un servicio similar a Unsplash. |
 | Formato de URL | `https://images.unsplash.com/photo-<id>?auto=format&fit=crop&w=700&q=80` |
 | Atribución | Recomendada (fotógrafo y Unsplash), aunque la licencia no la exige. |
@@ -38,14 +39,14 @@ bajo esa licencia.
 
 - **Iconos:** set SVG propio de trazo (24 × 24, `stroke`), sin dependencias externas ni licencias
   de terceros.
-- **Tipografías:** el CSS declara `Space Grotesk` y `Archivo` con respaldo del sistema
-  (`-apple-system`, `Segoe UI`, `Roboto`). Si se cargan desde Google Fonts, su licencia es
-  **SIL Open Font License 1.1**, que permite uso comercial y autoconsumo.
+- **Tipografías:** `DM Sans` y `Outfit` se sirven localmente desde `apps/web/fonts/` con
+  **SIL Open Font License 1.1**; no se cargan desde Google Fonts.
 
 ## 5. Historial de precios
 
-El historial de 30 días (`js/estado.js`) se **genera de forma determinista** a partir del precio
-mínimo de cada producto. No representa una serie histórica real.
+El historial real se registra un punto por día por oferta en `apps/web/datos/historial.json`
+mediante `scripts/actualizar-ofertas.mjs`. La web solo dibuja la gráfica cuando hay 2+ días
+registrados; no inventa precios.
 
 ## 6. Cómo dar de alta una fuente nueva
 

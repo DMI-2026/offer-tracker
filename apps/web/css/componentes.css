@@ -620,3 +620,18 @@
 }
 .toast.visible { opacity: 1; }
 
+
+/* Un solo control activable por tarjeta (sin botones anidados) */
+.card-abrir {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.card { position: relative; }
+.card-fav { top: 8px; right: 8px; bottom: auto; }

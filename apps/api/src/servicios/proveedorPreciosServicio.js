@@ -18,6 +18,8 @@ const RUTA_OFERTAS = RUTA_CONFIGURADA
   : path.resolve(__dirname, '../../../web/datos/ofertas.json');
 
 let cacheOfertas = { ruta: '', mtimeMs: 0, datos: null };
+const cacheConsultas = new Map();
+const TTL_CONSULTA_MS = Number(process.env.PRECIOS_CACHE_TTL_MS || 5 * 60 * 1000);
 
 /** Lee el JSON una sola vez por versión del archivo (mtime). */
 async function leerOfertas(ruta) {
@@ -96,23 +98,30 @@ async function buscarEnOfertasJson(consulta, { ruta = RUTA_OFERTAS, datos } = {}
     (oferta) => !ids.has(oferta.id) && !coincidentes.includes(oferta),
   );
   const seleccionadas = [...coincidentes, ...extras].slice(0, 10);
-  return seleccionadas
-    .map((oferta) =>
-      validarOferta({
-        id: oferta.id,
-        nombre: oferta.titulo,
-        tienda: oferta.tienda,
-        precioCentavos: oferta.precioCentavos,
-        moneda: oferta.moneda,
-        enlace: oferta.enlace,
-        actualizadoEn: oferta.fecha || paquete.actualizadoEn,
-        img: oferta.imagen
-          ? 'https://images.weserv.nl/?url=' +
-            encodeURIComponent(oferta.imagen) +
-            '&w=400&output=jpg&q=80'
-          : '',
-      }),
-    );
+  const validas = [];
+  for (const oferta of seleccionadas) {
+    try {
+      validas.push(
+        validarOferta({
+          id: oferta.id,
+          nombre: oferta.titulo,
+          tienda: oferta.tienda,
+          precioCentavos: oferta.precioCentavos,
+          moneda: oferta.moneda,
+          enlace: oferta.enlace,
+          actualizadoEn: oferta.fecha || paquete.actualizadoEn,
+          img: oferta.imagen
+            ? 'https://images.weserv.nl/?url=' +
+              encodeURIComponent(oferta.imagen) +
+              '&w=400&output=jpg&q=80'
+            : '',
+        }),
+      );
+    } catch (error) {
+      console.error('[productos] oferta inválida:', error.message);
+    }
+  }
+  return validas;
 }
 
 /**
@@ -145,6 +154,11 @@ async function buscarEnProveedor(
 
   const destino = new URL(url);
   destino.searchParams.set('q', consulta.trim());
+  const claveCache = `${destino.toString()}|${clave || ''}`;
+  const enCache = cacheConsultas.get(claveCache);
+  if (enCache && Date.now() - enCache.en <= TTL_CONSULTA_MS) {
+    return { configurado: true, ofertas: enCache.ofertas, fuente: 'proveedor-cache' };
+  }
 
   let respuesta;
   try {
@@ -168,11 +182,16 @@ async function buscarEnProveedor(
   if (!datos || !Array.isArray(datos.ofertas)) {
     throw new Error('Proveedor de precios devolvió una forma inesperada');
   }
-  return {
-    configurado: true,
-    ofertas: datos.ofertas.map(validarOferta),
-    fuente: 'proveedor',
-  };
+  const validas = [];
+  for (const oferta of datos.ofertas) {
+    try {
+      validas.push(validarOferta(oferta));
+    } catch (error) {
+      console.error('[productos] oferta inválida:', error.message);
+    }
+  }
+  cacheConsultas.set(claveCache, { en: Date.now(), ofertas: validas });
+  return { configurado: true, ofertas: validas, fuente: 'proveedor' };
 }
 
 module.exports = { buscarEnProveedor, validarOferta };

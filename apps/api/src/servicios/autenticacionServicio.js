@@ -8,14 +8,22 @@ let adminAuth;
 function obtenerAdminAuth() {
   const credencial = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
   if (!credencial) {
-    throw new Error('Verificación de token no configurada');
+    const error = new Error('Verificación de token no configurada');
+    error.codigo = 'CONFIG';
+    throw error;
   }
   if (!adminAuth) {
-    const admin = require('firebase-admin');
-    admin.initializeApp({
-      credential: admin.credential.cert(JSON.parse(credencial)),
-    });
-    adminAuth = admin.auth();
+    try {
+      const admin = require('firebase-admin');
+      admin.initializeApp({
+        credential: admin.credential.cert(JSON.parse(credencial)),
+      });
+      adminAuth = admin.auth();
+    } catch (error) {
+      const fallo = new Error('Configuración de Firebase inválida');
+      fallo.codigo = 'CONFIG';
+      throw fallo;
+    }
   }
   return adminAuth;
 }
@@ -51,7 +59,11 @@ function middlewareVerificarToken({ verificarToken = verificarConFirebase } = {}
     try {
       req.usuario = await verificarToken(token);
       next();
-    } catch {
+    } catch (error) {
+      if (error && error.codigo === 'CONFIG') {
+        res.status(500).json({ error: 'Error de configuración del servidor.' });
+        return;
+      }
       res.status(401).json({ error: 'Token inválido o expirado.' });
     }
   };

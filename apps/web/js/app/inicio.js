@@ -57,13 +57,15 @@
       return '<span title="' + esc(Datos.TIENDAS[oferta.t].nombre) + '" data-icono="' + esc(Datos.TIENDAS[oferta.t].icono) + '"></span>';
     }).join('');
     return (
-      '<article class="card" data-producto="' + esc(vistaId) + '" tabindex="0" role="button" aria-label="Ver ' + esc(producto.nombre) + '">' +
+      '<article class="card">' +
+      '<button class="card-abrir" data-producto="' + esc(vistaId) + '" type="button" aria-label="Ver ' + esc(producto.nombre) + '">' +
       '<div class="card-img">' + Componentes.crearImagen(producto.img, producto.nombre) +
       (ahorro > 0 ? '<span class="descuento">−' + ahorro + '%</span>' : '') +
-      '<button class="card-fav' + (fav ? ' activo' : '') + '" type="button" data-fav="' + esc(producto.id) + '" aria-label="' + (fav ? 'Quitar de guardados' : 'Guardar producto') + '" data-icono="heart"></button>' +
       '</div><div class="card-cuerpo"><div class="card-nombre">' + esc(producto.nombre) + '</div>' +
       '<div class="card-precio"><strong>' + esc(Util.pesos(mejor.precio)) + '</strong><span>' + esc(Datos.TIENDAS[mejor.t].nombre) + '</span></div>' +
-      '<div class="tiendas-mini">' + tiendas + '</div></div></article>'
+      '<div class="tiendas-mini">' + tiendas + '</div></div></button>' +
+      '<button class="card-fav' + (fav ? ' activo' : '') + '" type="button" data-fav="' + esc(producto.id) + '" aria-label="' + (fav ? 'Quitar de guardados' : 'Guardar producto') + '" data-icono="heart"></button>' +
+      '</article>'
     );
   }
 

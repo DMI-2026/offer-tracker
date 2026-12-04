@@ -107,6 +107,7 @@ class _BusquedaPageState extends State<BusquedaPage> {
 
     final conectividad = widget.conectividad;
     if (conectividad != null && !await conectividad.hayConexion()) {
+      if (!mounted) return;
       final guardadas = _cache?.obtenerCache(_consulta);
       if (guardadas != null) {
         setState(() {

@@ -73,6 +73,14 @@
   }
 
   /** Las tiendas bloquean hotlinks (CORP), así que se pasa por un proxy de imágenes. */
+  function esHttps(valor) {
+    try {
+      return new URL(String(valor)).protocol === 'https:';
+    } catch (error) {
+      return false;
+    }
+  }
+
   function imagenProxy(url, ancho) {
     if (!url) return '';
     const w = ancho || 360;
@@ -81,5 +89,5 @@
     return 'https://images.weserv.nl/?url=' + encodeURIComponent(grande) + '&w=' + w + '&output=jpg&q=82';
   }
 
-  return { cargar, cargarHistorial, filtrar, minutosDesde, imagenProxy, DEFAULT_URL, HISTORIAL_URL };
+  return { cargar, cargarHistorial, filtrar, minutosDesde, imagenProxy, esHttps, DEFAULT_URL, HISTORIAL_URL };
 });

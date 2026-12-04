@@ -173,3 +173,29 @@ test('cada usuario administra únicamente sus propios favoritos', async () => {
 
   await assertSucceeds(deleteDoc(fav));
 });
+
+test('un editor desactivado no puede crear ofertas', async () => {
+  await ambiente.withSecurityRulesDisabled((contexto) =>
+    setDoc(doc(contexto.firestore(), 'editores/editor-off'), { activo: false }),
+  );
+  const db = ambiente.authenticatedContext('editor-off').firestore();
+  await assertFails(setDoc(doc(db, 'ofertas/oferta-off'), ofertaValida()));
+});
+
+test('rechaza ofertas con tipos inválidos o precio negativo', async () => {
+  const db = ambiente.authenticatedContext('editor-1').firestore();
+  await ambiente.withSecurityRulesDisabled((contexto) =>
+    setDoc(doc(contexto.firestore(), 'editores/editor-1'), { activo: true }),
+  );
+  const base = doc(db, 'ofertas/oferta-invalida');
+  await assertFails(setDoc(base, { ...ofertaValida(), precio_centavos: -1 }));
+  await assertFails(setDoc(base, { ...ofertaValida(), producto: 123 }));
+  await assertFails(setDoc(base, { ...ofertaValida(), activa: 'sí' }));
+});
+
+test('no se puede crear un reporte con uid ajeno', async () => {
+  const db = ambiente.authenticatedContext('usuario-1').firestore();
+  await assertFails(
+    setDoc(doc(db, 'reportes/ajeno'), reporteValido('usuario-2')),
+  );
+});

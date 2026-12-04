@@ -40,6 +40,22 @@ describe('seguridad HTTP', () => {
     assert.equal(mal.headers.get('access-control-allow-origin'), null);
   });
 
+  test('un token sin configuración de Firebase responde 500, no 401', async () => {
+    const anterior = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+    delete process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+    const app = crearApp({ limites: { global: 100, productos: 1, alertas: 100 } });
+    const s = await new Promise((resolve) => {
+      const servidorPrueba = app.listen(0, () => resolve(servidorPrueba));
+    });
+    const puerto = s.address().port;
+    const res = await fetch(`http://127.0.0.1:${puerto}/api/alertas`, {
+      headers: { Authorization: 'Bearer token' },
+    });
+    assert.equal(res.status, 500);
+    await new Promise((resolve) => s.close(resolve));
+    if (anterior !== undefined) process.env.FIREBASE_SERVICE_ACCOUNT_JSON = anterior;
+  });
+
   test('404 en JSON y rate limit 429', async () => {
     const perdida = await fetch(`${base}/api/no-existe`);
     assert.equal(perdida.status, 404);

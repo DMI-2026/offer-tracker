@@ -157,7 +157,7 @@ body.sin-scroll {
   box-shadow: 0 1px 2px rgba(28, 27, 24, .04), 0 10px 26px rgba(28, 27, 24, .06);
 }
 
-/* Acciones del header (estilo Mercado Libre: texto, sin bloques oscuros) */
+/* Acciones del header (texto, sin bloques oscuros) */
 .topbar-acciones { display: flex; align-items: center; gap: 4px; }
 .accion-top {
   position: relative;

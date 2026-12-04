@@ -171,6 +171,7 @@
 
   function ofertaRealAProducto(oferta, indice) {
     var modulo = W.CazaOfertas;
+    var enlaceValido = modulo && modulo.esHttps ? modulo.esHttps(oferta.enlace) : false;
     var minutos = modulo && modulo.minutosDesde
       ? modulo.minutosDesde(oferta.fecha || (R.reales && R.reales.actualizadoEn))
       : null;
@@ -262,7 +263,8 @@
   /** Enlace público del producto: la oferta real o la búsqueda en su tienda. */
   function enlaceDeProducto(producto, oferta) {
     if (!producto) return null;
-    if (producto.enlace) return producto.enlace;
+    var modulo = W.CazaOfertas;
+    if (producto.enlace && modulo && modulo.esHttps(producto.enlace)) return producto.enlace;
     var base = oferta && BUSQUEDA_TIENDA[oferta.t];
     if (!base) return null;
     var nombre = producto.nombre || '';

@@ -195,7 +195,6 @@
   }
 
   $('#grid-productos').addEventListener('click', manejarTarjetas);
-  $('#grid-productos').addEventListener('keydown', manejarTeclasTarjeta);
   App.abrirFicha = abrirFicha; App.cerrarFicha = cerrarFicha;
   App.manejarTarjetas = manejarTarjetas; App.manejarTeclasTarjeta = manejarTeclasTarjeta;
   App.fichaAbierta = function () { return sheet.classList.contains('abierto'); };

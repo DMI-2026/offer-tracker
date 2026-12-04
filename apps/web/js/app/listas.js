@@ -219,7 +219,15 @@
     }
     var borrar = evento.target.closest('[data-alerta-borrar]');
     if (borrar) {
-      estado.alertas = Cuentas.eliminarAlerta(estado.alertas, borrar.dataset.alertaBorrar);
+      var idAlerta = borrar.dataset.alertaBorrar;
+      var eliminada = estado.alertas.filter(function (a) { return a.id === idAlerta; })[0];
+      estado.alertas = Cuentas.eliminarAlerta(estado.alertas, idAlerta);
+      if (eliminada && !estado.alertas.some(function (a) { return a.productoId === eliminada.productoId; })) {
+        var producto = productoPorId(eliminada.productoId);
+        if (!producto || !Cuentas.esFavorito(estado.favoritos, producto.id)) {
+          delete estado.snapshots[eliminada.productoId];
+        }
+      }
       persistir();
       renderAlertas();
       avisar('Alerta eliminada.');
@@ -236,7 +244,10 @@
         seccion.hidden = !activa;
       });
       Array.prototype.forEach.call($('#tabbar').querySelectorAll('[data-vista]'), function (tab) {
-        tab.classList.toggle('activa', tab.dataset.vista === nombre);
+        var activa = tab.dataset.vista === nombre;
+        tab.classList.toggle('activa', activa);
+        tab.setAttribute('aria-selected', activa ? 'true' : 'false');
+        tab.tabIndex = activa ? 0 : -1;
       });
       W.scrollTo(0, 0);
       if (nombre === 'favoritos') renderFavoritos();
