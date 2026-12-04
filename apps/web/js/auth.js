@@ -6,22 +6,18 @@
  */
 (function (raiz, fabrica) {
   if (typeof module === 'object' && module.exports) {
-    module.exports = fabrica();
+    module.exports = fabrica(require('./dominio/validacion.js'));
   } else {
-    raiz.CazaAuth = fabrica();
+    raiz.CazaAuth = fabrica(raiz.CazaValidacion);
   }
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (Validacion) {
   'use strict';
 
   var IDENTITY = 'https://identitytoolkit.googleapis.com/v1/';
   var TOKEN = 'https://securetoken.googleapis.com/v1/token';
   var CLAVE = 'cazaofertas.auth.v1';
-  var MIN = 10;
-  var MAX = 64;
-  var COMUNES = [
-    '1234567890', '123456789', 'password1', 'password123', 'qwerty123',
-    'abc123456', 'iloveyou1', 'admin12345', 'cazaofertas1', 'letmein123',
-  ];
+  var MIN = Validacion.LIMITES.contrasena.min;
+  var MAX = Validacion.LIMITES.contrasena.max;
   var TIEMPO_ESPERA_MS = 10000;
 
   function config() {
@@ -44,27 +40,11 @@
   }
 
   function validarCorreo(correo) {
-    var texto = String(correo == null ? '' : correo).trim();
-    if (!texto) return 'Escribe tu correo.';
-    if (texto.length > 254) return 'El correo es demasiado largo.';
-    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(texto) ? '' : 'Escribe un correo válido.';
+    return Validacion.validarCorreo(correo);
   }
 
   function validarContrasena(contrasena, datos) {
-    var texto = String(contrasena == null ? '' : contrasena);
-    if (texto.length < MIN) return 'La contraseña debe tener al menos ' + MIN + ' caracteres.';
-    if (texto.length > MAX) return 'La contraseña no puede pasar de ' + MAX + ' caracteres.';
-    if (!/[a-z]/.test(texto) || !/[A-Z]/.test(texto)) {
-      return 'La contraseña debe incluir minúsculas y mayúsculas.';
-    }
-    if (!/[0-9]/.test(texto)) return 'La contraseña debe incluir al menos un número.';
-    if (!/[^A-Za-z0-9]/.test(texto)) return 'La contraseña debe incluir al menos un símbolo.';
-    if (COMUNES.indexOf(texto.toLowerCase()) !== -1) return 'Esa contraseña es demasiado común.';
-    var correo = String((datos && datos.correo) || '').toLowerCase();
-    if (correo && texto.toLowerCase().indexOf(correo.split('@')[0]) !== -1) {
-      return 'La contraseña no debe contener tu correo.';
-    }
-    return '';
+    return Validacion.validarContrasena(contrasena, datos);
   }
 
   function fuerzaContrasena(contrasena) {
@@ -79,10 +59,7 @@
   }
 
   function validarNombre(nombre) {
-    var texto = String(nombre == null ? '' : nombre).trim();
-    if (texto.length < 2) return 'Escribe tu nombre (mínimo 2 letras).';
-    if (texto.length > 60) return 'El nombre es demasiado largo.';
-    return '';
+    return Validacion.validarNombre(nombre);
   }
 
   function mapearError(error) {
@@ -305,6 +282,7 @@
     var invalido = validarCorreo(correo);
     if (invalido) throw { codigo: 'VALIDACION', mensaje: invalido };
     if (!contrasena) throw { codigo: 'VALIDACION', mensaje: 'Escribe tu contraseña.' };
+    if (contrasena.length > MAX) throw { codigo: 'VALIDACION', mensaje: 'La contraseña no puede pasar de ' + MAX + ' caracteres.' };
 
     if (usarBackend()) {
       var sesion = await pedirBackend('/api/auth/login', {

@@ -15,6 +15,7 @@
   var Componentes = App.Componentes, Iconos = App.Iconos, Producto = App.Producto;
   var R = App.runtime, I = App.intencion;
   var W = window, Filtros = App.Filtros, Navegacion = App.Navegacion;
+  var Validacion = App.Validacion;
 
 /* ---------- Búsqueda ---------- */
 
@@ -84,7 +85,7 @@
       '<div class="bloque alerta-form"><h3>Precio objetivo</h3>' +
       '<p>Guarda tu precio objetivo y revísalo cuando quieras.</p>' +
       '<div class="alerta-linea">' +
-      '<input id="alerta-objetivo" type="number" min="1" step="1" placeholder="Precio objetivo" aria-label="Precio objetivo en pesos">' +
+      '<input id="alerta-objetivo" type="number" min="1" max="100000000" step="0.01" inputmode="decimal" placeholder="Precio objetivo" aria-label="Precio objetivo en pesos">' +
       '<button class="btn btn-amarillo" id="ficha-alerta" type="button">Avisarme</button>' +
       '</div>' +
       '<p class="nota">Se guarda en este dispositivo.</p></div></div>';
@@ -123,14 +124,17 @@
       Iconos.pintar(boton);
     });
     $('#ficha-alerta').addEventListener('click', function () {
-      var valor = Number($('#alerta-objetivo').value);
-      if (!valor || valor <= 0) {
+      var objetivo = Validacion.precioCentavosDesdeInput($('#alerta-objetivo').value);
+      if (objetivo == null) {
         avisar('Escribe un monto objetivo válido.');
         return;
       }
-      var objetivo = Math.round(valor * 100);
       if (Cuentas.existeAlerta(estado.alertas, producto.id, objetivo)) {
         avisar('Ya tienes una alerta con ese monto.');
+        return;
+      }
+      if (!Cuentas.puedeAgregarAlerta(estado.alertas)) {
+        avisar('Máximo 100 alertas guardadas.');
         return;
       }
       estado.snapshots[producto.id] = producto;

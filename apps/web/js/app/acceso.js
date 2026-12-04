@@ -20,8 +20,8 @@
     '<div class="auth-tabs"><span class="auth-pill" id="auth-pill"></span>' +
     '<button id="tab-login" class="on" type="button">Iniciar sesión</button><button id="tab-registro" type="button">Crear cuenta</button></div>' +
     '<form class="auth-form" id="form-login" novalidate>' +
-    '<label class="campo-auth"><span>Correo</span><input id="login-correo" type="email" autocomplete="email" placeholder="tu@correo.com"></label>' +
-    '<label class="campo-auth"><span>Contraseña</span><input id="login-pass" type="password" autocomplete="current-password" placeholder="Tu contraseña"></label>' +
+    '<label class="campo-auth"><span>Correo</span><input id="login-correo" type="email" autocomplete="email" maxlength="254" placeholder="tu@correo.com"></label>' +
+    '<label class="campo-auth"><span>Contraseña</span><input id="login-pass" type="password" autocomplete="current-password" maxlength="64" placeholder="Tu contraseña"></label>' +
     '<label class="ver-pass"><input type="checkbox" id="ver-login"> Mostrar contraseña</label>' +
     '<p class="auth-err" id="login-err" hidden></p>' +
     '<button class="btn btn-amarillo auth-submit" type="submit">Entrar</button>' +
@@ -29,8 +29,8 @@
     '<button class="auth-link" id="ir-registro" type="button">¿No tienes cuenta? Crea una</button>' +
     '</form>' +
     '<form class="auth-form" id="form-registro" hidden novalidate>' +
-    '<label class="campo-auth"><span>Nombre</span><input id="reg-nombre" type="text" autocomplete="name" placeholder="Tu nombre"></label>' +
-    '<label class="campo-auth"><span>Correo</span><input id="reg-correo" type="email" autocomplete="email" placeholder="tu@correo.com"></label>' +
+    '<label class="campo-auth"><span>Nombre</span><input id="reg-nombre" type="text" autocomplete="name" maxlength="60" placeholder="Tu nombre"></label>' +
+    '<label class="campo-auth"><span>Correo</span><input id="reg-correo" type="email" autocomplete="email" maxlength="254" placeholder="tu@correo.com"></label>' +
     '<label class="campo-auth"><span>Contraseña</span><input id="reg-pass" type="password" autocomplete="new-password" minlength="10" maxlength="64" placeholder="Mínimo 10 caracteres"></label>' +
     '<div class="fuerza" id="reg-fuerza" data-nivel="0" aria-hidden="true"><span></span><span></span><span></span><span></span></div>' +
     '<label class="campo-auth"><span>Repite la contraseña</span><input id="reg-pass2" type="password" autocomplete="new-password" minlength="10" maxlength="64" placeholder="Otra vez"></label>' +
