@@ -1,0 +1,228 @@
+(function (App) {
+  'use strict';
+  var $ = App.$, esc = App.esc, avisar = App.avisar;
+  var estado = App.estado, Auth = App.Auth, Producto = App.Producto, Iconos = App.Iconos;
+  var I = App.intencion;
+  var retomarIntencion = App.retomarIntencion;
+
+/* ---------- Acceso (Firebase Auth) ---------- */
+
+  var auth = $('#auth');
+  var authCard = $('#auth-card');
+  authCard.insertAdjacentHTML(
+    'beforeend',
+    '<div class="auth-pane" id="auth-pane">' +
+    '<div class="auth-top"><span class="auth-logo">Caza<span>ofertas</span></span>' +
+    '<button class="auth-close" id="auth-cerrar" type="button" aria-label="Cerrar acceso" data-icono="x"></button></div>' +
+    '<div class="auth-scroll">' +
+    '<h2 class="auth-greeting">Buenas decisiones<br>empiezan aquí.</h2>' +
+    '<p class="auth-sub">Tu cuenta es real (Firebase). Tus guardados y alertas se quedan en este dispositivo.</p>' +
+    '<div class="auth-tabs"><span class="auth-pill" id="auth-pill"></span>' +
+    '<button id="tab-login" class="on" type="button">Iniciar sesión</button><button id="tab-registro" type="button">Crear cuenta</button></div>' +
+    '<form class="auth-form" id="form-login" novalidate>' +
+    '<label class="campo-auth"><span>Correo</span><input id="login-correo" type="email" autocomplete="email" placeholder="tu@correo.com"></label>' +
+    '<label class="campo-auth"><span>Contraseña</span><input id="login-pass" type="password" autocomplete="current-password" placeholder="Tu contraseña"></label>' +
+    '<label class="ver-pass"><input type="checkbox" id="ver-login"> Mostrar contraseña</label>' +
+    '<p class="auth-err" id="login-err" hidden></p>' +
+    '<button class="btn btn-amarillo auth-submit" type="submit">Entrar</button>' +
+    '<button class="auth-link" id="btn-olvido" type="button">¿Olvidaste tu contraseña?</button>' +
+    '<button class="auth-link" id="ir-registro" type="button">¿No tienes cuenta? Crea una</button>' +
+    '</form>' +
+    '<form class="auth-form" id="form-registro" hidden novalidate>' +
+    '<label class="campo-auth"><span>Nombre</span><input id="reg-nombre" type="text" autocomplete="name" placeholder="Tu nombre"></label>' +
+    '<label class="campo-auth"><span>Correo</span><input id="reg-correo" type="email" autocomplete="email" placeholder="tu@correo.com"></label>' +
+    '<label class="campo-auth"><span>Contraseña</span><input id="reg-pass" type="password" autocomplete="new-password" minlength="10" maxlength="64" placeholder="Mínimo 10 caracteres"></label>' +
+    '<div class="fuerza" id="reg-fuerza" data-nivel="0" aria-hidden="true"><span></span><span></span><span></span><span></span></div>' +
+    '<label class="campo-auth"><span>Repite la contraseña</span><input id="reg-pass2" type="password" autocomplete="new-password" minlength="10" maxlength="64" placeholder="Otra vez"></label>' +
+    '<label class="ver-pass"><input type="checkbox" id="ver-registro"> Mostrar contraseñas</label>' +
+    '<p class="auth-hint">Mínimo 10 caracteres, con mayúscula, minúscula, número y símbolo.</p>' +
+    '<p class="auth-err" id="reg-err" hidden></p>' +
+    '<button class="btn btn-amarillo auth-submit" type="submit">Crear cuenta</button>' +
+    '<button class="auth-link" id="ir-login" type="button">Ya tengo cuenta</button>' +
+    '</form>' +
+    '<button class="auth-skip" id="auth-omitir" type="button">Seguir sin sesión</button>' +
+    '</div></div>'
+  );
+  Iconos.pintar(authCard);
+  var trampaAuth = Producto.crearTrampaFoco($('#auth-pane'), {
+    botonCerrar: $('#auth-cerrar'),
+    alCerrar: function () {
+      document.body.style.overflow = '';
+    },
+  });
+
+  function modoAuth(modo) {
+    var registro = modo === 'registro';
+    $('#form-login').hidden = registro;
+    $('#form-registro').hidden = !registro;
+    $('#tab-login').classList.toggle('on', !registro);
+    $('#tab-registro').classList.toggle('on', registro);
+    $('#auth-pill').style.transform = registro ? 'translateX(100%)' : '';
+    $('#login-err').hidden = true;
+    $('#reg-err').hidden = true;
+  }
+
+  function abrirAuth(modo) {
+    modoAuth(modo);
+    auth.classList.add('abierto');
+    auth.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    trampaAuth.abrir();
+  }
+  function cerrarAuth() {
+    if (!auth.classList.contains('abierto')) return;
+    trampaAuth.cerrar();
+    auth.classList.remove('abierto');
+    auth.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  function cancelarAuth() {
+    I.pendiente = null;
+    cerrarAuth();
+  }
+  $('#auth-cerrar').addEventListener('click', cancelarAuth);
+  auth.querySelector('.auth-bg').addEventListener('click', cancelarAuth);
+  $('#auth-omitir').addEventListener('click', cancelarAuth);
+  $('#tab-login').addEventListener('click', function () {
+    modoAuth('login');
+  });
+  $('#tab-registro').addEventListener('click', function () {
+    modoAuth('registro');
+  });
+  $('#ir-registro').addEventListener('click', function () {
+    modoAuth('registro');
+  });
+  $('#ir-login').addEventListener('click', function () {
+    modoAuth('login');
+  });
+
+  function alternarVer(casilla, campos) {
+    var mostrar = casilla.checked;
+    campos.forEach(function (selector) {
+      var campo = $(selector);
+      if (campo) campo.type = mostrar ? 'text' : 'password';
+    });
+  }
+
+  function actualizarFuerza() {
+    if (!Auth) return;
+    var caja = $('#reg-fuerza');
+    if (!caja) return;
+    caja.dataset.nivel = String(Auth.fuerzaContrasena($('#reg-pass').value));
+  }
+
+  function mostrarError(id, texto) {
+    var caja = $(id);
+    if (!caja) return;
+    caja.textContent = texto;
+    caja.hidden = false;
+  }
+
+  function limpiarError(id) {
+    var caja = $(id);
+    if (caja) caja.hidden = true;
+  }
+
+  function sesionIniciada(sesion, mensaje) {
+    estado.sesion = sesion;
+    cerrarAuth();
+    App.renderPerfil();
+    App.renderCuenta();
+    avisar(mensaje);
+    retomarIntencion();
+  }
+
+  $('#ver-login').addEventListener('change', function () {
+    alternarVer(this, ['#login-pass']);
+  });
+  $('#ver-registro').addEventListener('change', function () {
+    alternarVer(this, ['#reg-pass', '#reg-pass2']);
+  });
+  $('#reg-pass').addEventListener('input', actualizarFuerza);
+
+  $('#form-login').addEventListener('submit', async function (evento) {
+    evento.preventDefault();
+    if (!Auth) {
+      mostrarError('#login-err', 'El acceso no está disponible.');
+      return;
+    }
+    var correo = $('#login-correo').value.trim();
+    var pass = $('#login-pass').value;
+    limpiarError('#login-err');
+    var invalido = Auth.validarCorreo(correo) || (!pass ? 'Escribe tu contraseña.' : '');
+    if (invalido) {
+      mostrarError('#login-err', invalido);
+      return;
+    }
+    var boton = $('#form-login button[type="submit"]');
+    boton.disabled = true;
+    try {
+      var sesion = await Auth.iniciarSesion({ correo: correo, contrasena: pass });
+      sesionIniciada(sesion, 'Sesión iniciada.');
+    } catch (error) {
+      mostrarError('#login-err', Auth.mapearError(error));
+    } finally {
+      boton.disabled = false;
+    }
+  });
+
+  $('#form-registro').addEventListener('submit', async function (evento) {
+    evento.preventDefault();
+    if (!Auth) {
+      mostrarError('#reg-err', 'El acceso no está disponible.');
+      return;
+    }
+    var nombre = $('#reg-nombre').value.trim();
+    var correo = $('#reg-correo').value.trim();
+    var pass = $('#reg-pass').value;
+    var pass2 = $('#reg-pass2').value;
+    limpiarError('#reg-err');
+    var invalido =
+      Auth.validarNombre(nombre) || Auth.validarCorreo(correo) || Auth.validarContrasena(pass, { correo: correo, nombre: nombre });
+    if (invalido) {
+      mostrarError('#reg-err', invalido);
+      return;
+    }
+    if (pass !== pass2) {
+      mostrarError('#reg-err', 'Las contraseñas no coinciden.');
+      return;
+    }
+    var boton = $('#form-registro button[type="submit"]');
+    boton.disabled = true;
+    try {
+      var sesion = await Auth.registrar({ nombre: nombre, correo: correo, contrasena: pass });
+      sesionIniciada(sesion, 'Cuenta creada. Revisa tu correo para verificarla.');
+    } catch (error) {
+      mostrarError('#reg-err', Auth.mapearError(error));
+    } finally {
+      boton.disabled = false;
+    }
+  });
+
+  $('#btn-olvido').addEventListener('click', async function () {
+    var correo = $('#login-correo').value.trim();
+    if (!Auth) return;
+    var invalido = Auth.validarCorreo(correo);
+    if (invalido) {
+      mostrarError('#login-err', 'Escribe tu correo para enviarte el enlace.');
+      return;
+    }
+    try {
+      await Auth.recuperarContrasena(correo);
+      mostrarError('#login-err', 'Si el correo existe, te enviamos un enlace para restablecerla.');
+      $('#login-err').hidden = false;
+    } catch (error) {
+      // No revelar si el correo existe: mismo mensaje para todos los casos.
+      if (error && (error.codigo === 'EMAIL_NOT_FOUND' || error.codigo === 'INVALID_EMAIL')) {
+        mostrarError('#login-err', 'Si el correo existe, te enviamos un enlace para restablecerla.');
+      } else {
+        mostrarError('#login-err', Auth.mapearError(error));
+      }
+    }
+  });
+
+
+  App.abrirAuth = abrirAuth; App.cerrarAuth = cerrarAuth; App.cancelarAuth = cancelarAuth;
+  App.authAbierta = function () { return auth.classList.contains('abierto'); };
+})(window.CazaApp);

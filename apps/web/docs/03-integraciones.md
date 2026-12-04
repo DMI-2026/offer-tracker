@@ -56,8 +56,15 @@ código se sirven desde el mismo origen; las imágenes y Firebase Auth usan HTTP
 <script src="js/componentes.js"></script>
 <script src="js/producto.js"></script>
 <script src="js/navegacion.js"></script>
+<script src="js/ofertas.js"></script>
 <script src="js/auth.js"></script>
+<script src="js/notificaciones.js"></script>
 <script src="js/api.js"></script>
+<script src="js/app/contexto.js"></script>
+<script src="js/app/inicio.js"></script>
+<script src="js/app/listas.js"></script>
+<script src="js/app/ficha.js"></script>
+<script src="js/app/acceso.js"></script>
 <script src="js/app.js"></script>
 ```
 

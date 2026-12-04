@@ -1,74 +1,90 @@
 # Arquitectura de la app web (apps/web/docs/04-arquitectura.md)
 
-La app web es una sola página (`index.html`) sin paso de compilación. El HTML
-define la estructura y los contenedores; los módulos de `js/` pintan las vistas
-y guardan el estado; el service worker guarda una copia para el modo sin
-conexión.
+App de una sola página (`index.html`) sin paso de compilación. Cada archivo
+tiene una responsabilidad y los módulos de la interfaz se cargan en orden.
 
-## Tabla de decisiones
+## Estructura
 
-| # | Decisión | Alternativa descartada | Por qué |
-| --- | --- | --- | --- |
-| AW-01 | Una sola página con vistas que se muestran y ocultan por clase | Varias páginas HTML | Mantener el estado del buscador y los filtros entre vistas sin recargar |
-| AW-02 | JavaScript nativo con módulos por responsabilidad | Framework con compilación (React, Vue) | El curso no pide build; un archivo por tema se lee y se revisa mejor |
-| AW-03 | Estado en memoria y persistencia en `localStorage` | Solo memoria | Favoritos, alertas y sesión sobreviven a la recarga sin backend todavía |
-| AW-04 | Service worker network-first para código/datos y caché de respaldo | Solo caché | La app abre sin red y no sirve versiones viejas cuando hay conexión |
-
-## Diagrama (6 nodos)
-
-```mermaid
-flowchart LR
-  A["index.html + css/estilos.css"] --> B["js/app.js y módulos de interfaz"]
-  B --> C[("js/datos.js · catálogo")]
-  B --> D[("localStorage · favoritos, alertas y tokens de Firebase")]
-  B --> F["HTTPS: Firebase Auth e imágenes"]
-  E["sw.js · caché del shell"] -. sirve copia .-> A
-  E -. sirve copia .-> B
+```text
+apps/web/
+  index.html          vista y puntos de montaje
+  legal.html          aviso legal y privacidad
+  css/
+    fuentes.css       @font-face local
+    base.css          reset, variables, topbar, botones y layout
+    componentes.css   tarjetas, ficha, listas, perfil y tabbar
+    responsive.css    media queries
+    ajustes.css       temas visuales y utilidades finales
+  js/
+    config.js         configuración pública (Firebase/API)
+    datos.js          catálogo de ejemplo
+    util.js           formato y normalización
+    estado.js         derivados de producto (precio, ahorro, historial)
+    filtros.js        búsqueda sobre el catálogo
+    cuentas.js        favoritos y alertas (funciones puras)
+    iconos.js         SVG inline
+    componentes.js    imágenes y respaldo
+    producto.js       trampa de foco de modales
+    navegacion.js     cierre con Escape
+    ofertas.js        lectura del JSON de ofertas
+    api.js            cliente HTTP opcional
+    auth.js           Firebase Auth / backend
+    notificaciones.js avisos del navegador
+    pwa.js            registro del service worker
+    app/
+      contexto.js     estado, persistencia y utilidades compartidas
+      inicio.js       búsqueda, tarjetas e historial
+      listas.js       favoritos, alertas, perfil y navegación
+      ficha.js        detalle de producto
+      acceso.js       modal de login/registro
+    app.js            arranque y cableado de eventos
+  sw.js               caché y modo sin conexión
 ```
 
 ## Capas
 
-1. **Estructura (`index.html` + `css/estilos.css`).** Contenedores con `id`
-   estables (`#grid-productos`, `#lista-favoritos`, `#sheet`, `#panel-filtros`,
-   `#auth`). No tiene lógica: solo puntos de montaje y textos accesibles.
-2. **Estado y cálculo (`js/util.js`, `js/estado.js`, `js/filtros.js`,
-   `js/cuentas.js`).** Funciones puras, sin DOM. Se prueban con `node --test`.
-3. **Datos (`js/datos.js`).** Catálogo de ejemplo con el mismo contrato que
-   consumirá `apps/api` (montos en centavos, ofertas por tienda).
-4. **Interfaz (`js/componentes.js`, `js/producto.js`, `js/navegacion.js`,
-   `js/inicio.js`, `js/app.js`).** Reciben datos, generan HTML y conectan los
-   eventos. `app.js` conserva el estado de la vista y anima con la Web Animations API.
-5. **Persistencia (`localStorage`, clave `cazaofertas.v1`).** Un solo objeto
-   con `favoritos`, `alertas` y `usuario`.
-6. **Caché (`sw.js` + `js/pwa.js`).** Precarga el shell y responde sin red.
+1. **Estructura y estilos.** HTML con `id` estables; CSS dividido por base,
+   componentes, responsive y ajustes. Sin lógica en el HTML.
+2. **Dominio puro.** `util`, `estado`, `filtros`, `cuentas`, `datos`. No tocan
+   el DOM y se prueban con `node --test`.
+3. **Servicios.** `ofertas` (JSON real), `api` (Express opcional), `auth`
+   (Firebase/backend), `notificaciones` y `pwa`.
+4. **Interfaz.** `app/contexto` comparte estado y helpers; `app/inicio`,
+   `app/listas`, `app/ficha` y `app/acceso` montan cada vista; `app.js` solo
+   cablea eventos y arranca.
+5. **Apoyo visual.** `componentes`, `producto`, `navegacion`, `iconos`.
+6. **Persistencia.** `localStorage` para guardados y alertas de la web;
+   Firebase Auth para la cuenta. El backend Express es opcional.
+7. **Caché.** `sw.js` precarga el shell, usa network-first para código/datos y
+   deja copia para abrir sin red.
 
-## Flujo de una búsqueda
+## Flujo de búsqueda
 
-1. El usuario escribe en `#input-busqueda`.
-2. `app.js` actualiza `estado.consulta` y llama a `filtros.buscar`.
-3. `estado.js` calcula mejor precio y ahorro por producto.
-4. `componentes.js` arma las tarjetas y las inserta en `#grid-productos`.
-5. Si no hay coincidencias, se muestra `#vacio-busqueda`.
+1. `app/inicio.js` escucha `#input-busqueda`.
+2. Actualiza `estado.consulta` y llama a `filtros.buscar`.
+3. `estado.js` calcula mejor precio y ahorro.
+4. `componentes.js` arma tarjetas y las inserta en `#grid-productos`.
+5. El scroll infinito agrega páginas cuando se llega al final.
 
-## Flujo de persistencia
+## Flujo de cuenta y datos
 
-1. Un clic en favorito o la creación de una alerta llama a `cuentas.js`.
-2. `app.js` guarda el objeto completo con `persistir()`.
-3. Al recargar, `localStorage` se lee una vez y se reconstruyen las vistas.
+1. `app/acceso.js` valida el formulario y llama a `auth.js`.
+2. `auth.js` usa el backend (`/api/auth/*`) si `CAZA_API_URL` está configurada;
+   si no, Firebase Auth directo.
+3. La sesión se guarda como token de Firebase; `contexto.js` la expone a las
+   vistas.
+4. Guardados y alertas de la web se guardan en `localStorage` (documentado en
+   `legal.html`); los avisos del navegador se disparan al alcanzar el objetivo.
+
+## Historial de precios
+
+`scripts/actualizar-ofertas.mjs` registra un punto diario por oferta en
+`datos/historial.json`. La ficha muestra la gráfica solo con 2+ días reales; no
+se inventan precios. Si la oferta desaparece del feed, deja de acumular.
 
 ## Cómo escala
 
-- El catálogo vive en un arreglo; para 500 productos conviene paginar el render
-  y filtrar antes de pintar (ya se hace: `filtrar` corre sobre el arreglo).
-- El historial se genera por semilla; cuando exista backend se cambia la fuente
-  sin tocar la vista, porque la forma del arreglo de 30 puntos no cambia.
-- El service worker precarga el shell; las imágenes van network-first para no
-  servir fotos viejas.
-
-## Cómo se aísla
-
-- Ningún módulo de cálculo toca el DOM; por eso las pruebas corren en Node.
-- `localStorage` se encapsula en `crearAlmacen`, con respaldo si el navegador
-  está en modo privado.
-- Las integraciones externas se cargan con `preconnect` y tienen respaldo:
-  si el CDN falla, la app sigue mostrando datos sin animación.
+- El render pagina de 12 en 12; para catálogos grandes se cambia `PAGINA`.
+- La API puede sustituir el JSON local sin tocar las vistas.
+- El CSS está separado por capas para cambiar un componente sin romper otro.
+- Las integraciones externas se pueden desactivar; la app sigue usable.
