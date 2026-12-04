@@ -74,3 +74,11 @@ revisión encuentre controles explícitos, no cabos sueltos.
 - API: 32 pruebas, incluidas cabeceras, CORS, rate limit y puente de auth.
 - Móvil: pruebas Flutter y reglas de Firestore en la carpeta `apps/mobile`
   (requieren Flutter/Firebase CLI en la máquina de desarrollo).
+
+## Legal de contenido
+
+- La fuente de descuentos es el RSS público de Promodescuentos. Su `robots.txt`
+  permite ese endpoint, pero sus términos prohíben reproducir contenido sin
+  autorización.
+- La app muestra atribución, enlace a la publicación original y no copia las
+  imágenes del feed. Para producción se recomienda autorización o API oficial.

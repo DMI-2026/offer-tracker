@@ -22,7 +22,7 @@ function fetchFalso() {
       });
     }
     if (url.includes('accounts:signInWithPassword')) {
-      if (cuerpo.password !== 'segura123') {
+      if (cuerpo.password !== 'Segura123!') {
         return respuesta({ error: { message: 'INVALID_LOGIN_CREDENTIALS' } }, 400);
       }
       return respuesta({
@@ -74,7 +74,7 @@ describe('API auth (puente Firebase)', () => {
     const res = await fetch(`${base}/api/auth/registro`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nombre: 'Kuki', correo: 'nuevo@example.com', contrasena: 'segura123' }),
+      body: JSON.stringify({ nombre: 'Kuki', correo: 'nuevo@example.com', contrasena: 'Segura123!' }),
     });
     assert.equal(res.status, 201);
     const datos = await res.json();
@@ -87,7 +87,7 @@ describe('API auth (puente Firebase)', () => {
     const res = await fetch(`${base}/api/auth/registro`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nombre: 'Kuki', correo: 'existe@example.com', contrasena: 'segura123' }),
+      body: JSON.stringify({ nombre: 'Kuki', correo: 'existe@example.com', contrasena: 'Segura123!' }),
     });
     assert.equal(res.status, 409);
     const datos = await res.json();

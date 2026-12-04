@@ -18,6 +18,7 @@
   var Navegacion = W.CazaNavegacion;
   var Iconos = W.CazaIconos;
   var Auth = W.CazaAuth;
+  var Avisos = W.CazaAvisos;
 
   if (!Datos || !Util || !Estado || !Filtros || !Cuentas || !Iconos) return;
   Iconos.pintar(document);
@@ -304,8 +305,44 @@
     Componentes.engancharImagenes($('#lista-favoritos'));
   }
 
+  function revisarAvisos() {
+    if (!Avisos || !Avisos.soportadas() || Avisos.permiso() !== 'granted') return;
+    var cambio = false;
+    estado.alertas.forEach(function (alerta) {
+      if (alerta.activa === false || alerta.notificada) return;
+      var producto = productoPorId(alerta.productoId);
+      if (!producto) return;
+      var precio = Estado.precioMin(producto);
+      if (precio > alerta.objetivo) return;
+      var enviado = Avisos.mostrar(
+        'Precio alcanzado',
+        producto.nombre + ' ya está en ' + Util.pesos(precio) + ' (objetivo ' + Util.pesos(alerta.objetivo) + ').'
+      );
+      if (enviado) {
+        alerta.notificada = true;
+        cambio = true;
+      }
+    });
+    if (cambio) persistir();
+  }
+
   function renderAlertas() {
     $('#conteo-alertas').textContent = estado.alertas.length + ' alertas';
+    var aviso = $('#aviso-avisos');
+    if (aviso) {
+      var permisoAvisos = Avisos && Avisos.soportadas() ? Avisos.permiso() : 'no-soportado';
+      var mostrarAviso = estado.alertas.length > 0 && permisoAvisos !== 'granted' && permisoAvisos !== 'no-soportado';
+      aviso.hidden = !mostrarAviso;
+      var textoAviso = aviso.querySelector('p');
+      if (textoAviso) {
+        textoAviso.textContent =
+          permisoAvisos === 'denied'
+            ? 'Los avisos están bloqueados en este navegador. Habilítalos en los ajustes del sitio para recibirlos.'
+            : 'Activa los avisos del navegador para enterarte cuando se alcance tu precio objetivo.';
+      }
+      var botonAviso = $('#btn-activar-avisos');
+      if (botonAviso) botonAviso.hidden = permisoAvisos === 'denied';
+    }
     $('#lista-alertas').innerHTML = estado.alertas.length
       ? estado.alertas.map(function (alerta) {
           var producto = productoPorId(alerta.productoId);
@@ -319,6 +356,15 @@
         }).join('')
       : '<div class="vacio"><div class="vacio-icono" data-icono="bell"></div><p>Crea una alerta desde la ficha de un producto.</p></div>';
     Iconos.pintar($('#lista-alertas'));
+    revisarAvisos();
+  }
+
+  function cerrarSesionApp() {
+    if (Auth) Auth.cerrarSesion();
+    estado.sesion = null;
+    renderCuenta();
+    renderPerfil();
+    avisar('Sesión cerrada.');
   }
 
   function renderPerfil() {
@@ -362,13 +408,11 @@
         }
       });
     }
-    $('#btn-salir').addEventListener('click', function () {
-      if (Auth) Auth.cerrarSesion();
-      estado.sesion = null;
-      renderPerfil();
-      renderCuenta();
-      avisar('Sesión cerrada.');
-    });
+    $('#btn-salir').addEventListener('click', cerrarSesionApp);
+  }
+
+  function mostrarImagenesFeed() {
+    return W.CAZA_MOSTRAR_IMAGENES_FEED === true;
   }
 
   function claveTiendaReal(nombre) {
@@ -401,7 +445,10 @@
       nombre: oferta.titulo || 'Oferta real',
       marca: oferta.tienda || 'Tienda',
       categoria: oferta.categoria || 'Otros',
-      img: modulo ? modulo.imagenProxy(oferta.imagen) : (oferta.imagen || ''),
+      img:
+        mostrarImagenesFeed() && modulo
+          ? modulo.imagenProxy(oferta.imagen)
+          : '',
       desc: 'Oferta real publicada en ' + (oferta.tienda || 'la tienda') + '.',
       enlace: oferta.enlace || '',
       clave: oferta.clave || String(oferta.enlace || '').split('-').pop(),
@@ -427,6 +474,7 @@
       if (series) historialReal = series;
     } catch (error) {}
     renderInicio();
+    renderAlertas();
   }
 
   async function restaurarSesion() {
@@ -458,6 +506,8 @@
 
   function renderCuenta() {
     var etiqueta = $('#cuenta-txt');
+    var salir = $('#btn-salir-header');
+    if (salir) salir.hidden = !estado.sesion;
     if (!etiqueta) return;
     if (estado.sesion) {
       var nombre = (estado.sesion.nombre || estado.sesion.correo || '').split('@')[0];
@@ -568,7 +618,7 @@
       avisar('Esta oferta todavía no tiene página disponible.');
       return;
     }
-    W.open(enlace, '_blank', 'noopener');
+    W.open(enlace, '_blank', 'noopener,noreferrer');
   }
 
   var historialReal = {};
@@ -654,7 +704,9 @@
       '<div class="acciones-compra">' +
       '<button class="btn ' + (esFav ? 'btn-fantasma' : 'btn-amarillo') + ' btn-bloque" id="ficha-guardar" type="button"><span class="ico" data-icono="heart"></span>' + (esFav ? 'Guardado' : 'Guardar producto') + '</button>' +
       '</div>' +
-      '<div class="bloque"><h3>' + (esReal ? 'Dónde verla' : 'Ofertas comparadas') + '</h3>' + ofertas + '</div>' +
+      '<div class="bloque"><h3>' + (esReal ? 'Dónde verla' : 'Ofertas comparadas') + '</h3>' + ofertas +
+      (esReal ? '<p class="nota-precios">Fuente: Promodescuentos. Verifica el precio en la publicación original.</p>' : '') +
+      '</div>' +
       bloqueHistorial(producto) +
       '<div class="bloque alerta-form"><h3>Precio objetivo</h3>' +
       '<p>Guarda tu precio objetivo y revísalo cuando quieras.</p>' +
@@ -848,6 +900,18 @@
     cambiarVista('favoritos');
   });
 
+  $('#btn-salir-header').addEventListener('click', cerrarSesionApp);
+  $('#btn-activar-avisos').addEventListener('click', async function () {
+    if (!Avisos) return;
+    var estadoPermiso = await Avisos.pedirPermiso();
+    if (estadoPermiso === 'granted') {
+      avisar('Avisos activados.');
+    } else {
+      avisar('Los avisos siguen bloqueados en este navegador.');
+    }
+    renderAlertas();
+  });
+
   /* ---------- Acceso (Firebase Auth) ---------- */
 
   var auth = $('#auth');
@@ -865,6 +929,7 @@
     '<form class="auth-form" id="form-login" novalidate>' +
     '<label class="campo-auth"><span>Correo</span><input id="login-correo" type="email" autocomplete="email" placeholder="tu@correo.com"></label>' +
     '<label class="campo-auth"><span>Contraseña</span><input id="login-pass" type="password" autocomplete="current-password" placeholder="Tu contraseña"></label>' +
+    '<label class="ver-pass"><input type="checkbox" id="ver-login"> Mostrar contraseña</label>' +
     '<p class="auth-err" id="login-err" hidden></p>' +
     '<button class="btn btn-amarillo auth-submit" type="submit">Entrar</button>' +
     '<button class="auth-link" id="btn-olvido" type="button">¿Olvidaste tu contraseña?</button>' +
@@ -873,9 +938,11 @@
     '<form class="auth-form" id="form-registro" hidden novalidate>' +
     '<label class="campo-auth"><span>Nombre</span><input id="reg-nombre" type="text" autocomplete="name" placeholder="Tu nombre"></label>' +
     '<label class="campo-auth"><span>Correo</span><input id="reg-correo" type="email" autocomplete="email" placeholder="tu@correo.com"></label>' +
-    '<label class="campo-auth"><span>Contraseña</span><input id="reg-pass" type="password" autocomplete="new-password" minlength="8" maxlength="64" placeholder="Mínimo 8 caracteres"></label>' +
-    '<label class="campo-auth"><span>Repite la contraseña</span><input id="reg-pass2" type="password" autocomplete="new-password" minlength="8" maxlength="64" placeholder="Otra vez"></label>' +
-    '<p class="auth-hint">Mínimo 8 caracteres, con letras y números.</p>' +
+    '<label class="campo-auth"><span>Contraseña</span><input id="reg-pass" type="password" autocomplete="new-password" minlength="10" maxlength="64" placeholder="Mínimo 10 caracteres"></label>' +
+    '<div class="fuerza" id="reg-fuerza" data-nivel="0" aria-hidden="true"><span></span><span></span><span></span><span></span></div>' +
+    '<label class="campo-auth"><span>Repite la contraseña</span><input id="reg-pass2" type="password" autocomplete="new-password" minlength="10" maxlength="64" placeholder="Otra vez"></label>' +
+    '<label class="ver-pass"><input type="checkbox" id="ver-registro"> Mostrar contraseñas</label>' +
+    '<p class="auth-hint">Mínimo 10 caracteres, con mayúscula, minúscula, número y símbolo.</p>' +
     '<p class="auth-err" id="reg-err" hidden></p>' +
     '<button class="btn btn-amarillo auth-submit" type="submit">Crear cuenta</button>' +
     '<button class="auth-link" id="ir-login" type="button">Ya tengo cuenta</button>' +
@@ -937,6 +1004,21 @@
     modoAuth('login');
   });
 
+  function alternarVer(casilla, campos) {
+    var mostrar = casilla.checked;
+    campos.forEach(function (selector) {
+      var campo = $(selector);
+      if (campo) campo.type = mostrar ? 'text' : 'password';
+    });
+  }
+
+  function actualizarFuerza() {
+    if (!Auth) return;
+    var caja = $('#reg-fuerza');
+    if (!caja) return;
+    caja.dataset.nivel = String(Auth.fuerzaContrasena($('#reg-pass').value));
+  }
+
   function mostrarError(id, texto) {
     var caja = $(id);
     if (!caja) return;
@@ -957,6 +1039,14 @@
     avisar(mensaje);
     retomarIntencion();
   }
+
+  $('#ver-login').addEventListener('change', function () {
+    alternarVer(this, ['#login-pass']);
+  });
+  $('#ver-registro').addEventListener('change', function () {
+    alternarVer(this, ['#reg-pass', '#reg-pass2']);
+  });
+  $('#reg-pass').addEventListener('input', actualizarFuerza);
 
   $('#form-login').addEventListener('submit', async function (evento) {
     evento.preventDefault();
@@ -996,7 +1086,7 @@
     var pass2 = $('#reg-pass2').value;
     limpiarError('#reg-err');
     var invalido =
-      Auth.validarNombre(nombre) || Auth.validarCorreo(correo) || Auth.validarContrasena(pass);
+      Auth.validarNombre(nombre) || Auth.validarCorreo(correo) || Auth.validarContrasena(pass, { correo: correo, nombre: nombre });
     if (invalido) {
       mostrarError('#reg-err', invalido);
       return;

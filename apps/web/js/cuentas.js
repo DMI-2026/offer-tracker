@@ -43,7 +43,7 @@ function esFavorito(favoritos, id) {
 
 /** Agrega una alerta al inicio de la lista. */
 function agregarAlerta(alertas, alerta) {
-  return [{ activa: true, creada: alerta.creada || null, ...alerta }, ...alertas];
+  return [{ activa: true, notificada: false, creada: alerta.creada || null, ...alerta }, ...alertas];
 }
 
 /** true si ya existe una alerta para ese producto con ese monto. */
@@ -52,7 +52,7 @@ function existeAlerta(alertas, productoId, objetivo) {
 }
 
 function alternarAlerta(alertas, id) {
-  return alertas.map((a) => (a.id === id ? { ...a, activa: !a.activa } : a));
+  return alertas.map((a) => (a.id === id ? { ...a, activa: !a.activa, notificada: a.activa ? a.notificada : false } : a));
 }
 
 function eliminarAlerta(alertas, id) {

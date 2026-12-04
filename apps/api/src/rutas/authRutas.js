@@ -11,8 +11,9 @@ const { envolverAsync } = require('../seguridad');
 
 const IDENTITY = 'https://identitytoolkit.googleapis.com/v1/';
 const MAX_CORREO = 254;
-const MIN_PASS = 8;
+const MIN_PASS = 10;
 const MAX_PASS = 64;
+const COMUNES = ['1234567890', '123456789', 'password1', 'password123', 'qwerty123', 'abc123456', 'iloveyou1', 'admin12345', 'cazaofertas1', 'letmein123'];
 const MAX_NOMBRE = 60;
 
 function validarCorreo(correo) {
@@ -25,9 +26,12 @@ function validarContrasena(contrasena) {
   const texto = String(contrasena || '');
   if (texto.length < MIN_PASS) return `La contraseña debe tener al menos ${MIN_PASS} caracteres.`;
   if (texto.length > MAX_PASS) return `La contraseña no puede pasar de ${MAX_PASS} caracteres.`;
-  if (!/[A-Za-z]/.test(texto) || !/[0-9]/.test(texto)) {
-    return 'La contraseña debe incluir letras y números.';
+  if (!/[a-z]/.test(texto) || !/[A-Z]/.test(texto)) {
+    return 'La contraseña debe incluir minúsculas y mayúsculas.';
   }
+  if (!/[0-9]/.test(texto)) return 'La contraseña debe incluir al menos un número.';
+  if (!/[^A-Za-z0-9]/.test(texto)) return 'La contraseña debe incluir al menos un símbolo.';
+  if (COMUNES.indexOf(texto.toLowerCase()) !== -1) return 'Esa contraseña es demasiado común.';
   return '';
 }
 

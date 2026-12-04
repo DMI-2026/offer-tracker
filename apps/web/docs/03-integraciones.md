@@ -68,3 +68,16 @@ los usan al pintar; `pwa.js` se registra al final, en el evento `load`.
 
 Ninguna de las tres integraciones recibe datos personales del usuario. Las
 imágenes y las fuentes se piden por HTTPS y no se adjuntan cookies propias.
+
+## Legal: ofertas de Promodescuentos
+
+- El endpoint que usa el proyecto es `https://www.promodescuentos.com/rss/todas`;
+  su `robots.txt` permite el sitio y el RSS (no se usan `/rest-api/`, `/search`
+  ni rutas internas).
+- Los términos de Promodescuentos indican que **no se permite reproducir su
+  contenido en otros sitios sin autorización previa**. Por eso la app:
+  - no copia imágenes del feed (`CAZA_MOSTRAR_IMAGENES_FEED = false`);
+  - muestra atribución y enlace a la publicación original;
+  - no se monetiza ni se presenta como tienda.
+- Para un uso público, comercial o de producción se debe pedir autorización a
+  Promodescuentos o usar su API/afiliados oficiales. Esto no es asesoría legal.

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FFD84D">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <title>Aviso legal y privacidad · Cazaofertas</title>
+  <link rel="icon" href="assets/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/fuentes.css">
+  <link rel="stylesheet" href="css/estilos.css">
+  <style>
+    .legal { max-width: 760px; margin: 0 auto; padding: 34px 22px 80px; }
+    .legal h1 { font-size: clamp(28px, 5vw, 38px); margin-bottom: 10px; }
+    .legal h2 { font-size: 19px; margin: 28px 0 8px; }
+    .legal p, .legal li { font-size: 14px; line-height: 1.65; color: var(--tinta); }
+    .legal p { margin: 0 0 10px; }
+    .legal ul { margin: 0 0 12px 20px; padding: 0; }
+    .legal .volver { display: inline-flex; margin-bottom: 24px; font-size: 12px; color: var(--muted); }
+    .legal .nota { padding: 14px; background: var(--arena); border-radius: 14px; font-size: 12.5px; color: var(--muted); }
+    .legal a { color: var(--tinta); }
+  </style>
+</head>
+<body>
+  <main class="legal">
+    <a class="volver" href="./">← Volver a Cazaofertas</a>
+    <h1>Aviso legal y privacidad</h1>
+
+    <p class="nota">Cazaofertas es un proyecto informativo y de demostración. No vende productos,
+      no procesa pagos y no es una tienda. Los precios y la disponibilidad los define cada tienda.</p>
+
+    <h2>Ofertas y contenido de terceros</h2>
+    <ul>
+      <li>Las ofertas, títulos, precios y enlaces provienen de la comunidad de <a href="https://www.promodescuentos.com/" target="_blank" rel="noopener noreferrer">Promodescuentos</a>.</li>
+      <li>Cada oferta abre la publicación original. Cazaofertas no copia las imágenes del feed: muestra un icono y enlaza a la fuente.</li>
+      <li>Las marcas, logotipos y nombres de tiendas pertenecen a sus titulares y se usan solo de forma ilustrativa.</li>
+      <li>Los precios pueden cambiar o agotarse sin aviso. Verifica siempre el precio final en la tienda.</li>
+      <li>Si eres titular de contenido y quieres solicitar una corrección o retiro, contacta al responsable del proyecto.</li>
+    </ul>
+
+    <h2>Uso permitido</h2>
+    <p>No se permite reproducir, reutilizar o redistribuir el contenido de terceros sin autorización.
+      Para un uso comercial, de producción o de republicación se requiere permiso expreso de la fuente
+      y, en su caso, de los titulares de las marcas.</p>
+
+    <h2>Cuenta y datos en la web</h2>
+    <ul>
+      <li>La cuenta se gestiona con Firebase Auth. Cazaofertas no guarda tu contraseña.</li>
+      <li>Tus guardados y alertas de la web viven en este navegador (localStorage); no se envían a un servidor desde esta versión.</li>
+      <li>La sesión se guarda como token de Firebase en el navegador para mantenerla abierta.</li>
+      <li>Puedes cerrar sesión desde el header o desde tu perfil, y borrar los guardados desde la app.</li>
+    </ul>
+
+    <h2>App móvil</h2>
+    <ul>
+      <li>Los favoritos, alertas, reportes y fotos se guardan en Firebase (Firestore/Storage) bajo tu cuenta y reglas por usuario.</li>
+      <li>La ubicación y la cámara solo se piden cuando usas esas funciones; puedes rechazarlas y seguir usando la app.</li>
+      <li>Las fotos de reportes son privadas y solo las ve tu cuenta.</li>
+    </ul>
+
+    <h2>Avisos de precio</h2>
+    <p>Los avisos del navegador se muestran mientras la app está abierta y el navegador lo permite.
+      Los avisos con la app cerrada requieren un servicio de notificaciones push configurado; esta
+      versión no promete ese envío en segundo plano.</p>
+
+    <h2>Seguridad</h2>
+    <p>La app valida en el cliente y en el servidor, usa tokens de Firebase verificados, limita
+      peticiones y aplica reglas de acceso por usuario. Más detalle técnico en
+      <a href="https://github.com/DMI-2026/offer-tracker/blob/dev/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md</a>.</p>
+  </main>
+</body>
+</html>

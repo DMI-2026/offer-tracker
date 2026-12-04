@@ -46,7 +46,7 @@
           nombre: nombre,
           marca: local ? local.marca : 'API',
           categoria: local ? local.categoria : 'Otros',
-          img: (local && local.img) || oferta.img || '',
+          img: raiz.CAZA_MOSTRAR_IMAGENES_FEED === true ? ((local && local.img) || oferta.img || '') : '',
           desc: local ? local.desc : 'Oferta obtenida de la API.',
           ofertas: [],
         };

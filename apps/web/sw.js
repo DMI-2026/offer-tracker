@@ -14,6 +14,7 @@ const CACHE = 'cazaofertas-' + VERSION;
 const SHELL = [
   './',
   'index.html',
+  'legal.html',
   'manifest.json',
   'css/fuentes.css',
   'css/estilos.css',
@@ -32,6 +33,7 @@ const SHELL = [
   'js/navegacion.js',
   'js/ofertas.js',
   'js/auth.js',
+  'js/notificaciones.js',
   'js/api.js',
   'js/config.js',
   'js/pwa.js',

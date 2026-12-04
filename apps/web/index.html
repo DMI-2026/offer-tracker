@@ -35,6 +35,10 @@
         <span class="accion-txt">Guardados</span>
         <em class="guardados-num" id="guardados-num" hidden>0</em>
       </button>
+      <button class="accion-top" id="btn-salir-header" type="button" hidden>
+        <span class="accion-ico" data-icono="salir"></span>
+        <span class="accion-txt">Salir</span>
+      </button>
       <span class="accion-sep" aria-hidden="true"></span>
       <button class="accion-top" id="btn-avatar" type="button">
         <span class="accion-ico" data-icono="user"></span>
@@ -56,6 +60,9 @@
         <h2 id="titulo-ofertas">Ofertas</h2>
         <span class="cab-dato" id="conteo-ofertas"></span>
       </div>
+      <p class="fuente-legal" id="fuente-ofertas">Ofertas de la comunidad de
+        <a href="https://www.promodescuentos.com/" target="_blank" rel="noopener noreferrer">Promodescuentos</a>.
+        Cada oferta abre su publicación original; los precios pueden cambiar.</p>
       <div class="grid" id="grid-productos"></div>
       <div class="fin-lista" id="fin-lista" aria-hidden="true"><span></span><span></span><span></span></div>
       <div class="vacio" id="vacio-busqueda" hidden>
@@ -71,6 +78,10 @@
 
     <section class="vista" id="vista-alertas" hidden>
       <div class="seccion-cab"><h2>Alertas</h2><span class="cab-dato" id="conteo-alertas"></span></div>
+      <div class="aviso-avisos" id="aviso-avisos" hidden>
+        <p>Activa los avisos del navegador para enterarte cuando se alcance tu precio objetivo.</p>
+        <button class="btn btn-amarillo btn-sm" id="btn-activar-avisos" type="button">Activar avisos</button>
+      </div>
       <div id="lista-alertas" class="lista"></div>
     </section>
 
@@ -94,6 +105,12 @@
       <span class="tab-ico" data-icono="user"></span><span class="tab-txt">Cuenta</span>
     </button>
   </nav>
+
+  <footer class="pie-legal">
+    <a href="legal.html">Aviso legal y privacidad</a>
+    <span>·</span>
+    <a href="https://www.promodescuentos.com/" target="_blank" rel="noopener noreferrer">Fuente de ofertas</a>
+  </footer>
 
   <div class="auth" id="auth" aria-hidden="true" hidden>
     <div class="auth-bg" id="auth-bg"></div>
@@ -124,6 +141,7 @@
   <script src="js/producto.js"></script>
   <script src="js/navegacion.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/notificaciones.js"></script>
   <script src="js/api.js"></script>
   <script src="js/app.js"></script>
   <script src="js/pwa.js"></script>

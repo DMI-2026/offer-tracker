@@ -16,8 +16,12 @@
   var IDENTITY = 'https://identitytoolkit.googleapis.com/v1/';
   var TOKEN = 'https://securetoken.googleapis.com/v1/token';
   var CLAVE = 'cazaofertas.auth.v1';
-  var MIN = 8;
+  var MIN = 10;
   var MAX = 64;
+  var COMUNES = [
+    '1234567890', '123456789', 'password1', 'password123', 'qwerty123',
+    'abc123456', 'iloveyou1', 'admin12345', 'cazaofertas1', 'letmein123',
+  ];
   var TIEMPO_ESPERA_MS = 10000;
 
   function config() {
@@ -46,14 +50,32 @@
     return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(texto) ? '' : 'Escribe un correo válido.';
   }
 
-  function validarContrasena(contrasena) {
+  function validarContrasena(contrasena, datos) {
     var texto = String(contrasena == null ? '' : contrasena);
     if (texto.length < MIN) return 'La contraseña debe tener al menos ' + MIN + ' caracteres.';
     if (texto.length > MAX) return 'La contraseña no puede pasar de ' + MAX + ' caracteres.';
-    if (!/[A-Za-z]/.test(texto) || !/[0-9]/.test(texto)) {
-      return 'La contraseña debe incluir letras y números.';
+    if (!/[a-z]/.test(texto) || !/[A-Z]/.test(texto)) {
+      return 'La contraseña debe incluir minúsculas y mayúsculas.';
+    }
+    if (!/[0-9]/.test(texto)) return 'La contraseña debe incluir al menos un número.';
+    if (!/[^A-Za-z0-9]/.test(texto)) return 'La contraseña debe incluir al menos un símbolo.';
+    if (COMUNES.indexOf(texto.toLowerCase()) !== -1) return 'Esa contraseña es demasiado común.';
+    var correo = String((datos && datos.correo) || '').toLowerCase();
+    if (correo && texto.toLowerCase().indexOf(correo.split('@')[0]) !== -1) {
+      return 'La contraseña no debe contener tu correo.';
     }
     return '';
+  }
+
+  function fuerzaContrasena(contrasena) {
+    var texto = String(contrasena == null ? '' : contrasena);
+    var puntos = 0;
+    if (texto.length >= 10) puntos += 1;
+    if (texto.length >= 14) puntos += 1;
+    if (/[a-z]/.test(texto) && /[A-Z]/.test(texto)) puntos += 1;
+    if (/[0-9]/.test(texto)) puntos += 1;
+    if (/[^A-Za-z0-9]/.test(texto)) puntos += 1;
+    return Math.min(4, Math.max(0, puntos));
   }
 
   function validarNombre(nombre) {
@@ -358,6 +380,7 @@
     validarCorreo,
     validarContrasena,
     validarNombre,
+    fuerzaContrasena,
     mapearError,
     registrar,
     iniciarSesion,
