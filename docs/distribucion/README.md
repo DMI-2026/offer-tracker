@@ -34,8 +34,10 @@ keyAlias=cazaofertas
 keyPassword=<secreto local>
 ```
 
-`android/app/build.gradle.kts` lee ese archivo si existe; si no, compila en modo
-debug sin firma. `.gitignore` ya excluye `*.jks`, `key.properties` y `*.aab`.
+`android/app/build.gradle.kts` lee ese archivo. Si no existe, el build de
+**release** falla con un mensaje claro para no firmar con la llave debug; el
+build de debug no lo necesita. `.gitignore` ya excluye `*.jks`, `*.keystore` y
+`key.properties`.
 
 ## 3. Comandos de build
 
