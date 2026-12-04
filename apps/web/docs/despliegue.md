@@ -89,9 +89,9 @@ producción, en la consola de Firebase:
 1. Authentication → Sign-in method → **Email/Password** habilitado.
 2. Authentication → Settings → **Authorized domains**: agrega el dominio donde
    se sirve la web (por ejemplo `dmi-2026.github.io`).
-3. Authentication → Settings → **Password policy**: mínimo 8, con letras y
-   números (la app también lo valida; la política del servidor evita saltarse
-   la validación del navegador).
+3. Authentication → Settings → **Password policy**: mínimo 10, mayúscula,
+   minúscula, número y símbolo (la app también lo valida; la política del
+   servidor evita saltarse la validación del navegador).
 4. Authentication → Templates → **Email verification**: revisa el remitente.
 
 La API key de Firebase en `js/config.js` es pública (así funciona Firebase);

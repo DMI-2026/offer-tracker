@@ -10,7 +10,7 @@ revisión encuentre controles explícitos, no cabos sueltos.
 - La contraseña la guarda **Firebase Auth** (hash gestionado por Google); la
   app nunca almacena contraseñas.
 - Registro con correo duplicado rechazado (`EMAIL_EXISTS`).
-- Validación de contraseña en el cliente y en el backend: 8–64 caracteres,
+- Validación de contraseña en el cliente y en el backend: 10–64 caracteres,
   letras y números. La política de Firebase Console es la que evita saltarse
   la validación del navegador.
 - Verificación de correo al registrar; el perfil muestra el estado y permite
@@ -56,7 +56,7 @@ revisión encuentre controles explícitos, no cabos sueltos.
 
 ## Pendientes de configuración externa (no son código)
 
-1. **Firebase Console → Password policy:** mínimo 8, letras y números. Hoy
+1. **Firebase Console → Password policy:** mínimo 10, mayúscula, minúscula, número y símbolo. Hoy
    Firebase acepta 6 si se llama directo a su API; la web y el backend lo
    bloquean, pero la política del proyecto es la última barrera.
 2. **Authentication → Authorized domains:** agregar el dominio de la web.
