@@ -30,6 +30,7 @@ AuthFailure authFailureDesde(String codigo) => switch (codigo) {
       'invalid-credential' ||
       'wrong-password' ||
       'user-not-found' ||
+      'user-disabled' ||
       'invalid-email' =>
         const CredencialesInvalidas(),
       'email-already-in-use' => const CorreoYaRegistrado(),

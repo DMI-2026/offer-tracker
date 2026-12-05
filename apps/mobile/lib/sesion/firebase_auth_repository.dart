@@ -89,13 +89,21 @@ class FirebaseAuthRepository implements AuthRepository {
     try {
       await _auth.sendPasswordResetEmail(email: correo.trim());
     } on FirebaseException catch (error) {
+      // Sin la protección de enumeración de Firebase, una cuenta inexistente
+      // responde user-not-found. Se trata como éxito: la UI dice lo mismo
+      // exista o no la cuenta.
+      if (error.code == 'user-not-found') return;
       throw authFailureDesde(error.code);
     }
   }
 
   @override
   Future<void> cerrarSesion() async {
-    await _auth.signOut();
-    await _almacenSeguro.borrar();
+    try {
+      await _auth.signOut();
+    } finally {
+      // Aunque signOut falle, el uid local no debe quedarse en el dispositivo.
+      await _almacenSeguro.borrar();
+    }
   }
 }

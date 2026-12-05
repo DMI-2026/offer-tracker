@@ -69,11 +69,15 @@
       EMAIL_EXISTS: 'Ese correo ya está registrado. Inicia sesión o recupera tu contraseña.',
       INVALID_LOGIN_CREDENTIALS: 'Correo o contraseña incorrectos.',
       INVALID_PASSWORD: 'Correo o contraseña incorrectos.',
-      EMAIL_NOT_FOUND: 'No encontramos una cuenta con ese correo.',
+      // Mismo mensaje que una contraseña incorrecta: no revela si la cuenta
+      // existe o está deshabilitada.
+      EMAIL_NOT_FOUND: 'Correo o contraseña incorrectos.',
+      USER_DISABLED: 'Correo o contraseña incorrectos.',
       INVALID_EMAIL: 'Escribe un correo válido.',
       MISSING_PASSWORD: 'Escribe tu contraseña.',
       WEAK_PASSWORD: 'La contraseña es demasiado débil.',
-      PASSWORD_DOES_NOT_MEET_REQUIREMENTS: 'La contraseña debe tener al menos 8 caracteres, con letras y números.',
+      PASSWORD_DOES_NOT_MEET_REQUIREMENTS:
+        'La contraseña debe tener al menos ' + MIN + ' caracteres, con mayúscula, minúscula, número y símbolo.',
       TOO_MANY_ATTEMPTS_TRY_LATER: 'Demasiados intentos. Espera unos minutos e intenta de nuevo.',
       OPERATION_NOT_ALLOWED: 'El acceso con correo no está habilitado en este proyecto.',
       API_KEY_INVALID: 'La configuración de acceso no es válida.',
