@@ -10,7 +10,7 @@ service firebase.storage {
       // #39: subir exige correo verificado; leer y borrar no.
       allow create, update: if request.auth != null
         && request.auth.uid == uid
-        && request.auth.token.email_verified == true
+        && request.auth.token.get('email_verified', false) == true
         && request.resource.size < 5 * 1024 * 1024
         && request.resource.contentType.matches('image/(jpeg|jpg|png|webp)');
       allow delete: if request.auth != null && request.auth.uid == uid;

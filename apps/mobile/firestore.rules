@@ -9,7 +9,9 @@ service cloud.firestore {
     // #39: crear o editar reportes exige correo verificado, para frenar el
     // abuso con cuentas desechables. Leer y borrar lo propio no lo exigen.
     function correoVerificado() {
-      return tieneSesion() && request.auth.token.email_verified == true;
+      // get(..., false): si el token no trae el claim, se niega sin error.
+      return tieneSesion()
+        && request.auth.token.get('email_verified', false) == true;
     }
 
     function esEditor() {
