@@ -4,6 +4,10 @@ try {
 } catch (error) {
   // dotenv es opcional en pruebas locales; en producción se instala con npm ci.
 }
+const { validarEntorno } = require('./seguridad');
+
+// Antes de escuchar: una configuración de producción insegura no arranca.
+validarEntorno();
 const app = require('./app');
 
 const PUERTO = Number(process.env.PORT || 3000);

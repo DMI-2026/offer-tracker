@@ -35,13 +35,19 @@ revisión encuentre controles explícitos, no cabos sueltos.
 
 ## API Express
 
-- CORS por lista de orígenes (`CORS_ORIGINS`).
-- Rate limit por IP en global, productos, alertas y autenticación.
+- CORS por lista de orígenes (`CORS_ORIGINS`); los orígenes `localhost` solo
+  se aceptan fuera de producción.
+- Rate limit por IP en global, productos, alertas y autenticación. Con
+  `NODE_ENV=production` la API no arranca si `TRUST_PROXY` no se declara
+  (`0` o `1`), para no compartir el límite entre todos los clientes.
 - Cuerpo JSON máximo 16 KB; timeouts de cabeceras y request.
 - Cabeceras `nosniff`, `DENY` de frames, `Referrer-Policy`,
   `Permissions-Policy`, CSP de API y HSTS tras proxy HTTPS.
 - Errores internos sin rutas ni detalles; 404 y 400 en JSON.
-- Tope de alertas por usuario y global; caché del JSON de ofertas.
+- Tope de alertas por usuario y global; crear alertas exige correo verificado
+  (403), así unas cuantas cuentas desechables no llenan el tope global.
+- Si Firebase falla por red al verificar un token responde 503, no 401.
+- Caché del JSON de ofertas.
 - En producción detrás de Render/Heroku: `TRUST_PROXY=1` para que el rate
   limit use la IP real.
 

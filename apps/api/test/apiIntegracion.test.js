@@ -8,8 +8,11 @@ const app = crearApp({
   // Prueba determinista: sin proveedor externo, usa el catálogo simulado.
   opcionesProveedor: { formato: 'generico', url: '' },
   verificarToken: async (token) => {
+    if (token === 'token-sin-verificar') {
+      return { uid: 'usr-nuevo', correo: 'nuevo@example.com', correoVerificado: false };
+    }
     if (token !== 'token-valido') throw new Error('Token inválido');
-    return { uid: 'usr-test', correo: 'usuario@example.com' };
+    return { uid: 'usr-test', correo: 'usuario@example.com', correoVerificado: true };
   },
 });
 
@@ -107,6 +110,28 @@ describe('API Integración HTTP', () => {
       body: JSON.stringify({ productoId: 'prod-001', montoObjetivoCentavos: 1 }),
     });
     assert.equal(post.status, 401);
+  });
+
+  test('crear alertas exige correo verificado; consultarlas no', async () => {
+    const post = await fetch(`${urlBase}/api/alertas`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer token-sin-verificar',
+      },
+      body: JSON.stringify({ productoId: 'prod-001', montoObjetivoCentavos: 42000 }),
+    });
+    assert.equal(post.status, 403);
+    assert.deepEqual(await post.json(), {
+      error: 'Verifica tu correo para crear alertas.',
+      codigo: 'CORREO_NO_VERIFICADO',
+    });
+
+    const get = await fetch(`${urlBase}/api/alertas`, {
+      headers: { Authorization: 'Bearer token-sin-verificar' },
+    });
+    assert.equal(get.status, 200);
+    assert.deepEqual(await get.json(), { total: 0, alertas: [] });
   });
 
   test('GET /api/alertas solo devuelve las alertas del token (S4)', async () => {

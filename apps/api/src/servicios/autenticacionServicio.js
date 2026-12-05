@@ -44,6 +44,18 @@ async function revocarTokens(uid) {
   await auth.revokeRefreshTokens(uid);
 }
 
+// Errores de firebase-admin que indican red o servicio caído (p. ej. al
+// revisar la revocación), no un token inválido. Todo lo demás es 401.
+const CODIGOS_TEMPORALES = new Set([
+  'app/network-error',
+  'app/network-timeout',
+  'auth/internal-error',
+]);
+
+function esFalloTemporal(error) {
+  return !!error && CODIGOS_TEMPORALES.has(error.code);
+}
+
 /**
  * Middleware inyectable: las pruebas pasan un verificador falso y no necesitan
  * Firebase real.
@@ -62,6 +74,11 @@ function middlewareVerificarToken({ verificarToken = verificarConFirebase } = {}
     } catch (error) {
       if (error && error.codigo === 'CONFIG') {
         res.status(500).json({ error: 'Error de configuración del servidor.' });
+        return;
+      }
+      if (esFalloTemporal(error)) {
+        // No es culpa del token: el cliente no debe cerrar la sesión.
+        res.status(503).json({ error: 'Servicio de autenticación no disponible.' });
         return;
       }
       res.status(401).json({ error: 'Token inválido o expirado.' });
