@@ -81,6 +81,8 @@
     }
   }
 
+  // precioCentavos es un entero en centavos (M-01): $12.30 llega como 1230.
+  // Un 12.3 aquí significa centavos fraccionarios, no un precio con decimales.
   function esPrecioValido(valor) {
     return typeof valor === 'number' && Number.isInteger(valor) && valor > 0;
   }

@@ -115,6 +115,10 @@ test('validarItemFeed exige título, tienda, precio entero y enlace https', () =
   assert.equal(CazaOfertas.validarItemFeed({ ...base, titulo: '' }), false);
   assert.equal(CazaOfertas.validarItemFeed({ ...base, tienda: '' }), false);
   assert.equal(CazaOfertas.validarItemFeed({ ...base, precioCentavos: 0 }), false);
+  // $12.30 se representa como 1230 centavos y sí es válido.
+  assert.equal(CazaOfertas.validarItemFeed({ ...base, precioCentavos: 1230 }), true);
+  // 12.3 serían centavos fraccionarios: contrato M-01 roto.
+  assert.equal(CazaOfertas.validarItemFeed({ ...base, precioCentavos: 12.3 }), false);
   assert.equal(CazaOfertas.validarItemFeed({ ...base, precioCentavos: 45.5 }), false);
   assert.equal(CazaOfertas.validarItemFeed({ ...base, enlace: 'http://x.test/a' }), false);
   assert.equal(CazaOfertas.validarItemFeed({ ...base, imagen: 'http://x.test/a.jpg' }), false);
