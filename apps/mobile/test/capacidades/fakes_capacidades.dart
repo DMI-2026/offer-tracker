@@ -13,6 +13,8 @@ class FotoFalsa implements ServicioFoto {
   bool devolverFoto;
   int solicitudes = 0;
   int ajustesAbiertos = 0;
+  @override
+  String? ultimoError;
 
   static const foto = FotoCapturada(ruta: 'foto.jpg', nombre: 'foto.jpg');
 

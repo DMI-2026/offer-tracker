@@ -96,3 +96,45 @@ test('solo se aceptan URLs https', () => {
 test('util.pesos sigue formateando en pesos', () => {
   assert.equal(CazaUtil.pesos(131900), '$1,319');
 });
+
+test('imagenProxy ignora URLs que no son https', () => {
+  assert.equal(CazaOfertas.imagenProxy('http://x.test/a.jpg'), '');
+  assert.equal(CazaOfertas.imagenProxy('javascript:alert(1)'), '');
+  assert.equal(CazaOfertas.imagenProxy(''), '');
+  assert.equal(CazaOfertas.imagenProxy(null), '');
+});
+
+test('validarItemFeed exige título, tienda, precio entero y enlace https', () => {
+  const base = {
+    titulo: 'Audífonos Bluetooth',
+    tienda: 'Amazon',
+    precioCentavos: 49900,
+    enlace: 'https://x.test/a',
+  };
+  assert.equal(CazaOfertas.validarItemFeed(base), true);
+  assert.equal(CazaOfertas.validarItemFeed({ ...base, titulo: '' }), false);
+  assert.equal(CazaOfertas.validarItemFeed({ ...base, tienda: '' }), false);
+  assert.equal(CazaOfertas.validarItemFeed({ ...base, precioCentavos: 0 }), false);
+  assert.equal(CazaOfertas.validarItemFeed({ ...base, precioCentavos: 45.5 }), false);
+  assert.equal(CazaOfertas.validarItemFeed({ ...base, enlace: 'http://x.test/a' }), false);
+  assert.equal(CazaOfertas.validarItemFeed({ ...base, imagen: 'http://x.test/a.jpg' }), false);
+  assert.equal(CazaOfertas.validarItemFeed(null), false);
+});
+
+test('cargar descarta ítems inválidos del feed', async () => {
+  const valido = {
+    id: '1',
+    titulo: 'Audífonos Bluetooth',
+    tienda: 'Amazon',
+    precioCentavos: 49900,
+    enlace: 'https://x.test/a',
+  };
+  const paquete = {
+    ofertas: [valido, { ...valido, id: '2', enlace: 'http://x.test/b' }, { id: '3' }],
+  };
+  const datos = await CazaOfertas.cargar({
+    fetchFn: async () => ({ ok: true, json: async () => paquete }),
+  });
+  assert.equal(datos.ofertas.length, 1);
+  assert.equal(datos.ofertas[0].id, '1');
+});

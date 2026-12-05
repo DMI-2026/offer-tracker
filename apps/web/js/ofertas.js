@@ -26,7 +26,7 @@
       if (!respuesta.ok) return null;
       const datos = await respuesta.json();
       if (!datos || !Array.isArray(datos.ofertas)) return null;
-      return datos;
+      return { ...datos, ofertas: datos.ofertas.filter(validarItemFeed) };
     } catch (error) {
       return null;
     }
@@ -81,13 +81,31 @@
     }
   }
 
+  function esPrecioValido(valor) {
+    return typeof valor === 'number' && Number.isInteger(valor) && valor > 0;
+  }
+
+  /**
+   * Integridad del feed: descarta ítems incompletos o con enlaces inseguros
+   * antes de que lleguen a las tarjetas.
+   */
+  function validarItemFeed(item) {
+    if (!item || typeof item !== 'object') return false;
+    if (typeof item.titulo !== 'string' || item.titulo.trim().length < 2) return false;
+    if (typeof item.tienda !== 'string' || item.tienda.trim().length < 2) return false;
+    if (!esPrecioValido(item.precioCentavos)) return false;
+    if (!esHttps(item.enlace)) return false;
+    if (item.imagen && !esHttps(item.imagen)) return false;
+    return true;
+  }
+
   function imagenProxy(url, ancho) {
-    if (!url) return '';
+    if (!url || !esHttps(url)) return '';
     const w = ancho || 360;
     // El feed solo trae miniaturas de 150px; se pide la variante de 300px.
     const grande = url.replace('/150x150/', '/300x300/');
     return 'https://images.weserv.nl/?url=' + encodeURIComponent(grande) + '&w=' + w + '&output=jpg&q=82';
   }
 
-  return { cargar, cargarHistorial, filtrar, minutosDesde, imagenProxy, esHttps, DEFAULT_URL, HISTORIAL_URL };
+  return { cargar, cargarHistorial, filtrar, validarItemFeed, minutosDesde, imagenProxy, esHttps, DEFAULT_URL, HISTORIAL_URL };
 });

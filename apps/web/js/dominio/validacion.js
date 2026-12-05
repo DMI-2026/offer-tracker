@@ -125,6 +125,19 @@
     return /^[A-Za-z]{3}$/.test(texto(moneda).trim()) ? '' : 'La moneda debe tener 3 letras.';
   }
 
+  /** Solo https, longitud acotada y sin caracteres de control. */
+  function validarUrlHttps(valor) {
+    var limpio = texto(valor).trim();
+    if (!limpio || limpio.length > LIMITES.urlMax || contieneControl(limpio)) {
+      return 'URL inválida.';
+    }
+    try {
+      return new URL(limpio).protocol === 'https:' ? '' : 'La URL debe usar https.';
+    } catch (error) {
+      return 'URL inválida.';
+    }
+  }
+
   function esEnteroSeguroPositivo(valor) {
     return typeof valor === 'number'
       && Number.isFinite(valor)
@@ -162,6 +175,7 @@
     validarDescripcion: validarDescripcion,
     validarZona: validarZona,
     validarMoneda: validarMoneda,
+    validarUrlHttps: validarUrlHttps,
     esEnteroSeguroPositivo: esEnteroSeguroPositivo,
     validarPrecioCentavos: validarPrecioCentavos,
     precioCentavosDesdeInput: precioCentavosDesdeInput,

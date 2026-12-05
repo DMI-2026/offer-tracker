@@ -222,7 +222,7 @@ test('hueco documentado: latitud/longitud fuera de rango se aceptan', async () =
   await assertSucceeds(
     setDoc(
       doc(db, 'reportes/reporte-rango'),
-      { ...reporteValido('usuario-1'), latitud: 999, longitud: -999 },
+      { ...reporteValido('usuario-1'), latitud: 999.5, longitud: -999.5 },
     ),
   );
 });

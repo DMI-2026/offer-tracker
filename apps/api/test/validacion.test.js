@@ -76,3 +76,15 @@ describe('validación compartida', () => {
     assert.equal(V.recortar('x'.repeat(200), V.LIMITES.busquedaMax).length, 80);
   });
 });
+
+describe('URLs https', () => {
+  test('acepta https y rechaza http, javascript, largas y control', () => {
+    assert.equal(V.validarUrlHttps('https://tienda.test/oferta'), '');
+    assert.match(V.validarUrlHttps('http://tienda.test/oferta'), /https/);
+    assert.match(V.validarUrlHttps('javascript:alert(1)'), /https|URL/);
+    assert.match(V.validarUrlHttps('no-es-url'), /URL/);
+    assert.match(V.validarUrlHttps(''), /URL/);
+    assert.match(V.validarUrlHttps(`https://x.test/${'a'.repeat(2100)}`), /URL/);
+    assert.match(V.validarUrlHttps('https://x.test/a\u0000b'), /URL/);
+  });
+});
