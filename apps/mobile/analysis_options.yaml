@@ -7,6 +7,9 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+    # Pruebas de reglas en Node: su node_modules (firebase-tools) trae
+    # plantillas .dart que no son de la app.
+    - rules-tests/**
 include: package:flutter_lints/flutter.yaml
 
 linter:

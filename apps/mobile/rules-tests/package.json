@@ -3,10 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test firestore.rules.test.js storage.rules.test.js"
+    "test": "node --test firestore.rules.test.js storage.rules.test.js",
+    "test:emulador": "firebase emulators:exec --config ../firebase.json --only firestore,storage --project demo-cazaofertas \"npm test\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^6.0.0",
-    "firebase": "^13.0.0"
+    "firebase": "^13.0.0",
+    "firebase-tools": "15.37.0"
   }
 }

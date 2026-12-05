@@ -303,3 +303,81 @@ test('precio 0 se rechaza en reportes pero se acepta en favoritos', async () => 
     }),
   );
 });
+
+// #49: casos de rechazo que faltaban.
+function favoritoValido(uid) {
+  return {
+    uid,
+    producto: 'Audífonos',
+    tienda: 'Tienda',
+    precio_centavos: 49900,
+    moneda: 'MXN',
+    creado: '2026-11-28T10:00:00.000Z',
+  };
+}
+
+test('#49: el dueño no puede cambiar el uid de su reporte', async () => {
+  const db = cuentaVerificada('usuario-1').firestore();
+  const referencia = doc(db, 'reportes/reporte-uid');
+  await assertSucceeds(setDoc(referencia, reporteValido('usuario-1')));
+
+  await assertFails(setDoc(referencia, reporteValido('usuario-2')));
+  assert.equal((await getDoc(referencia)).data().uid, 'usuario-1');
+});
+
+test('#49: no se crean alertas ni favoritos con uid ajeno', async () => {
+  const db = ambiente.authenticatedContext('usuario-1').firestore();
+  await assertFails(setDoc(doc(db, 'alertas/ajena'), alertaValida('usuario-2')));
+  await assertFails(
+    setDoc(doc(db, 'favoritos/ajeno'), favoritoValido('usuario-2')),
+  );
+});
+
+test('#49: el dueño no puede cambiar el uid de su alerta ni de su favorito', async () => {
+  const db = ambiente.authenticatedContext('usuario-1').firestore();
+  const alerta = doc(db, 'alertas/alerta-uid');
+  const favorito = doc(db, 'favoritos/favorito-uid');
+  await assertSucceeds(setDoc(alerta, alertaValida('usuario-1')));
+  await assertSucceeds(setDoc(favorito, favoritoValido('usuario-1')));
+
+  await assertFails(setDoc(alerta, alertaValida('usuario-2')));
+  await assertFails(setDoc(favorito, favoritoValido('usuario-2')));
+});
+
+test('#49: nadie escribe en editores, ni siquiera un editor activo', async () => {
+  await ambiente.withSecurityRulesDisabled((contexto) =>
+    setDoc(doc(contexto.firestore(), 'editores/editor-1'), { activo: true }),
+  );
+
+  const usuario = cuentaVerificada('usuario-1').firestore();
+  await assertFails(
+    setDoc(doc(usuario, 'editores/usuario-1'), { activo: true }),
+  );
+
+  const editor = cuentaVerificada('editor-1').firestore();
+  await assertFails(
+    setDoc(doc(editor, 'editores/editor-1'), { activo: true, rol: 'admin' }),
+  );
+  await assertFails(setDoc(doc(editor, 'editores/otro'), { activo: true }));
+  await assertFails(deleteDoc(doc(editor, 'editores/editor-1')));
+  // Su propio registro sí lo puede leer; el de otro no.
+  await assertSucceeds(getDoc(doc(editor, 'editores/editor-1')));
+  await assertFails(getDoc(doc(usuario, 'editores/editor-1')));
+});
+
+test('#49: nadie escribe ni lee el perfil de otra cuenta', async () => {
+  await ambiente.withSecurityRulesDisabled((contexto) =>
+    setDoc(doc(contexto.firestore(), 'usuarios/usuario-2'), {
+      correo: 'otra@utez.edu.mx',
+      nombre: 'Otra',
+    }),
+  );
+  const db = cuentaVerificada('usuario-1').firestore();
+  await assertFails(getDoc(doc(db, 'usuarios/usuario-2')));
+  await assertFails(
+    setDoc(doc(db, 'usuarios/usuario-2'), {
+      correo: 'intruso@utez.edu.mx',
+      nombre: 'Intruso',
+    }),
+  );
+});

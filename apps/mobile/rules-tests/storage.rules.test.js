@@ -5,9 +5,8 @@
  * bytes, así que un contentType falso pasa; el cliente compensa validando la
  * firma real (magic bytes) antes de subir.
  *
- * Requiere el emulador de Storage:
- *   firebase emulators:exec --only storage --project offer-tracker-10c-rules-test \
- *     "npm --prefix rules-tests test"
+ * Requiere los emuladores (firebase-tools va fijado en package.json):
+ *   cd apps/mobile/rules-tests && npm ci && npm run test:emulador
  */
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';
