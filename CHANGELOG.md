@@ -4,6 +4,14 @@ Todos los cambios relevantes de Cazaofertas se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto usa versionado semántico.
 
+## [Sin publicar]
+
+### Seguridad
+
+- Crear o editar reportes y subir fotos exige correo verificado en las reglas
+  de Firestore y Storage (#39, C-16). La app explica el bloqueo en Reportes y
+  permite reenviar el enlace o comprobar la verificación.
+
 ## [1.3.0] - 2026-12-04
 
 ### Seguridad

@@ -36,6 +36,8 @@ class AppShell extends StatefulWidget {
     this.notificaciones,
     this.repositorioReportes,
     this.capacidades,
+    this.onReenviarVerificacion,
+    this.onComprobarVerificacion,
   });
 
   final RepositorioProductos repositorio;
@@ -51,6 +53,8 @@ class AppShell extends StatefulWidget {
   final ServicioNotificaciones? notificaciones;
   final RepositorioReportes? repositorioReportes;
   final ServiciosCapacidades? capacidades;
+  final Future<String> Function()? onReenviarVerificacion;
+  final Future<String> Function()? onComprobarVerificacion;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -138,6 +142,8 @@ class _AppShellState extends State<AppShell> {
           compartir: widget.capacidades!.compartir,
           contacto: widget.capacidades!.contacto,
           qr: widget.capacidades!.qr,
+          onReenviarVerificacion: widget.onReenviarVerificacion,
+          onComprobarVerificacion: widget.onComprobarVerificacion,
         ),
     ];
 

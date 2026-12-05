@@ -25,6 +25,7 @@ class FirebaseAuthRepository implements AuthRepository {
           id: usuario.uid,
           correo: usuario.email ?? '',
           nombre: usuario.displayName ?? '',
+          correoVerificado: usuario.emailVerified,
         );
 
   @override
@@ -78,7 +79,12 @@ class FirebaseAuthRepository implements AuthRepository {
         await usuario.sendEmailVerification();
       } catch (_) {}
       await _almacenSeguro.guardarUid(usuario.uid);
-      return UsuarioSesion(id: usuario.uid, correo: correo, nombre: nombre);
+      return UsuarioSesion(
+        id: usuario.uid,
+        correo: correo,
+        nombre: nombre,
+        correoVerificado: false,
+      );
     } on FirebaseException catch (error) {
       throw authFailureDesde(error.code);
     }
@@ -88,6 +94,34 @@ class FirebaseAuthRepository implements AuthRepository {
   Future<void> recuperarContrasena({required String correo}) async {
     try {
       await _auth.sendPasswordResetEmail(email: correo.trim());
+    } on FirebaseException catch (error) {
+      throw authFailureDesde(error.code);
+    }
+  }
+
+  @override
+  Future<void> reenviarVerificacion() async {
+    final usuario = _auth.currentUser;
+    if (usuario == null) throw const AuthDesconocida();
+    try {
+      await usuario.sendEmailVerification();
+    } on FirebaseException catch (error) {
+      throw authFailureDesde(error.code);
+    }
+  }
+
+  @override
+  Future<bool> comprobarVerificacion() async {
+    final usuario = _auth.currentUser;
+    if (usuario == null) return false;
+    try {
+      await usuario.reload();
+      final actualizado = _auth.currentUser;
+      if (actualizado == null || !actualizado.emailVerified) return false;
+      // El token anterior todavía trae email_verified == false; sin forzar
+      // uno nuevo, las reglas seguirían rechazando la escritura por ~1 hora.
+      await actualizado.getIdToken(true);
+      return true;
     } on FirebaseException catch (error) {
       throw authFailureDesde(error.code);
     }

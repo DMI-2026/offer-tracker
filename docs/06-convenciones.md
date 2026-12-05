@@ -19,6 +19,7 @@
 | C-13 | La web se carga con un único módulo ES (`js/main.mjs`) que importa los módulos en orden; sin bundler | Etiquetas `<script>` sueltas | El orden de dependencias deja de ser implícito y se evita el `ReferenceError` por variables globales |
 | C-14 | Las reglas de Firestore no se endurecen en esta entrega; la app y la API compensan longitudes y rangos | Cambiar reglas y romper documentos existentes | Se documenta el hueco en `SECURITY.md` y se cubre con pruebas de reglas que describen el comportamiento actual |
 | C-15 | Las fotos se validan por magic bytes (JPEG/PNG/WebP) y tamaño antes de subirlas; el contentType enviado es el detectado | Confiar en la extensión o en el contentType que infiere el SDK | Las reglas de Storage no leen bytes: la única barrera real es el cliente |
+| C-16 | Crear o editar reportes y subir fotos exige `email_verified == true` en las reglas; leer y borrar lo propio no (#39). Es la única excepción a C-14 | Confiar solo en la app o dejar escribir a cuentas sin verificar | Frena el abuso con cuentas desechables sin invalidar documentos existentes: no cambia qué datos son válidos, solo quién puede escribirlos |
 
 ## Organización del repositorio
 

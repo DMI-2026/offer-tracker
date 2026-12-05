@@ -81,6 +81,39 @@ class AuthController extends ChangeNotifier {
         validarCorreo(correo),
       ], () => _repository.recuperarContrasena(correo: correo.trim()));
 
+  /// #39: reenvía el enlace de verificación y devuelve el mensaje para la UI.
+  Future<String> reenviarVerificacion() async {
+    try {
+      await _repository.reenviarVerificacion();
+      final correo = _usuario?.correo ?? '';
+      return correo.isEmpty
+          ? 'Te enviamos un nuevo enlace de verificación.'
+          : 'Te enviamos un nuevo enlace a $correo.';
+    } on AuthFailure catch (falla) {
+      return _mensaje(falla);
+    }
+  }
+
+  /// #39: comprueba si el correo ya se verificó. Si es así, actualiza la sesión
+  /// para que la UI desbloquee los reportes sin esperar otro evento de Auth.
+  Future<String> comprobarVerificacion() async {
+    try {
+      final verificado = await _repository.comprobarVerificacion();
+      if (!verificado) {
+        return 'Todavía no vemos tu correo verificado. Abre el enlace que te '
+            'enviamos y vuelve a intentarlo.';
+      }
+      final actual = _usuario;
+      if (actual != null && !actual.correoVerificado) {
+        _usuario = actual.conCorreoVerificado(true);
+        notifyListeners();
+      }
+      return 'Correo verificado. Ya puedes publicar reportes.';
+    } on AuthFailure catch (falla) {
+      return _mensaje(falla);
+    }
+  }
+
   Future<bool> _ejecutar(
     List<String?> validaciones,
     Future<Object?> Function() accion,

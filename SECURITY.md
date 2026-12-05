@@ -15,6 +15,11 @@ revisión encuentre controles explícitos, no cabos sueltos.
   la validación del navegador.
 - Verificación de correo al registrar; el perfil muestra el estado y permite
   reenviarla.
+- Móvil (#39, C-16): las reglas de Firestore y Storage exigen
+  `request.auth.token.email_verified == true` para crear o editar reportes y
+  subir fotos. La pantalla de Reportes explica el bloqueo y ofrece "Reenviar
+  correo" y "Ya lo verifiqué"; este último recarga el usuario y fuerza un ID
+  token nuevo, porque el anterior sigue trayendo `email_verified == false`.
 - Tokens de Firebase verificados en Express con `verifyIdToken(..., true)`
   (incluye revocación). Las alertas se filtran por `req.usuario.uid`.
 - El backend puede revocar refresh tokens al cerrar sesión (`/api/auth/cerrar`).
@@ -123,7 +128,7 @@ en la app y la API. Antes de producción conviene añadir `.size()` y rangos.
   integridad del feed.
 - API: 44 pruebas, incluidas cabeceras, CORS, rate limit, puente de auth,
   paridad de la validación compartida y URLs de ofertas.
-- Móvil: 80 pruebas Flutter y 21 pruebas de reglas (15 de Firestore + 6 de
+- Móvil: 89 pruebas Flutter y 25 pruebas de reglas (17 de Firestore + 8 de
   Storage) en `apps/mobile` (estas últimas requieren el emulador).
 
 ## Legal de contenido

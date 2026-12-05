@@ -15,7 +15,13 @@ class AuthRepositoryFake implements AuthRepository {
   int llamadasRegistro = 0;
   int llamadasInicio = 0;
   int llamadasRecuperacion = 0;
+  int llamadasReenvioVerificacion = 0;
+  int llamadasComprobarVerificacion = 0;
   Object? errorSiguiente;
+
+  /// Lo que respondería Firebase tras `reload()`: si el usuario ya abrió el
+  /// enlace de verificación.
+  bool verificadoEnServidor = false;
 
   @override
   Stream<UsuarioSesion?> get sesion async* {
@@ -30,7 +36,12 @@ class AuthRepositoryFake implements AuthRepository {
   }) async {
     llamadasInicio++;
     if (errorSiguiente case final Object error) throw error;
-    _actual = UsuarioSesion(id: 'uid-1', correo: correo, nombre: 'José');
+    _actual = UsuarioSesion(
+      id: 'uid-1',
+      correo: correo,
+      nombre: 'José',
+      correoVerificado: true,
+    );
     _sesion.add(_actual);
     return _actual;
   }
@@ -43,7 +54,13 @@ class AuthRepositoryFake implements AuthRepository {
   }) async {
     llamadasRegistro++;
     if (errorSiguiente case final Object error) throw error;
-    _actual = UsuarioSesion(id: 'uid-1', correo: correo, nombre: nombre);
+    // Igual que Firebase: una cuenta recién creada no tiene el correo verificado.
+    _actual = UsuarioSesion(
+      id: 'uid-1',
+      correo: correo,
+      nombre: nombre,
+      correoVerificado: false,
+    );
     _sesion.add(_actual);
     return _actual;
   }
@@ -52,6 +69,19 @@ class AuthRepositoryFake implements AuthRepository {
   Future<void> recuperarContrasena({required String correo}) async {
     llamadasRecuperacion++;
     if (errorSiguiente case final Object error) throw error;
+  }
+
+  @override
+  Future<void> reenviarVerificacion() async {
+    llamadasReenvioVerificacion++;
+    if (errorSiguiente case final Object error) throw error;
+  }
+
+  @override
+  Future<bool> comprobarVerificacion() async {
+    llamadasComprobarVerificacion++;
+    if (errorSiguiente case final Object error) throw error;
+    return verificadoEnServidor;
   }
 
   @override

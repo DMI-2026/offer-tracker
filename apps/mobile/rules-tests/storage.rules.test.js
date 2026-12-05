@@ -18,7 +18,7 @@ import {
   assertSucceeds,
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { getBytes, ref, uploadBytes } from 'firebase/storage';
+import { deleteObject, getBytes, ref, uploadBytes } from 'firebase/storage';
 
 const projectId = 'offer-tracker-10c-rules-test';
 let ambiente;
@@ -48,8 +48,13 @@ function ruta(uid, archivo = 'reporte.jpg') {
   return `fotos/${uid}/${archivo}`;
 }
 
+// #39: subir fotos exige correo verificado (claim email_verified).
+function cuentaVerificada(uid) {
+  return ambiente.authenticatedContext(uid, { email_verified: true });
+}
+
 test('el dueño sube una imagen JPEG pequeña y puede leerla', async () => {
-  const storage = ambiente.authenticatedContext('usuario-1').storage();
+  const storage = cuentaVerificada('usuario-1').storage();
   const referencia = ref(storage, ruta('usuario-1'));
 
   await assertSucceeds(
@@ -59,7 +64,7 @@ test('el dueño sube una imagen JPEG pequeña y puede leerla', async () => {
 });
 
 test('rechaza archivos de más de 5 MB', async () => {
-  const storage = ambiente.authenticatedContext('usuario-1').storage();
+  const storage = cuentaVerificada('usuario-1').storage();
   await assertFails(
     uploadBytes(ref(storage, ruta('usuario-1', 'grande.jpg')), bytes(5 * 1024 * 1024 + 1), {
       contentType: 'image/jpeg',
@@ -68,7 +73,7 @@ test('rechaza archivos de más de 5 MB', async () => {
 });
 
 test('rechaza un contentType que no es imagen', async () => {
-  const storage = ambiente.authenticatedContext('usuario-1').storage();
+  const storage = cuentaVerificada('usuario-1').storage();
   await assertFails(
     uploadBytes(ref(storage, ruta('usuario-1', 'documento.jpg')), bytes(), {
       contentType: 'text/html',
@@ -77,20 +82,51 @@ test('rechaza un contentType que no es imagen', async () => {
 });
 
 test('otro usuario no puede escribir ni leer en la carpeta ajena', async () => {
-  const storage = ambiente.authenticatedContext('usuario-1').storage();
+  const storage = cuentaVerificada('usuario-1').storage();
   await assertSucceeds(
     uploadBytes(ref(storage, ruta('usuario-1')), bytes(), {
       contentType: 'image/jpeg',
     }),
   );
 
-  const ajeno = ambiente.authenticatedContext('usuario-2').storage();
+  const ajeno = cuentaVerificada('usuario-2').storage();
   await assertFails(
     uploadBytes(ref(ajeno, ruta('usuario-1', 'intruso.jpg')), bytes(), {
       contentType: 'image/jpeg',
     }),
   );
   await assertFails(getBytes(ref(ajeno, ruta('usuario-1'))));
+});
+
+test('#39: una cuenta sin correo verificado no puede subir fotos', async () => {
+  await ambiente.withSecurityRulesDisabled((contexto) =>
+    uploadBytes(ref(contexto.storage(), ruta('usuario-1', 'previa.jpg')), bytes(), {
+      contentType: 'image/jpeg',
+    }),
+  );
+
+  for (const claims of [{ email_verified: false }, {}]) {
+    const storage = ambiente.authenticatedContext('usuario-1', claims).storage();
+    await assertFails(
+      uploadBytes(ref(storage, ruta('usuario-1', 'nueva.jpg')), bytes(), {
+        contentType: 'image/jpeg',
+      }),
+    );
+    // Sus fotos previas las sigue pudiendo ver.
+    await assertSucceeds(getBytes(ref(storage, ruta('usuario-1', 'previa.jpg'))));
+  }
+});
+
+test('#39: sin correo verificado sí puede borrar sus fotos', async () => {
+  await ambiente.withSecurityRulesDisabled((contexto) =>
+    uploadBytes(ref(contexto.storage(), ruta('usuario-1', 'previa.jpg')), bytes(), {
+      contentType: 'image/jpeg',
+    }),
+  );
+  const storage = ambiente
+    .authenticatedContext('usuario-1', { email_verified: false })
+    .storage();
+  await assertSucceeds(deleteObject(ref(storage, ruta('usuario-1', 'previa.jpg'))));
 });
 
 test('una sesión anónima no puede subir', async () => {
@@ -105,7 +141,7 @@ test('una sesión anónima no puede subir', async () => {
 test('hueco documentado: bytes arbitrarios con contentType image/jpeg pasan', async () => {
   // Las reglas no pueden inspeccionar el contenido. Este HTML declara ser
   // image/jpeg y pasa; por eso la app valida la firma real antes de subir.
-  const storage = ambiente.authenticatedContext('usuario-1').storage();
+  const storage = cuentaVerificada('usuario-1').storage();
   const html = new TextEncoder().encode('<html><script>alert(1)</script></html>');
 
   await assertSucceeds(

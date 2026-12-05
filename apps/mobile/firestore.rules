@@ -6,6 +6,12 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    // #39: crear o editar reportes exige correo verificado, para frenar el
+    // abuso con cuentas desechables. Leer y borrar lo propio no lo exigen.
+    function correoVerificado() {
+      return tieneSesion() && request.auth.token.email_verified == true;
+    }
+
     function esEditor() {
       return tieneSesion()
         && exists(/databases/$(database)/documents/editores/$(request.auth.uid))
@@ -46,7 +52,7 @@ service cloud.firestore {
     // Alta, consulta, edición y baja; nadie puede cambiar el dueño.
     match /reportes/{id} {
       allow read: if tieneSesion() && resource.data.uid == request.auth.uid;
-      allow create: if tieneSesion()
+      allow create: if correoVerificado()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly([
           'uid', 'producto', 'tienda', 'precio_centavos', 'descripcion',
@@ -64,7 +70,7 @@ service cloud.firestore {
             || request.resource.data.latitud is float)
         && (request.resource.data.longitud == null
             || request.resource.data.longitud is float);
-      allow update: if tieneSesion()
+      allow update: if correoVerificado()
         && resource.data.uid == request.auth.uid
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.keys().hasOnly([

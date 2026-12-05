@@ -89,6 +89,8 @@ class _PuertaSesionState extends State<PuertaSesion> {
           repositorioFavoritos: widget.repositorioFavoritos,
           usuario: usuario,
           onCerrarSesion: _controller.cerrarSesion,
+          onReenviarVerificacion: _controller.reenviarVerificacion,
+          onComprobarVerificacion: _controller.comprobarVerificacion,
           notificaciones: widget.notificaciones,
           repositorioReportes: widget.repositorioReportes,
           capacidades: widget.capacidades,
