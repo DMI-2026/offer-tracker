@@ -131,6 +131,31 @@ export async function actualizarHistorial(ofertas, ruta = HISTORIAL) {
   return series;
 }
 
+/**
+ * Escribe datos/ofertas.json solo si las ofertas cambiaron. Si son las mismas,
+ * deja el archivo (y su actualizadoEn) intacto para que el cron no haga un
+ * commit en cada corrida (#45). Devuelve true si escribió.
+ */
+export async function guardarOfertas(ofertas, ruta = SALIDA) {
+  let anterior = null;
+  try {
+    anterior = JSON.parse(await readFile(ruta, 'utf8'));
+  } catch (error) {}
+  if (anterior && JSON.stringify(anterior.ofertas) === JSON.stringify(ofertas)) {
+    return false;
+  }
+  const salida = {
+    actualizadoEn: new Date().toISOString(),
+    fuente: 'Promodescuentos',
+    fuenteUrl: 'https://www.promodescuentos.com/',
+    total: ofertas.length,
+    ofertas,
+  };
+  await mkdir(dirname(ruta), { recursive: true });
+  await writeFile(ruta, JSON.stringify(salida, null, 2) + '\n', 'utf8');
+  return true;
+}
+
 async function main() {
   const respuesta = await fetch(FEED, {
     headers: { 'user-agent': UA, accept: 'application/rss+xml, application/xml;q=0.9, */*;q=0.8' },
@@ -141,25 +166,12 @@ async function main() {
   const ofertas = parsearFeed(xml);
   if (!ofertas.length) throw new Error('El feed no trajo ofertas utilizables');
 
-  let anterior = null;
-  try {
-    anterior = JSON.parse(await readFile(SALIDA, 'utf8'));
-  } catch (error) {}
-  const mismasOfertas = anterior && JSON.stringify(anterior.ofertas) === JSON.stringify(ofertas);
-  const salida = {
-    actualizadoEn: mismasOfertas ? anterior.actualizadoEn : new Date().toISOString(),
-    fuente: 'Promodescuentos',
-    fuenteUrl: 'https://www.promodescuentos.com/',
-    total: ofertas.length,
-    ofertas,
-  };
-
-  if (!mismasOfertas) {
-    await mkdir(dirname(SALIDA), { recursive: true });
-    await writeFile(SALIDA, JSON.stringify(salida, null, 2) + '\n', 'utf8');
-  }
+  const escrito = await guardarOfertas(ofertas);
   const series = await actualizarHistorial(ofertas);
-  console.log(`OK ${ofertas.length} ofertas -> ${SALIDA} (historial: ${Object.keys(series).length} productos)`);
+  console.log(
+    `OK ${ofertas.length} ofertas -> ${SALIDA}${escrito ? '' : ' (sin cambios)'} ` +
+      `(historial: ${Object.keys(series).length} productos)`
+  );
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
