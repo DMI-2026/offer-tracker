@@ -10,21 +10,25 @@ Tiempo total: 30–40 minutos.
 
 ## Estado al 2026-12-06
 
-Leído de la configuración del proyecto con la cuenta de servicio de la API:
+Actualizado tras ejecutar las tareas en la consola y con Firebase CLI:
 
-| Ajuste | Ahora | Debe quedar |
+| Ajuste | Estado actual | Meta |
 | --- | --- | --- |
-| Reglas de Firestore | Versión anterior a C-21 | La de `apps/mobile/firestore.rules` en `dev` |
-| Idioma de las plantillas | `en` (los correos ya salen en español porque el código lo pide) | Español |
-| URL de acción | `https://offer-tracker-10c.firebaseapp.com/__/auth/action` (página genérica de Firebase) | `https://dmi-2026.github.io/offer-tracker/accion.html` |
-| Remitente y asunto | Por defecto (`offer-tracker-10c`) | `Cazaofertas` |
-| Dominios autorizados | `localhost`, `offer-tracker-10c.firebaseapp.com`, `offer-tracker-10c.web.app` | Además `dmi-2026.github.io` |
-| Política de contraseñas | Ninguna (Firebase acepta 6 caracteres) | 10–64, mayúscula, minúscula, número y símbolo |
+| Reglas de Firestore | ✅ Publicadas desde `apps/mobile/firestore.rules` en `dev` (incluye C-21 / `ranuraDeAlerta`). Storage sin bucket creado (omitido para no activar plan Blaze) | La de `apps/mobile/firestore.rules` en `dev` |
+| Idioma de las plantillas | ⚠️ Bloqueado en proyecto (`en`; los correos ya salen en español porque el código lo pide) | Español |
+| URL de acción | ⚠️ Bloqueado en proyecto (`https://offer-tracker-10c.firebaseapp.com/__/auth/action`) | `https://dmi-2026.github.io/offer-tracker/accion.html` |
+| Remitente y asunto | ⚠️ Bloqueado en proyecto (por defecto `offer-tracker-10c`) | `Cazaofertas` |
+| Dominios autorizados | ✅ `localhost`, `offer-tracker-10c.firebaseapp.com`, `offer-tracker-10c.web.app`, `dmi-2026.github.io` | Además `dmi-2026.github.io` |
+| Política de contraseñas | ✅ Activa en modo **Exigir**: 10–64, mayúscula, minúscula, número y símbolo (sin forzar actualización al acceder) | 10–64, mayúscula, minúscula, número y símbolo |
 
-Se intentó cambiar el idioma, la URL de acción, el remitente y el asunto por
-la API de administración y Firebase respondió `EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED`
-(no cambió nada). Por eso la tarea 3 se intenta desde la consola; si también
-ahí está bloqueado, se avisa y el equipo decide la alternativa (abajo).
+Se intentó cambiar el idioma, la URL de acción, el remitente y el asunto tanto
+por la API de administración (`EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED`) como desde
+la consola de Firebase, donde aparece el aviso: *«Por el momento, no se pueden
+actualizar las plantillas de correo electrónico de este proyecto. Para obtener
+ayuda para hacer cambios en las plantillas, comunícate con Asistencia de
+Firebase»*. Los correos siguen saliendo en español y la política de contraseñas
+(tarea 4) ya exige la regla de 10–64 caracteres también en la página genérica
+de Firebase.
 
 ## Antes de empezar
 
