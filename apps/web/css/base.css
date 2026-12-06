@@ -63,7 +63,7 @@
 :root {
   --tinta: #1C1B18;
   --ciruela: #1C1B18;
-  --muted: #8B877C;
+  --muted: #6E6A60; /* ≥4.5:1 sobre --papel, blanco y --arena (AA) */
   --amarillo: #FFD84D;
   --amarillo-hondo: #E9BF2E;
   --papel: #FBFAF6;

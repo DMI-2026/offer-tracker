@@ -14,6 +14,11 @@ y el proyecto usa versionado semántico.
 
 ### Corregido
 
+- Web: las pestañas se recorren con flechas, Home y End (antes solo la activa
+  era alcanzable con teclado); el corazón de cada tarjeta expone su estado
+  con `aria-pressed` y nombra el producto; los botones Guardados e Ingresa
+  tienen nombre accesible en móvil; el texto secundario (`--muted`) sube a
+  contraste AA. Lighthouse Accessibility pasa de 92 a 100 (#53).
 - Un documento mal formado en `alertas` o `favoritos` rompía toda la lista en
   la app; ahora se ignora y se registra, igual que en reportes y ofertas, con
   un lector común (`core/lectura_tolerante.dart`) (#51).

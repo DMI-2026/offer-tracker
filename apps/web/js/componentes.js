@@ -36,6 +36,8 @@
     var op = opciones || {};
     var clases = 'img-producto' + (op.clase ? ' ' + op.clase : '');
     if (!src) {
+      // alt === '' marca la imagen como decorativa, igual que en <img alt="">.
+      if (alt === '') return '<span class="img-vacia" aria-hidden="true" data-icono="tag"></span>';
       return '<span class="img-vacia" role="img" aria-label="' + escaparAtributo(alt || 'Producto') + '" data-icono="tag"></span>';
     }
     return (
