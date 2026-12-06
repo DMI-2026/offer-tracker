@@ -25,6 +25,10 @@ const SHELL = [
   'fonts/dm-sans-latin-ext.woff2',
   'fonts/outfit-latin.woff2',
   'fonts/outfit-latin-ext.woff2',
+  // Módulo de entrada (index.html) y lo que importa, en el mismo orden.
+  'js/main.mjs',
+  'js/dominio/validacion.js',
+  'js/dominio/tiendas.js',
   'js/iconos.js',
   'js/datos.js',
   'js/util.js',
