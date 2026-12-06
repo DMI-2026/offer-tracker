@@ -8,7 +8,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | Comando | Dónde | Resultado |
 | --- | --- | --- |
 | `flutter analyze` | `apps/mobile` | `No issues found!` (0 avisos) con `strict-casts`, `strict-inference` y `strict-raw-types` (C-17) |
-| `flutter test` | `apps/mobile` | 134 pruebas, 134 en verde |
+| `flutter test` | `apps/mobile` | 137 pruebas, 137 en verde |
 | `npm run test:emulador` (levanta los emuladores de Firestore y Storage y corre las pruebas; requiere Java 21) | `apps/mobile/rules-tests` | 35 pruebas de reglas (27 Firestore + 8 Storage). También corre en CI, job `reglas` |
 | `node --test test/*.test.js` | `apps/api` | 66 pruebas, 66 en verde |
 | `node --test` | `apps/web` | 87 pruebas, 87 en verde |
@@ -27,6 +27,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `test/accesibilidad_test.dart` | Guías de Flutter (`androidTapTargetGuideline`, `labeledTapTargetGuideline`, `textContrastGuideline`) en Inicio, Buscar con resultados, Favoritos, Alertas, Cuenta, Ficha, Reportes y Ajustes, en tema claro y oscuro; las tarjetas tocables se anuncian como botón (#53). Sin los arreglos fallan 11 de 14. |
 | `test/android_manifest_test.dart` | El manifest declara exactamente los 6 permisos documentados, ninguno de la lista prohibida, y ubicación y micrófono como hardware opcional (#41). La lista fusionada del APK release está en `docs/permisos.md` §5. |
 | `test/core/registro_test.dart` | Los fallos se registran con contexto y tipo, nunca con el mensaje del error (#51). |
+| `test/core/app_check_test.dart` | En release App Check usa Play Integrity y DeviceCheck; en depuración, los proveedores de depuración; si la activación falla, la app arranca igual (#39). |
 | `apps/web/tests/accesibilidad.test.js` | Pestañas con flechas, Home y End (patrón ARIA); corazón con `aria-pressed`; tarjeta sin `aria-label` que contradiga su texto; imagen decorativa con `alt=""`; botones del encabezado con nombre en móvil; contraste AA de `--muted` (#53). Lighthouse Accessibility local: 100 (antes 92 en el sitio publicado). |
 | `apps/web/tests/datos-honestos.test.js` | La web no presenta datos simulados como reales: oferta real sin porcentaje de baja, ninguna pantalla usa la curva de historial simulada, sin «envío gratis» cuando no hay dato y textos de avisos honestos (#44). Atribución a Promodescuentos, el proxy `images.weserv.nl` nombrado en `legal.html` y el cron identificado como el proyecto (#46). |
 | `apps/web/tests/tiendas.test.js` | Un solo mapeo de tiendas para feed y API: claves estables sin acentos ni símbolos, cada tienda desconocida con su propia clave e ícono aparte (#54). |

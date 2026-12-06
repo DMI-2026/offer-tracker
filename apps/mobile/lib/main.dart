@@ -8,6 +8,7 @@ import 'busqueda/servicio_cercania.dart';
 import 'busqueda/servicio_conectividad.dart';
 import 'busqueda/servicio_voz.dart';
 import 'capacidades/servicios_capacidades.dart';
+import 'core/app_check.dart';
 import 'diseno/preferencias_tema.dart';
 import 'diseno/tema_app.dart';
 import 'favoritos/repositorio_favoritos.dart';
@@ -25,6 +26,7 @@ import 'sesion/puerta_sesion.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await activarAppCheck();
   const url = String.fromEnvironment(
     'API_BASE_URL',
     defaultValue: kDebugMode ? 'http://localhost:3000' : '',

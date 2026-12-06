@@ -20,6 +20,10 @@ y el proyecto usa versionado semántico.
   `foto_url` guarda la ruta en Storage y la app la muestra con «Ver foto»
   mediante `getData()`, que solo funciona para el dueño. Editar un reporte
   anterior sustituye su enlace (#49).
+- La app activa App Check (Play Integrity / DeviceCheck en release, proveedor
+  de depuración en debug) para que Firestore y Storage puedan exigir que las
+  peticiones vengan de la app. La exigencia se enciende en la consola
+  (SECURITY.md); si App Check falla, la app arranca igual (#39).
 
 ### Agregado
 
