@@ -1,7 +1,11 @@
 // apps/api/src/firebaseAdmin.js
 // Una sola app de firebase-admin para todo el backend (S4). firebase-admin 14
 // solo expone la API modular: initializeApp/cert, getAuth y getFirestore.
-// La credencial se lee de FIREBASE_SERVICE_ACCOUNT_JSON (fuera del repositorio).
+// La credencial (fuera del repositorio) se lee de FIREBASE_SERVICE_ACCOUNT_FILE,
+// un archivo de solo lectura como un secreto de Docker, o de
+// FIREBASE_SERVICE_ACCOUNT_JSON, el JSON en una sola línea.
+
+const fs = require('node:fs');
 
 let app;
 
@@ -30,8 +34,30 @@ function crearAppAdmin(credencial) {
   return initializeApp({ credential: credencialLista });
 }
 
+/**
+ * Devuelve el texto de la cuenta de servicio según el entorno. El archivo no
+ * deja la llave en `docker inspect` ni en el entorno del proceso.
+ * @param {Record<string, string|undefined>} [env]
+ * @returns {string} JSON de la cuenta o '' si no hay ninguna
+ */
+function credencialDesdeEntorno(env = process.env) {
+  const archivo = env.FIREBASE_SERVICE_ACCOUNT_FILE;
+  if (!archivo) return env.FIREBASE_SERVICE_ACCOUNT_JSON || '';
+  if (env.FIREBASE_SERVICE_ACCOUNT_JSON) {
+    throw errorDeConfiguracion(
+      'Define FIREBASE_SERVICE_ACCOUNT_FILE o FIREBASE_SERVICE_ACCOUNT_JSON, no las dos'
+    );
+  }
+  try {
+    return fs.readFileSync(archivo, 'utf8');
+  } catch {
+    // Sin la ruta en el mensaje: los errores llegan a los logs.
+    throw errorDeConfiguracion('No se pudo leer el archivo de la cuenta de servicio');
+  }
+}
+
 function obtenerAppAdmin() {
-  if (!app) app = crearAppAdmin(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
+  if (!app) app = crearAppAdmin(credencialDesdeEntorno());
   return app;
 }
 
@@ -45,4 +71,10 @@ function obtenerFirestore() {
   return getFirestore(obtenerAppAdmin());
 }
 
-module.exports = { crearAppAdmin, obtenerAppAdmin, obtenerAuth, obtenerFirestore };
+module.exports = {
+  credencialDesdeEntorno,
+  crearAppAdmin,
+  obtenerAppAdmin,
+  obtenerAuth,
+  obtenerFirestore,
+};

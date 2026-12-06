@@ -11,3 +11,7 @@ serviceAccount*.json
 key.properties
 *.keystore
 *.jks
+
+# Servidor de la API (docs/despliegue-oracle.md)
+apps/api/despliegue/secretos/
+apps/api/despliegue/datos/

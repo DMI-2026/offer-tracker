@@ -46,6 +46,15 @@ y el proyecto usa versionado semántico.
 
 ### Agregado
 
+- API en Docker para el servidor de Oracle Cloud (D-11): `apps/api/Dockerfile`
+  (Node 22 Alpine fijado por digest, sin root, chequeo de `/api/salud`) y
+  `apps/api/despliegue/` con el Compose (sin puertos publicados, solo lectura,
+  sin capacidades, 256 MB), el sitio de Caddy para
+  `cazaofertas.duckdns.org` y un timer que actualiza `ofertas.json` desde
+  Pages cada 30 minutos. La cuenta de servicio se puede dar como archivo con
+  `FIREBASE_SERVICE_ACCOUNT_FILE`, así no queda en variables de entorno. Guía
+  en `docs/despliegue-oracle.md`.
+
 - Correos de cuenta en español: la web, la API y la app los piden con idioma
   `es`, así que el correo y la página de su enlace salen en español.
 - `accion.html`: página propia, con el diseño de Cazaofertas, para

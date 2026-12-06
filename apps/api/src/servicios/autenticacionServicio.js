@@ -1,7 +1,7 @@
 // apps/api/src/servicios/autenticacionServicio.js
 // S4: el backend confía en el token verificado por Firebase, nunca en un
 // usuarioId enviado por el cliente. La credencial de servicio se lee de
-// FIREBASE_SERVICE_ACCOUNT_JSON (fuera del repositorio) en src/firebaseAdmin.js,
+// la cuenta de servicio (fuera del repositorio) en src/firebaseAdmin.js,
 // que comparte la misma app con Firestore.
 const { obtenerAuth } = require('../firebaseAdmin');
 

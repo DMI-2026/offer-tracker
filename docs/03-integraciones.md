@@ -22,7 +22,7 @@
 
 ### Firebase Auth, Firestore y Storage
 - Datos que viajan: correo y nombre del perfil (`usuarios/{uid}`); ofertas compartidas (`ofertas/{id}`); reportes con tienda, precio, zona y ruta de foto (`reportes/{id}` y `fotos/{uid}/{id}`); alertas (`alertas/{id}`) y favoritos (`favoritos/{id}`).
-- Configuración pública: `firebase_options.dart` y `google-services.json` se versionan; ninguna llave de servicio se guarda en el repositorio. En el backend, `POST /api/alertas` guarda en Firestore mediante `src/db/alertasRepositorio.js` con la credencial de `FIREBASE_SERVICE_ACCOUNT_JSON` (variable de entorno, fuera del repositorio) y el mismo documento que la app (M-07).
+- Configuración pública: `firebase_options.dart` y `google-services.json` se versionan; ninguna llave de servicio se guarda en el repositorio. En el backend, `POST /api/alertas` guarda en Firestore mediante `src/db/alertasRepositorio.js` con la cuenta de servicio (`FIREBASE_SERVICE_ACCOUNT_FILE` o `FIREBASE_SERVICE_ACCOUNT_JSON`, fuera del repositorio) y el mismo documento que la app (M-07).
 - Si falla: la app traduce los códigos de Firebase a mensajes entendibles, conserva la caché de la última búsqueda y permite reintentar.
 - Permisos: una persona autenticada lee ofertas; solo un UID activo en `editores/{uid}` escribe ofertas; cada usuario administra únicamente sus propios reportes, alertas, favoritos y fotos.
 - Cómo se prueba: pruebas de errores, validaciones, puerta de sesión y emulador de reglas (`rules-tests/`), más las pruebas de la API en `apps/api/test/`.
@@ -30,7 +30,7 @@
 ### Estado de las integraciones (28 nov)
 - **Fuente de la demo (D-09):** la web publicada y el cron usan el RSS público de Promodescuentos (`scripts/actualizar-ofertas.mjs`), guardan `apps/web/datos/ofertas.json` y muestran la atribución con enlace a la publicación original. La API puede consumir el mismo feed con `PRECIOS_PROVEEDOR=promodescuentos`; el agregador contratado de I-02/I-03 sigue siendo el plan de producción.
 - **F3 proveedor de precios:** implementado en `apps/api/src/servicios/proveedorPreciosServicio.js`, con URL/credencial por entorno, timeout y respaldo. Configurar `PRECIOS_API_URL`, `PRECIOS_API_KEY` y `PRECIOS_TIMEOUT_MS` desde `apps/api/.env.example`.
-- **S4 Firebase Admin:** `apps/api/src/servicios/autenticacionServicio.js` verifica `verifyIdToken` usando `FIREBASE_SERVICE_ACCOUNT_JSON` (fuera del repo). Sin token, las rutas de alertas responden 401.
+- **S4 Firebase Admin:** `apps/api/src/servicios/autenticacionServicio.js` verifica `verifyIdToken` con la cuenta de servicio de `FIREBASE_SERVICE_ACCOUNT_FILE` o `FIREBASE_SERVICE_ACCOUNT_JSON` (fuera del repo). Sin token, las rutas de alertas responden 401.
 - **FCM (push por bajada de precio):** **pendiente de credenciales y servidor**. La notificación local (P3) ya cubre el mínimo del enunciado. Para activar push hace falta: proyecto FCM con `google-services.json` actualizado, dependencia `firebase_messaging`, permiso `POST_NOTIFICATIONS`, token de dispositivo guardado por usuario y un disparador en la nube que envíe el evento. No se versiona ninguna credencial.
 
 ## Detalle por integración

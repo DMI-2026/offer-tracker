@@ -1,0 +1,13 @@
+[Unit]
+Description=Cazaofertas: actualizar ofertas.json de la API
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+ExecStart=/home/ubuntu/offer-tracker/apps/api/despliegue/actualizar-ofertas.sh
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/home/ubuntu/offer-tracker/apps/api/despliegue/datos
+PrivateTmp=true
