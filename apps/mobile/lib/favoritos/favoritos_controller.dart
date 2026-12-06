@@ -42,7 +42,7 @@ class FavoritosController extends ChangeNotifier {
     final error = Validadores.producto(producto) ??
         Validadores.tienda(tienda) ??
         (Validadores.precioDesdeTexto(precio) == null
-            ? 'Escribe un precio entero y positivo en centavos.'
+            ? Validadores.mensajePrecioTexto
             : null);
     return error ?? '';
   }

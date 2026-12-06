@@ -14,6 +14,14 @@ y el proyecto usa versionado semántico.
 
 ### Corregido
 
+- Precios en la app móvil: los campos decían «Precio en centavos», pero se
+  interpretaban como pesos, y los diálogos de edición se precargaban en
+  centavos. Editar un reporte o una alerta sin tocar el precio lo multiplicaba
+  ×100, y escribir 129900 para $1,299 guardaba $129,900. Ahora todos los
+  campos piden pesos (con hasta dos decimales, punto o coma) y se precargan
+  en pesos.
+- Los diálogos de alertas y favoritos liberaban sus controladores durante la
+  animación de cierre; ahora son dueños de ellos (#51).
 - Web: las pestañas se recorren con flechas, Home y End (antes solo la activa
   era alcanzable con teclado); el corazón de cada tarjeta expone su estado
   con `aria-pressed` y nombra el producto; los botones Guardados e Ingresa

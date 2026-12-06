@@ -37,7 +37,7 @@ class AlertasController extends ChangeNotifier {
   static String validar({required String termino, required String precio}) {
     final error = Validadores.producto(termino) ??
         (Validadores.precioDesdeTexto(precio) == null
-            ? 'Escribe un precio objetivo entero y positivo.'
+            ? Validadores.mensajePrecioTexto
             : null);
     return error ?? '';
   }

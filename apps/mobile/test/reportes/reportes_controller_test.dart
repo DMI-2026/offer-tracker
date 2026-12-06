@@ -1,4 +1,5 @@
 import 'package:cazaofertas/capacidades/servicio_ubicacion.dart';
+import 'package:cazaofertas/core/validacion.dart';
 import 'package:cazaofertas/nube/repositorio_ofertas_nube.dart';
 import 'package:cazaofertas/reportes/reporte.dart';
 import 'package:cazaofertas/reportes/reportes_controller.dart';
@@ -29,7 +30,7 @@ void main() {
         tienda: 'Tienda',
         precio: '-5',
       ),
-      contains('entero positivo'),
+      Validadores.mensajePrecioTexto,
     );
     expect(
       ReportesController.validar(

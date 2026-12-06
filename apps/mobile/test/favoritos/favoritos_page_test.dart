@@ -163,4 +163,35 @@ void main() {
     await tester.tap(find.byKey(const Key('inicio-alertas')));
     expect(abrioAlertas, isTrue);
   });
+
+  testWidgets('guardar un favorito con precio en pesos y centavos', (
+    tester,
+  ) async {
+    final repo = _RepositorioControlado();
+    final controller = FavoritosController(repositorio: repo, uid: 'uid-1');
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: FavoritosPage(
+          uid: 'uid-1',
+          controller: controller,
+          irABuscar: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('favorito-nuevo')));
+    await tester.pumpAndSettle();
+    expect(find.text('Precio en pesos'), findsOneWidget);
+    await tester.enterText(
+        find.byKey(const Key('favorito-producto')), 'Licuadora');
+    await tester.enterText(find.byKey(const Key('favorito-tienda')), 'Walmart');
+    await tester.enterText(find.byKey(const Key('favorito-precio')), '1299.50');
+    await tester.tap(find.byKey(const Key('favorito-guardar')));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(repo.datos.single.precioCentavos, 129950);
+  });
 }

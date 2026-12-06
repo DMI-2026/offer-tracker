@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../core/formato.dart';
 import '../core/validacion.dart';
 import '../diseno/tema_app.dart';
+import 'dialogo_favorito.dart';
 import 'favorito_guardado.dart';
 import 'favoritos_controller.dart';
 import 'repositorio_favoritos.dart';
@@ -64,89 +65,21 @@ class _FavoritosPageState extends State<FavoritosPage> {
   }
 
   Future<void> _nuevoFavorito() async {
-    final producto = TextEditingController();
-    final tienda = TextEditingController();
-    final precio = TextEditingController();
-    final confirmo = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Guardar favorito'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              key: const Key('favorito-producto'),
-              controller: producto,
-              maxLength: LimitesApp.productoMax,
-              inputFormatters: [
-                LengthLimitingTextInputFormatter(LimitesApp.productoMax),
-              ],
-              decoration: const InputDecoration(
-                labelText: 'Producto',
-                counterText: '',
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              key: const Key('favorito-tienda'),
-              controller: tienda,
-              maxLength: LimitesApp.tiendaMax,
-              inputFormatters: [
-                LengthLimitingTextInputFormatter(LimitesApp.tiendaMax),
-              ],
-              decoration: const InputDecoration(
-                labelText: 'Tienda',
-                counterText: '',
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              key: const Key('favorito-precio'),
-              controller: precio,
-              keyboardType: TextInputType.number,
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(11),
-              ],
-              decoration: const InputDecoration(
-                labelText: 'Precio en centavos',
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            key: const Key('favorito-guardar'),
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Guardar'),
-          ),
-        ],
-      ),
-    );
-    final productoTexto = producto.text;
-    final tiendaTexto = tienda.text;
-    final precioTexto = precio.text;
+    final datos = await DialogoFavorito.mostrar(context);
+    if (datos == null || !mounted) return;
     final error = FavoritosController.validar(
-      producto: productoTexto,
-      tienda: tiendaTexto,
-      precio: precioTexto,
+      producto: datos.producto,
+      tienda: datos.tienda,
+      precio: datos.precio,
     );
-    final centavos = Validadores.precioDesdeTexto(precioTexto);
-    producto.dispose();
-    tienda.dispose();
-    precio.dispose();
-    if (confirmo != true) return;
+    final centavos = Validadores.precioDesdeTexto(datos.precio);
     if (error.isNotEmpty || centavos == null) {
-      _aviso(error.isEmpty ? 'Escribe un precio válido.' : error);
+      _aviso(error.isEmpty ? Validadores.mensajePrecioTexto : error);
       return;
     }
     final ok = await _controller.guardar(
-      producto: productoTexto,
-      tienda: tiendaTexto,
+      producto: datos.producto,
+      tienda: datos.tienda,
       precioCentavos: centavos,
     );
     HapticFeedback.selectionClick();

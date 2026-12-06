@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/formato.dart';
 import '../../core/validacion.dart';
 import '../reporte.dart';
 
@@ -33,7 +34,7 @@ class DialogoEditarReporte extends StatefulWidget {
 class _DialogoEditarReporteState extends State<DialogoEditarReporte> {
   late final _tienda = TextEditingController(text: widget.reporte.tienda);
   late final _precio = TextEditingController(
-    text: '${widget.reporte.precioCentavos}',
+    text: FormatoPrecio.textoEditable(widget.reporte.precioCentavos),
   );
 
   @override
@@ -65,12 +66,12 @@ class _DialogoEditarReporteState extends State<DialogoEditarReporte> {
           TextField(
             key: const Key('editar-precio'),
             controller: _precio,
-            keyboardType: TextInputType.number,
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(11),
-            ],
-            decoration: const InputDecoration(labelText: 'Precio en centavos'),
+            keyboardType: EntradaPrecio.teclado,
+            inputFormatters: EntradaPrecio.formateadores,
+            decoration: const InputDecoration(
+              labelText: EntradaPrecio.etiqueta,
+              hintText: EntradaPrecio.ejemplo,
+            ),
           ),
         ],
       ),
