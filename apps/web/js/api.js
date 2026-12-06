@@ -6,23 +6,6 @@
 
   var BASE = String(raiz.CAZA_API_URL || '').replace(/\/$/, '');
 
-  function claveTienda(nombre) {
-    var mapa = {
-      amazon: 'amazon',
-      'mercado libre': 'mercado',
-      liverpool: 'liverpool',
-      walmart: 'walmart',
-      coppel: 'coppel',
-      sears: 'sears',
-      cyberpuerta: 'tag',
-      ddtech: 'tag',
-    };
-    return (
-      mapa[String(nombre).toLowerCase()] ||
-      'api-' + String(nombre).toLowerCase().replace(/[^a-z0-9]+/g, '-')
-    );
-  }
-
   function minutosDesde(fecha) {
     var diff = Date.now() - Date.parse(fecha);
     if (!isFinite(diff) || diff < 0) return 0;
@@ -52,13 +35,7 @@
         };
         productos.push(porNombre[clave]);
       }
-      var tienda = claveTienda(oferta.tienda || 'Tienda');
-      if (!raiz.CazaDatos.TIENDAS[tienda]) {
-        raiz.CazaDatos.TIENDAS[tienda] = {
-          nombre: oferta.tienda || 'Tienda',
-          icono: 'tag',
-        };
-      }
+      var tienda = raiz.CazaTiendas.registrarTienda(raiz.CazaDatos.TIENDAS, oferta.tienda);
       porNombre[clave].ofertas.push({
         t: tienda,
         precio: Number(oferta.precioCentavos) || 0,

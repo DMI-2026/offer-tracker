@@ -5,6 +5,7 @@
  * Así el orden de dependencias deja de depender de etiquetas <script>.
  */
 import './dominio/validacion.js';
+import './dominio/tiendas.js';
 import './config.js';
 import './iconos.js';
 import './datos.js';

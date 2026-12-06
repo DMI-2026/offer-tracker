@@ -23,10 +23,7 @@ function crearAlmacen(storage, clave) {
   return { leer, guardar };
 }
 
-/**
- * Devuelve la lista nueva de favoritos (no muta la original).
- * Ignora clics en menos de 250 ms para el mismo producto (antirrebote).
- */
+/** Devuelve la lista nueva de favoritos (no muta la original). */
 function alternarFavorito(favoritos, id) {
   return favoritos.includes(id) ? favoritos.filter((f) => f !== id) : [...favoritos, id];
 }

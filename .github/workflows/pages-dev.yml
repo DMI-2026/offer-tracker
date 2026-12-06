@@ -30,6 +30,15 @@ jobs:
                 apps/web/css apps/web/fonts apps/web/js apps/web/datos apps/web/assets dist/
       - name: Sellar versión del service worker
         run: sed -i "s/cazaofertas-v1/cazaofertas-${GITHUB_SHA::7}/" dist/sw.js
+      # La CSP del repositorio permite la API local para desarrollar; el sitio
+      # publicado no debe conectarse a localhost (#54).
+      - name: Quitar localhost de la CSP publicada
+        run: |
+          sed -i 's# http://localhost:3300##' dist/index.html
+          if grep -q 'localhost' dist/index.html; then
+            echo "::error::La CSP publicada todavía menciona localhost"
+            exit 1
+          fi
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:

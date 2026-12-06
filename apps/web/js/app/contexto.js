@@ -13,6 +13,7 @@
   var Auth = W.CazaAuth;
   var Avisos = W.CazaAvisos;
   var Validacion = W.CazaValidacion;
+  var Tiendas = W.CazaTiendas;
 
   var App = (window.CazaApp = window.CazaApp || {});
   App.Datos = Datos; App.Util = Util; App.Estado = Estado; App.Filtros = Filtros;
@@ -158,22 +159,7 @@
   }
 
   function claveTiendaReal(nombre) {
-    var mapa = {
-      amazon: 'amazon',
-      'mercado libre': 'mercado',
-      liverpool: 'liverpool',
-      walmart: 'walmart',
-      coppel: 'coppel',
-      sears: 'sears',
-      steam: 'tag',
-      'bodega aurrera': 'cart',
-    };
-    var llave = mapa[String(nombre || '').toLowerCase()] ||
-      'real-' + String(nombre || 'tienda').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    if (!Datos.TIENDAS[llave]) {
-      Datos.TIENDAS[llave] = { nombre: nombre || 'Tienda', icono: 'tag' };
-    }
-    return llave;
+    return Tiendas.registrarTienda(Datos.TIENDAS, nombre);
   }
 
   function ofertaRealAProducto(oferta, indice) {
