@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../core/lectura_tolerante.dart';
 import 'favorito_guardado.dart';
 
 abstract interface class RepositorioFavoritos {
@@ -19,10 +20,13 @@ class FirestoreFavoritosRepository implements RepositorioFavoritos {
   @override
   Future<List<FavoritoGuardado>> listar(String uid) async {
     final snapshot = await _favoritos.where('uid', isEqualTo: uid).get();
-    final lista = snapshot.docs
-        .map((doc) => FavoritoGuardado.desdeMapa(doc.id, doc.data()))
-        .toList();
-    lista.sort((a, b) => b.creado.compareTo(a.creado));
+    final lista = [
+      ...leerDocumentos(
+        snapshot.docs.map((doc) => (id: doc.id, datos: doc.data())),
+        FavoritoGuardado.desdeMapa,
+        coleccion: 'favoritos',
+      ),
+    ]..sort((a, b) => b.creado.compareTo(a.creado));
     return List.unmodifiable(lista);
   }
 
