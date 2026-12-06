@@ -6,7 +6,7 @@ try {
 }
 const express = require('express');
 const productosRutas = require('./rutas/productosRutas');
-const alertasRutas = require('./rutas/alertasRutas');
+const { crearAlertasRutas } = require('./rutas/alertasRutas');
 const { crearAuthRutas } = require('./rutas/authRutas');
 const { middlewareVerificarToken } = require('./servicios/autenticacionServicio');
 const {
@@ -19,9 +19,9 @@ const {
 
 /**
  * Fábrica de la app para poder inyectar dobles en las pruebas (S4, F3).
- * @param {{verificarToken?: Function, opcionesProveedor?: object, limites?: object}} dependencias
+ * @param {{verificarToken?: Function, opcionesProveedor?: object, limites?: object, alertas?: object}} dependencias
  */
-function crearApp({ verificarToken, opcionesProveedor, limites, auth } = {}) {
+function crearApp({ verificarToken, opcionesProveedor, limites, auth, alertas } = {}) {
   const app = express();
   const topes = {
     global: Number(process.env.RATE_LIMIT_GLOBAL) || 120,
@@ -55,7 +55,7 @@ function crearApp({ verificarToken, opcionesProveedor, limites, auth } = {}) {
     '/api/alertas',
     crearLimitador({ max: topes.alertas, nombre: 'alertas' }),
     middlewareVerificarToken({ verificarToken }),
-    alertasRutas
+    crearAlertasRutas({ servicio: alertas })
   );
 
   app.use(manejadorNoEncontrado);

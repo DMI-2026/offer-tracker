@@ -1,48 +1,81 @@
 // apps/api/src/db/alertasRepositorio.js
-// Capa de persistencia de alertas (D-10, A-04, C-06).
-// Usa Cloud Firestore (vía firebase-admin, mismo proyecto offer-tracker-10c)
-// cuando se inyecta una instancia o se configura ALERTAS_DB=firestore con
-// FIREBASE_SERVICE_ACCOUNT_JSON; de lo contrario mantiene respaldo en memoria
-// y archivo JSON opcional para desarrollo local y pruebas deterministas.
+// Capa de persistencia de alertas (D-10, A-04, M-07). Dos modos con la misma
+// interfaz asíncrona (guardar, listarPorUsuario, contarPorUsuario, contarTotal):
+// - firestore: colección `alertas` del proyecto, con el mismo documento que
+//   escribe la app (uid, termino, objetivo_centavos, activa, creado). Es la
+//   fuente de verdad: no hay caché local que pueda divergir.
+// - memoria / archivo (ALERTAS_JSON): desarrollo local y pruebas.
+// Se activa Firestore con ALERTAS_DB=firestore y FIREBASE_SERVICE_ACCOUNT_JSON.
 
 const fs = require('node:fs');
 const path = require('node:path');
 
 const COLECCION_POR_DEFECTO = 'alertas';
 
+/** Alerta de la API → documento de Firestore (el formato de la app). */
 function aDocumentoFirestore(alerta) {
   return {
     uid: alerta.usuarioId,
-    usuarioId: alerta.usuarioId,
     termino: alerta.productoId,
-    productoId: alerta.productoId,
     objetivo_centavos: alerta.montoObjetivoCentavos,
-    montoObjetivoCentavos: alerta.montoObjetivoCentavos,
-    moneda: alerta.moneda,
     activa: alerta.estado === 'activa',
-    estado: alerta.estado,
     creado: alerta.creadoEn,
-    creadoEn: alerta.creadoEn,
   };
 }
 
-function desdeDocumentoFirestore(id, datos = {}) {
-  const estadoExplicito =
-    typeof datos.estado === 'string' && datos.estado
-      ? datos.estado
-      : datos.activa === false
-        ? 'atendida'
-        : 'activa';
+/**
+ * Documento de Firestore → alerta de la API. Devuelve null si el documento no
+ * tiene la forma que exigen las reglas, para ignorarlo sin romper la lista.
+ */
+function desdeDocumentoFirestore(id, datos) {
+  if (
+    !datos ||
+    typeof datos.uid !== 'string' ||
+    typeof datos.termino !== 'string' ||
+    !Number.isInteger(datos.objetivo_centavos) ||
+    datos.objetivo_centavos <= 0 ||
+    typeof datos.activa !== 'boolean' ||
+    typeof datos.creado !== 'string'
+  ) {
+    return null;
+  }
   return {
     id,
-    usuarioId: String(datos.usuarioId || datos.uid || ''),
-    productoId: String(datos.productoId || datos.termino || ''),
-    montoObjetivoCentavos: Number(
-      datos.montoObjetivoCentavos ?? datos.objetivo_centavos ?? 0,
-    ),
-    moneda: typeof datos.moneda === 'string' && datos.moneda ? datos.moneda : 'MXN',
-    estado: estadoExplicito,
-    creadoEn: String(datos.creadoEn || datos.creado || ''),
+    usuarioId: datos.uid,
+    productoId: datos.termino,
+    montoObjetivoCentavos: datos.objetivo_centavos,
+    moneda: 'MXN',
+    estado: datos.activa ? 'activa' : 'atendida',
+    creadoEn: datos.creado,
+  };
+}
+
+function crearRepositorioFirestore({ db, coleccion, registrarError }) {
+  const alertas = () => db.collection(coleccion);
+  const delUsuario = (uid) => alertas().where('uid', '==', uid);
+
+  return {
+    modo: 'firestore',
+    async guardar(alerta) {
+      await alertas().doc(alerta.id).set(aDocumentoFirestore(alerta));
+      return alerta;
+    },
+    async listarPorUsuario(uid) {
+      const snapshot = await delUsuario(uid).get();
+      const resultado = [];
+      for (const documento of snapshot.docs) {
+        const alerta = desdeDocumentoFirestore(documento.id, documento.data());
+        if (alerta) resultado.push(alerta);
+        else registrarError('[db/alertas] documento ignorado por formato inválido');
+      }
+      return resultado;
+    },
+    async contarPorUsuario(uid) {
+      return (await delUsuario(uid).count().get()).data().count;
+    },
+    async contarTotal() {
+      return (await alertas().count().get()).data().count;
+    },
   };
 }
 
@@ -56,117 +89,64 @@ function leerArchivoInicial(rutaArchivo) {
   }
 }
 
-function escribirArchivoAtomico(rutaArchivo, alertas, registrarError) {
-  if (!rutaArchivo) return;
-  try {
-    const carpeta = path.dirname(rutaArchivo);
-    if (!fs.existsSync(carpeta)) fs.mkdirSync(carpeta, { recursive: true });
-    const temporal = `${rutaArchivo}.tmp`;
-    fs.writeFileSync(temporal, JSON.stringify(alertas), 'utf8');
-    fs.renameSync(temporal, rutaArchivo);
-  } catch (error) {
-    registrarError('[db/alertas] no se pudo persistir en archivo:', error.message);
-  }
+function escribirArchivoAtomico(rutaArchivo, alertas) {
+  const carpeta = path.dirname(rutaArchivo);
+  if (!fs.existsSync(carpeta)) fs.mkdirSync(carpeta, { recursive: true });
+  const temporal = `${rutaArchivo}.tmp`;
+  fs.writeFileSync(temporal, JSON.stringify(alertas), 'utf8');
+  fs.renameSync(temporal, rutaArchivo);
 }
 
-function obtenerFirestoreDesdeEntorno() {
+function crearRepositorioLocal({ rutaArchivo, iniciales }) {
+  const registros = Array.isArray(iniciales)
+    ? [...iniciales]
+    : leerArchivoInicial(rutaArchivo);
+  const delUsuario = (uid) => registros.filter((a) => a.usuarioId === uid);
+
+  return {
+    modo: rutaArchivo ? 'archivo' : 'memoria',
+    async guardar(alerta) {
+      // Si el archivo no se puede escribir, la alerta no queda a medias en
+      // memoria: el error sube y la API no responde 201.
+      if (rutaArchivo) escribirArchivoAtomico(rutaArchivo, [...registros, alerta]);
+      registros.push(alerta);
+      return alerta;
+    },
+    async listarPorUsuario(uid) {
+      return delUsuario(uid);
+    },
+    async contarPorUsuario(uid) {
+      return delUsuario(uid).length;
+    },
+    async contarTotal() {
+      return registros.length;
+    },
+  };
+}
+
+function firestoreDesdeEntorno() {
   if (process.env.ALERTAS_DB !== 'firestore') return null;
-  const credencial = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
-  if (!credencial) return null;
-  const admin = require('firebase-admin');
-  const app = admin.apps.length
-    ? admin.app()
-    : admin.initializeApp({
-        credential: admin.credential.cert(JSON.parse(credencial)),
-      });
-  return app.firestore();
+  // Comparte la app de firebase-admin con la verificación de tokens.
+  return require('../firebaseAdmin').obtenerFirestore();
 }
 
 /**
- * Crea un repositorio de alertas con caché local inmediata y sincronización
- * opcional hacia Cloud Firestore.
+ * @param {object} [opciones]
+ * @param {object|null} [opciones.db] Instancia de Firestore (firebase-admin)
+ * @param {string} [opciones.coleccion]
+ * @param {string} [opciones.rutaArchivo] Respaldo JSON del modo local
+ * @param {Array<object>} [opciones.iniciales] Datos iniciales del modo local
+ * @param {Function} [opciones.registrarError]
  */
 function crearRepositorioAlertas({
-  db = obtenerFirestoreDesdeEntorno(),
+  db = firestoreDesdeEntorno(),
   coleccion = COLECCION_POR_DEFECTO,
   rutaArchivo = process.env.ALERTAS_JSON || '',
   iniciales,
   registrarError = console.error,
 } = {}) {
-  const registros = Array.isArray(iniciales)
-    ? [...iniciales]
-    : leerArchivoInicial(rutaArchivo);
-
-  function contarTotal() {
-    return registros.length;
-  }
-
-  function contarPorUsuario(uid) {
-    return registros.filter((a) => a.usuarioId === uid).length;
-  }
-
-  function listarPorUsuario(uid) {
-    if (typeof uid !== 'string' || !uid) return [];
-    return registros.filter((a) => a.usuarioId === uid);
-  }
-
-  async function guardarRemoto(alerta) {
-    if (!db) return false;
-    await db
-      .collection(coleccion)
-      .doc(alerta.id)
-      .set(aDocumentoFirestore(alerta));
-    return true;
-  }
-
-  async function listarRemoto(uid) {
-    if (typeof uid !== 'string' || !uid) return [];
-    if (!db) return listarPorUsuario(uid);
-    const snapshot = await db
-      .collection(coleccion)
-      .where('uid', '==', uid)
-      .get();
-    return snapshot.docs.map((doc) =>
-      desdeDocumentoFirestore(doc.id, doc.data()),
-    );
-  }
-
-  async function sincronizarUsuarioDesdeNube(uid) {
-    if (!db || typeof uid !== 'string' || !uid) return listarPorUsuario(uid);
-    const remotas = await listarRemoto(uid);
-    const idsLocales = new Set(registros.map((a) => a.id));
-    for (const remota of remotas) {
-      if (!idsLocales.has(remota.id)) {
-        registros.push(remota);
-      }
-    }
-    return listarPorUsuario(uid);
-  }
-
-  function guardar(alerta) {
-    registros.push(alerta);
-    escribirArchivoAtomico(rutaArchivo, registros, registrarError);
-    if (db) {
-      guardarRemoto(alerta).catch((error) => {
-        registrarError(
-          '[db/alertas] fallo al replicar en Firestore:',
-          error && error.code ? error.code : 'ERROR_FIRESTORE',
-        );
-      });
-    }
-    return alerta;
-  }
-
-  return {
-    modo: db ? 'firestore' : rutaArchivo ? 'archivo' : 'memoria',
-    contarTotal,
-    contarPorUsuario,
-    listarPorUsuario,
-    guardar,
-    guardarRemoto,
-    listarRemoto,
-    sincronizarUsuarioDesdeNube,
-  };
+  if (db) return crearRepositorioFirestore({ db, coleccion, registrarError });
+  return crearRepositorioLocal({ rutaArchivo, iniciales });
 }
 
 module.exports = {

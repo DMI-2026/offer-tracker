@@ -1,6 +1,6 @@
 # Reporte de pruebas (docs/pruebas.md)
 
-Última ejecución: 2026-12-05 · rama `fix/api-firebase-admin-14`.
+Última ejecución: 2026-12-05 · rama `feat/67-repositorio-alertas`.
 Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 
 ## Comandos y resultado
@@ -9,8 +9,8 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | --- | --- | --- |
 | `flutter analyze` | `apps/mobile` | `No issues found!` (0 avisos) con `strict-casts`, `strict-inference` y `strict-raw-types` (C-17) |
 | `flutter test` | `apps/mobile` | 128 pruebas, 128 en verde |
-| `npm run test:emulador` (levanta los emuladores de Firestore y Storage y corre las pruebas; requiere Java 21) | `apps/mobile/rules-tests` | 30 pruebas de reglas (22 Firestore + 8 Storage). También corre en CI, job `reglas` |
-| `node --test` | `apps/api` | 55 pruebas, 55 en verde |
+| `npm run test:emulador` (levanta los emuladores de Firestore y Storage y corre las pruebas; requiere Java 21) | `apps/mobile/rules-tests` | 32 pruebas de reglas (24 Firestore + 8 Storage). También corre en CI, job `reglas` |
+| `node --test test/*.test.js` | `apps/api` | 66 pruebas, 66 en verde |
 | `node --test` | `apps/web` | 87 pruebas, 87 en verde |
 | `flutter build apk --debug` | `apps/mobile` | APK generado |
 | `./scripts/check.sh` | raíz | `OK`: format, analyze, Flutter, API y web |
@@ -32,13 +32,15 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `apps/web/tests/tiendas.test.js` | Un solo mapeo de tiendas para feed y API: claves estables sin acentos ni símbolos, cada tienda desconocida con su propia clave e ícono aparte (#54). |
 | `test/core/formato_test.dart`, `test/alertas/alertas_page_test.dart` y pruebas nuevas de favoritos y reportes | Los precios se escriben en pesos (con punto o coma decimal); editar sin tocar el precio lo conserva; los diálogos de alertas y favoritos no usan controladores liberados. |
 | `test/ayudas/fakes_firebase.dart` | Dobles de `AuthRepository` y `RepositorioOfertasNube` para no depender de la red. |
-| `rules-tests/firestore.rules.test.js` | Cuenta normal: lee pero no escribe. Editor: escribe ofertas válidas. Nadie borra. Perfil limitado a `correo` y `nombre`. El dueño hace CRUD de su reporte; otra cuenta no puede leerlo, editarlo ni borrarlo. Sin correo verificado no se crean ni editan reportes (#39). Nadie cambia el `uid` de reportes, alertas o favoritos, ni escribe en `editores` o en perfiles ajenos (#49). |
+| `rules-tests/firestore.rules.test.js` | Cuenta normal: lee pero no escribe. Editor: escribe ofertas válidas. Nadie borra. Perfil limitado a `correo` y `nombre`. El dueño hace CRUD de su reporte; otra cuenta no puede leerlo, editarlo ni borrarlo. Sin correo verificado no se crean ni editan reportes (#39). Nadie cambia el `uid` de reportes, alertas o favoritos, ni escribe en `editores` o en perfiles ajenos (#49). Una alerta creada por la API con su mapeo real se puede pausar y borrar desde la app; con campos extra ya no (#67). |
 | `test/capacidades/capacidades_test.dart` | Estados del permiso, normalización y validación del QR, URL `wa.me` sin permisos y negación permanente con alternativa. |
 | `test/reportes/reportes_controller_test.dart` | Validación del formulario, subida de foto, guardado con ubicación, mensaje de `permission-denied` y borrado de reporte con su foto. |
 | `test/reportes/reportes_page_test.dart` | Formulario con todos los botones de capacidad; diálogo de permiso bloqueado con «Abrir ajustes» y alternativa de galería; aviso de correo sin verificar con «Guardar» desactivado y botones de reenviar y comprobar (#39); editar un reporte y enviarlo por WhatsApp sin usar un `TextEditingController` liberado (#51). |
 | `test/integracion/flujo_principal_test.dart` | Integración del flujo principal: iniciar sesión → publicar reporte con foto y ubicación → listar con el uid correcto. |
 | `test/busqueda/repositorio_con_cache_test.dart` | El último resultado se guarda y se devuelve si la red falla; sin caché se propaga el error. |
 | `test/busqueda/busqueda_offline_test.dart` | Sin conexión aparece el aviso y la lista guardada, con botón de reintento (F7). |
+| `apps/api/test/alertasFirestore.test.js` | #67 por HTTP con un Firestore falso: el documento tiene exactamente los campos que permite `firestore.rules` (leídos del archivo), la respuesta 201 llega solo después de que Firestore confirma, si falla responde 503 sin dejar alerta, la lista sale de Firestore (incluidas las de la app, sin las de otra cuenta ni las mal formadas), el tope por usuario cuenta en Firestore y solo se acepta MXN (M-07). |
+| `apps/api/test/alertasRepositorio.test.js` | Mapeo entre la alerta de la API y el documento de la app; guardar y listar en Firestore; si Firestore o el archivo fallan, la alerta no se crea. |
 | `apps/api/test/firebaseAdmin.test.js` | Con el SDK real (firebase-admin 14) y una cuenta de servicio falsa generada en la prueba: la verificación de tokens se configura, auth y Firestore comparten una sola app y una credencial vacía o inválida da `CONFIG`. Antes, `admin.credential.cert` ya no existía y toda petición con token respondía 500. |
 | `apps/api/test/proveedorPrecios.test.js` | F3: sin URL usa respaldo, con URL envía credencial y valida, rechaza ofertas inválidas y avisa si el proveedor falla. |
 | `apps/api/test/apiIntegracion.test.js` | S4: sin token responde 401 y las alertas se filtran por el uid del token. |

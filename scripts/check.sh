@@ -20,7 +20,7 @@ done
 (
   cd apps/api
   npm ci
-  node --test
+  node --test test/*.test.js
 )
 
 node --test scripts/actualizar-ofertas.test.mjs

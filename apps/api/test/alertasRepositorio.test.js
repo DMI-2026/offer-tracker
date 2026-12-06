@@ -10,51 +10,13 @@ const {
   desdeDocumentoFirestore,
 } = require('../src/db/alertasRepositorio');
 const { crearServicioAlertas } = require('../src/servicios/alertasServicio');
+const { crearFirestoreFalso } = require('./ayudas/firestoreFalso');
 
 const REGEX_UUID_V4 =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-function crearFirestoreFalso({ fallarEscritura = false, iniciales = {} } = {}) {
-  const documentos = new Map(Object.entries(iniciales));
-  return {
-    documentos,
-    collection(nombreColeccion) {
-      assert.equal(nombreColeccion, 'alertas');
-      return {
-        doc(id) {
-          return {
-            async set(datos) {
-              if (fallarEscritura) {
-                const err = new Error('Firestore no disponible');
-                err.code = 'UNAVAILABLE';
-                throw err;
-              }
-              documentos.set(id, datos);
-            },
-          };
-        },
-        where(campo, op, valor) {
-          assert.equal(campo, 'uid');
-          assert.equal(op, '==');
-          return {
-            async get() {
-              const docs = [];
-              for (const [id, datos] of documentos.entries()) {
-                if (datos.uid === valor) {
-                  docs.push({ id, data: () => datos });
-                }
-              }
-              return { docs };
-            },
-          };
-        },
-      };
-    },
-  };
-}
-
-describe('db/alertasRepositorio (D-10, A-04)', () => {
-  test('mapea bidireccionalmente el esquema compartido entre API y Firestore móvil', () => {
+describe('db/alertasRepositorio (D-10, A-04, M-07)', () => {
+  test('mapea entre la alerta de la API y el documento que escribe la app', () => {
     const alertaApi = {
       id: 'alerta-1',
       usuarioId: 'uid-ana',
@@ -65,20 +27,17 @@ describe('db/alertasRepositorio (D-10, A-04)', () => {
       creadoEn: '2026-12-05T18:00:00.000Z',
     };
 
-    const docFirestore = aDocumentoFirestore(alertaApi);
-    assert.deepEqual(docFirestore, {
+    assert.deepEqual(aDocumentoFirestore(alertaApi), {
       uid: 'uid-ana',
-      usuarioId: 'uid-ana',
       termino: 'Audífonos Bluetooth',
-      productoId: 'Audífonos Bluetooth',
       objetivo_centavos: 45000,
-      montoObjetivoCentavos: 45000,
-      moneda: 'MXN',
       activa: true,
-      estado: 'activa',
       creado: '2026-12-05T18:00:00.000Z',
-      creadoEn: '2026-12-05T18:00:00.000Z',
     });
+    assert.deepEqual(
+      desdeDocumentoFirestore('alerta-1', aDocumentoFirestore(alertaApi)),
+      alertaApi,
+    );
 
     // También lee documentos creados directamente desde la app Flutter
     const desdeMovil = desdeDocumentoFirestore('mov-9', {
@@ -97,9 +56,13 @@ describe('db/alertasRepositorio (D-10, A-04)', () => {
       estado: 'atendida',
       creadoEn: '2026-12-05T19:00:00.000Z',
     });
+
+    // Un documento mal formado se ignora en lugar de inventar valores.
+    assert.equal(desdeDocumentoFirestore('x', { uid: 'uid-ana', termino: 42 }), null);
+    assert.equal(desdeDocumentoFirestore('x', undefined), null);
   });
 
-  test('replica en Cloud Firestore y sincroniza alertas previas del usuario', async () => {
+  test('guarda en Cloud Firestore y lista las alertas previas del usuario', async () => {
     const dbFalso = crearFirestoreFalso({
       iniciales: {
         'remota-1': {
@@ -119,73 +82,60 @@ describe('db/alertasRepositorio (D-10, A-04)', () => {
       },
     });
 
-    const repositorio = crearRepositorioAlertas({
-      db: dbFalso,
-      rutaArchivo: '',
-      iniciales: [],
-    });
+    const repositorio = crearRepositorioAlertas({ db: dbFalso });
     assert.equal(repositorio.modo, 'firestore');
 
     const servicio = crearServicioAlertas({ repositorio });
-    const creada = servicio.crearAlerta({
+    const creada = await servicio.crearAlerta({
       usuarioId: 'uid-1',
       productoId: 'Control inalámbrico',
       montoObjetivoCentavos: 85000,
     });
 
     assert.match(creada.id, REGEX_UUID_V4);
-    await new Promise((resolve) => setImmediate(resolve));
-
-    assert.equal(dbFalso.documentos.has(creada.id), true);
     assert.equal(dbFalso.documentos.get(creada.id).uid, 'uid-1');
 
-    const sincronizadas = await repositorio.sincronizarUsuarioDesdeNube('uid-1');
-    assert.equal(sincronizadas.length, 2);
-    assert.equal(
-      sincronizadas.every((a) => a.usuarioId === 'uid-1'),
-      true,
-    );
+    const delUsuario = await servicio.listarAlertas('uid-1');
+    assert.deepEqual(delUsuario.map((a) => a.id).sort(), [creada.id, 'remota-1'].sort());
+    assert.equal(await repositorio.contarTotal(), 3);
+    assert.equal(await repositorio.contarPorUsuario('uid-1'), 2);
   });
 
-  test('si Firestore falla al replicar, conserva el respaldo local y registra código sanitizado', async () => {
+  test('si Firestore falla, la alerta no se crea y se registra solo el código', async () => {
     const erroresRegistrados = [];
-    const dbCaido = crearFirestoreFalso({ fallarEscritura: true });
-    const repositorio = crearRepositorioAlertas({
-      db: dbCaido,
-      rutaArchivo: '',
-      iniciales: [],
-      registrarError: (prefijo, codigo) =>
-        erroresRegistrados.push(`${prefijo} ${codigo}`),
+    const dbCaido = crearFirestoreFalso({
+      escribir: async () => {
+        const err = new Error('Firestore no disponible');
+        err.code = 'UNAVAILABLE';
+        throw err;
+      },
+    });
+    const servicio = crearServicioAlertas({
+      repositorio: crearRepositorioAlertas({ db: dbCaido }),
+      registrarError: (prefijo, codigo) => erroresRegistrados.push(`${prefijo} ${codigo}`),
     });
 
-    const servicio = crearServicioAlertas({ repositorio });
-    const alerta = servicio.crearAlerta({
-      usuarioId: 'uid-respaldo',
-      productoId: 'Smartwatch',
-      montoObjetivoCentavos: 47800,
-    });
-
-    await new Promise((resolve) => setImmediate(resolve));
-
-    assert.equal(servicio.listarAlertas('uid-respaldo').length, 1);
-    assert.equal(servicio.listarAlertas('uid-respaldo')[0].id, alerta.id);
-    assert.deepEqual(erroresRegistrados, [
-      '[db/alertas] fallo al replicar en Firestore: UNAVAILABLE',
-    ]);
+    await assert.rejects(
+      servicio.crearAlerta({
+        usuarioId: 'uid-respaldo',
+        productoId: 'Smartwatch',
+        montoObjetivoCentavos: 47800,
+      }),
+      (error) => error.estado === 503 && error.codigo === 'ALERTAS_NO_DISPONIBLE',
+    );
+    assert.deepEqual(await servicio.listarAlertas('uid-respaldo'), []);
+    assert.deepEqual(erroresRegistrados, ['[alertas] no se pudo guardar: UNAVAILABLE']);
   });
 
-  test('persiste de forma atómica en archivo JSON y recarga el estado', () => {
+  test('persiste de forma atómica en archivo JSON y recarga el estado', async () => {
     const dirTemporal = fs.mkdtempSync(path.join(os.tmpdir(), 'caza-db-'));
     const archivo = path.join(dirTemporal, 'alertas.json');
 
     try {
-      const repoEscritura = crearRepositorioAlertas({
-        db: null,
-        rutaArchivo: archivo,
-      });
+      const repoEscritura = crearRepositorioAlertas({ db: null, rutaArchivo: archivo });
       assert.equal(repoEscritura.modo, 'archivo');
 
-      repoEscritura.guardar({
+      await repoEscritura.guardar({
         id: '550e8400-e29b-41d4-a716-446655440000',
         usuarioId: 'uid-archivo',
         productoId: 'Laptop 14"',
@@ -195,13 +145,26 @@ describe('db/alertasRepositorio (D-10, A-04)', () => {
         creadoEn: '2026-12-05T20:00:00.000Z',
       });
 
-      const repoLectura = crearRepositorioAlertas({
-        db: null,
-        rutaArchivo: archivo,
-      });
-      const recuperadas = repoLectura.listarPorUsuario('uid-archivo');
+      const repoLectura = crearRepositorioAlertas({ db: null, rutaArchivo: archivo });
+      const recuperadas = await repoLectura.listarPorUsuario('uid-archivo');
       assert.equal(recuperadas.length, 1);
       assert.equal(recuperadas[0].productoId, 'Laptop 14"');
+    } finally {
+      fs.rmSync(dirTemporal, { recursive: true, force: true });
+    }
+  });
+
+  test('si el archivo no se puede escribir, la alerta no queda en memoria', async () => {
+    const dirTemporal = fs.mkdtempSync(path.join(os.tmpdir(), 'caza-db-'));
+    // Una carpeta con el nombre del archivo hace fallar el rename.
+    const archivo = path.join(dirTemporal, 'alertas.json');
+    fs.mkdirSync(archivo);
+    try {
+      const repositorio = crearRepositorioAlertas({ db: null, rutaArchivo: archivo });
+      await assert.rejects(
+        repositorio.guardar({ id: 'a', usuarioId: 'uid-x', productoId: 'P' }),
+      );
+      assert.equal(await repositorio.contarPorUsuario('uid-x'), 0);
     } finally {
       fs.rmSync(dirTemporal, { recursive: true, force: true });
     }

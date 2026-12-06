@@ -5,8 +5,8 @@ const alertasServicio = require('../src/servicios/alertasServicio');
 
 describe('alertasServicio', () => {
   describe('crearAlerta', () => {
-    test('crea una alerta válida con identificador único y estado activa (M-03)', () => {
-      const alerta = alertasServicio.crearAlerta({
+    test('crea una alerta válida con identificador único y estado activa (M-03)', async () => {
+      const alerta = await alertasServicio.crearAlerta({
         usuarioId: 'usr-123',
         productoId: 'prod-001',
         montoObjetivoCentavos: 40000,
@@ -21,15 +21,15 @@ describe('alertasServicio', () => {
       assert.ok(alerta.creadoEn);
     });
 
-    test('falla si productoId no se especifica', () => {
-      assert.throws(
+    test('falla si productoId no se especifica', async () => {
+      await assert.rejects(
         () => alertasServicio.crearAlerta({ usuarioId: 'usr-123', montoObjetivoCentavos: 30000 }),
         /producto debe tener entre/
       );
     });
 
-    test('falla si productoId supera el máximo o tiene caracteres de control', () => {
-      assert.throws(
+    test('falla si productoId supera el máximo o tiene caracteres de control', async () => {
+      await assert.rejects(
         () =>
           alertasServicio.crearAlerta({
             usuarioId: 'usr-123',
@@ -38,7 +38,7 @@ describe('alertasServicio', () => {
           }),
         /producto debe tener entre/
       );
-      assert.throws(
+      await assert.rejects(
         () =>
           alertasServicio.crearAlerta({
             usuarioId: 'usr-123',
@@ -49,8 +49,8 @@ describe('alertasServicio', () => {
       );
     });
 
-    test('falla si la moneda no tiene 3 letras', () => {
-      assert.throws(
+    test('falla si la moneda no tiene 3 letras', async () => {
+      await assert.rejects(
         () =>
           alertasServicio.crearAlerta({
             usuarioId: 'usr-123',
@@ -62,8 +62,8 @@ describe('alertasServicio', () => {
       );
     });
 
-    test('falla si montoObjetivoCentavos no es un entero positivo (M-01)', () => {
-      assert.throws(
+    test('falla si montoObjetivoCentavos no es un entero positivo (M-01)', async () => {
+      await assert.rejects(
         () =>
           alertasServicio.crearAlerta({
             usuarioId: 'usr-123',
@@ -73,7 +73,7 @@ describe('alertasServicio', () => {
         /precio debe ser un entero positivo/
       );
 
-      assert.throws(
+      await assert.rejects(
         () =>
           alertasServicio.crearAlerta({
             usuarioId: 'usr-123',
@@ -83,7 +83,7 @@ describe('alertasServicio', () => {
         /precio debe ser un entero positivo/
       );
 
-      assert.throws(
+      await assert.rejects(
         () =>
           alertasServicio.crearAlerta({
             usuarioId: 'usr-123',
