@@ -185,26 +185,63 @@
       correo: datos.email || info.correo || '',
       nombre: datos.displayName || info.nombre || '',
       verificado: !!datos.emailVerified,
+      recordar: !!info.recordar,
     };
   }
 
-  function guardarSesion(sesion) {
+  /*
+   * Dónde vive la sesión. Sin «Mantener sesión iniciada» va a sessionStorage:
+   * se borra al cerrar el navegador y otra página del mismo origen abierta en
+   * otra pestaña no la ve (en GitHub Pages el origen es compartido con los
+   * demás repositorios de la organización). Con la casilla marcada va a
+   * localStorage, como antes.
+   */
+  function almacen(nombre) {
     try {
-      if (sesion && sesion.refreshToken) localStorage.setItem(CLAVE, JSON.stringify(sesion));
+      return typeof globalThis[nombre] === 'object' ? globalThis[nombre] : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function borrarDe(nombre) {
+    try {
+      var destino = almacen(nombre);
+      if (destino) destino.removeItem(CLAVE);
+    } catch (error) {}
+  }
+
+  function guardarSesion(sesion) {
+    if (!sesion || !sesion.refreshToken) return sesion;
+    var destino = sesion.recordar ? 'localStorage' : 'sessionStorage';
+    try {
+      almacen(destino).setItem(CLAVE, JSON.stringify(sesion));
+      borrarDe(sesion.recordar ? 'sessionStorage' : 'localStorage');
     } catch (error) {}
     return sesion;
   }
 
-  function leerSesion() {
+  function leerDe(nombre) {
     try {
-      var crudo = localStorage.getItem(CLAVE);
+      var crudo = almacen(nombre).getItem(CLAVE);
       if (!crudo) return null;
       var sesion = JSON.parse(crudo);
-      if (!sesion || !sesion.refreshToken) return null;
-      return sesion;
+      return sesion && sesion.refreshToken ? sesion : null;
     } catch (error) {
       return null;
     }
+  }
+
+  function leerSesion() {
+    var sesion = leerDe('sessionStorage');
+    if (sesion) return sesion;
+    sesion = leerDe('localStorage');
+    if (sesion && !sesion.recordar) {
+      // Sesión guardada antes de la casilla: nadie pidió conservarla, así que
+      // pasa a sessionStorage.
+      guardarSesion(sesion);
+    }
+    return sesion;
   }
 
   /**
@@ -215,9 +252,8 @@
    */
   function cerrarSesion() {
     var sesion = leerSesion();
-    try {
-      localStorage.removeItem(CLAVE);
-    } catch (error) {}
+    borrarDe('localStorage');
+    borrarDe('sessionStorage');
     if (!sesion || !usarBackend()) return Promise.resolve();
     return tokenVigente(sesion)
       .then(function (token) {
@@ -284,6 +320,7 @@
     var nombre = String((datos && datos.nombre) || '').trim();
     var correo = String((datos && datos.correo) || '').trim();
     var contrasena = String((datos && datos.contrasena) || '');
+    var recordar = !!(datos && datos.recordar);
     var invalido =
       validarNombre(nombre) || validarCorreo(correo) || validarContrasena(contrasena, { correo: correo, nombre: nombre });
     if (invalido) throw { codigo: 'VALIDACION', mensaje: invalido };
@@ -295,7 +332,7 @@
         contrasena: contrasena,
       });
       return conAviso(
-        guardarSesion(sesionDesde(creado, { nombre: nombre, correo: correo })),
+        guardarSesion(sesionDesde(creado, { nombre: nombre, correo: correo, recordar: recordar })),
         creado.verificacionEnviada !== false
       );
     }
@@ -305,7 +342,7 @@
       password: contrasena,
       returnSecureToken: true,
     });
-    var sesion = sesionDesde(respuesta, { nombre: nombre, correo: correo });
+    var sesion = sesionDesde(respuesta, { nombre: nombre, correo: correo, recordar: recordar });
 
     if (nombre) {
       try {
@@ -349,6 +386,7 @@
   async function iniciarSesion(datos) {
     var correo = String((datos && datos.correo) || '').trim();
     var contrasena = String((datos && datos.contrasena) || '');
+    var recordar = !!(datos && datos.recordar);
     var invalido = validarCorreo(correo);
     if (invalido) throw { codigo: 'VALIDACION', mensaje: invalido };
     if (!contrasena) throw { codigo: 'VALIDACION', mensaje: 'Escribe tu contraseña.' };
@@ -359,7 +397,7 @@
         correo: correo,
         contrasena: contrasena,
       });
-      return guardarSesion(sesionDesde(sesion, { correo: correo }));
+      return guardarSesion(sesionDesde(sesion, { correo: correo, recordar: recordar }));
     }
 
     var respuesta = await pedir('accounts:signInWithPassword', {
@@ -367,7 +405,7 @@
       password: contrasena,
       returnSecureToken: true,
     });
-    return guardarSesion(await completarPerfil(sesionDesde(respuesta, { correo: correo })));
+    return guardarSesion(await completarPerfil(sesionDesde(respuesta, { correo: correo, recordar: recordar })));
   }
 
   async function recuperarContrasena(correo) {

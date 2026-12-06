@@ -19,7 +19,7 @@ const errorFirebase = (mensaje) => json({ error: { message: mensaje } }, 400);
  * Carga auth.js como en el navegador. `responder(url, cuerpo)` decide qué
  * contesta la red; si lanza, simula estar sin conexión.
  */
-function cargarAuth({ responder = () => json({}), backend = '', almacen = {} } = {}) {
+function cargarAuth({ responder = () => json({}), backend = '', almacen = {}, sesiones = {} } = {}) {
   const pedidas = [];
   const contexto = {
     AbortSignal,
@@ -32,6 +32,11 @@ function cargarAuth({ responder = () => json({}), backend = '', almacen = {} } =
       getItem: (k) => (k in almacen ? almacen[k] : null),
       setItem: (k, v) => (almacen[k] = String(v)),
       removeItem: (k) => delete almacen[k],
+    },
+    sessionStorage: {
+      getItem: (k) => (k in sesiones ? sesiones[k] : null),
+      setItem: (k, v) => (sesiones[k] = String(v)),
+      removeItem: (k) => delete sesiones[k],
     },
     async fetch(url, opciones = {}) {
       let cuerpo = opciones.body;
@@ -47,7 +52,7 @@ function cargarAuth({ responder = () => json({}), backend = '', almacen = {} } =
   vm.createContext(contexto);
   vm.runInContext(leer('js/dominio/validacion.js'), contexto);
   vm.runInContext(leer('js/auth.js'), contexto);
-  return { Auth: contexto.CazaAuth, pedidas, almacen };
+  return { Auth: contexto.CazaAuth, pedidas, almacen, sesiones };
 }
 
 /** Sesión guardada con un idToken vencido hace una hora. */
@@ -61,6 +66,7 @@ function sesionVencida() {
       correo: 'ana@example.com',
       nombre: 'Ana',
       verificado: false,
+      recordar: true,
     }),
   };
 }
@@ -109,7 +115,7 @@ describe('auth: registro', () => {
   });
 
   test('informa si el correo de verificación no se pudo enviar', async () => {
-    const { Auth, almacen } = cargarAuth({
+    const { Auth, sesiones } = cargarAuth({
       responder: (url) => {
         if (url.includes('accounts:signUp')) {
           return json({ idToken: 't', refreshToken: 'r', expiresIn: '3600', localId: 'u1', email: 'ana@example.com' });
@@ -124,7 +130,7 @@ describe('auth: registro', () => {
     assert.equal(sesion.verificacionEnviada, false);
     assert.equal(sesion.uid, 'u1');
     // El aviso es para este momento; no se guarda con la sesión.
-    assert.equal('verificacionEnviada' in JSON.parse(almacen[CLAVE]), false);
+    assert.equal('verificacionEnviada' in JSON.parse(sesiones[CLAVE]), false);
   });
 
   test('si el correo de verificación salió, lo dice', async () => {
@@ -161,7 +167,7 @@ describe('auth: inicio de sesión', () => {
   });
 
   test('refleja si el correo ya está verificado (signIn no lo trae)', async () => {
-    const { Auth, almacen } = cargarAuth({
+    const { Auth, sesiones } = cargarAuth({
       responder: (url) => {
         if (url.includes('signInWithPassword')) {
           return json({ idToken: 't', refreshToken: 'r', localId: 'u1', email: 'ana@example.com', displayName: '' });
@@ -175,7 +181,7 @@ describe('auth: inicio de sesión', () => {
 
     assert.equal(sesion.verificado, true);
     assert.equal(sesion.nombre, 'Ana');
-    assert.equal(JSON.parse(almacen[CLAVE]).verificado, true);
+    assert.equal(JSON.parse(sesiones[CLAVE]).verificado, true);
   });
 
   test('si la consulta del perfil falla, la sesión entra igual', async () => {
@@ -258,5 +264,73 @@ describe('auth: renovación y cierre de sesión', () => {
     const revocar = pedidas.find((p) => p.url === 'https://api.test/api/auth/cerrar');
     assert.ok(revocar, 'llama a /cerrar');
     assert.equal(revocar.autorizacion, 'Bearer fresco');
+  });
+});
+
+describe('auth: «Mantener sesión iniciada»', () => {
+  const entrar = (json) => (url) =>
+    url.includes('signInWithPassword') ? json({ idToken: 't', refreshToken: 'r', localId: 'u1' }) : json({ users: [] });
+
+  test('sin marcarla, la sesión vive en sessionStorage y no en localStorage', async () => {
+    const { Auth, almacen, sesiones } = cargarAuth({ responder: entrar(json) });
+
+    await Auth.iniciarSesion({ correo: 'ana@example.com', contrasena: 'Segura123!' });
+
+    assert.equal(almacen[CLAVE], undefined);
+    assert.equal(JSON.parse(sesiones[CLAVE]).uid, 'u1');
+    assert.equal(Auth.sesionGuardada().uid, 'u1');
+  });
+
+  test('marcada, la sesión va a localStorage (también al registrarse)', async () => {
+    const login = cargarAuth({ responder: entrar(json) });
+    await login.Auth.iniciarSesion({ correo: 'ana@example.com', contrasena: 'Segura123!', recordar: true });
+    assert.equal(JSON.parse(login.almacen[CLAVE]).recordar, true);
+    assert.equal(login.sesiones[CLAVE], undefined);
+
+    const registro = cargarAuth({
+      responder: (url) =>
+        url.includes('accounts:signUp') ? json({ idToken: 't', refreshToken: 'r', localId: 'u2' }) : json({}),
+    });
+    await registro.Auth.registrar({
+      nombre: 'Ana',
+      correo: 'ana@example.com',
+      contrasena: 'Segura123!',
+      recordar: true,
+    });
+    assert.equal(JSON.parse(registro.almacen[CLAVE]).uid, 'u2');
+  });
+
+  test('al renovar, una sesión sin marcar sigue en sessionStorage', async () => {
+    const vencida = JSON.parse(sesionVencida()[CLAVE]);
+    delete vencida.recordar;
+    const { Auth, almacen, sesiones } = cargarAuth({
+      sesiones: { [CLAVE]: JSON.stringify(vencida) },
+      responder: () => json({ id_token: 'nuevo', refresh_token: 'refresh-2', expires_in: '3600', user_id: 'u1' }),
+    });
+
+    await Auth.sesionValida();
+
+    assert.equal(JSON.parse(sesiones[CLAVE]).idToken, 'nuevo');
+    assert.equal(almacen[CLAVE], undefined);
+  });
+
+  test('una sesión vieja en localStorage sin la marca pasa a sessionStorage', () => {
+    const vieja = JSON.parse(sesionVencida()[CLAVE]);
+    delete vieja.recordar;
+    const { Auth, almacen, sesiones } = cargarAuth({ almacen: { [CLAVE]: JSON.stringify(vieja) } });
+
+    assert.equal(Auth.sesionGuardada().uid, 'u1');
+    assert.equal(almacen[CLAVE], undefined, 'ya no queda en localStorage');
+    assert.equal(JSON.parse(sesiones[CLAVE]).uid, 'u1');
+  });
+
+  test('cerrar sesión borra las dos', async () => {
+    const { Auth, almacen, sesiones } = cargarAuth({
+      almacen: sesionVencida(),
+      sesiones: sesionVencida(),
+    });
+    await Auth.cerrarSesion();
+    assert.equal(almacen[CLAVE], undefined);
+    assert.equal(sesiones[CLAVE], undefined);
   });
 });
