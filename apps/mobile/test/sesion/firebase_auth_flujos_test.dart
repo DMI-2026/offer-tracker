@@ -84,6 +84,11 @@ class _AuthFalsa implements FirebaseAuth {
   User? get currentUser => usuario;
 
   @override
+  Future<void> setLanguageCode(String? languageCode) async {
+    llamadas.add('idioma:$languageCode');
+  }
+
+  @override
   Future<UserCredential> signInWithEmailAndPassword({
     required String email,
     required String password,
@@ -191,6 +196,8 @@ void main() {
           usuario.llamadas, ['updateDisplayName:Ana', 'sendEmailVerification']);
       expect(almacen.guardados, ['uid-1']);
       expect(sesion.verificacionEnviada, isTrue);
+      // El correo de verificación sale en español.
+      expect(auth.llamadas, contains('idioma:es'));
     });
 
     test('si no se puede guardar el perfil, borra la cuenta recién creada',
@@ -260,8 +267,10 @@ void main() {
 
     test('reenviar con sesión envía el correo', () async {
       final usuario = _UsuarioFalso();
-      await repositorio(_AuthFalsa(usuario: usuario)).reenviarVerificacion();
+      final auth = _AuthFalsa(usuario: usuario);
+      await repositorio(auth).reenviarVerificacion();
       expect(usuario.llamadas, ['sendEmailVerification']);
+      expect(auth.llamadas, contains('idioma:es'));
     });
 
     test('comprobar: si ya verificó, recarga y fuerza un token nuevo',

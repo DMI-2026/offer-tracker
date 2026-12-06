@@ -19,6 +19,14 @@ class FirebaseAuthRepository implements AuthRepository {
   final FirebaseFirestore _db;
   final ServicioSesionSegura _almacenSeguro;
 
+  /// Idioma de los correos de Firebase (recuperación y verificación) y de la
+  /// página a la que llevan sus enlaces. Si falla, el correo sale igual.
+  Future<void> _correosEnEspanol() async {
+    try {
+      await _auth.setLanguageCode('es');
+    } catch (_) {}
+  }
+
   UsuarioSesion? _aUsuario(User? usuario) => usuario == null
       ? null
       : UsuarioSesion(
@@ -78,6 +86,7 @@ class FirebaseAuthRepository implements AuthRepository {
       // no salió.
       var verificacionEnviada = true;
       try {
+        await _correosEnEspanol();
         await usuario.sendEmailVerification();
       } catch (_) {
         verificacionEnviada = false;
@@ -98,6 +107,7 @@ class FirebaseAuthRepository implements AuthRepository {
   @override
   Future<void> recuperarContrasena({required String correo}) async {
     try {
+      await _correosEnEspanol();
       await _auth.sendPasswordResetEmail(email: correo.trim());
     } on FirebaseException catch (error) {
       // Sin la protección de enumeración de Firebase, una cuenta inexistente
@@ -115,6 +125,7 @@ class FirebaseAuthRepository implements AuthRepository {
     final usuario = _auth.currentUser;
     if (usuario == null) throw const AuthDesconocida();
     try {
+      await _correosEnEspanol();
       await usuario.sendEmailVerification();
     } on FirebaseException catch (error) {
       throw authFailureDesde(error.code);

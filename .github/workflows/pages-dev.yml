@@ -26,7 +26,7 @@ jobs:
         run: |
           rm -rf dist
           mkdir -p dist
-          cp -R apps/web/index.html apps/web/legal.html apps/web/manifest.json apps/web/sw.js \
+          cp -R apps/web/index.html apps/web/legal.html apps/web/accion.html apps/web/manifest.json apps/web/sw.js \
                 apps/web/css apps/web/fonts apps/web/js apps/web/datos apps/web/assets dist/
       - name: Sellar versión del service worker
         run: sed -i "s/cazaofertas-v1/cazaofertas-${GITHUB_SHA::7}/" dist/sw.js
