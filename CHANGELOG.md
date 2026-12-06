@@ -8,6 +8,13 @@ y el proyecto usa versionado semántico.
 
 ### Seguridad
 
+- Reglas de Firestore: crear o editar alertas exige correo verificado, igual
+  que `POST /api/alertas` (borrar no), y el ID debe ser `{uid}_0` a
+  `{uid}_49`, lo que limita a 50 alertas por usuario desde la app (C-21). La
+  app usa la primera ranura libre, explica el bloqueo si falta verificar el
+  correo y avisa al llegar al máximo. Las reglas se publican a mano en la
+  consola (pendiente de acceso).
+
 - Web: la sesión ya no se guarda en `localStorage` por defecto. Sin la nueva
   casilla «Mantener sesión iniciada» (desmarcada) vive en `sessionStorage` y
   se borra al cerrar el navegador; así otra página del origen compartido

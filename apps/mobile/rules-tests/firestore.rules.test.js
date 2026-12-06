@@ -129,8 +129,8 @@ function alertaValida(uid) {
 }
 
 test('el dueño gestiona sus alertas y otra cuenta no puede verlas', async () => {
-  const db = ambiente.authenticatedContext('usuario-1').firestore();
-  const referencia = doc(db, 'alertas/alerta-1');
+  const db = cuentaVerificada('usuario-1').firestore();
+  const referencia = doc(db, 'alertas/usuario-1_0');
 
   await assertSucceeds(setDoc(referencia, alertaValida('usuario-1')));
   await assertSucceeds(getDoc(referencia));
@@ -138,8 +138,8 @@ test('el dueño gestiona sus alertas y otra cuenta no puede verlas', async () =>
     setDoc(referencia, { ...alertaValida('usuario-1'), activa: false }),
   );
 
-  const ajeno = ambiente.authenticatedContext('usuario-2').firestore();
-  const ajena = doc(ajeno, 'alertas/alerta-1');
+  const ajeno = cuentaVerificada('usuario-2').firestore();
+  const ajena = doc(ajeno, 'alertas/usuario-1_0');
   await assertFails(getDoc(ajena));
   await assertFails(setDoc(ajena, alertaValida('usuario-2')));
   await assertFails(deleteDoc(ajena));
@@ -276,7 +276,7 @@ test('C-18: textos fuera de límite se rechazan; en el límite se aceptan', asyn
     }),
   );
   await assertFails(
-    setDoc(doc(db, 'alertas/larga'), { ...alertaValida('usuario-1'), termino: 'x'.repeat(121) }),
+    setDoc(doc(db, 'alertas/usuario-1_1'), { ...alertaValida('usuario-1'), termino: 'x'.repeat(121) }),
   );
   await assertFails(
     setDoc(doc(db, 'favoritos/largo'), { ...favoritoValido('usuario-1'), tienda: 't'.repeat(81) }),
@@ -304,7 +304,7 @@ test('C-18: precios por encima del máximo se rechazan', async () => {
     }),
   );
   await assertFails(
-    setDoc(doc(db, 'alertas/cara'), {
+    setDoc(doc(db, 'alertas/usuario-1_2'), {
       ...alertaValida('usuario-1'),
       objetivo_centavos: 10000000001,
     }),
@@ -350,7 +350,7 @@ test('C-18: creado es una fecha ISO como la de Dart o JS', async () => {
   );
   // toISOString() de JS (la API).
   await assertSucceeds(
-    setDoc(doc(db, 'alertas/js'), {
+    setDoc(doc(db, 'alertas/usuario-1_3'), {
       ...alertaValida('usuario-1'),
       creado: '2026-12-05T10:00:00.000Z',
     }),
@@ -436,7 +436,8 @@ test('#49: el dueño no puede cambiar el uid de su reporte', async () => {
 
 test('#49: no se crean alertas ni favoritos con uid ajeno', async () => {
   const db = ambiente.authenticatedContext('usuario-1').firestore();
-  await assertFails(setDoc(doc(db, 'alertas/ajena'), alertaValida('usuario-2')));
+  const verificada = cuentaVerificada('usuario-1').firestore();
+  await assertFails(setDoc(doc(verificada, 'alertas/usuario-1_4'), alertaValida('usuario-2')));
   await assertFails(
     setDoc(doc(db, 'favoritos/ajeno'), favoritoValido('usuario-2')),
   );
@@ -444,7 +445,7 @@ test('#49: no se crean alertas ni favoritos con uid ajeno', async () => {
 
 test('#49: el dueño no puede cambiar el uid de su alerta ni de su favorito', async () => {
   const db = ambiente.authenticatedContext('usuario-1').firestore();
-  const alerta = doc(db, 'alertas/alerta-uid');
+  const alerta = doc(cuentaVerificada('usuario-1').firestore(), 'alertas/usuario-1_5');
   const favorito = doc(db, 'favoritos/favorito-uid');
   await assertSucceeds(setDoc(alerta, alertaValida('usuario-1')));
   await assertSucceeds(setDoc(favorito, favoritoValido('usuario-1')));
@@ -467,7 +468,8 @@ test('#67: una alerta creada por la API se puede pausar y borrar desde la app', 
   await ambiente.withSecurityRulesDisabled((contexto) =>
     setDoc(doc(contexto.firestore(), 'alertas/alerta-api'), aDocumentoFirestore(alertaApi)),
   );
-  const db = ambiente.authenticatedContext('usuario-1').firestore();
+  // La API ya exige correo verificado para crearla.
+  const db = cuentaVerificada('usuario-1').firestore();
   const referencia = doc(db, 'alertas/alerta-api');
   await assertSucceeds(getDoc(referencia));
   await assertSucceeds(updateDoc(referencia, { activa: false }));
@@ -483,8 +485,33 @@ test('#67: con campos extra (formato anterior de la API) la app ya no puede edit
       estado: 'activa',
     }),
   );
-  const db = ambiente.authenticatedContext('usuario-1').firestore();
+  const db = cuentaVerificada('usuario-1').firestore();
   await assertFails(updateDoc(doc(db, 'alertas/alerta-extra'), { activa: false }));
+});
+
+test('alertas: sin correo verificado no se crean ni editan, pero sí se borran', async () => {
+  for (const claims of [{ email_verified: false }, {}]) {
+    const db = ambiente.authenticatedContext('usuario-1', claims).firestore();
+    await assertFails(setDoc(doc(db, 'alertas/usuario-1_0'), alertaValida('usuario-1')));
+  }
+  await ambiente.withSecurityRulesDisabled((contexto) =>
+    setDoc(doc(contexto.firestore(), 'alertas/usuario-1_7'), alertaValida('usuario-1')),
+  );
+  const sinVerificar = ambiente
+    .authenticatedContext('usuario-1', { email_verified: false })
+    .firestore();
+  const referencia = doc(sinVerificar, 'alertas/usuario-1_7');
+  await assertFails(updateDoc(referencia, { activa: false }));
+  await assertSucceeds(deleteDoc(referencia));
+});
+
+test('alertas: máximo 50 por usuario desde la app (ranuras uid_0 a uid_49)', async () => {
+  const db = cuentaVerificada('usuario-1').firestore();
+  await assertSucceeds(setDoc(doc(db, 'alertas/usuario-1_0'), alertaValida('usuario-1')));
+  await assertSucceeds(setDoc(doc(db, 'alertas/usuario-1_49'), alertaValida('usuario-1')));
+  for (const id of ['usuario-1_50', 'usuario-1_100', 'usuario-1_07', 'alerta-libre', 'usuario-2_0', 'usuario-1_0x']) {
+    await assertFails(setDoc(doc(db, `alertas/${id}`), alertaValida('usuario-1')), id);
+  }
 });
 
 test('#49: nadie escribe en editores, ni siquiera un editor activo', async () => {

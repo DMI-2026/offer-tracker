@@ -17,9 +17,13 @@ class AlertasPage extends StatefulWidget {
     required this.uid,
     this.controller,
     this.repositorio,
+    this.correoVerificado = true,
   });
 
   final String uid;
+
+  /// Las reglas exigen correo verificado para crear o editar alertas.
+  final bool correoVerificado;
   final AlertasController? controller;
 
   /// Repositorio del controlador propio; por defecto, Firestore.
@@ -41,8 +45,17 @@ class _AlertasPageState extends State<AlertasPage> {
         AlertasController(
           repositorio: widget.repositorio ?? FirestoreAlertasRepository(),
           uid: widget.uid,
+          correoVerificado: widget.correoVerificado,
         );
+    _controller.correoVerificado = widget.correoVerificado;
     _controller.cargar();
+  }
+
+  @override
+  void didUpdateWidget(AlertasPage anterior) {
+    super.didUpdateWidget(anterior);
+    // Tras «Ya lo verifiqué» en Reportes la sesión cambia sin recrear la página.
+    _controller.correoVerificado = widget.correoVerificado;
   }
 
   @override
