@@ -140,3 +140,27 @@ test('el texto secundario cumple contraste AA (4.5:1) sobre los fondos claros', 
     assert.ok(contraste(muted, fondo) >= 4.5, `${muted} sobre ${fondo}: ${contraste(muted, fondo).toFixed(2)}`);
   }
 });
+
+test('el riel de escritorio muestra la marca como enlace al inicio con nombre', () => {
+  const html = leer('index.html');
+  const marca = html.match(/<a class="marca-riel"[^>]*>([\s\S]*?)<\/a>/);
+  assert.ok(marca, 'falta la marca del riel');
+  assert.match(marca[0], /href="\.\/"/);
+  assert.match(marca[0], /aria-label="Cazaofertas, inicio"/);
+  // La imagen es decorativa: el nombre lo da el enlace.
+  assert.match(marca[1], /<img src="assets\/icono\.svg" alt=""/);
+});
+
+test('cada ícono fijo de index.html existe en iconos.js', () => {
+  const Iconos = require('../js/iconos.js');
+  const nombres = [...leer('index.html').matchAll(/data-icono="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(nombres.length >= 8);
+  for (const nombre of nombres) assert.ok(Iconos.TRAZOS[nombre], `ícono desconocido: ${nombre}`);
+});
+
+test('el subtítulo usa la misma sangría que el título de la sección', () => {
+  const css = leer('css/ajustes.css');
+  // Valor horizontal del padding (el segundo en «arriba horizontal abajo»).
+  const sangria = (regla) => css.match(new RegExp(`${regla} \{ padding: ([^;]+);`))[1].trim().split(/s+/)[1];
+  assert.equal(sangria('\.hero-sub'), sangria('\.seccion-cab'));
+});

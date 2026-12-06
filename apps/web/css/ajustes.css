@@ -357,3 +357,47 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 600; letter-spacing: 
   color: var(--muted);
 }
 .pie-legal a { color: var(--tinta); text-decoration: underline; }
+
+/* ============================================================
+   Marca del riel, subtítulo alineado y origen de los datos
+   ============================================================ */
+/* Misma sangría horizontal que .seccion-cab (20px). */
+.hero-sub { padding: 0 20px; }
+
+/* «ofertas reales», «API»…: píldora con punto amarillo. */
+.cab-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 99px;
+  background: var(--arena);
+  color: var(--tinta);
+  white-space: nowrap;
+}
+.cab-chip::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--amarillo-hondo);
+}
+
+/* Marca arriba del riel lateral; en móvil el riel es la barra de abajo. */
+.marca-riel { display: none; }
+@media (min-width: 980px) {
+  .marca-riel {
+    position: fixed;
+    top: 16px;
+    left: 24px;
+    z-index: 51; /* sobre el riel (.tabbar, 50) */
+    display: block;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    transition: transform .16s var(--raya);
+  }
+  .marca-riel img { display: block; width: 40px; height: 40px; }
+  .marca-riel:hover { transform: scale(1.05); }
+  .marca-riel:focus-visible { outline: 3px solid var(--amarillo-hondo); outline-offset: 3px; }
+}
