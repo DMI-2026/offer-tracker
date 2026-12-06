@@ -50,6 +50,7 @@ void main() {
         id: 'uid-9',
         correo: 'vuelve@utez.edu.mx',
         nombre: 'Vuelve',
+        correoVerificado: true,
       ),
     );
     await tester.pumpWidget(

@@ -23,6 +23,11 @@ after(async () => {
   await ambiente.cleanup();
 });
 
+// #39: reportes y fotos exigen correo verificado (claim email_verified).
+function cuentaVerificada(uid) {
+  return ambiente.authenticatedContext(uid, { email_verified: true });
+}
+
 function ofertaValida() {
   return {
     producto: 'Audífonos Bluetooth',
@@ -96,7 +101,7 @@ function reporteValido(uid) {
 }
 
 test('el dueño crea, consulta, edita y borra su reporte', async () => {
-  const db = ambiente.authenticatedContext('usuario-1').firestore();
+  const db = cuentaVerificada('usuario-1').firestore();
   const referencia = doc(db, 'reportes/reporte-1');
 
   await assertSucceeds(setDoc(referencia, reporteValido('usuario-1')));
@@ -143,7 +148,7 @@ test('otra cuenta no puede leer, editar ni borrar el reporte', async () => {
     ),
   );
 
-  const ajeno = ambiente.authenticatedContext('usuario-2').firestore();
+  const ajeno = cuentaVerificada('usuario-2').firestore();
   const referencia = doc(ajeno, 'reportes/reporte-2');
 
   await assertFails(getDoc(referencia));
@@ -194,17 +199,55 @@ test('rechaza ofertas con tipos inválidos o precio negativo', async () => {
 });
 
 test('no se puede crear un reporte con uid ajeno', async () => {
-  const db = ambiente.authenticatedContext('usuario-1').firestore();
+  const db = cuentaVerificada('usuario-1').firestore();
   await assertFails(
     setDoc(doc(db, 'reportes/ajeno'), reporteValido('usuario-2')),
   );
+});
+
+test('#39: sin correo verificado no se crean ni editan reportes', async () => {
+  await ambiente.withSecurityRulesDisabled((contexto) =>
+    setDoc(
+      doc(contexto.firestore(), 'reportes/previo'),
+      reporteValido('usuario-1'),
+    ),
+  );
+
+  // Claim explícito en false y claim ausente: ambos se rechazan.
+  for (const claims of [{ email_verified: false }, {}]) {
+    const db = ambiente.authenticatedContext('usuario-1', claims).firestore();
+    await assertFails(
+      setDoc(doc(db, 'reportes/nuevo'), reporteValido('usuario-1')),
+    );
+    await assertFails(
+      setDoc(doc(db, 'reportes/previo'), {
+        ...reporteValido('usuario-1'),
+        zona: 'Norte',
+      }),
+    );
+    // Sus datos previos los sigue pudiendo consultar.
+    await assertSucceeds(getDoc(doc(db, 'reportes/previo')));
+  }
+});
+
+test('#39: sin correo verificado sí puede borrar su reporte', async () => {
+  await ambiente.withSecurityRulesDisabled((contexto) =>
+    setDoc(
+      doc(contexto.firestore(), 'reportes/previo'),
+      reporteValido('usuario-1'),
+    ),
+  );
+  const db = ambiente
+    .authenticatedContext('usuario-1', { email_verified: false })
+    .firestore();
+  await assertSucceeds(deleteDoc(doc(db, 'reportes/previo')));
 });
 
 // Las reglas actuales validan tipos y precios, pero no longitudes ni rangos.
 // Estas pruebas documentan el hueco: la app y la API compensan en el cliente.
 // No se cambian las reglas en esta entrega (decisión del equipo).
 test('hueco documentado: una cadena muy larga se acepta en reportes', async () => {
-  const db = ambiente.authenticatedContext('usuario-1').firestore();
+  const db = cuentaVerificada('usuario-1').firestore();
   await assertSucceeds(
     setDoc(
       doc(db, 'reportes/reporte-largo'),
@@ -218,7 +261,7 @@ test('hueco documentado: una cadena muy larga se acepta en reportes', async () =
 });
 
 test('hueco documentado: latitud/longitud fuera de rango se aceptan', async () => {
-  const db = ambiente.authenticatedContext('usuario-1').firestore();
+  const db = cuentaVerificada('usuario-1').firestore();
   await assertSucceeds(
     setDoc(
       doc(db, 'reportes/reporte-rango'),
@@ -228,7 +271,7 @@ test('hueco documentado: latitud/longitud fuera de rango se aceptan', async () =
 });
 
 test('hueco documentado: creado y foto_url no validan formato', async () => {
-  const db = ambiente.authenticatedContext('usuario-1').firestore();
+  const db = cuentaVerificada('usuario-1').firestore();
   await assertSucceeds(
     setDoc(
       doc(db, 'reportes/reporte-formato'),
@@ -242,7 +285,7 @@ test('hueco documentado: creado y foto_url no validan formato', async () => {
 });
 
 test('precio 0 se rechaza en reportes pero se acepta en favoritos', async () => {
-  const db = ambiente.authenticatedContext('usuario-1').firestore();
+  const db = cuentaVerificada('usuario-1').firestore();
   await assertFails(
     setDoc(
       doc(db, 'reportes/reporte-cero'),

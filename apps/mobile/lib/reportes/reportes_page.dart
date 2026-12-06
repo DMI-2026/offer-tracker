@@ -30,6 +30,8 @@ class ReportesPage extends StatefulWidget {
     required this.compartir,
     required this.contacto,
     required this.qr,
+    this.onReenviarVerificacion,
+    this.onComprobarVerificacion,
   });
 
   final ReportesController controller;
@@ -40,6 +42,10 @@ class ReportesPage extends StatefulWidget {
   final ServicioCompartir compartir;
   final ServicioContacto contacto;
   final ServicioQr qr;
+
+  /// #39: acciones para verificar el correo (vienen del AuthController).
+  final Future<String> Function()? onReenviarVerificacion;
+  final Future<String> Function()? onComprobarVerificacion;
 
   @override
   State<ReportesPage> createState() => _ReportesPageState();
@@ -215,7 +221,90 @@ class _ReportesPageState extends State<ReportesPage> {
     if (codigo != null && mounted) setState(() => _producto.text = codigo);
   }
 
+  bool get _correoVerificado => widget.usuario.correoVerificado;
+  bool _verificando = false;
+
+  /// #39: sin correo verificado las reglas rechazan crear o editar reportes;
+  /// se explica aquí en lugar de mostrar un "sin permiso" genérico.
+  bool _exigirCorreoVerificado() {
+    if (_correoVerificado) return true;
+    _aviso('Verifica tu correo para publicar o editar reportes.');
+    return false;
+  }
+
+  Future<void> _accionVerificacion(Future<String> Function()? accion) async {
+    if (accion == null || _verificando) return;
+    setState(() => _verificando = true);
+    var mensaje = 'No pudimos completar la operación. Intenta de nuevo.';
+    try {
+      mensaje = await accion();
+    } catch (error) {
+      // Errores inesperados (no AuthFailure): mensaje genérico en la UI y en
+      // el log solo el tipo, sin correo ni detalles (#51).
+      debugPrint('Verificación de correo falló: ${error.runtimeType}');
+    } finally {
+      if (mounted) setState(() => _verificando = false);
+    }
+    if (!mounted) return;
+    _aviso(mensaje);
+  }
+
+  Widget _avisoVerificarCorreo(BuildContext context) {
+    final esquema = Theme.of(context).colorScheme;
+    return Card(
+      key: const Key('aviso-verificar-correo'),
+      color: esquema.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Verifica tu correo para publicar',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Te enviamos un enlace a ${widget.usuario.correo}. Mientras no '
+              'lo abras no puedes crear ni editar reportes ni subir fotos: así '
+              'evitamos cuentas falsas. Puedes seguir consultando y borrando '
+              'lo que ya publicaste.',
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                FilledButton.tonal(
+                  key: const Key('verificacion-comprobar'),
+                  onPressed:
+                      widget.onComprobarVerificacion == null || _verificando
+                          ? null
+                          : () => _accionVerificacion(
+                                widget.onComprobarVerificacion,
+                              ),
+                  child: const Text('Ya lo verifiqué'),
+                ),
+                TextButton(
+                  key: const Key('verificacion-reenviar'),
+                  onPressed:
+                      widget.onReenviarVerificacion == null || _verificando
+                          ? null
+                          : () => _accionVerificacion(
+                                widget.onReenviarVerificacion,
+                              ),
+                  child: const Text('Reenviar correo'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Future<void> _guardar() async {
+    if (!_exigirCorreoVerificado()) return;
     final error = ReportesController.validar(
       producto: _producto.text,
       tienda: _tienda.text,
@@ -319,6 +408,7 @@ class _ReportesPageState extends State<ReportesPage> {
   }
 
   Future<void> _editar(Reporte reporte) async {
+    if (!_exigirCorreoVerificado()) return;
     final precio = TextEditingController(text: '${reporte.precioCentavos}');
     final tienda = TextEditingController(text: reporte.tienda);
     final resultado = await showDialog<bool>(
@@ -408,6 +498,10 @@ class _ReportesPageState extends State<ReportesPage> {
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 8),
+                if (!_correoVerificado) ...[
+                  _avisoVerificarCorreo(context),
+                  const SizedBox(height: 8),
+                ],
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(14),
@@ -561,7 +655,9 @@ class _ReportesPageState extends State<ReportesPage> {
                         FilledButton(
                           key: const Key('reporte-guardar'),
                           onPressed:
-                              widget.controller.cargando ? null : _guardar,
+                              widget.controller.cargando || !_correoVerificado
+                                  ? null
+                                  : _guardar,
                           child: widget.controller.cargando
                               ? const SizedBox(
                                   height: 18,
