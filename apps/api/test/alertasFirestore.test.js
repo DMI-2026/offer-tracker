@@ -29,6 +29,7 @@ async function conServidor(db, prueba, { registrarError = () => {} } = {}) {
   const servicio = crearServicioAlertas({ repositorio, registrarError });
   const app = crearApp({
     opcionesProveedor: { formato: 'generico', url: '' },
+    limites: { global: 1000, productos: 1000, alertas: 1000, auth: 1000 },
     verificarToken: async () => USUARIO,
     alertas: servicio,
   });

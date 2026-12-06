@@ -2,11 +2,31 @@
 const { test, describe, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { crearApp } = require('../src/app');
+const productosServicio = require('../src/servicios/productosServicio');
+const { crearServicioAlertas } = require('../src/servicios/alertasServicio');
+const { crearRepositorioAlertas } = require('../src/db/alertasRepositorio');
+
+// Alerta de otra persona ya guardada: GET /api/alertas no debe devolverla.
+const ALERTA_AJENA = {
+  id: 'ajena-1',
+  usuarioId: 'usr-otro',
+  productoId: 'prod-002',
+  montoObjetivoCentavos: 10000,
+  moneda: 'MXN',
+  estado: 'activa',
+  creadoEn: '2026-12-01T10:00:00.000Z',
+};
 
 // Verificador falso: S4 se prueba sin Firebase real.
 const app = crearApp({
   // Prueba determinista: sin proveedor externo, usa el catálogo simulado.
   opcionesProveedor: { formato: 'generico', url: '' },
+  // Límites, repositorio y proveedor explícitos: el resultado no depende de
+  // RATE_LIMIT_*, ALERTAS_DB ni ALERTAS_JSON del ambiente (#52).
+  limites: { global: 1000, productos: 1000, alertas: 1000, auth: 1000 },
+  alertas: crearServicioAlertas({
+    repositorio: crearRepositorioAlertas({ db: null, rutaArchivo: '', iniciales: [ALERTA_AJENA] }),
+  }),
   verificarToken: async (token) => {
     if (token === 'token-sin-verificar') {
       return { uid: 'usr-nuevo', correo: 'nuevo@example.com', correoVerificado: false };
@@ -49,8 +69,10 @@ describe('API Integración HTTP', () => {
 
     const datos = await res.json();
     assert.equal(datos.consulta, 'audifonos');
+    assert.equal(datos.fuente, 'catalogo-simulado');
+    assert.deepEqual(datos.ofertas, productosServicio.buscarOfertas('audifonos'));
+    assert.equal(datos.total, datos.ofertas.length);
     assert.ok(datos.total >= 3);
-    assert.ok(Array.isArray(datos.ofertas));
   });
 
   test('GET /api/productos/:id/historial devuelve el historial', async () => {
@@ -59,7 +81,8 @@ describe('API Integración HTTP', () => {
 
     const datos = await res.json();
     assert.equal(datos.productoId, 'prod-001');
-    assert.ok(Array.isArray(datos.historial));
+    assert.deepEqual(datos.historial, productosServicio.obtenerHistorial('prod-001'));
+    assert.ok(datos.historial.length > 0);
   });
 
   test('POST /api/alertas registra una alerta', async () => {
@@ -80,6 +103,9 @@ describe('API Integración HTTP', () => {
     const datos = await res.json();
     assert.equal(datos.mensaje, 'Alerta registrada con éxito');
     assert.equal(datos.alerta.montoObjetivoCentavos, 42000);
+    // El dueño sale del token, no del usuarioId que manda el cliente (S4).
+    assert.equal(datos.alerta.usuarioId, 'usr-test');
+    assert.equal(datos.alerta.productoId, 'prod-001');
   });
 
   test('POST /api/alertas responde 400 ante datos inválidos', async () => {
@@ -98,7 +124,8 @@ describe('API Integración HTTP', () => {
 
     assert.equal(res.status, 400);
     const datos = await res.json();
-    assert.ok(datos.error);
+    assert.equal(datos.codigo, 'VALIDACION');
+    assert.match(datos.error, /^El producto debe tener entre/);
   });
 
   test('sin token no se pueden consultar ni crear alertas (S4)', async () => {
@@ -140,7 +167,12 @@ describe('API Integración HTTP', () => {
     });
     assert.equal(res.status, 200);
     const datos = await res.json();
-    assert.ok(datos.alertas.every((a) => a.usuarioId === 'usr-test'));
+    // Incluye la alerta creada arriba y nunca la de otra persona.
+    assert.deepEqual(
+      datos.alertas.map((a) => [a.usuarioId, a.productoId]),
+      [['usr-test', 'prod-001']],
+    );
+    assert.equal(datos.total, 1);
   });
 });
 

@@ -86,7 +86,7 @@ describe('API auth (puente Firebase)', () => {
     const datos = await res.json();
     assert.equal(datos.email, 'nuevo@example.com');
     assert.equal(datos.displayName, 'Kuki');
-    assert.ok(datos.idToken);
+    assert.equal(datos.idToken, 'id-token');
   });
 
   test('correo duplicado responde 409 (EMAIL_EXISTS)', async () => {

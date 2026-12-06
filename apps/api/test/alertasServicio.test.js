@@ -1,7 +1,15 @@
 // apps/api/test/alertasServicio.test.js
 const { test, describe } = require('node:test');
 const assert = require('node:assert/strict');
-const alertasServicio = require('../src/servicios/alertasServicio');
+const { crearServicioAlertas } = require('../src/servicios/alertasServicio');
+const { crearRepositorioAlertas } = require('../src/db/alertasRepositorio');
+
+// Repositorio en memoria explícito: ALERTAS_DB o ALERTAS_JSON del ambiente no
+// cambian el resultado (#52).
+const alertasServicio = crearServicioAlertas({
+  repositorio: crearRepositorioAlertas({ db: null, rutaArchivo: '' }),
+});
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 describe('alertasServicio', () => {
   describe('crearAlerta', () => {
@@ -12,13 +20,13 @@ describe('alertasServicio', () => {
         montoObjetivoCentavos: 40000,
       });
 
-      assert.ok(alerta.id, 'Debe generar un UUID');
+      assert.match(alerta.id, UUID);
       assert.equal(alerta.usuarioId, 'usr-123');
       assert.equal(alerta.productoId, 'prod-001');
       assert.equal(alerta.montoObjetivoCentavos, 40000);
       assert.equal(alerta.moneda, 'MXN');
       assert.equal(alerta.estado, 'activa');
-      assert.ok(alerta.creadoEn);
+      assert.equal(new Date(alerta.creadoEn).toISOString(), alerta.creadoEn);
     });
 
     test('falla si productoId no se especifica', async () => {

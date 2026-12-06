@@ -9,8 +9,11 @@ function obtenerAdminAuth() {
   return obtenerAuth();
 }
 
-async function verificarConFirebase(token) {
-  const auth = obtenerAdminAuth();
+/**
+ * Verifica el ID token revisando la revocación. `auth` solo se inyecta en
+ * pruebas; por defecto es el cliente de firebase-admin.
+ */
+async function verificarConFirebase(token, { auth = obtenerAdminAuth() } = {}) {
   const decodificado = await auth.verifyIdToken(token, true);
   return {
     uid: decodificado.uid,
@@ -19,10 +22,9 @@ async function verificarConFirebase(token) {
   };
 }
 
-async function revocarTokens(uid) {
+async function revocarTokens(uid, { auth } = {}) {
   if (typeof uid !== 'string' || !uid) return;
-  const auth = obtenerAdminAuth();
-  await auth.revokeRefreshTokens(uid);
+  await (auth || obtenerAdminAuth()).revokeRefreshTokens(uid);
 }
 
 // Errores de firebase-admin que indican red o servicio caído (p. ej. al

@@ -17,25 +17,33 @@ const ofertaValida = {
   actualizadoEn: '2026-11-28T10:00:00.000Z',
 };
 
+// Formato explícito en cada caso: PRECIOS_PROVEEDOR, PRECIOS_API_URL u otra
+// variable del ambiente no cambian el resultado (#52).
+const GENERICO = { formato: 'generico' };
+
 function respuestaJson(datos, ok = true, status = 200) {
   return Promise.resolve({ ok, status, json: async () => datos });
 }
 
 describe('F3: proveedor de precios', () => {
   test('sin URL configurada usa el catálogo simulado', async () => {
-    const resultado = await buscarEnProveedor('audifonos', { url: '' });
+    const resultado = await buscarEnProveedor('audifonos', { ...GENERICO, url: '' });
     assert.equal(resultado.configurado, false);
     assert.deepEqual(resultado.ofertas, []);
 
     const api = await productosServicio.buscarOfertasRemotas('audifonos', {
+      ...GENERICO,
       url: '',
     });
     assert.equal(api.fuente, 'catalogo-simulado');
+    assert.deepEqual(api.ofertas, productosServicio.buscarOfertas('audifonos'));
+    assert.equal(api.aviso, null);
   });
 
   test('consulta la URL configurada con credencial y valida la respuesta', async () => {
     let vista;
     const resultado = await buscarEnProveedor('audifonos', {
+      ...GENERICO,
       url: 'https://proveedor.ejemplo.com/precios',
       clave: 'clave-de-prueba',
       fetchFn: async (url, opciones) => {
@@ -45,10 +53,12 @@ describe('F3: proveedor de precios', () => {
     });
 
     assert.equal(resultado.configurado, true);
-    assert.equal(resultado.ofertas.length, 1);
-    assert.ok(vista.url.includes('q=audifonos'));
-    assert.equal(vista.opciones.headers.Authorization, 'Bearer clave-de-prueba');
-    assert.ok(vista.opciones.signal);
+    assert.equal(resultado.fuente, 'proveedor');
+    assert.deepEqual(resultado.ofertas, [validarOferta(ofertaValida)]);
+    assert.equal(resultado.ofertas[0].nombre, 'Audífonos');
+    assert.equal(vista.url, 'https://proveedor.ejemplo.com/precios?q=audifonos');
+    assert.deepEqual(vista.opciones.headers, { Authorization: 'Bearer clave-de-prueba' });
+    assert.ok(vista.opciones.signal instanceof AbortSignal);
   });
 
   test('rechaza ofertas inválidas del proveedor', () => {
@@ -107,8 +117,10 @@ describe('F3: proveedor de precios', () => {
 
     assert.equal(resultado.configurado, true);
     assert.equal(resultado.fuente, 'promodescuentos');
-    assert.equal(resultado.ofertas.length, 2);
-    assert.equal(resultado.ofertas[0].nombre, 'Audífonos Sony');
+    assert.deepEqual(
+      resultado.ofertas.map((o) => o.nombre),
+      ['Audífonos Sony', 'Detergente'],
+    );
     assert.ok(resultado.ofertas[0].img.startsWith('https://images.weserv.nl/'));
   });
 
@@ -139,19 +151,23 @@ describe('F3: proveedor de precios', () => {
         ],
       },
     });
-    assert.equal(resultado.ofertas.length, 1);
-    assert.equal(resultado.ofertas[0].nombre, 'Audífonos válidos');
+    assert.deepEqual(
+      resultado.ofertas.map((o) => o.nombre),
+      ['Audífonos válidos'],
+    );
   });
 
   test('un proveedor que falla no rompe la búsqueda: usa respaldo y avisa', async () => {
     const api = await productosServicio.buscarOfertasRemotas('audifonos', {
+      ...GENERICO,
       url: 'https://proveedor.ejemplo.com/precios',
       fetchFn: async () => {
         throw new Error('Timeout');
       },
     });
     assert.equal(api.fuente, 'catalogo-simulado');
-    assert.ok(api.aviso);
+    assert.equal(api.aviso, 'El proveedor de precios no respondió; se muestran datos de ejemplo.');
+    assert.deepEqual(api.ofertas, productosServicio.buscarOfertas('audifonos'));
     assert.ok(api.ofertas.length >= 3);
   });
 });
