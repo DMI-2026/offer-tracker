@@ -1,6 +1,6 @@
 # Reporte de pruebas (docs/pruebas.md)
 
-Última ejecución: 2026-12-05 · rama `feat/53-accesibilidad-flutter`.
+Última ejecución: 2026-12-05 · rama `fix/api-firebase-admin-14`.
 Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 
 ## Comandos y resultado
@@ -10,7 +10,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `flutter analyze` | `apps/mobile` | `No issues found!` (0 avisos) con `strict-casts`, `strict-inference` y `strict-raw-types` (C-17) |
 | `flutter test` | `apps/mobile` | 128 pruebas, 128 en verde |
 | `npm run test:emulador` (levanta los emuladores de Firestore y Storage y corre las pruebas; requiere Java 21) | `apps/mobile/rules-tests` | 30 pruebas de reglas (22 Firestore + 8 Storage). También corre en CI, job `reglas` |
-| `node --test` | `apps/api` | 52 pruebas, 52 en verde |
+| `node --test` | `apps/api` | 55 pruebas, 55 en verde |
 | `node --test` | `apps/web` | 87 pruebas, 87 en verde |
 | `flutter build apk --debug` | `apps/mobile` | APK generado |
 | `./scripts/check.sh` | raíz | `OK`: format, analyze, Flutter, API y web |
@@ -39,6 +39,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `test/integracion/flujo_principal_test.dart` | Integración del flujo principal: iniciar sesión → publicar reporte con foto y ubicación → listar con el uid correcto. |
 | `test/busqueda/repositorio_con_cache_test.dart` | El último resultado se guarda y se devuelve si la red falla; sin caché se propaga el error. |
 | `test/busqueda/busqueda_offline_test.dart` | Sin conexión aparece el aviso y la lista guardada, con botón de reintento (F7). |
+| `apps/api/test/firebaseAdmin.test.js` | Con el SDK real (firebase-admin 14) y una cuenta de servicio falsa generada en la prueba: la verificación de tokens se configura, auth y Firestore comparten una sola app y una credencial vacía o inválida da `CONFIG`. Antes, `admin.credential.cert` ya no existía y toda petición con token respondía 500. |
 | `apps/api/test/proveedorPrecios.test.js` | F3: sin URL usa respaldo, con URL envía credencial y valida, rechaza ofertas inválidas y avisa si el proveedor falla. |
 | `apps/api/test/apiIntegracion.test.js` | S4: sin token responde 401 y las alertas se filtran por el uid del token. |
 | `test/ficha/detalle_oferta_page_test.dart` | Ficha con comparativa, histórico determinista de 30 días y acción de reportar (animaciones Hero y gráfico). |

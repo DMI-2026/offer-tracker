@@ -1,31 +1,12 @@
 // apps/api/src/servicios/autenticacionServicio.js
 // S4: el backend confía en el token verificado por Firebase, nunca en un
 // usuarioId enviado por el cliente. La credencial de servicio se lee de
-// FIREBASE_SERVICE_ACCOUNT_JSON (fuera del repositorio).
-
-let adminAuth;
+// FIREBASE_SERVICE_ACCOUNT_JSON (fuera del repositorio) en src/firebaseAdmin.js,
+// que comparte la misma app con Firestore.
+const { obtenerAuth } = require('../firebaseAdmin');
 
 function obtenerAdminAuth() {
-  const credencial = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
-  if (!credencial) {
-    const error = new Error('Verificación de token no configurada');
-    error.codigo = 'CONFIG';
-    throw error;
-  }
-  if (!adminAuth) {
-    try {
-      const admin = require('firebase-admin');
-      admin.initializeApp({
-        credential: admin.credential.cert(JSON.parse(credencial)),
-      });
-      adminAuth = admin.auth();
-    } catch (error) {
-      const fallo = new Error('Configuración de Firebase inválida');
-      fallo.codigo = 'CONFIG';
-      throw fallo;
-    }
-  }
-  return adminAuth;
+  return obtenerAuth();
 }
 
 async function verificarConFirebase(token) {
@@ -86,4 +67,4 @@ function middlewareVerificarToken({ verificarToken = verificarConFirebase } = {}
   };
 }
 
-module.exports = { middlewareVerificarToken, verificarConFirebase, revocarTokens };
+module.exports = { middlewareVerificarToken, verificarConFirebase, revocarTokens, obtenerAdminAuth };
