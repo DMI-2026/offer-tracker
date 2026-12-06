@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../ajustes/ajustes_page.dart';
+import '../core/formato.dart';
 import '../core/validacion.dart';
 import '../diseno/tema_app.dart';
 import '../notificaciones/servicio_notificaciones.dart';
@@ -58,7 +59,7 @@ class _CuentaNubePageState extends State<CuentaNubePage> {
     final precio = Validadores.precioDesdeTexto(_precio.text);
     final error = Validadores.producto(_producto.text) ??
         Validadores.tienda(_tienda.text) ??
-        (precio == null ? 'Escribe un precio válido.' : null);
+        (precio == null ? Validadores.mensajePrecioTexto : null);
     if (error != null || precio == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(error ?? 'Completa los campos.')),
@@ -179,14 +180,13 @@ class _CuentaNubePageState extends State<CuentaNubePage> {
                     ),
                     const SizedBox(height: 10),
                     TextField(
+                      key: const Key('nube-precio'),
                       controller: _precio,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                        LengthLimitingTextInputFormatter(11),
-                      ],
+                      keyboardType: EntradaPrecio.teclado,
+                      inputFormatters: EntradaPrecio.formateadores,
                       decoration: const InputDecoration(
-                        labelText: 'Precio en centavos',
+                        labelText: EntradaPrecio.etiqueta,
+                        hintText: EntradaPrecio.ejemplo,
                       ),
                     ),
                     const SizedBox(height: 12),

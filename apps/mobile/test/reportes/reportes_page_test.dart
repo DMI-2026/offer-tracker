@@ -288,6 +288,30 @@ void main() {
       expect(find.text('Reporte actualizado.'), findsOneWidget);
     });
 
+    testWidgets('editar sin tocar el precio lo conserva', (tester) async {
+      final (_, repositorio) = await abrirMenu(tester);
+      await tester.tap(find.text('Editar'));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Precio en pesos'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('editar-precio')))
+            .controller!
+            .text,
+        '159',
+      );
+      await tester.tap(find.text('Guardar'));
+      await tester.pumpAndSettle();
+
+      expect(repositorio.reportes.single.precioCentavos, 15900);
+    });
+
     testWidgets('cancelar la edición no actualiza nada', (tester) async {
       final (_, repositorio) = await abrirMenu(tester);
       await tester.tap(find.text('Editar'));

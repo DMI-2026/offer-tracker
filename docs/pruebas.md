@@ -1,6 +1,6 @@
 # Reporte de pruebas (docs/pruebas.md)
 
-Última ejecución: 2026-12-05 · rama `fix/54-higiene-web`.
+Última ejecución: 2026-12-05 · rama `fix/precio-pesos`.
 Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 
 ## Comandos y resultado
@@ -8,7 +8,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | Comando | Dónde | Resultado |
 | --- | --- | --- |
 | `flutter analyze` | `apps/mobile` | `No issues found!` (0 avisos) |
-| `flutter test` | `apps/mobile` | 104 pruebas, 104 en verde |
+| `flutter test` | `apps/mobile` | 111 pruebas, 111 en verde |
 | `npm run test:emulador` (levanta los emuladores de Firestore y Storage y corre las pruebas; requiere Java 21) | `apps/mobile/rules-tests` | 30 pruebas de reglas (22 Firestore + 8 Storage). También corre en CI, job `reglas` |
 | `node --test` | `apps/api` | 52 pruebas, 52 en verde |
 | `node --test` | `apps/web` | 80 pruebas, 80 en verde |
@@ -27,6 +27,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `test/core/registro_test.dart` | Los fallos se registran con contexto y tipo, nunca con el mensaje del error (#51). |
 | `apps/web/tests/accesibilidad.test.js` | Pestañas con flechas, Home y End (patrón ARIA); corazón con `aria-pressed`; tarjeta sin `aria-label` que contradiga su texto; imagen decorativa con `alt=""`; botones del encabezado con nombre en móvil; contraste AA de `--muted` (#53). Lighthouse Accessibility local: 100 (antes 92 en el sitio publicado). |
 | `apps/web/tests/tiendas.test.js` | Un solo mapeo de tiendas para feed y API: claves estables sin acentos ni símbolos, cada tienda desconocida con su propia clave e ícono aparte (#54). |
+| `test/core/formato_test.dart`, `test/alertas/alertas_page_test.dart` y pruebas nuevas de favoritos y reportes | Los precios se escriben en pesos (con punto o coma decimal); editar sin tocar el precio lo conserva; los diálogos de alertas y favoritos no usan controladores liberados. |
 | `test/ayudas/fakes_firebase.dart` | Dobles de `AuthRepository` y `RepositorioOfertasNube` para no depender de la red. |
 | `rules-tests/firestore.rules.test.js` | Cuenta normal: lee pero no escribe. Editor: escribe ofertas válidas. Nadie borra. Perfil limitado a `correo` y `nombre`. El dueño hace CRUD de su reporte; otra cuenta no puede leerlo, editarlo ni borrarlo. Sin correo verificado no se crean ni editan reportes (#39). Nadie cambia el `uid` de reportes, alertas o favoritos, ni escribe en `editores` o en perfiles ajenos (#49). |
 | `test/capacidades/capacidades_test.dart` | Estados del permiso, normalización y validación del QR, URL `wa.me` sin permisos y negación permanente con alternativa. |

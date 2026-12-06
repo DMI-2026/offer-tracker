@@ -54,7 +54,7 @@ class ReportesController extends ChangeNotifier {
     final error = Validadores.producto(producto) ??
         Validadores.tienda(tienda) ??
         (Validadores.precioDesdeTexto(precio) == null
-            ? 'El precio debe ser un entero positivo en centavos.'
+            ? Validadores.mensajePrecioTexto
             : null);
     return error ?? '';
   }

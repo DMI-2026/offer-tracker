@@ -301,9 +301,7 @@ class _ReportesPageState extends State<ReportesPage> {
     if (edicion == null || !mounted) return;
     final centavos = Validadores.precioDesdeTexto(edicion.precio);
     final error = Validadores.tienda(edicion.tienda) ??
-        (centavos == null
-            ? 'El precio debe ser un entero positivo en centavos.'
-            : null);
+        (centavos == null ? Validadores.mensajePrecioTexto : null);
     if (error != null || centavos == null) {
       _aviso(error ?? 'Revisa la tienda y el precio.');
       return;

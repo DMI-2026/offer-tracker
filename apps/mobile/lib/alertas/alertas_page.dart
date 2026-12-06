@@ -7,6 +7,7 @@ import '../core/validacion.dart';
 import '../diseno/tema_app.dart';
 import 'alerta_guardada.dart';
 import 'alertas_controller.dart';
+import 'dialogo_alerta.dart';
 import 'repositorio_alertas.dart';
 
 /// Búsquedas guardadas y alertas de precio con alta, edición, pausa y baja en
@@ -46,78 +47,27 @@ class _AlertasPageState extends State<AlertasPage> {
   String _pesos(int centavos) => FormatoPrecio.pesos(centavos);
 
   Future<void> _formulario({AlertaGuardada? alerta}) async {
-    final termino = TextEditingController(text: alerta?.termino ?? '');
-    final precio = TextEditingController(
-      text: alerta?.objetivoCentavos.toString() ?? '',
-    );
-    final resultado = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(alerta == null ? 'Nueva alerta' : 'Editar alerta'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              key: const Key('alerta-termino'),
-              controller: termino,
-              maxLength: LimitesApp.productoMax,
-              inputFormatters: [
-                LengthLimitingTextInputFormatter(LimitesApp.productoMax),
-              ],
-              decoration: const InputDecoration(
-                labelText: 'Producto',
-                counterText: '',
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              key: const Key('alerta-precio'),
-              controller: precio,
-              keyboardType: TextInputType.number,
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(11),
-              ],
-              decoration: const InputDecoration(
-                labelText: 'Precio objetivo en centavos',
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            key: const Key('alerta-guardar'),
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Guardar'),
-          ),
-        ],
-      ),
-    );
-    final terminoTexto = termino.text;
-    final precioTexto = precio.text;
+    final datos = await DialogoAlerta.mostrar(context, alerta: alerta);
+    if (datos == null || !mounted) return;
     final error = AlertasController.validar(
-      termino: terminoTexto,
-      precio: precioTexto,
+      termino: datos.termino,
+      precio: datos.precio,
     );
-    final centavos = Validadores.precioDesdeTexto(precioTexto);
-    termino.dispose();
-    precio.dispose();
-    if (resultado != true) return;
+    final centavos = Validadores.precioDesdeTexto(datos.precio);
     if (error.isNotEmpty || centavos == null) {
-      _aviso(error.isEmpty ? 'Escribe un precio objetivo válido.' : error);
+      _aviso(error.isEmpty ? Validadores.mensajePrecioTexto : error);
       return;
     }
     final ok = alerta == null
         ? await _controller.crear(
-            termino: terminoTexto,
+            termino: datos.termino,
             objetivoCentavos: centavos,
           )
         : await _controller.actualizar(
-            alerta.copiarCon(termino: terminoTexto, objetivoCentavos: centavos),
+            alerta.copiarCon(
+              termino: datos.termino,
+              objetivoCentavos: centavos,
+            ),
           );
     HapticFeedback.selectionClick();
     if (mounted) _aviso(ok ? 'Alerta guardada.' : 'No se pudo guardar.');

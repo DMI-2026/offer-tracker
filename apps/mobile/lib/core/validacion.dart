@@ -24,6 +24,10 @@ class LimitesApp {
 class Validadores {
   const Validadores._();
 
+  /// Mensaje cuando el texto de un campo de precio (en pesos) no es válido.
+  static const String mensajePrecioTexto =
+      'Escribe el precio en pesos, por ejemplo 1299 o 1299.50.';
+
   static final RegExp _correo = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
   static final RegExp _control = RegExp(r'[\u0000-\u001F\u007F]');
   static final RegExp _precio = RegExp(r'^\d+(\.\d{1,2})?$');

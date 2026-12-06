@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../capacidades/servicio_foto.dart';
 import '../../capacidades/servicio_ubicacion.dart';
+import '../../core/formato.dart';
 import '../../core/validacion.dart';
 
 /// Campos del reporte nuevo. No guarda estado propio: la página es dueña de
@@ -100,13 +101,11 @@ class FormularioReporte extends StatelessWidget {
             TextField(
               key: const Key('reporte-precio'),
               controller: precio,
-              keyboardType: TextInputType.number,
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(11),
-              ],
+              keyboardType: EntradaPrecio.teclado,
+              inputFormatters: EntradaPrecio.formateadores,
               decoration: const InputDecoration(
-                labelText: 'Precio en centavos',
+                labelText: EntradaPrecio.etiqueta,
+                hintText: EntradaPrecio.ejemplo,
               ),
             ),
             TextField(
