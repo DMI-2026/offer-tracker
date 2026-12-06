@@ -3,16 +3,16 @@
   "consultado": "2026-11-15T23:36:11.924Z",
   "usuarios": [
     {
-      "id": "s71nisFjhLg0Pf8P4BPfO9OiP0A2",
+      "id": "<uid-cuenta-evidencia>",
       "campos": {
         "nombre": "Alumno 10C",
-        "correo": "alumno.10c@utez.edu.mx"
+        "correo": "<correo-cuenta-evidencia>"
       }
     }
   ],
   "editores": [
     {
-      "id": "s71nisFjhLg0Pf8P4BPfO9OiP0A2",
+      "id": "<uid-cuenta-evidencia>",
       "campos": {
         "nota": "Cuenta de evidencia semana 11",
         "activo": true
