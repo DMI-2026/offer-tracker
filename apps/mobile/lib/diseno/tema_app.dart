@@ -8,7 +8,7 @@ abstract final class ColoresApp {
   static const crema = Color(0xFFF5F7F2);
   static const papel = Color(0xFFFFFEFB);
   static const naranja = Color(0xFFFFB65C);
-  static const gris = Color(0xFF627D98);
+  static const gris = Color(0xFF52697F);
 }
 
 ThemeData crearTemaApp({Brightness brightness = Brightness.light}) {
@@ -17,6 +17,9 @@ ThemeData crearTemaApp({Brightness brightness = Brightness.light}) {
     seedColor: ColoresApp.verde,
     brightness: brightness,
     primary: oscuro ? ColoresApp.verde : ColoresApp.verdeOscuro,
+    // En oscuro, el onPrimary de la semilla queda en 4.3:1 sobre el verde;
+    // el fondo oscuro de la app da 5.8:1 (AA, #53).
+    onPrimary: oscuro ? const Color(0xFF0F1A23) : Colors.white,
     secondary: ColoresApp.naranja,
     surface: oscuro ? const Color(0xFF14212B) : ColoresApp.papel,
     onSurface: oscuro ? Colors.white : ColoresApp.tinta,

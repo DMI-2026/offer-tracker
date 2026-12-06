@@ -267,13 +267,18 @@ class _TituloSeccion extends StatelessWidget {
           child: Text(titulo, style: Theme.of(context).textTheme.titleLarge),
         ),
         if (alTocarAccion != null)
-          InkWell(
-            borderRadius: BorderRadius.circular(8),
-            onTap: alTocarAccion,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-              child: textoAccion,
+          // TextButton da el rol de botón y un área táctil de 48 dp aunque
+          // el texto sea pequeño (#53).
+          TextButton(
+            onPressed: alTocarAccion,
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              minimumSize: const Size(48, 48),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
+            child: textoAccion,
           )
         else
           textoAccion,
@@ -306,27 +311,30 @@ class _Categorias extends StatelessWidget {
           return Material(
             color: color,
             borderRadius: BorderRadius.circular(22),
-            child: InkWell(
-              key: Key('categoria-${texto.toLowerCase()}'),
-              borderRadius: BorderRadius.circular(22),
-              onTap: () => onSeleccionar(termino),
-              child: Container(
-                width: 88,
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(icono, color: ColoresApp.tinta),
-                    Text(
-                      texto,
-                      style: const TextStyle(
-                        color: ColoresApp.tinta,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
+            child: Semantics(
+              button: true,
+              child: InkWell(
+                key: Key('categoria-${texto.toLowerCase()}'),
+                borderRadius: BorderRadius.circular(22),
+                onTap: () => onSeleccionar(termino),
+                child: Container(
+                  width: 88,
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(icono, color: ColoresApp.tinta),
+                      Text(
+                        texto,
+                        style: const TextStyle(
+                          color: ColoresApp.tinta,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -346,65 +354,68 @@ class _BajadaCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final esquema = Theme.of(context).colorScheme;
     return Card(
-      child: InkWell(
-        key: const Key('inicio-bajada-card'),
-        borderRadius: BorderRadius.circular(24),
-        onTap: alTocar,
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Row(
-            children: [
-              Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE8E1FF),
-                  borderRadius: BorderRadius.circular(18),
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          key: const Key('inicio-bajada-card'),
+          borderRadius: BorderRadius.circular(24),
+          onTap: alTocar,
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Row(
+              children: [
+                Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE8E1FF),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: const Icon(
+                    Icons.headphones_rounded,
+                    size: 32,
+                    color: ColoresApp.tinta,
+                  ),
                 ),
-                child: const Icon(
-                  Icons.headphones_rounded,
-                  size: 32,
-                  color: ColoresApp.tinta,
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Audífonos Bluetooth',
+                        style: TextStyle(
+                          color: esquema.onSurface,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Mejor precio encontrado',
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyMedium
+                            ?.copyWith(fontSize: 12),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      'Audífonos Bluetooth',
+                      'Ver ofertas',
                       style: TextStyle(
-                        color: esquema.onSurface,
+                        color: esquema.primary,
+                        fontSize: 13,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Mejor precio encontrado',
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodyMedium
-                          ?.copyWith(fontSize: 12),
-                    ),
+                    const Icon(Icons.arrow_forward_rounded, size: 18),
                   ],
                 ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    'Ver ofertas',
-                    style: TextStyle(
-                      color: esquema.primary,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const Icon(Icons.arrow_forward_rounded, size: 18),
-                ],
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -422,28 +433,31 @@ class _ConsejoCard extends StatelessWidget {
     return Material(
       color: ColoresApp.lima,
       borderRadius: BorderRadius.circular(24),
-      child: InkWell(
-        key: const Key('inicio-consejo-alertas'),
-        borderRadius: BorderRadius.circular(24),
-        onTap: alTocar,
-        child: const Padding(
-          padding: EdgeInsets.all(18),
-          child: Row(
-            children: [
-              Icon(Icons.auto_graph_rounded, color: ColoresApp.verdeOscuro),
-              SizedBox(width: 14),
-              Expanded(
-                child: Text(
-                  'Activa una alerta y te avisamos cuando el precio baje.',
-                  style: TextStyle(
-                    color: ColoresApp.tinta,
-                    fontWeight: FontWeight.w700,
-                    height: 1.35,
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          key: const Key('inicio-consejo-alertas'),
+          borderRadius: BorderRadius.circular(24),
+          onTap: alTocar,
+          child: const Padding(
+            padding: EdgeInsets.all(18),
+            child: Row(
+              children: [
+                Icon(Icons.auto_graph_rounded, color: ColoresApp.verdeOscuro),
+                SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    'Activa una alerta y te avisamos cuando el precio baje.',
+                    style: TextStyle(
+                      color: ColoresApp.tinta,
+                      fontWeight: FontWeight.w700,
+                      height: 1.35,
+                    ),
                   ),
                 ),
-              ),
-              Icon(Icons.arrow_forward_rounded, color: ColoresApp.tinta),
-            ],
+                Icon(Icons.arrow_forward_rounded, color: ColoresApp.tinta),
+              ],
+            ),
           ),
         ),
       ),

@@ -1,6 +1,6 @@
 # Reporte de pruebas (docs/pruebas.md)
 
-Última ejecución: 2026-12-05 · rama `docs/41-manifest-release`.
+Última ejecución: 2026-12-05 · rama `feat/53-accesibilidad-flutter`.
 Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 
 ## Comandos y resultado
@@ -8,7 +8,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | Comando | Dónde | Resultado |
 | --- | --- | --- |
 | `flutter analyze` | `apps/mobile` | `No issues found!` (0 avisos) con `strict-casts`, `strict-inference` y `strict-raw-types` (C-17) |
-| `flutter test` | `apps/mobile` | 114 pruebas, 114 en verde |
+| `flutter test` | `apps/mobile` | 128 pruebas, 128 en verde |
 | `npm run test:emulador` (levanta los emuladores de Firestore y Storage y corre las pruebas; requiere Java 21) | `apps/mobile/rules-tests` | 30 pruebas de reglas (22 Firestore + 8 Storage). También corre en CI, job `reglas` |
 | `node --test` | `apps/api` | 52 pruebas, 52 en verde |
 | `node --test` | `apps/web` | 87 pruebas, 87 en verde |
@@ -24,6 +24,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `test/sesion/puerta_sesion_test.dart` | Registro que llega al inicio, sesión guardada que entra sin login y credenciales incorrectas que se avisan sin salir de la pantalla. |
 | `test/nube/ofertas_nube_controller_test.dart` | `permission-denied` con mensaje de rol, traducción de códigos, y alta de oferta ordenada por producto. |
 | `test/core/lectura_tolerante_test.dart` | Un documento de Firestore mal formado (alertas, favoritos, reportes u ofertas) se ignora sin romper la lista, y el registro no incluye su id ni su contenido (#51). |
+| `test/accesibilidad_test.dart` | Guías de Flutter (`androidTapTargetGuideline`, `labeledTapTargetGuideline`, `textContrastGuideline`) en Inicio, Buscar con resultados, Favoritos, Alertas, Cuenta, Ficha, Reportes y Ajustes, en tema claro y oscuro; las tarjetas tocables se anuncian como botón (#53). Sin los arreglos fallan 11 de 14. |
 | `test/android_manifest_test.dart` | El manifest declara exactamente los 6 permisos documentados, ninguno de la lista prohibida, y ubicación y micrófono como hardware opcional (#41). La lista fusionada del APK release está en `docs/permisos.md` §5. |
 | `test/core/registro_test.dart` | Los fallos se registran con contexto y tipo, nunca con el mensaje del error (#51). |
 | `apps/web/tests/accesibilidad.test.js` | Pestañas con flechas, Home y End (patrón ARIA); corazón con `aria-pressed`; tarjeta sin `aria-label` que contradiga su texto; imagen decorativa con `alt=""`; botones del encabezado con nombre en móvil; contraste AA de `--muted` (#53). Lighthouse Accessibility local: 100 (antes 92 en el sitio publicado). |

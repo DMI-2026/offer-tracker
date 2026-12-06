@@ -107,6 +107,7 @@ class _AlertasPageState extends State<AlertasPage> {
       appBar: AppBar(title: const Text('Alertas')),
       floatingActionButton: FloatingActionButton(
         key: const Key('alerta-nueva'),
+        tooltip: 'Nueva alerta',
         onPressed: () => _formulario(),
         child: const Icon(Icons.add_rounded),
       ),

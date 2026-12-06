@@ -14,6 +14,12 @@ y el proyecto usa versionado semántico.
 
 ### Corregido
 
+- Accesibilidad de la app móvil (#53): el texto secundario (`ColoresApp.gris`)
+  sube de 3.97:1 a AA; en tema oscuro el texto de los botones rellenos pasa de
+  4.3:1 a 5.8:1; «Ver todo» y el corazón de cada oferta en Buscar llegan a
+  48 dp de área táctil; el botón flotante de Alertas tiene nombre («Nueva
+  alerta»); las tarjetas tocables de Inicio, Buscar y Favoritos se anuncian
+  como botón en TalkBack. Lo fijan pruebas con `meetsGuideline`.
 - Android: ubicación y micrófono dejan de ser hardware obligatorio
   (`uses-feature required="false"`); Android los deducía de sus permisos y una
   tienda ocultaría la app a equipos sin GPS o micrófono, aunque tiene
