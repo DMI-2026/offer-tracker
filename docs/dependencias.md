@@ -49,7 +49,7 @@ dependency_overrides:
 
 Motivo: las versiones nuevas introducen `objective_c` con hooks de *native
 assets* que fallan en rutas de Windows con espacios (p. ej.
-`C:\Users\Lalo Aleman\...`). Las versiones fijadas son estables, siguen siendo
+`C:\Users\Nombre Apellido\...`). Las versiones fijadas son estables, siguen siendo
 mantenidas por Flutter y no están descontinuadas. Al ejecutar en macOS/Linux se
 pueden retirar los overrides y actualizar.
 
