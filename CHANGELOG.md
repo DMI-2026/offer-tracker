@@ -4,6 +4,20 @@ Todos los cambios relevantes de Cazaofertas se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto usa versionado semántico.
 
+## [1.3.0] - 2026-12-04
+
+### Seguridad
+
+- Validación de fotos por **magic bytes** (JPEG/PNG/WebP) y tamaño (≤5 MB)
+  antes de subirlas; se envía el `contentType` real detectado y se rechaza
+  cualquier archivo que solo pretenda ser imagen por la extensión.
+- La API exige `https` y longitud máxima en `enlace` e `img` de las ofertas.
+- La web descarta ítems inválidos del feed y ya no manda URLs no-https al
+  proxy de imágenes.
+- Pruebas de `storage.rules` (dueño, tamaño, contentType y sesión anónima) y
+  prueba que documenta el hueco de bytes arbitrarios con contentType falso.
+- Documentado el riesgo de `foto_url` (URL con token) en `SECURITY.md`.
+
 ## [1.2.0] - 2026-12-04
 
 ### Agregado

@@ -4,6 +4,7 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../core/validacion_imagen.dart';
 import 'estado_permiso.dart';
 
 /// Foto ya reducida por el selector del sistema.
@@ -22,6 +23,9 @@ abstract interface class ServicioFoto {
   Future<EstadoPermiso> estadoCamara();
   Future<EstadoPermiso> solicitarCamara();
   Future<void> abrirAjustes();
+
+  /// Motivo del último archivo rechazado (tipo o tamaño), o null si fue válido.
+  String? get ultimoError;
 }
 
 class ServicioFotoDispositivo implements ServicioFoto {
@@ -29,6 +33,10 @@ class ServicioFotoDispositivo implements ServicioFoto {
       : _picker = picker ?? ImagePicker();
 
   final ImagePicker _picker;
+  String? _ultimoError;
+
+  @override
+  String? get ultimoError => _ultimoError;
 
   static EstadoPermiso _mapear(PermissionStatus estado) => switch (estado) {
         PermissionStatus.granted ||
@@ -53,6 +61,7 @@ class ServicioFotoDispositivo implements ServicioFoto {
 
   @override
   Future<FotoCapturada?> tomarFoto() async {
+    _ultimoError = null;
     final estado = await estadoCamara();
     if (estado != EstadoPermiso.concedido) {
       final solicitado = await solicitarCamara();
@@ -65,13 +74,16 @@ class ServicioFotoDispositivo implements ServicioFoto {
       imageQuality: 70,
       preferredCameraDevice: CameraDevice.rear,
     );
-    return xfile == null
-        ? null
-        : FotoCapturada(ruta: xfile.path, nombre: xfile.name);
+    return _validar(
+      xfile == null
+          ? null
+          : FotoCapturada(ruta: xfile.path, nombre: xfile.name),
+    );
   }
 
   @override
   Future<FotoCapturada?> elegirDeGaleria() async {
+    _ultimoError = null;
     // Sin READ_MEDIA_IMAGES: image_picker usa el selector de fotos del sistema.
     final xfile = await _picker.pickImage(
       source: ImageSource.gallery,
@@ -79,9 +91,21 @@ class ServicioFotoDispositivo implements ServicioFoto {
       maxHeight: 1200,
       imageQuality: 70,
     );
-    return xfile == null
-        ? null
-        : FotoCapturada(ruta: xfile.path, nombre: xfile.name);
+    return _validar(
+      xfile == null
+          ? null
+          : FotoCapturada(ruta: xfile.path, nombre: xfile.name),
+    );
+  }
+
+  Future<FotoCapturada?> _validar(FotoCapturada? foto) async {
+    if (foto == null) return null;
+    final resultado = await validarArchivoImagen(foto.ruta);
+    if (!resultado.valida) {
+      _ultimoError = resultado.error;
+      return null;
+    }
+    return foto;
   }
 }
 
@@ -109,8 +133,20 @@ class AlmacenamientoFotosFirebase implements ServicioAlmacenamientoFotos {
     required String reporteId,
     required String ruta,
   }) async {
+    // Defensa en profundidad: aunque la foto venga del selector, se vuelve a
+    // validar que el contenido sea realmente una imagen y se declara su tipo
+    // real (no el que sugiere la extensión).
+    final validacion = await validarArchivoImagen(ruta);
+    if (!validacion.valida) {
+      throw ImagenInvalidaException(
+        validacion.error ?? 'El archivo no es una imagen válida.',
+      );
+    }
     final referencia = _storage.ref(_ruta(uid, reporteId));
-    final tarea = await referencia.putFile(File(ruta));
+    final tarea = await referencia.putFile(
+      File(ruta),
+      SettableMetadata(contentType: validacion.tipo!.mimeType),
+    );
     return tarea.ref.getDownloadURL();
   }
 

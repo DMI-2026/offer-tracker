@@ -60,6 +60,18 @@ describe('F3: proveedor de precios', () => {
       () => validarOferta({ ...ofertaValida, enlace: 'http://inseguro' }),
       /inválida/,
     );
+    assert.throws(
+      () => validarOferta({ ...ofertaValida, img: 'javascript:alert(1)' }),
+      /inválida/,
+    );
+    assert.throws(
+      () => validarOferta({ ...ofertaValida, enlace: `https://x.test/${'a'.repeat(2100)}` }),
+      /inválida/,
+    );
+    assert.doesNotThrow(() => validarOferta({ ...ofertaValida, img: '' }));
+    assert.doesNotThrow(() =>
+      validarOferta({ ...ofertaValida, img: 'https://cdn.test/foto.jpg' }),
+    );
   });
 
   test('consume el JSON real de Promodescuentos y filtra por texto', async () => {

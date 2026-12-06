@@ -98,6 +98,33 @@ no se modifican para no invalidar documentos existentes; el hueco está cubierto
 por pruebas en `apps/mobile/rules-tests/firestore.rules.test.js` y se compensa
 en la app y la API. Antes de producción conviene añadir `.size()` y rangos.
 
+## Cargas de archivos (fotos de reportes)
+
+- **Validación por contenido, no por extensión:** antes de subir, la app lee
+  los primeros bytes y solo acepta **JPEG** (`FF D8 FF`), **PNG**
+  (`89 50 4E 47…`) o **WebP** (`RIFF…WEBP`). Un ZIP, HTML, SVG o PDF
+  renombrado a `.jpg` se rechaza con aviso y el reporte sigue sin foto
+  (`apps/mobile/lib/core/validacion_imagen.dart`).
+- **Tamaño:** se rechaza en el cliente si supera **5 MB** (mismo tope que la
+  regla de Storage) y en `AlmacenamientoFotosFirebase.subir` se vuelve a
+  validar (defensa en profundidad) antes de `putFile`.
+- **Content type verdadero:** se envía `SettableMetadata(contentType: <tipo
+  detectado>)`; sin esto, el SDK lo infiere del nombre de la referencia
+  (`id.jpg` → `image/jpeg`) y el claim sería siempre "imagen".
+- **Límite de las reglas de Storage:** `request.resource.contentType` es un
+  metadato declarado por el cliente; las reglas no leen bytes. Un archivo
+  arbitrario con `contentType: image/jpeg` pasa las reglas actuales. Está
+  documentado con una prueba en `rules-tests/storage.rules.test.js`; la firma
+  real se exige en el cliente.
+- **Riesgo de `foto_url`:** se guarda la URL de descarga con token en
+  Firestore. Si esa URL se filtra (captura, log, respaldo), el archivo es
+  público aunque las reglas restrinjan la lectura por `uid`. Migrar a guardar
+  la ruta `fotos/{uid}/{id}` queda como trabajo futuro.
+- **Integridad del feed:** las ofertas de la web pasan por
+  `validarItemFeed` (título/tienda strings, precio entero positivo y enlace
+  https) y el proxy de imágenes solo acepta `https`. La API también exige
+  `https` y longitud máxima en `enlace` e `img`.
+
 ## Pendientes de configuración externa (no son código)
 
 1. **Firebase Console → Password policy:** mínimo 10, mayúscula, minúscula, número y símbolo. Hoy
@@ -115,12 +142,13 @@ en la app y la API. Antes de producción conviene añadir `.size()` y rangos.
 
 ## Pruebas
 
-- Web: 57 pruebas (`node --test`), incluidas regresiones de los dos
-  `ReferenceError` de arranque y del caché del service worker.
-- API: 43 pruebas, incluidas cabeceras, CORS, rate limit, puente de auth y
-  paridad de la validación compartida.
-- Móvil: 73 pruebas Flutter y 15 pruebas de reglas de Firestore en
-  `apps/mobile` (estas últimas requieren el emulador).
+- Web: 60 pruebas (`node --test`), incluidas regresiones de los dos
+  `ReferenceError` de arranque, del caché del service worker y de la
+  integridad del feed.
+- API: 44 pruebas, incluidas cabeceras, CORS, rate limit, puente de auth,
+  paridad de la validación compartida y URLs de ofertas.
+- Móvil: 80 pruebas Flutter y 21 pruebas de reglas (15 de Firestore + 6 de
+  Storage) en `apps/mobile` (estas últimas requieren el emulador).
 
 ## Legal de contenido
 

@@ -5,6 +5,7 @@
 
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const { validarUrlHttps } = require('../dominio/validacion');
 
 const URL_PROVEEDOR = process.env.PRECIOS_API_URL || '';
 const CLAVE_PROVEEDOR = process.env.PRECIOS_API_KEY || '';
@@ -48,10 +49,10 @@ function validarOferta(cruda) {
     typeof moneda !== 'string' ||
     moneda.trim().length !== 3 ||
     typeof enlace !== 'string' ||
-    !/^https:\/\//.test(enlace) ||
+    validarUrlHttps(enlace) !== '' ||
     typeof actualizadoEn !== 'string' ||
     Number.isNaN(Date.parse(actualizadoEn)) ||
-    (img !== undefined && typeof img !== 'string')
+    (img !== undefined && img !== '' && (typeof img !== 'string' || validarUrlHttps(img) !== ''))
   ) {
     throw new Error('Oferta del proveedor inválida');
   }

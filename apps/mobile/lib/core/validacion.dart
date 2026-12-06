@@ -18,6 +18,7 @@ class LimitesApp {
   static const int descripcionMax = 500;
   static const int zonaMax = 80;
   static const int precioCentavosMax = 10000000000;
+  static const int imagenMaxBytes = 5 * 1024 * 1024;
 }
 
 class Validadores {

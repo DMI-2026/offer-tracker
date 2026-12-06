@@ -8,10 +8,10 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | Comando | Dónde | Resultado |
 | --- | --- | --- |
 | `flutter analyze` | `apps/mobile` | `No issues found!` (0 avisos) |
-| `flutter test` | `apps/mobile` | 73 pruebas, 73 en verde |
-| `npm --prefix rules-tests test` con el emulador de Firestore | `apps/mobile` | 15 pruebas de reglas (requieren emulador) |
-| `node --test` | `apps/api` | 43 pruebas, 43 en verde |
-| `node --test` | `apps/web` | 57 pruebas, 57 en verde |
+| `flutter test` | `apps/mobile` | 80 pruebas, 80 en verde |
+| `npm --prefix rules-tests test` con los emuladores de Firestore y Storage | `apps/mobile` | 21 pruebas de reglas (15 Firestore + 6 Storage; requieren emulador) |
+| `node --test` | `apps/api` | 44 pruebas, 44 en verde |
+| `node --test` | `apps/web` | 60 pruebas, 60 en verde |
 | `flutter build apk --debug` | `apps/mobile` | APK generado |
 | `./scripts/check.sh` | raíz | `OK`: format, analyze, Flutter, API y web |
 
@@ -46,7 +46,9 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `test/busqueda/busqueda_controller_test.dart` | Recorte de consulta, orden por precio/tienda, caché offline y limpieza del estado de búsqueda. |
 | `apps/web/tests/cuentas.test.js` | Almacenamiento defensivo (JSON nulo, cuota llena), tope de 100 alertas y operaciones sin mutar. |
 | `apps/web/tests/regresiones.test.js` | Los dos `ReferenceError` de arranque, el bypass de caché del service worker y el único módulo de entrada. |
-| `apps/api/test/validacion.test.js` | Paridad de la validación compartida con la web, incluida la regla de no contener el correo. |
+| `apps/api/test/validacion.test.js` | Paridad de la validación compartida con la web, incluida la regla de no contener el correo y las URLs https. |
+| `test/core/validacion_imagen_test.dart` | Firma real de JPEG/PNG/WebP, poliglota, ZIP/SVG/PDF, vacío, truncado y exceso de 5 MB. |
+| `rules-tests/storage.rules.test.js` | Dueño, tamaño >5 MB, contentType no-imagen, uid ajeno, anónimo y el hueco documentado de bytes arbitrarios. |
 
 ## Prueba manual en dispositivo
 
@@ -61,6 +63,6 @@ al agregar el UID a `editores/{uid}`.
 ./scripts/check.sh
 
 cd apps/mobile
-firebase emulators:exec --only firestore --project offer-tracker-10c-rules-test \
+firebase emulators:exec --only firestore,storage --project offer-tracker-10c-rules-test \
   "npm --prefix rules-tests test"
 ```

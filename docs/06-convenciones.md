@@ -18,6 +18,7 @@
 | C-12 | Una sola fuente de límites y validaciones: `apps/web/js/dominio/validacion.js`, reexportada por la API y replicada en `lib/core/validacion.dart` | Reglas separadas por app | Un dato aceptado en un cliente no debe ser rechazado en otro; las pruebas verifican la paridad |
 | C-13 | La web se carga con un único módulo ES (`js/main.mjs`) que importa los módulos en orden; sin bundler | Etiquetas `<script>` sueltas | El orden de dependencias deja de ser implícito y se evita el `ReferenceError` por variables globales |
 | C-14 | Las reglas de Firestore no se endurecen en esta entrega; la app y la API compensan longitudes y rangos | Cambiar reglas y romper documentos existentes | Se documenta el hueco en `SECURITY.md` y se cubre con pruebas de reglas que describen el comportamiento actual |
+| C-15 | Las fotos se validan por magic bytes (JPEG/PNG/WebP) y tamaño antes de subirlas; el contentType enviado es el detectado | Confiar en la extensión o en el contentType que infiere el SDK | Las reglas de Storage no leen bytes: la única barrera real es el cliente |
 
 ## Organización del repositorio
 

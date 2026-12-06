@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import '../capacidades/servicio_foto.dart';
 import '../capacidades/servicio_ubicacion.dart';
 import '../core/validacion.dart';
+import '../core/validacion_imagen.dart';
 import '../nube/repositorio_ofertas_nube.dart';
 import 'repositorio_reportes.dart';
 import 'reporte.dart';
@@ -219,6 +220,7 @@ class ReportesController extends ChangeNotifier {
   }
 
   String _mensaje(Object error, String accion) {
+    if (error is ImagenInvalidaException) return error.mensaje;
     final falla = error is NubeFailure ? error : nubeFailureDesde('$error');
     return switch (falla) {
       PermisoNube() => 'No tienes permiso para $accion este reporte.',

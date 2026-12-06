@@ -143,12 +143,22 @@ class _ReportesPageState extends State<ReportesPage> {
     );
     if (!ok) return;
     final foto = await widget.foto.tomarFoto();
-    if (foto != null && mounted) setState(() => _foto = foto);
+    if (!mounted) return;
+    if (foto != null) {
+      setState(() => _foto = foto);
+    } else if (widget.foto.ultimoError != null) {
+      _aviso(widget.foto.ultimoError!);
+    }
   }
 
   Future<void> _elegirFoto() async {
     final foto = await widget.foto.elegirDeGaleria();
-    if (foto != null && mounted) setState(() => _foto = foto);
+    if (!mounted) return;
+    if (foto != null) {
+      setState(() => _foto = foto);
+    } else if (widget.foto.ultimoError != null) {
+      _aviso(widget.foto.ultimoError!);
+    }
   }
 
   Future<void> _usarUbicacion() async {
