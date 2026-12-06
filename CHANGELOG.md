@@ -53,8 +53,8 @@ y el proyecto usa versionado semántico.
   contienen el correo también en la web.
 - Cuenta web y API: el login acepta contraseñas de más de 64 caracteres (tope
   de Firebase, 4096); el de 64 queda solo para contraseñas nuevas.
-- Olvidé mi contraseña (web y API): solo «la cuenta no existe» se responde
-  como éxito; sin red, sin configuración o con demasiados intentos se muestra
+- Olvidé mi contraseña (web y API): solo «la cuenta no existe» o «está
+  deshabilitada» se responde como éxito; sin red, sin configuración o con demasiados intentos se muestra
   el error en vez de un falso «te enviamos un enlace». El botón muestra
   «Enviando enlace…», no se puede pulsar dos veces y el aviso de éxito ya no
   sale en la caja roja de error; se anuncia a lectores de pantalla.

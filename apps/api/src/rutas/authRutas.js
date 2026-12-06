@@ -41,7 +41,7 @@ const CODIGOS_LOGIN_FALLIDO = new Set([
 // En «olvidé mi contraseña», solo esto se responde como éxito: cualquier otro
 // error (sin red, sin configuración, cuota) se informa en vez de fingir que
 // el enlace salió.
-const CODIGOS_RECUPERAR_NEUTROS = new Set(['EMAIL_NOT_FOUND']);
+const CODIGOS_RECUPERAR_NEUTROS = new Set(['EMAIL_NOT_FOUND', 'USER_DISABLED']);
 
 // Tope del login: el de Firebase. El de 64 solo aplica a contraseñas nuevas.
 const MAX_CONTRASENA_LOGIN = 4096;

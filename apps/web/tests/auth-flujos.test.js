@@ -192,9 +192,11 @@ describe('auth: inicio de sesión', () => {
 });
 
 describe('auth: olvidé mi contraseña', () => {
-  test('una cuenta inexistente responde igual que una que existe', async () => {
-    const { Auth } = cargarAuth({ responder: () => errorFirebase('EMAIL_NOT_FOUND') });
-    await Auth.recuperarContrasena('nadie@example.com');
+  test('una cuenta inexistente o deshabilitada responde igual que una que existe', async () => {
+    for (const codigo of ['EMAIL_NOT_FOUND', 'USER_DISABLED']) {
+      const { Auth } = cargarAuth({ responder: () => errorFirebase(codigo) });
+      await Auth.recuperarContrasena('nadie@example.com');
+    }
   });
 
   test('un fallo real (red, cuota) sí se informa', async () => {

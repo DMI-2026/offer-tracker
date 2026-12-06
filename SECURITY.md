@@ -79,8 +79,8 @@ revisión encuentre controles explícitos, no cabos sueltos.
   la cuenta está deshabilitada (`EMAIL_NOT_FOUND`, `INVALID_PASSWORD`,
   `USER_DISABLED`).
 - **Recuperar contraseña:** las tres capas muestran el mismo mensaje exista o
-  no la cuenta; solo `EMAIL_NOT_FOUND` (`user-not-found` en móvil) se trata
-  como éxito. Un fallo real (sin red, sin configuración, demasiados intentos)
+  no la cuenta; solo `EMAIL_NOT_FOUND` y `USER_DISABLED` (`user-not-found`
+  y `user-disabled` en móvil) se tratan como éxito. Un fallo real (sin red, sin configuración, demasiados intentos)
   sí se informa, para no decir «te enviamos un enlace» cuando no salió.
 - **Registro (riesgo aceptado):** "Ese correo ya está registrado" sí revela que
   la cuenta existe. Ocultarlo en la UI no protege nada, porque el endpoint

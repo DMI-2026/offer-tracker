@@ -35,8 +35,8 @@
     'SIN_CONFIG',
   ];
   // En «olvidé mi contraseña», solo esto se trata como éxito: decir otra cosa
-  // revelaría que el correo no tiene cuenta.
-  var RECUPERAR_NEUTRO = ['EMAIL_NOT_FOUND'];
+  // revelaría si el correo tiene cuenta o si está deshabilitada.
+  var RECUPERAR_NEUTRO = ['EMAIL_NOT_FOUND', 'USER_DISABLED'];
 
   /** Firebase manda «CODIGO : detalle en inglés»; solo importa el código. */
   function codigoLimpio(texto) {

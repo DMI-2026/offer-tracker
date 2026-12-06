@@ -348,14 +348,16 @@ describe('API auth: errores con detalle y verificación', () => {
 });
 
 describe('API auth: olvidé mi contraseña', () => {
-  test('una cuenta inexistente responde igual que una que existe', async () => {
-    const api = await conApi(async () => fallaFirebase('EMAIL_NOT_FOUND'));
-    try {
-      const res = await api.pedir('/recuperar', { correo: 'nadie@example.com' });
-      assert.equal(res.status, 200);
-      assert.match((await res.json()).mensaje, /Si el correo existe/);
-    } finally {
-      await api.cerrar();
+  test('una cuenta inexistente o deshabilitada responde igual que una que existe', async () => {
+    for (const codigo of ['EMAIL_NOT_FOUND', 'USER_DISABLED']) {
+      const api = await conApi(async () => fallaFirebase(codigo));
+      try {
+        const res = await api.pedir('/recuperar', { correo: 'nadie@example.com' });
+        assert.equal(res.status, 200, codigo);
+        assert.match((await res.json()).mensaje, /Si el correo existe/, codigo);
+      } finally {
+        await api.cerrar();
+      }
     }
   });
 
