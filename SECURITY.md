@@ -141,8 +141,24 @@ documentos: el tope de reportes por usuario sigue pendiente (#39).
    Firebase acepta 6 si se llama directo a su API; la web y el backend lo
    bloquean, pero la política del proyecto es la última barrera.
 2. **Authentication → Authorized domains:** agregar el dominio de la web.
-3. **App Check** y restricciones de API key (dominio web, paquete Android y
-   SHA-1) para evitar abuso de cuota/costo.
+3. **App Check (#39).** La app ya lo activa (`lib/core/app_check.dart`): Play
+   Integrity en Android y DeviceCheck en iOS para release; el proveedor de
+   depuración en debug. Falta en la consola, en este orden:
+   1. *App Check → Apps*: registrar la app Android con Play Integrity y el
+      SHA-256 de la llave de release (y la de Play App Signing si se publica
+      en la tienda); registrar la app iOS con DeviceCheck.
+   2. *Administrar tokens de depuración*: agregar el token que imprime el
+      logcat (`Enter this debug secret into the allow list…`) de cada equipo
+      de desarrollo.
+   3. Revisar las métricas de Firestore y Storage hasta que casi todas las
+      peticiones lleguen verificadas; luego encender *Aplicar* (enforcement)
+      en ambos. Antes de eso App Check solo mide: una petición sin token
+      sigue pasando.
+   La API no lo exige: la web usa `/api/productos` y `/api/auth` sin App
+   Check y exigirlo la rompería; la API ya tiene límites de tasa y token de
+   sesión.
+   Además, restricciones de API key (dominio web, paquete Android y SHA-1)
+   para evitar abuso de cuota/costo.
 4. **Plantilla de verificación de correo** revisada y con remitente válido.
 5. **Despliegue API:** `FIREBASE_WEB_API_KEY`, `FIREBASE_SERVICE_ACCOUNT_JSON`,
    `TRUST_PROXY=1`, `CORS_ORIGINS` y límites.
