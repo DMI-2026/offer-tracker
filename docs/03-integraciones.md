@@ -8,7 +8,7 @@
 | I-02 | Los precios se piden desde el backend, nunca desde la app | La app llamando directo a cada tienda | La llave de la fuente queda en el servidor y se puede cachear |
 | I-03 | Todo dato externo se cachea 6 horas | Sin caché | Evita agotar el límite gratuito y responde aunque la fuente falle |
 | I-04 | Firebase `offer-tracker-10c` maneja sesión, perfiles y ofertas compartidas | Guardar sesión y datos sensibles solo en el dispositivo | Auth recuerda la sesión y las reglas de Firestore aplican permisos por identidad |
-| I-05 | Cloud Firestore y Firebase Storage concentran la persistencia en la nube de v1; la API todavía guarda sus alertas en memoria (o en el archivo de `ALERTAS_JSON`) y su paso a Firestore queda pendiente | Mantener una instancia separada de PostgreSQL sin datos conectados | Un solo proyecto Firebase unifica identidad (`uid`), reglas de mínimo privilegio y almacenamiento de fotos (D-10) |
+| I-05 | Cloud Firestore y Firebase Storage concentran la persistencia en la nube de v1; la API guarda sus alertas en la misma colección `alertas` de Firestore con `ALERTAS_DB=firestore` (memoria o `ALERTAS_JSON` solo en desarrollo) | Mantener una instancia separada de PostgreSQL sin datos conectados | Un solo proyecto Firebase unifica identidad (`uid`), reglas de mínimo privilegio y almacenamiento de fotos (D-10) |
 
 ## Familias y orden en el roadmap
 
@@ -22,7 +22,7 @@
 
 ### Firebase Auth, Firestore y Storage
 - Datos que viajan: correo y nombre del perfil (`usuarios/{uid}`); ofertas compartidas (`ofertas/{id}`); reportes con tienda, precio, zona y ruta de foto (`reportes/{id}` y `fotos/{uid}/{id}`); alertas (`alertas/{id}`) y favoritos (`favoritos/{id}`).
-- Configuración pública: `firebase_options.dart` y `google-services.json` se versionan; ninguna llave de servicio se guarda en el repositorio. En el backend, las alertas de `POST /api/alertas` viven en memoria o en el archivo de `ALERTAS_JSON`; la capa `src/db/` hacia Firestore está pendiente (PR #67).
+- Configuración pública: `firebase_options.dart` y `google-services.json` se versionan; ninguna llave de servicio se guarda en el repositorio. En el backend, `POST /api/alertas` guarda en Firestore mediante `src/db/alertasRepositorio.js` con la credencial de `FIREBASE_SERVICE_ACCOUNT_JSON` (variable de entorno, fuera del repositorio) y el mismo documento que la app (M-07).
 - Si falla: la app traduce los códigos de Firebase a mensajes entendibles, conserva la caché de la última búsqueda y permite reintentar.
 - Permisos: una persona autenticada lee ofertas; solo un UID activo en `editores/{uid}` escribe ofertas; cada usuario administra únicamente sus propios reportes, alertas, favoritos y fotos.
 - Cómo se prueba: pruebas de errores, validaciones, puerta de sesión y emulador de reglas (`rules-tests/`), más las pruebas de la API en `apps/api/test/`.

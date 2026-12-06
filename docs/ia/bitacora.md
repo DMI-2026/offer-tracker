@@ -150,7 +150,9 @@
 - **Resultado:** decisiones `D-10`, `I-05`, `A-05` y `M-06` actualizadas en
   `docs/01-alcance.md`, `docs/03-integraciones.md`, `docs/04-arquitectura.md` y
   `docs/05-datos.md`. La documentación se integró por separado (PR propio); la
-  capa `apps/api/src/db/alertasRepositorio.js` sigue en revisión en el PR #67.
+  capa `apps/api/src/db/alertasRepositorio.js` se integró después con correcciones
+  de revisión (esquema de la app, lectura desde Firestore y respuesta tras la
+  escritura; ver M-07).
 - **Declaración:** asistido por IA; revisado y verificado por Diego Adir Mesino
   Escobar (PanAdir). Sin credenciales ni datos personales reales.
 

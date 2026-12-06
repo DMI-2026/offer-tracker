@@ -6,7 +6,13 @@ import {
   assertSucceeds,
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { deleteDoc, doc, getDoc, setDoc } from 'firebase/firestore';
+import { deleteDoc, doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
+import { createRequire } from 'node:module';
+
+// El mapeo real de la API (#67): si diverge de las reglas, falla aquí.
+const { aDocumentoFirestore } = createRequire(import.meta.url)(
+  '../../api/src/db/alertasRepositorio.js',
+);
 
 const projectId = 'offer-tracker-10c-rules-test';
 let ambiente;
@@ -342,6 +348,40 @@ test('#49: el dueño no puede cambiar el uid de su alerta ni de su favorito', as
 
   await assertFails(setDoc(alerta, alertaValida('usuario-2')));
   await assertFails(setDoc(favorito, favoritoValido('usuario-2')));
+});
+
+test('#67: una alerta creada por la API se puede pausar y borrar desde la app', async () => {
+  const alertaApi = {
+    id: 'alerta-api',
+    usuarioId: 'usuario-1',
+    productoId: 'Audífonos',
+    montoObjetivoCentavos: 45000,
+    moneda: 'MXN',
+    estado: 'activa',
+    creadoEn: '2026-12-05T10:00:00.000Z',
+  };
+  // firebase-admin ignora las reglas: se siembra como lo haría la API.
+  await ambiente.withSecurityRulesDisabled((contexto) =>
+    setDoc(doc(contexto.firestore(), 'alertas/alerta-api'), aDocumentoFirestore(alertaApi)),
+  );
+  const db = ambiente.authenticatedContext('usuario-1').firestore();
+  const referencia = doc(db, 'alertas/alerta-api');
+  await assertSucceeds(getDoc(referencia));
+  await assertSucceeds(updateDoc(referencia, { activa: false }));
+  await assertSucceeds(deleteDoc(referencia));
+});
+
+test('#67: con campos extra (formato anterior de la API) la app ya no puede editarla', async () => {
+  await ambiente.withSecurityRulesDisabled((contexto) =>
+    setDoc(doc(contexto.firestore(), 'alertas/alerta-extra'), {
+      ...alertaValida('usuario-1'),
+      usuarioId: 'usuario-1',
+      moneda: 'MXN',
+      estado: 'activa',
+    }),
+  );
+  const db = ambiente.authenticatedContext('usuario-1').firestore();
+  await assertFails(updateDoc(doc(db, 'alertas/alerta-extra'), { activa: false }));
 });
 
 test('#49: nadie escribe en editores, ni siquiera un editor activo', async () => {

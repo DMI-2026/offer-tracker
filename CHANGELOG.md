@@ -12,6 +12,15 @@ y el proyecto usa versionado semántico.
   de Firestore y Storage (#39, C-16). La app explica el bloqueo en Reportes y
   permite reenviar el enlace o comprobar la verificación.
 
+### Agregado
+
+- API: las alertas se guardan en la colección `alertas` de Firestore
+  (`ALERTAS_DB=firestore`) con el mismo documento que la app, así que una
+  alerta creada por la API aparece y se puede pausar en la app, y al revés.
+  `POST /api/alertas` responde 201 cuando Firestore confirmó la escritura (503
+  si falla) y `GET` lee de Firestore. Solo MXN (M-07). Repositorio de PanAdir
+  en `src/db/` (#67).
+
 ### Corregido
 
 - API: con `firebase-admin` 14 (desde el 2026-11-28) ya no existen

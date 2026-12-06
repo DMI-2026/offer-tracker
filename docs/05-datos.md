@@ -10,6 +10,7 @@
 | M-04 | Las ofertas y perfiles en Firestore nunca se eliminan desde la app | Permitir borrado al cliente | Conserva evidencia y evita pérdidas accidentales durante el proyecto |
 | M-05 | El rol editor existe como documento `editores/{uid}` con `activo == true` | Campo editable dentro del perfil | Una persona no puede asignarse permisos a sí misma |
 | M-06 | `reportes`, `alertas` y `favoritos` guardan el `uid` inmutable del dueño y permiten CRUD completo solo a ese `uid` | Registros compartidos sin dueño o sin opción de baja | Cumple mínimo privilegio (S4) y permite al usuario eliminar sus propios datos y fotos (D-10) |
+| M-07 | La API guarda las alertas en `alertas/{id}` con el mismo documento que la app (`uid`, `termino`, `objetivo_centavos`, `activa`, `creado`) y solo en MXN | Agregar a ese documento los campos de la API (`usuarioId`, `moneda`, `estado`…) | Las reglas usan `hasOnly`: con campos extra la app ya no podría pausar ni editar la alerta. El documento no guarda moneda, así que la API rechaza otra distinta de MXN (#67) |
 
 ## ERD conceptual
 
@@ -36,7 +37,7 @@ erDiagram
 | PRODUCTO / TIENDA | Catálogo y `ofertas.json` | Artículo normalizado y comercio que publica el precio | El cron al procesar el feed o catálogo | La búsqueda y la ficha |
 | PRECIO | `historial.json` y serie de ficha | Precio registrado en una fecha determinada (M-02) | El cron diario / serie determinista local | La gráfica de historial |
 | REPORTE | `reportes/{id}` + `fotos/{uid}/{id}` | Oferta capturada en tienda con foto opcional y zona/ubicación | El usuario autenticado en la app | Solo el `uid` dueño |
-| ALERTA | `alertas/{id}` (Firestore) y memoria de la API | Monto objetivo en centavos de un usuario para un producto | La app o `POST /api/alertas` | Solo el `uid` dueño |
+| ALERTA | `alertas/{id}` (Firestore; la API escribe el mismo documento, M-07) | Monto objetivo en centavos de un usuario para un producto | La app o `POST /api/alertas` | Solo el `uid` dueño |
 | FAVORITO | `favoritos/{id}` (Firestore / `localStorage` web) | Producto y tienda guardados para seguimiento rápido | La app cuando el usuario toca guardar | Solo el `uid` dueño |
 
 ## Reglas transversales
