@@ -1,5 +1,6 @@
 import 'package:cazaofertas/sesion/auth_controller.dart';
 import 'package:cazaofertas/sesion/auth_failure.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../ayudas/fakes_firebase.dart';
@@ -39,6 +40,76 @@ void main() {
     expect(ok, isFalse);
     expect(controller.error, 'Escribe un correo válido.');
     expect(repository.llamadasInicio, 0);
+  });
+
+  test('el login acepta contraseñas de más de 64 caracteres', () async {
+    final ok = await controller.iniciarSesion(
+      correo: 'jose@utez.edu.mx',
+      contrasena: 'a' * 100,
+    );
+
+    expect(ok, isTrue);
+    expect(repository.llamadasInicio, 1);
+  });
+
+  test('en «olvidé», un correo que Firebase rechaza dice «correo válido»',
+      () async {
+    repository.errorSiguiente = const CorreoInvalido();
+
+    final ok = await controller.recuperarContrasena('jose@utez.edu.mx');
+
+    expect(ok, isFalse);
+    expect(controller.error, 'Escribe un correo válido.');
+  });
+
+  test('un error que no es de Firebase no deja la pantalla trabada', () async {
+    repository.errorSiguiente = PlatformException(code: 'channel-error');
+
+    final ok = await controller.iniciarSesion(
+      correo: 'jose@utez.edu.mx',
+      contrasena: 'Offer2026!A',
+    );
+
+    expect(ok, isFalse);
+    expect(controller.cargando, isFalse);
+    expect(controller.error, 'No pudimos completar la operación.');
+    expect(
+      await controller.reenviarVerificacion(),
+      'No pudimos completar la operación.',
+    );
+    expect(
+      await controller.comprobarVerificacion(),
+      'No pudimos completar la operación.',
+    );
+  });
+
+  group('aviso del correo de verificación al registrar', () {
+    Future<void> registrar() async {
+      final ok = await controller.registrar(
+        correo: 'nueva@utez.edu.mx',
+        contrasena: 'Offer2026!A',
+        nombre: 'Nueva',
+      );
+      expect(ok, isTrue);
+    }
+
+    test('si salió, pide revisar el correo', () async {
+      await registrar();
+
+      expect(controller.tomarAviso(), startsWith('Cuenta creada. Revisa'));
+      expect(controller.tomarAviso(), isEmpty, reason: 'se entrega una vez');
+    });
+
+    test('si no salió, lo dice y explica dónde pedirlo otra vez', () async {
+      repository.verificacionEnviada = false;
+
+      await registrar();
+
+      expect(
+        controller.tomarAviso(),
+        contains('no pudimos enviar el correo de verificación'),
+      );
+    });
   });
 
   group('#39 verificación de correo', () {

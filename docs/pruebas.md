@@ -1,6 +1,6 @@
 # Reporte de pruebas (docs/pruebas.md)
 
-Última ejecución: 2026-12-05 · rama `fix/cuenta-web-api`.
+Última ejecución: 2026-12-05 · rama `fix/cuenta-movil`.
 Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 
 ## Comandos y resultado
@@ -8,7 +8,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | Comando | Dónde | Resultado |
 | --- | --- | --- |
 | `flutter analyze` | `apps/mobile` | `No issues found!` (0 avisos) con `strict-casts`, `strict-inference` y `strict-raw-types` (C-17) |
-| `flutter test` | `apps/mobile` | 182 pruebas, 182 en verde |
+| `flutter test` | `apps/mobile` | 188 pruebas, 188 en verde |
 | `npm run test:emulador` (levanta los emuladores de Firestore y Storage y corre las pruebas; requiere Java 21) | `apps/mobile/rules-tests` | 35 pruebas de reglas (27 Firestore + 8 Storage). También corre en CI, job `reglas` |
 | `node --test test/*.test.js` | `apps/api` | 92 pruebas, 92 en verde; `check.sh` las repite con un ambiente hostil (`PRECIOS_PROVEEDOR`, `ALERTAS_DB`, `RATE_LIMIT_*`, `NODE_ENV=production`…) y siguen en verde (#52) |
 | `node --test` | `apps/web` | 159 pruebas, 159 en verde |
@@ -20,7 +20,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 
 | Archivo | Qué cubre |
 | --- | --- |
-| `test/sesion/auth_controller_test.dart` | Validación de correo, contraseña y nombre: si el dato es inválido no se llama a Firebase. |
+| `test/sesion/auth_controller_test.dart` | Validación de correo, contraseña y nombre: si el dato es inválido no se llama a Firebase. El login acepta más de 64 caracteres; «olvidé» con un correo que Firebase rechaza dice «correo válido»; un error que no es de Firebase deja un mensaje y no la pantalla trabada; el registro deja un aviso distinto si el correo de verificación no salió. |
 | `test/sesion/firebase_errores_test.dart` | Cada código de Firebase Auth se convierte en la falla del dominio correcta. |
 | `test/sesion/puerta_sesion_test.dart` | Registro que llega al inicio, sesión guardada que entra sin login y credenciales incorrectas que se avisan sin salir de la pantalla. |
 | `test/nube/ofertas_nube_controller_test.dart` | `permission-denied` con mensaje de rol, traducción de códigos, y alta de oferta ordenada por producto. |

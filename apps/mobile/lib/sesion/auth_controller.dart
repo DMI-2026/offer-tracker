@@ -29,6 +29,9 @@ class AuthController extends ChangeNotifier {
   bool _inicializando = true;
   bool _cargando = false;
   String _error = '';
+  String _aviso = '';
+
+  static const _errorGenerico = 'No pudimos completar la operación.';
 
   UsuarioSesion? get usuario => _usuario;
   bool get inicializando => _inicializando;
@@ -49,9 +52,11 @@ class AuthController extends ChangeNotifier {
       _ejecutar(
         [
           validarCorreo(correo),
-          contrasena.length > LimitesApp.contrasenaMax
-              ? 'La contraseña no puede pasar de ${LimitesApp.contrasenaMax} caracteres.'
-              : (contrasena.isEmpty ? 'Escribe tu contraseña.' : null),
+          contrasena.isEmpty
+              ? 'Escribe tu contraseña.'
+              : (contrasena.length > LimitesApp.contrasenaLoginMax
+                  ? 'Correo o contraseña incorrectos.'
+                  : null),
         ],
         () => _repository.iniciarSesion(
           correo: correo.trim(),
@@ -70,12 +75,26 @@ class AuthController extends ChangeNotifier {
           validarCorreo(correo),
           Validadores.contrasena(contrasena, correo: correo),
         ],
-        () => _repository.registrar(
-          correo: correo.trim(),
-          contrasena: contrasena,
-          nombre: nombre.trim(),
-        ),
+        () async {
+          final usuario = await _repository.registrar(
+            correo: correo.trim(),
+            contrasena: contrasena,
+            nombre: nombre.trim(),
+          );
+          _aviso = usuario != null && !usuario.verificacionEnviada
+              ? 'Cuenta creada, pero no pudimos enviar el correo de '
+                  'verificación. Pídelo otra vez desde Reportes.'
+              : 'Cuenta creada. Revisa tu correo para verificarla.';
+          return usuario;
+        },
       );
+
+  /// Mensaje para mostrar una sola vez después de registrarse.
+  String tomarAviso() {
+    final aviso = _aviso;
+    _aviso = '';
+    return aviso;
+  }
 
   Future<bool> recuperarContrasena(String correo) => _ejecutar([
         validarCorreo(correo),
@@ -91,6 +110,8 @@ class AuthController extends ChangeNotifier {
           : 'Te enviamos un nuevo enlace a $correo.';
     } on AuthFailure catch (falla) {
       return _mensaje(falla);
+    } catch (_) {
+      return _errorGenerico;
     }
   }
 
@@ -111,6 +132,8 @@ class AuthController extends ChangeNotifier {
       return 'Correo verificado. Ya puedes publicar reportes.';
     } on AuthFailure catch (falla) {
       return _mensaje(falla);
+    } catch (_) {
+      return _errorGenerico;
     }
   }
 
@@ -133,6 +156,11 @@ class AuthController extends ChangeNotifier {
     } on AuthFailure catch (falla) {
       _error = _mensaje(falla);
       return false;
+    } catch (_) {
+      // PlatformException, tiempo agotado…: sin esto el error escapaba y la
+      // pantalla no mostraba nada.
+      _error = _errorGenerico;
+      return false;
     } finally {
       _cargando = false;
       notifyListeners();
@@ -141,11 +169,12 @@ class AuthController extends ChangeNotifier {
 
   String _mensaje(AuthFailure falla) => switch (falla) {
         CredencialesInvalidas() => 'Correo o contraseña incorrectos.',
+        CorreoInvalido() => 'Escribe un correo válido.',
         CorreoYaRegistrado() => 'Ese correo ya está registrado.',
         ContrasenaDebil() => 'La contraseña no cumple los requisitos.',
         DemasiadosIntentos() => 'Espera un momento antes de intentar otra vez.',
         SinConexionAuth() => 'Revisa tu conexión e intenta de nuevo.',
-        AuthDesconocida() => 'No pudimos completar la operación.',
+        AuthDesconocida() => _errorGenerico,
       };
 
   void limpiarError() {

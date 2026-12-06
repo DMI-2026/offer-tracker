@@ -190,6 +190,7 @@ void main() {
       expect(
           usuario.llamadas, ['updateDisplayName:Ana', 'sendEmailVerification']);
       expect(almacen.guardados, ['uid-1']);
+      expect(sesion.verificacionEnviada, isTrue);
     });
 
     test('si no se puede guardar el perfil, borra la cuenta recién creada',
@@ -228,6 +229,8 @@ void main() {
       expect(sesion!.id, 'uid-1');
       expect(almacen.guardados, ['uid-1']);
       expect(usuario.llamadas, isNot(contains('delete')));
+      // La UI necesita saberlo para no decir «revisa tu correo».
+      expect(sesion.verificacionEnviada, isFalse);
     });
 
     test('correo ya registrado: falla del dominio sin crear perfil', () async {

@@ -23,6 +23,9 @@ class AuthRepositoryFake implements AuthRepository {
   /// enlace de verificación.
   bool verificadoEnServidor = false;
 
+  /// Si el correo de verificación salió al registrar.
+  bool verificacionEnviada = true;
+
   @override
   Stream<UsuarioSesion?> get sesion async* {
     yield _actual;
@@ -60,6 +63,7 @@ class AuthRepositoryFake implements AuthRepository {
       correo: correo,
       nombre: nombre,
       correoVerificado: false,
+      verificacionEnviada: verificacionEnviada,
     );
     _sesion.add(_actual);
     return _actual;

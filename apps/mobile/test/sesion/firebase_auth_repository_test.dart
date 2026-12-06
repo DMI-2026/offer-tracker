@@ -72,6 +72,17 @@ void main() {
       expect(auth.correosRecuperacion, ['nadie@utez.edu.mx']);
     });
 
+    test('una cuenta deshabilitada también se responde como éxito', () async {
+      final auth = _AuthFalsa(
+        errorRecuperacion: FirebaseAuthException(code: 'user-disabled'),
+      );
+
+      await repositorio(auth, _AlmacenFalso())
+          .recuperarContrasena(correo: 'baja@utez.edu.mx');
+
+      expect(auth.correosRecuperacion, ['baja@utez.edu.mx']);
+    });
+
     test('una cuenta existente también termina sin error', () async {
       final auth = _AuthFalsa();
 

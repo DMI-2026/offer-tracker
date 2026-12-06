@@ -74,16 +74,21 @@ class FirebaseAuthRepository implements AuthRepository {
         } catch (_) {}
         rethrow;
       }
-      // Verificación de correo: no bloquea el registro, pero se envía.
+      // Verificación de correo: no bloquea el registro, pero la UI avisa si
+      // no salió.
+      var verificacionEnviada = true;
       try {
         await usuario.sendEmailVerification();
-      } catch (_) {}
+      } catch (_) {
+        verificacionEnviada = false;
+      }
       await _almacenSeguro.guardarUid(usuario.uid);
       return UsuarioSesion(
         id: usuario.uid,
         correo: correo,
         nombre: nombre,
         correoVerificado: false,
+        verificacionEnviada: verificacionEnviada,
       );
     } on FirebaseException catch (error) {
       throw authFailureDesde(error.code);
@@ -96,9 +101,11 @@ class FirebaseAuthRepository implements AuthRepository {
       await _auth.sendPasswordResetEmail(email: correo.trim());
     } on FirebaseException catch (error) {
       // Sin la protección de enumeración de Firebase, una cuenta inexistente
-      // responde user-not-found. Se trata como éxito: la UI dice lo mismo
-      // exista o no la cuenta.
-      if (error.code == 'user-not-found') return;
+      // responde user-not-found (y una deshabilitada, user-disabled). Se
+      // tratan como éxito: la UI dice lo mismo exista o no la cuenta.
+      if (error.code == 'user-not-found' || error.code == 'user-disabled') {
+        return;
+      }
       throw authFailureDesde(error.code);
     }
   }

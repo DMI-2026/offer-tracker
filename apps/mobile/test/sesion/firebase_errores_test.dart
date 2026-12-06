@@ -7,7 +7,9 @@ void main() {
       'invalid-credential': CredencialesInvalidas,
       'wrong-password': CredencialesInvalidas,
       'user-not-found': CredencialesInvalidas,
-      'invalid-email': CredencialesInvalidas,
+      // Un correo mal formado no dice nada de la cuenta; en «olvidé» decir
+      // «correo o contraseña incorrectos» confundía.
+      'invalid-email': CorreoInvalido,
       'user-disabled': CredencialesInvalidas,
       'email-already-in-use': CorreoYaRegistrado,
       'weak-password': ContrasenaDebil,
