@@ -11,7 +11,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `flutter test` | `apps/mobile` | 182 pruebas, 182 en verde |
 | `npm run test:emulador` (levanta los emuladores de Firestore y Storage y corre las pruebas; requiere Java 21) | `apps/mobile/rules-tests` | 35 pruebas de reglas (27 Firestore + 8 Storage). También corre en CI, job `reglas` |
 | `node --test test/*.test.js` | `apps/api` | 82 pruebas, 82 en verde; `check.sh` las repite con un ambiente hostil (`PRECIOS_PROVEEDOR`, `ALERTAS_DB`, `RATE_LIMIT_*`, `NODE_ENV=production`…) y siguen en verde (#52) |
-| `node --test` | `apps/web` | 137 pruebas, 137 en verde |
+| `node --test` | `apps/web` | 143 pruebas, 143 en verde |
 | `npm run check` | `apps/web` | `node --check` de todos los scripts de `js/` y `sw.js` (una prueba exige que la lista esté completa) |
 | `flutter build apk --debug` | `apps/mobile` | APK generado |
 | `./scripts/check.sh` | raíz | `OK`: format, analyze, Flutter, API y web |
@@ -36,6 +36,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `apps/web/tests/sw.test.js` | #52: el service worker en un contexto aislado. El precache incluye todo lo que carga `index.html` (antes faltaban `js/main.mjs` y `js/dominio/*`) y nada inexistente; install guarda solo respuestas 200 y tolera fallos; activate borra solo cachés viejas; no intercepta POST, otro origen, `/api/` ni peticiones con `Authorization`; navegación sin red sirve `index.html`; red primero sin pisar la copia buena con un error; tipografías caché primero. |
 | `apps/web/tests/api.test.js` | #52: sin URL no hay `CazaApi`; la consulta va codificada y con tiempo límite; las ofertas se agrupan por producto, se completan con el catálogo y registran tiendas nuevas; ítems inválidos se omiten; errores HTTP y respuestas sin `ofertas` lanzan con mensaje exacto. |
 | `apps/web/tests/componentes.test.js` | #52: `crearImagen` escapa URL y texto; respaldo de imágenes rotas (una vez, con ícono); carga diferida; trampa de foco de la ficha (Tab y Shift+Tab dan la vuelta, al cerrar vuelve el foco). |
+| `apps/web/tests/cuentas.test.js` (#52) | Además: guardar y leer con la misma clave, sin almacenamiento, `esFavorito`, pausar conserva el aviso y reactivar lo reinicia, `eliminarAlerta` sin mutar. |
 | `apps/web/tests/pwa-app.test.js` | #52: registro del service worker (sin soporte, sin HTTPS, fallo, recarga única al actualizar) y enlaces de `app.js` (pestañas, Perfil sin sesión abre login y deja la vista pendiente, avatar, guardados, salir, permiso de avisos). |
 | `test/core/app_check_test.dart` | En release App Check usa Play Integrity y DeviceCheck; en depuración, los proveedores de depuración; si la activación falla, la app arranca igual (#39). |
 | `apps/web/tests/accesibilidad.test.js` | Pestañas con flechas, Home y End (patrón ARIA); corazón con `aria-pressed`; tarjeta sin `aria-label` que contradiga su texto; imagen decorativa con `alt=""`; botones del encabezado con nombre en móvil; contraste AA de `--muted` (#53). Lighthouse Accessibility local: 100 (antes 92 en el sitio publicado). |

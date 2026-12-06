@@ -60,3 +60,67 @@ describe('cuentas: alertas', () => {
     assert.equal(Cuentas.existeAlerta(lista, 'p2', 100), false);
   });
 });
+
+describe('#52: cuentas, casos que faltaban', () => {
+  test('guardar y leer usan la misma clave (por defecto cazaofertas.v1)', () => {
+    const claves = [];
+    let guardado = null;
+    const storage = {
+      getItem: (clave) => {
+        claves.push(`get:${clave}`);
+        return guardado;
+      },
+      setItem: (clave, dato) => {
+        claves.push(`set:${clave}`);
+        guardado = dato;
+      },
+    };
+    const almacen = Cuentas.crearAlmacen(storage);
+    const datos = { favoritos: ['p1'], alertas: [] };
+
+    assert.deepEqual(almacen.guardar(datos), datos);
+    assert.deepEqual(almacen.leer(), datos);
+    assert.deepEqual(claves, ['set:cazaofertas.v1', 'get:cazaofertas.v1']);
+    Cuentas.crearAlmacen(storage, 'otra').leer();
+    assert.equal(claves.at(-1), 'get:otra');
+  });
+
+  test('sin almacenamiento lee vacío y guardar devuelve los datos', () => {
+    const almacen = Cuentas.crearAlmacen(null);
+    assert.deepEqual(almacen.leer(), {});
+    assert.deepEqual(almacen.guardar({ a: 1 }), { a: 1 });
+  });
+
+  test('esFavorito', () => {
+    assert.equal(Cuentas.esFavorito(['p1', 'p2'], 'p2'), true);
+    assert.equal(Cuentas.esFavorito(['p1'], 'p3'), false);
+  });
+
+  test('pausar conserva el aviso; reactivar lo reinicia para volver a avisar', () => {
+    const original = [
+      { id: 'a1', activa: true, notificada: true },
+      { id: 'a2', activa: false, notificada: true },
+    ];
+
+    const pausada = Cuentas.alternarAlerta(original, 'a1');
+    const reactivada = Cuentas.alternarAlerta(original, 'a2');
+
+    assert.deepEqual(pausada, [
+      { id: 'a1', activa: false, notificada: true },
+      { id: 'a2', activa: false, notificada: true },
+    ]);
+    assert.deepEqual(reactivada[1], { id: 'a2', activa: true, notificada: false });
+    assert.deepEqual(original[0], { id: 'a1', activa: true, notificada: true });
+  });
+
+  test('eliminarAlerta quita solo esa alerta sin mutar la lista', () => {
+    const original = [{ id: 'a1' }, { id: 'a2' }];
+    assert.deepEqual(Cuentas.eliminarAlerta(original, 'a1'), [{ id: 'a2' }]);
+    assert.deepEqual(Cuentas.eliminarAlerta(original, 'x'), original);
+    assert.equal(original.length, 2);
+  });
+
+  test('puedeAgregarAlerta acepta una lista ausente', () => {
+    assert.equal(Cuentas.puedeAgregarAlerta(undefined), true);
+  });
+});
