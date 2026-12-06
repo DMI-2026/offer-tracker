@@ -34,7 +34,7 @@ done
 
 node --test scripts/actualizar-ofertas.test.mjs
 
-for archivo in apps/web/js/*.js apps/web/js/*.mjs apps/web/js/app/*.js apps/web/js/dominio/*.js; do
+for archivo in apps/web/sw.js apps/web/js/*.js apps/web/js/*.mjs apps/web/js/app/*.js apps/web/js/dominio/*.js; do
   [ -e "$archivo" ] || continue
   node --check "$archivo"
 done

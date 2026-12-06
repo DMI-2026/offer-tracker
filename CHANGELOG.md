@@ -36,6 +36,12 @@ y el proyecto usa versionado semántico.
 
 ### Corregido
 
+- Web: el precache del service worker no incluía `js/main.mjs` ni
+  `js/dominio/*`, que carga `index.html`; si la primera visita sin red llegaba
+  antes de que esos archivos se guardaran en tiempo de ejecución, la app no
+  arrancaba. Pruebas nuevas del service worker, el cliente de la API,
+  componentes, la trampa de foco, el registro PWA y `app.js` (87 → 137), y
+  `npm run check` revisa todos los scripts (#52).
 - Pruebas de Flutter (#52): 45 nuevas (137 → 182) para los repositorios de
   Firestore (con `fake_cloud_firestore`, C-19), los flujos de
   `FirebaseAuthRepository` (registro con reversión, verificación), las

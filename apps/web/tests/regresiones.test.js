@@ -42,3 +42,17 @@ test('el sitio publicado no permite conexiones a localhost en la CSP (#54)', () 
   const publicado = leer('index.html').replace(' http://localhost:3300', '');
   assert.doesNotMatch(publicado, /localhost/);
 });
+
+test('el script check de package.json revisa la sintaxis de todos los scripts (#52)', () => {
+  const { scripts } = JSON.parse(leer('package.json'));
+  const revisados = [...scripts.check.matchAll(/node --check (\S+)/g)].map((m) => m[1]);
+  const todos = ['sw.js'];
+  (function recorrer(dir) {
+    for (const entrada of fs.readdirSync(path.join(__dirname, '..', dir), { withFileTypes: true })) {
+      const relativo = `${dir}/${entrada.name}`;
+      if (entrada.isDirectory()) recorrer(relativo);
+      else if (/\.m?js$/.test(entrada.name)) todos.push(relativo);
+    }
+  })('js');
+  assert.deepEqual(todos.filter((archivo) => !revisados.includes(archivo)), []);
+});

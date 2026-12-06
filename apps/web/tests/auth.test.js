@@ -5,9 +5,9 @@ const Auth = require('../js/auth.js');
 describe('auth: validaciones del cliente', () => {
   test('correo válido e inválido', () => {
     assert.equal(Auth.validarCorreo('kuki@example.com'), '');
-    assert.notEqual(Auth.validarCorreo('sin-arroba'), '');
-    assert.notEqual(Auth.validarCorreo(''), '');
-    assert.notEqual(Auth.validarCorreo('a@b'), '');
+    assert.equal(Auth.validarCorreo('sin-arroba'), 'Correo inválido.');
+    assert.equal(Auth.validarCorreo(''), 'Correo inválido.');
+    assert.equal(Auth.validarCorreo('a@b'), 'Correo inválido.');
   });
 
   test('contraseña: mínimo 10, mayúsculas, minúsculas, número y símbolo', () => {
@@ -23,8 +23,8 @@ describe('auth: validaciones del cliente', () => {
 
   test('nombre mínimo y máximo', () => {
     assert.equal(Auth.validarNombre('Ana'), '');
-    assert.notEqual(Auth.validarNombre('A'), '');
-    assert.notEqual(Auth.validarNombre('x'.repeat(61)), '');
+    assert.equal(Auth.validarNombre('A'), 'Nombre inválido.');
+    assert.equal(Auth.validarNombre('x'.repeat(61)), 'Nombre inválido.');
   });
 
   test('los errores de Firebase se traducen sin filtrar detalles', () => {
