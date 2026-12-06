@@ -7,7 +7,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -110,6 +110,75 @@ test('actualizarHistorial actualiza el precio del mismo día', async () => {
 
     assert.equal(serie['123456'].length, 1);
     assert.equal(serie['123456'][0].p, 119900);
+  } finally {
+    await rm(carpeta, { recursive: true, force: true });
+  }
+});
+
+// El archivo, no solo el valor devuelto: antes la serie previa se modificaba
+// en su lugar, la comparación siempre daba «sin cambios» y el archivo nunca
+// se volvía a escribir (0 de 26 ofertas publicadas tenían historial).
+async function leerSeries(ruta) {
+  return JSON.parse(await readFile(ruta, 'utf8')).series;
+}
+
+test('actualizarHistorial guarda en el archivo una oferta nueva', async () => {
+  const carpeta = await mkdtemp(join(tmpdir(), 'cazaofertas-historial-'));
+  const ruta = join(carpeta, 'historial.json');
+
+  try {
+    await actualizarHistorial([{ clave: 'a', precioCentavos: 100 }], ruta);
+    await actualizarHistorial(
+      [
+        { clave: 'a', precioCentavos: 100 },
+        { clave: 'b', precioCentavos: 250 },
+      ],
+      ruta
+    );
+
+    const hoy = new Date().toISOString().slice(0, 10);
+    assert.deepEqual(await leerSeries(ruta), {
+      a: [{ d: hoy, p: 100 }],
+      b: [{ d: hoy, p: 250 }],
+    });
+  } finally {
+    await rm(carpeta, { recursive: true, force: true });
+  }
+});
+
+test('actualizarHistorial guarda en el archivo el cambio de precio del día', async () => {
+  const carpeta = await mkdtemp(join(tmpdir(), 'cazaofertas-historial-'));
+  const ruta = join(carpeta, 'historial.json');
+
+  try {
+    await actualizarHistorial([{ clave: 'a', precioCentavos: 100 }], ruta);
+    await actualizarHistorial([{ clave: 'a', precioCentavos: 90 }], ruta);
+
+    assert.equal((await leerSeries(ruta)).a.at(-1).p, 90);
+  } finally {
+    await rm(carpeta, { recursive: true, force: true });
+  }
+});
+
+test('actualizarHistorial agrega un punto al día siguiente y conserva 60', async () => {
+  const carpeta = await mkdtemp(join(tmpdir(), 'cazaofertas-historial-'));
+  const ruta = join(carpeta, 'historial.json');
+  const dias = Array.from({ length: 60 }, (_, i) => ({
+    d: new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10),
+    p: 1000 + i,
+  }));
+
+  try {
+    await writeFile(
+      ruta,
+      JSON.stringify({ actualizadoEn: '2026-03-01T00:00:00.000Z', series: { a: dias } })
+    );
+    await actualizarHistorial([{ clave: 'a', precioCentavos: 500 }], ruta);
+
+    const serie = (await leerSeries(ruta)).a;
+    assert.equal(serie.length, 60);
+    assert.deepEqual(serie[0], dias[1]);
+    assert.equal(serie.at(-1).p, 500);
   } finally {
     await rm(carpeta, { recursive: true, force: true });
   }

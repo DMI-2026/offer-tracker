@@ -110,7 +110,11 @@ export async function actualizarHistorial(ofertas, ruta = HISTORIAL) {
   try {
     previo = JSON.parse(await readFile(ruta, 'utf8'));
   } catch (error) {}
-  const series = previo && previo.series && typeof previo.series === 'object' ? previo.series : {};
+  const guardadas = previo && previo.series && typeof previo.series === 'object' ? previo.series : {};
+  // Se compara contra el texto de antes: si se editara la misma serie en su
+  // lugar, anterior y actual saldrían iguales y nunca se escribiría.
+  const anterior = JSON.stringify(guardadas);
+  const series = JSON.parse(anterior);
   const hoy = new Date().toISOString().slice(0, 10);
 
   for (const oferta of ofertas) {
@@ -122,9 +126,8 @@ export async function actualizarHistorial(ofertas, ruta = HISTORIAL) {
     series[oferta.clave] = puntos.slice(-60);
   }
 
-  const anterior = JSON.stringify(previo.series || {});
   const actual = JSON.stringify(series);
-  if (anterior === actual && previo.actualizadoEn) return series;
+  if (anterior === actual && previo && previo.actualizadoEn) return series;
   const paquete = { actualizadoEn: new Date().toISOString(), series };
   await mkdir(dirname(ruta), { recursive: true });
   await writeFile(ruta, JSON.stringify(paquete, null, 2) + '\n', 'utf8');
