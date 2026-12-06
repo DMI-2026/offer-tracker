@@ -1,8 +1,13 @@
 # Despliegue de la API en Oracle Cloud (docs/despliegue-oracle.md)
 
 La API (`apps/api`) corre en Docker en una VM de Oracle Cloud (ARM64, Ubuntu
-22.04) que comparte con otro proyecto (D-11). La web sigue en GitHub Pages y la
-app Flutter llama a la misma URL.
+22.04) que comparte con otro proyecto (D-11). La web sigue en GitHub Pages y
+usa la API con `CAZA_API_URL` (`apps/web/js/config.js`, permitida en la CSP de
+`index.html`). La app Flutter la usa por defecto en release
+(`lib/core/api_url.dart`); `--dart-define=API_BASE_URL` la cambia.
+
+**Plan B:** si el servidor falla, `CAZA_API_URL = ''` devuelve la web a Firebase
+directo y al JSON local.
 
 ```
 GitHub Pages / app ──HTTPS──► cazaofertas.duckdns.org ──► Caddy (80/443, compartido)

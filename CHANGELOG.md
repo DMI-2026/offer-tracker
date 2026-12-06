@@ -46,6 +46,12 @@ y el proyecto usa versionado semántico.
 
 ### Agregado
 
+- La web publicada y la app usan la API del servidor de Oracle
+  (`https://cazaofertas.duckdns.org`, D-11): login, registro y cierre de
+  sesión pasan por `/api/auth/*`, así que cerrar sesión revoca el refresh
+  token, y las búsquedas usan `/api/productos`. La app la usa por defecto en
+  release (`lib/core/api_url.dart`), sin necesidad de `--dart-define`.
+
 - API en Docker para el servidor de Oracle Cloud (D-11): `apps/api/Dockerfile`
   (Node 22 Alpine fijado por digest, sin root, chequeo de `/api/salud`) y
   `apps/api/despliegue/` con el Compose (sin puertos publicados, solo lectura,
