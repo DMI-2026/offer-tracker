@@ -1,6 +1,6 @@
 # Reporte de pruebas (docs/pruebas.md)
 
-Última ejecución: 2026-12-05 · rama `fix/53-accesibilidad-web`.
+Última ejecución: 2026-12-05 · rama `refactor/51-flutter-estructura`.
 Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 
 ## Comandos y resultado
@@ -8,7 +8,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | Comando | Dónde | Resultado |
 | --- | --- | --- |
 | `flutter analyze` | `apps/mobile` | `No issues found!` (0 avisos) |
-| `flutter test` | `apps/mobile` | 101 pruebas, 101 en verde |
+| `flutter test` | `apps/mobile` | 104 pruebas, 104 en verde |
 | `npm run test:emulador` (levanta los emuladores de Firestore y Storage y corre las pruebas; requiere Java 21) | `apps/mobile/rules-tests` | 30 pruebas de reglas (22 Firestore + 8 Storage). También corre en CI, job `reglas` |
 | `node --test` | `apps/api` | 52 pruebas, 52 en verde |
 | `node --test` | `apps/web` | 72 pruebas, 72 en verde |
@@ -30,7 +30,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `rules-tests/firestore.rules.test.js` | Cuenta normal: lee pero no escribe. Editor: escribe ofertas válidas. Nadie borra. Perfil limitado a `correo` y `nombre`. El dueño hace CRUD de su reporte; otra cuenta no puede leerlo, editarlo ni borrarlo. Sin correo verificado no se crean ni editan reportes (#39). Nadie cambia el `uid` de reportes, alertas o favoritos, ni escribe en `editores` o en perfiles ajenos (#49). |
 | `test/capacidades/capacidades_test.dart` | Estados del permiso, normalización y validación del QR, URL `wa.me` sin permisos y negación permanente con alternativa. |
 | `test/reportes/reportes_controller_test.dart` | Validación del formulario, subida de foto, guardado con ubicación, mensaje de `permission-denied` y borrado de reporte con su foto. |
-| `test/reportes/reportes_page_test.dart` | Formulario con todos los botones de capacidad; diálogo de permiso bloqueado con «Abrir ajustes» y alternativa de galería; aviso de correo sin verificar con «Guardar» desactivado y botones de reenviar y comprobar (#39). |
+| `test/reportes/reportes_page_test.dart` | Formulario con todos los botones de capacidad; diálogo de permiso bloqueado con «Abrir ajustes» y alternativa de galería; aviso de correo sin verificar con «Guardar» desactivado y botones de reenviar y comprobar (#39); editar un reporte y enviarlo por WhatsApp sin usar un `TextEditingController` liberado (#51). |
 | `test/integracion/flujo_principal_test.dart` | Integración del flujo principal: iniciar sesión → publicar reporte con foto y ubicación → listar con el uid correcto. |
 | `test/busqueda/repositorio_con_cache_test.dart` | El último resultado se guarda y se devuelve si la red falla; sin caché se propaga el error. |
 | `test/busqueda/busqueda_offline_test.dart` | Sin conexión aparece el aviso y la lista guardada, con botón de reintento (F7). |

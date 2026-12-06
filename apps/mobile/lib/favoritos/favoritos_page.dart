@@ -312,53 +312,74 @@ class _FavoritosPageState extends State<FavoritosPage> {
 
           return RefreshIndicator(
             onRefresh: _controller.cargar,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-              children: [
-                Text(
-                  'Tus productos, siempre a la vista.',
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  '${_controller.favoritos.length} guardado(s) en tu cuenta para consultar desde cualquier dispositivo.',
-                ),
-                const SizedBox(height: 20),
-                ..._controller.favoritos.map(
-                  (favorito) => Padding(
-                    padding: const EdgeInsets.only(bottom: 14),
-                    child: _FavoritoCard(
-                      favorito: favorito,
-                      precioTexto: _pesos(
-                        favorito.precioCentavos,
-                        favorito.moneda,
+            // Lista perezosa: solo se construyen las tarjetas visibles.
+            child: CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                  sliver: SliverList.list(
+                    children: [
+                      Text(
+                        'Tus productos, siempre a la vista.',
+                        style: Theme.of(context).textTheme.headlineMedium,
                       ),
-                      onAbrir: () {
-                        if (widget.irABuscarTermino != null) {
-                          widget.irABuscarTermino!(favorito.producto);
-                        } else {
-                          widget.irABuscar();
-                        }
-                      },
-                      onQuitar: () => _confirmarQuitar(favorito),
-                    ),
+                      const SizedBox(height: 8),
+                      Text(
+                        '${_controller.favoritos.length} guardado(s) en tu cuenta para consultar desde cualquier dispositivo.',
+                      ),
+                      const SizedBox(height: 20),
+                    ],
                   ),
                 ),
-                if (_controller.error != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Text(
-                      _controller.error!,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                    ),
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  sliver: SliverList.builder(
+                    itemCount: _controller.favoritos.length,
+                    itemBuilder: (context, indice) {
+                      final favorito = _controller.favoritos[indice];
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 14),
+                        child: _FavoritoCard(
+                          favorito: favorito,
+                          precioTexto: _pesos(
+                            favorito.precioCentavos,
+                            favorito.moneda,
+                          ),
+                          onAbrir: () {
+                            if (widget.irABuscarTermino != null) {
+                              widget.irABuscarTermino!(favorito.producto);
+                            } else {
+                              widget.irABuscar();
+                            }
+                          },
+                          onQuitar: () => _confirmarQuitar(favorito),
+                        ),
+                      );
+                    },
                   ),
-                const SizedBox(height: 10),
-                OutlinedButton.icon(
-                  onPressed: widget.irABuscar,
-                  icon: const Icon(Icons.search_rounded),
-                  label: const Text('Buscar otro producto'),
+                ),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+                  sliver: SliverList.list(
+                    children: [
+                      if (_controller.error != null)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: Text(
+                            _controller.error!,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: 10),
+                      OutlinedButton.icon(
+                        onPressed: widget.irABuscar,
+                        icon: const Icon(Icons.search_rounded),
+                        label: const Text('Buscar otro producto'),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),

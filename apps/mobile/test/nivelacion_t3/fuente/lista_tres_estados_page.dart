@@ -1,7 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
-import '../diseno/tema_app.dart';
+import 'package:cazaofertas/diseno/tema_app.dart';
 import 'oferta_nivelacion.dart';
 import 'repositorio_ofertas_falso.dart';
 import 'resultado.dart';

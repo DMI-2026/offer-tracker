@@ -1,4 +1,4 @@
-import 'package:cazaofertas/nivelacion_t3/repositorio_ofertas_falso.dart';
+import 'fuente/repositorio_ofertas_falso.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // IA: Pruebas propuestas con ChatGPT y revisadas para validar el reintento.

@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
-import 'capacidades/servicio_qr.dart';
+import 'servicio_qr.dart';
 
 /// O2: escáner en vivo que ejecuta una acción del caso: rellenar el producto de
 /// un reporte a partir de su código de barras o QR.
