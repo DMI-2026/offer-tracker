@@ -28,7 +28,7 @@ Endpoints previstos (fase 1):
 - En producción (`NODE_ENV=production`) es **obligatorio** declarar `TRUST_PROXY`: `1` detrás de un proxy (Render/Heroku) para que el límite use la IP real, `0` si la API está expuesta directo. Sin él, la API no arranca. En producción tampoco se aceptan los orígenes `localhost` en CORS.
 - Crear alertas exige correo verificado (403 `CORREO_NO_VERIFICADO`); consultarlas no.
 - Si Firebase no responde al verificar un token, la API devuelve 503 (no 401), para que el cliente no cierre la sesión por una caída de red.
-- Las alertas se guardan en Firestore con `ALERTAS_DB=firestore` (usa la misma `FIREBASE_SERVICE_ACCOUNT_JSON`); sin esa variable quedan en memoria o en `ALERTAS_JSON`, solo para desarrollo. Tope de 50 por usuario; solo MXN (M-07). Si Firestore falla, responde 503 y no guarda nada.
+- Las alertas se guardan en Firestore con `ALERTAS_DB=firestore` (usa la misma cuenta de servicio: `FIREBASE_SERVICE_ACCOUNT_FILE`, un archivo de solo lectura, o `FIREBASE_SERVICE_ACCOUNT_JSON`; no las dos); sin esa variable quedan en memoria o en `ALERTAS_JSON`, solo para desarrollo. Tope de 50 por usuario; solo MXN (M-07). Si Firestore falla, responde 503 y no guarda nada.
 
 ### Puente de autenticación (opcional)
 
@@ -37,3 +37,8 @@ Si la web configura `window.CAZA_API_URL`, usa `/api/auth/registro`, `/login`,
 contraseña y nombre, aplica rate limit y habla con Firebase Identity Toolkit
 con `FIREBASE_WEB_API_KEY`; Firebase sigue guardando el hash y aplicando sus
 límites. Sin esa variable, la web usa Firebase directo.
+
+### Despliegue
+
+`Dockerfile` y `despliegue/` (Compose, sitio de Caddy y actualización de
+ofertas) para el servidor de Oracle; guía en `docs/despliegue-oracle.md` (D-11).

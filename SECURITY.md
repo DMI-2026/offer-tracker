@@ -191,8 +191,11 @@ documentos: el tope de reportes por usuario sigue pendiente (#39).
    «Cazaofertas» y *Customize action URL* hacia `accion.html`, que aplica la
    política de contraseñas de la app al restablecerla. Pasos y textos en
    `docs/correos-firebase.md`.
-5. **Despliegue API:** `FIREBASE_WEB_API_KEY`, `FIREBASE_SERVICE_ACCOUNT_JSON`,
-   `TRUST_PROXY=1`, `CORS_ORIGINS` y límites.
+5. **Despliegue API (D-11):** Docker en la VM de Oracle detrás de Caddy, sin
+   puertos publicados, con la cuenta de servicio `cazaofertas-api` (solo
+   *Firebase Authentication Admin* y *Cloud Datastore User*) como archivo de
+   solo lectura (`FIREBASE_SERVICE_ACCOUNT_FILE`). Pasos, comprobación y
+   cambio de llave en `docs/despliegue-oracle.md`.
 6. **Android release:** crear `android/key.properties` y firmar con release;
    sin ese archivo el build de release falla a propósito y el de debug sigue
    funcionando (#42).

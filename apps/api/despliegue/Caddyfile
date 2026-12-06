@@ -1,0 +1,10 @@
+# Sitio de la API para el Caddy compartido del servidor. Se copia a la carpeta
+# que ese Caddy importa (ver docs/despliegue-oracle.md). Caddy saca y renueva
+# el certificado de Let's Encrypt.
+cazaofertas.duckdns.org {
+	encode zstd gzip
+	request_body {
+		max_size 64KB
+	}
+	reverse_proxy cazaofertas-api:3000
+}

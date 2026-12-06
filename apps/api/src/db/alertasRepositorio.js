@@ -5,7 +5,7 @@
 //   escribe la app (uid, termino, objetivo_centavos, activa, creado). Es la
 //   fuente de verdad: no hay caché local que pueda divergir.
 // - memoria / archivo (ALERTAS_JSON): desarrollo local y pruebas.
-// Se activa Firestore con ALERTAS_DB=firestore y FIREBASE_SERVICE_ACCOUNT_JSON.
+// Se activa Firestore con ALERTAS_DB=firestore y la cuenta de servicio (src/firebaseAdmin.js).
 
 const fs = require('node:fs');
 const path = require('node:path');

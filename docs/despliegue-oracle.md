@@ -1,0 +1,105 @@
+# Despliegue de la API en Oracle Cloud (docs/despliegue-oracle.md)
+
+La API (`apps/api`) corre en Docker en una VM de Oracle Cloud (ARM64, Ubuntu
+22.04) que comparte con otro proyecto (D-11). La web sigue en GitHub Pages y la
+app Flutter llama a la misma URL.
+
+```
+GitHub Pages / app ──HTTPS──► cazaofertas.duckdns.org ──► Caddy (80/443, compartido)
+                                                             │ red Docker «web»
+                                                             ▼
+                                                  cazaofertas-api:3000 (sin puertos)
+                                                             │ cuenta de servicio limitada
+                                                             ▼
+                                                  Firebase Auth + Firestore
+```
+
+## Seguridad del contenedor
+
+- **Sin puertos publicados.** Docker se salta el firewall de la VM; la API solo
+  se alcanza por la red `web`, donde está Caddy. Caddy pone HTTPS (Let's
+  Encrypt) y limita el cuerpo a 64 KB.
+- **Cuenta de servicio propia, `cazaofertas-api`,** con solo *Firebase
+  Authentication Admin* y *Cloud Datastore User*. No uses la
+  `firebase-adminsdk` del proyecto: es administradora de todo.
+- **La llave es un archivo** (`secretos/firebase.json`, permisos 400) montado
+  como secreto de Docker y leído con `FIREBASE_SERVICE_ACCOUNT_FILE`. No va en
+  variables (se verían con `docker inspect`), en la imagen ni en git.
+- **Contenedor encerrado:** usuario sin privilegios (el UID del dueño de la
+  llave), sistema de archivos de solo lectura, sin capacidades, sin
+  escalamiento, 256 MB de memoria, medio CPU y logs rotados.
+- `apps/api/test/despliegue.test.js` falla si alguien publica un puerto, corre
+  como root, quita el digest de la imagen o pasa la llave por variable.
+
+## Lo que ya tiene el servidor
+
+Hecho una vez el 2026-12-06:
+
+- Red Docker compartida: `docker network create web`.
+- El Caddy del otro proyecto está en la red `web` e importa
+  `/home/ubuntu/caddy-sitios/*.caddy`.
+- Endurecimiento: paquetes al día, `fail2ban` para SSH, SSH solo con llave y
+  solo para `ubuntu`, sin root, y rotación de logs de Docker. La *Security
+  List* de Oracle solo abre 22, 80 y 443.
+
+## Primera instalación
+
+Como `ubuntu` en la VM:
+
+```bash
+git clone --branch dev https://github.com/DMI-2026/offer-tracker.git ~/offer-tracker
+cd ~/offer-tracker/apps/api/despliegue
+
+# 1. Llave (se copia desde tu equipo con scp, nunca por chat ni git)
+mkdir -p secretos && chmod 700 secretos
+#    scp -i <llave-ssh> cazaofertas-api.json ubuntu@<vm>:~/offer-tracker/apps/api/despliegue/secretos/firebase.json
+chmod 400 secretos/firebase.json
+
+# 2. Variables
+cp .env.example .env && chmod 600 .env
+#    CAZA_UID=$(id -u), CAZA_GID=$(id -g) y FIREBASE_WEB_API_KEY (la de apps/web/js/config.js)
+
+# 3. Ofertas y su actualización cada 30 min
+chmod +x actualizar-ofertas.sh && ./actualizar-ofertas.sh
+sudo cp cazaofertas-ofertas.service cazaofertas-ofertas.timer /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now cazaofertas-ofertas.timer
+
+# 4. API
+docker compose up -d --build --wait
+
+# 5. Sitio en Caddy
+cp Caddyfile /home/ubuntu/caddy-sitios/cazaofertas.caddy
+docker exec lingoflow-caddy caddy reload --config /etc/caddy/Caddyfile
+```
+
+## Comprobar
+
+```bash
+curl -s https://cazaofertas.duckdns.org/api/salud
+# CORS: solo GitHub Pages
+curl -sI -H 'Origin: https://dmi-2026.github.io' https://cazaofertas.duckdns.org/api/salud | grep -i access-control
+curl -sI -H 'Origin: https://otro.example' https://cazaofertas.duckdns.org/api/salud | grep -ci access-control   # 0
+docker compose ps        # cazaofertas-api … (healthy)
+systemctl list-timers cazaofertas-ofertas.timer
+```
+
+## Actualizar
+
+```bash
+cd ~/offer-tracker && git pull --ff-only
+cd apps/api/despliegue && docker compose up -d --build --wait
+```
+
+Si el nuevo contenedor no queda sano, `git checkout <commit anterior>` y repite
+`docker compose up -d --build --wait`.
+
+## Cambiar la llave
+
+1. Google Cloud → IAM → Cuentas de servicio → `cazaofertas-api` → Claves →
+   crear una nueva (JSON).
+2. Reemplaza `secretos/firebase.json` (permisos 400) y
+   `docker compose up -d --force-recreate`.
+3. Borra la clave anterior en la consola.
+
+Si la llave se filtra, bórrala en la consola **primero**; la API deja de
+funcionar hasta que pongas la nueva.

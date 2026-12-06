@@ -18,6 +18,7 @@ Que una persona que quiere comprar un producto encuentre en segundos en qué tie
 | D-08 | Base de datos PostgreSQL en el servicio en la nube (reemplazada en v1 por D-10) | SQLite en el servidor | SQLite no aguanta dos procesos ni respaldos automáticos en la nube | 2026-11-11 |
 | D-09 | Fuente actual: RSS público de Promodescuentos con atribución visible, sin alojar imágenes; para producción se pedirá autorización o se usará API/afiliados oficiales | Scraping directo de tiendas o republicar sin permiso | El RSS es estable y permite demo; sus términos prohíben reproducir sin autorización | 2026-12-04 |
 | D-10 | Unificar la persistencia en la nube de v1 en Cloud Firestore y Firebase Storage (`offer-tracker-10c`) | Operar PostgreSQL/Supabase separado junto a Firebase | Evita dividir cuentas, reglas y cuotas entre dos proveedores; Firestore y Storage ya cubren perfiles, ofertas, reportes, alertas, favoritos y fotos con reglas por `uid` (actualiza D-08 para v1) | 2026-12-05 |
+| D-11 | La API corre en Docker en una VM de Oracle Cloud (Always Free, ARM64) detrás del Caddy compartido con otro proyecto, en `cazaofertas.duckdns.org`; la web sigue en GitHub Pages | Render/Railway gratis o Cloud Functions (plan Blaze) | El servidor ya existe sin costo y con HTTPS; los planes gratis de PaaS se duermen y Blaze pide tarjeta. Se compensa el servidor compartido con una cuenta de servicio limitada, llave como archivo y contenedor sin puertos ni privilegios (`docs/despliegue-oracle.md`) | 2026-12-06 |
 
 ## Módulos y fases
 

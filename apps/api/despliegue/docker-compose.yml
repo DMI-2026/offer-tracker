@@ -1,0 +1,65 @@
+# API de Cazaofertas en el servidor de Oracle (D-11). Guía: docs/despliegue-oracle.md
+#
+# - Sin puertos publicados: Docker se salta el firewall del servidor, así que
+#   la API solo se alcanza por la red `web`, donde está Caddy (HTTPS).
+# - La llave de Firebase es un archivo de solo lectura (secretos/firebase.json,
+#   permisos 400). Nunca va en variables ni en la imagen.
+# - `./datos/ofertas.json` lo actualiza actualizar-ofertas.sh cada 30 min.
+#
+# Uso, desde esta carpeta:  docker compose up -d --build --wait
+name: cazaofertas
+
+services:
+  api:
+    build:
+      # Raíz del repositorio: la API usa la validación de apps/web.
+      context: ../../..
+      dockerfile: apps/api/Dockerfile
+    image: cazaofertas-api:local
+    container_name: cazaofertas-api
+    restart: unless-stopped
+    # UID del dueño de secretos/firebase.json (ver .env.example).
+    user: "${CAZA_UID:?Define CAZA_UID en .env}:${CAZA_GID:?Define CAZA_GID en .env}"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      TRUST_PROXY: "1"
+      FIREBASE_SERVICE_ACCOUNT_FILE: /run/secrets/firebase
+      FIREBASE_WEB_API_KEY: ${FIREBASE_WEB_API_KEY:?Define FIREBASE_WEB_API_KEY en .env}
+      ALERTAS_DB: firestore
+      PRECIOS_PROVEEDOR: promodescuentos
+      OFERTAS_JSON: /datos/ofertas.json
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      RATE_LIMIT_GLOBAL: ${RATE_LIMIT_GLOBAL:-120}
+      RATE_LIMIT_PRODUCTOS: ${RATE_LIMIT_PRODUCTOS:-60}
+      RATE_LIMIT_ALERTAS: ${RATE_LIMIT_ALERTAS:-30}
+      RATE_LIMIT_AUTH: ${RATE_LIMIT_AUTH:-12}
+    secrets:
+      - firebase
+    volumes:
+      - ./datos:/datos:ro
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 128
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    networks:
+      - web
+
+secrets:
+  firebase:
+    file: ./secretos/firebase.json
+
+networks:
+  web:
+    name: web
+    external: true

@@ -1,0 +1,7 @@
+# Contexto = raíz del repositorio. Lista blanca: todo fuera salvo lo que copia
+# el Dockerfile (test/despliegue.test.js lo comprueba).
+*
+!apps/api/package.json
+!apps/api/package-lock.json
+!apps/api/src/
+!apps/web/js/dominio/validacion.js
