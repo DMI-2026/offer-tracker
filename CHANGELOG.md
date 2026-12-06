@@ -14,6 +14,13 @@ y el proyecto usa versionado semántico.
 
 ### Corregido
 
+- API: con `firebase-admin` 14 (desde el 2026-11-28) ya no existen
+  `admin.credential` ni `admin.auth`, así que la verificación de tokens fallaba
+  como «error de configuración» y toda petición a `/api/alertas` con sesión
+  respondía 500. `src/firebaseAdmin.js` usa la API modular y comparte una sola
+  app entre auth y Firestore. Esa versión exige Node 22: con Node 20, `npm ci`
+  omite `@google-cloud/firestore`; el CI pasa a Node 22 y la API lo declara en
+  `engines`.
 - Accesibilidad de la app móvil (#53): el texto secundario (`ColoresApp.gris`)
   sube de 3.97:1 a AA; en tema oscuro el texto de los botones rellenos pasa de
   4.3:1 a 5.8:1; «Ver todo» y el corazón de cada oferta en Buscar llegan a

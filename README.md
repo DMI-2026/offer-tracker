@@ -22,7 +22,7 @@ persona aprueba su PR.
 
 ## Cómo correr
 
-Requisitos: Flutter 3.47.0 (fijado en `apps/mobile/.fvmrc`), Node.js 20 o posterior y Git Bash en Windows.
+Requisitos: Flutter 3.47.0 (fijado en `apps/mobile/.fvmrc`), Node.js 22 o posterior (lo exige `firebase-admin` 14) y Git Bash en Windows.
 
 App web (catálogo y comparador):
 
