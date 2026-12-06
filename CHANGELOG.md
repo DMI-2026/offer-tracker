@@ -36,6 +36,12 @@ y el proyecto usa versionado semántico.
 
 ### Corregido
 
+- Cuenta móvil: en «olvidé mi contraseña», un correo que Firebase rechaza
+  dice «Escribe un correo válido» (antes «Correo o contraseña incorrectos») y
+  una cuenta deshabilitada recibe la misma respuesta que una que existe. Un
+  error que no es de Firebase (canal de plataforma, tiempo agotado) ya no
+  escapa sin mensaje. El login acepta contraseñas de más de 64 caracteres y el
+  registro avisa si el correo de verificación no salió.
 - Cuenta web y API: los errores de Firebase que traen detalle
   (`TOO_MANY_ATTEMPTS_TRY_LATER : …`) ya se traducen a su mensaje en vez de
   «No pudimos completar la operación», y la API conserva su estado (429, 400).

@@ -10,6 +10,10 @@ class LimitesApp {
   static const int correoMax = 254;
   static const int contrasenaMin = 10;
   static const int contrasenaMax = 64;
+
+  /// Tope al iniciar sesión: el de Firebase. El de 64 es para contraseñas
+  /// nuevas; una cuenta creada desde la web o la consola puede tener otra.
+  static const int contrasenaLoginMax = 4096;
   static const int busquedaMax = 80;
   static const int productoMin = 2;
   static const int productoMax = 120;

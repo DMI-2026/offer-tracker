@@ -29,6 +29,9 @@ class _LoginRegistroPageState extends State<LoginRegistroPage> {
     super.dispose();
   }
 
+  int get _maxContrasena =>
+      _registro ? LimitesApp.contrasenaMax : LimitesApp.contrasenaLoginMax;
+
   void _cambiarModo() {
     widget.controller.limpiarError();
     setState(() => _registro = !_registro);
@@ -61,11 +64,18 @@ class _LoginRegistroPageState extends State<LoginRegistroPage> {
 
   Future<void> _enviar() async {
     if (_registro) {
-      await widget.controller.registrar(
+      // El messenger es el de la app: el aviso sigue visible cuando la
+      // puerta de sesión cambia a la pantalla principal.
+      final messenger = ScaffoldMessenger.of(context);
+      final ok = await widget.controller.registrar(
         nombre: _nombre.text,
         correo: _correo.text,
         contrasena: _contrasena.text,
       );
+      final aviso = widget.controller.tomarAviso();
+      if (ok && aviso.isNotEmpty) {
+        messenger.showSnackBar(SnackBar(content: Text(aviso)));
+      }
     } else {
       await widget.controller.iniciarSesion(
         correo: _correo.text,
@@ -150,11 +160,9 @@ class _LoginRegistroPageState extends State<LoginRegistroPage> {
                           key: const Key('contrasena'),
                           controller: _contrasena,
                           obscureText: _ocultar,
-                          maxLength: LimitesApp.contrasenaMax,
+                          maxLength: _maxContrasena,
                           inputFormatters: [
-                            LengthLimitingTextInputFormatter(
-                              LimitesApp.contrasenaMax,
-                            ),
+                            LengthLimitingTextInputFormatter(_maxContrasena),
                           ],
                           decoration: InputDecoration(
                             labelText: 'Contraseña',

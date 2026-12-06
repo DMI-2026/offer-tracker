@@ -6,6 +6,10 @@ class CredencialesInvalidas extends AuthFailure {
   const CredencialesInvalidas();
 }
 
+class CorreoInvalido extends AuthFailure {
+  const CorreoInvalido();
+}
+
 class CorreoYaRegistrado extends AuthFailure {
   const CorreoYaRegistrado();
 }
@@ -30,9 +34,9 @@ AuthFailure authFailureDesde(String codigo) => switch (codigo) {
       'invalid-credential' ||
       'wrong-password' ||
       'user-not-found' ||
-      'user-disabled' ||
-      'invalid-email' =>
+      'user-disabled' =>
         const CredencialesInvalidas(),
+      'invalid-email' => const CorreoInvalido(),
       'email-already-in-use' => const CorreoYaRegistrado(),
       'weak-password' => const ContrasenaDebil(),
       'too-many-requests' => const DemasiadosIntentos(),
