@@ -26,7 +26,7 @@ interfaz solo se muestran nombres y un icono genérico propio.
 
 | Aspecto | Detalle |
 | --- | --- |
-| Fuente | [Unsplash](https://unsplash.com) para el catálogo de ejemplo; miniaturas del feed vía proxy de imágenes. |
+| Fuente | [Unsplash](https://unsplash.com) para el catálogo de ejemplo; miniaturas del feed vía el proxy público `images.weserv.nl` (tercero; lo declara `legal.html`). |
 | Licencia | [Unsplash License](https://unsplash.com/license): uso comercial y no comercial gratuito, sin permiso previo; no se puede revender la foto sin modificarla ni recompilar un servicio similar a Unsplash. |
 | Formato de URL | `https://images.unsplash.com/photo-<id>?auto=format&fit=crop&w=700&q=80` |
 | Atribución | Recomendada (fotógrafo y Unsplash), aunque la licencia no la exige. |

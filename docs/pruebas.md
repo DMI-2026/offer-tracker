@@ -1,6 +1,6 @@
 # Reporte de pruebas (docs/pruebas.md)
 
-Última ejecución: 2026-12-05 · rama `fix/precio-pesos`.
+Última ejecución: 2026-12-05 · rama `docs/44-46-cierre`.
 Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 
 ## Comandos y resultado
@@ -11,7 +11,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `flutter test` | `apps/mobile` | 111 pruebas, 111 en verde |
 | `npm run test:emulador` (levanta los emuladores de Firestore y Storage y corre las pruebas; requiere Java 21) | `apps/mobile/rules-tests` | 30 pruebas de reglas (22 Firestore + 8 Storage). También corre en CI, job `reglas` |
 | `node --test` | `apps/api` | 52 pruebas, 52 en verde |
-| `node --test` | `apps/web` | 80 pruebas, 80 en verde |
+| `node --test` | `apps/web` | 87 pruebas, 87 en verde |
 | `flutter build apk --debug` | `apps/mobile` | APK generado |
 | `./scripts/check.sh` | raíz | `OK`: format, analyze, Flutter, API y web |
 
@@ -26,6 +26,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `test/core/lectura_tolerante_test.dart` | Un documento de Firestore mal formado (alertas, favoritos, reportes u ofertas) se ignora sin romper la lista, y el registro no incluye su id ni su contenido (#51). |
 | `test/core/registro_test.dart` | Los fallos se registran con contexto y tipo, nunca con el mensaje del error (#51). |
 | `apps/web/tests/accesibilidad.test.js` | Pestañas con flechas, Home y End (patrón ARIA); corazón con `aria-pressed`; tarjeta sin `aria-label` que contradiga su texto; imagen decorativa con `alt=""`; botones del encabezado con nombre en móvil; contraste AA de `--muted` (#53). Lighthouse Accessibility local: 100 (antes 92 en el sitio publicado). |
+| `apps/web/tests/datos-honestos.test.js` | La web no presenta datos simulados como reales: oferta real sin porcentaje de baja, ninguna pantalla usa la curva de historial simulada, sin «envío gratis» cuando no hay dato y textos de avisos honestos (#44). Atribución a Promodescuentos, el proxy `images.weserv.nl` nombrado en `legal.html` y el cron identificado como el proyecto (#46). |
 | `apps/web/tests/tiendas.test.js` | Un solo mapeo de tiendas para feed y API: claves estables sin acentos ni símbolos, cada tienda desconocida con su propia clave e ícono aparte (#54). |
 | `test/core/formato_test.dart`, `test/alertas/alertas_page_test.dart` y pruebas nuevas de favoritos y reportes | Los precios se escriben en pesos (con punto o coma decimal); editar sin tocar el precio lo conserva; los diálogos de alertas y favoritos no usan controladores liberados. |
 | `test/ayudas/fakes_firebase.dart` | Dobles de `AuthRepository` y `RepositorioOfertasNube` para no depender de la red. |
