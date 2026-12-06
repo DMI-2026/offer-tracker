@@ -1,6 +1,6 @@
 # Permisos y privacidad (docs/permisos.md)
 
-> Inventario de capacidades del dispositivo para H6.Última revisión: 2026-11-27.
+> Inventario de capacidades del dispositivo para H6.Última revisión: 2026-12-05.
 > Regla general: cada permiso se pide **en contexto**, justo antes de la acción,
 > con un diálogo que explica qué se usa, para qué y qué pasa si se niega.
 > Si se niega, la app sigue siendo usable con una alternativa.
@@ -13,7 +13,7 @@
 | **P1** Galería | Sin permiso de almacenamiento (selector del sistema) | `NSPhotoLibraryUsageDescription` | US-09: elegir una foto ya guardada | Al tocar «Elegir de galería» | Se continúa sin foto | Misma finalidad y retención que la cámara | Capturas pendientes |
 | **P2** Ubicación en primer foreground | `ACCESS_COARSE_LOCATION` (ejecución) | `NSLocationWhenInUseUsageDescription` | US-10: ubicar la tienda del reporte | Al tocar «Usar mi ubicación», tras el diálogo «Usar tu ubicación» | Se elige una zona manual (Centro, Norte, Sur, Oriente, Poniente) | Coordenadas aproximadas (precisión media); no se guardan con precisión de metros; se eliminan con el reporte | Capturas pendientes en dispositivo físico |
 | **P3** Notificaciones locales | `POST_NOTIFICATIONS` (ejecución, Android 13+) | Autorización en ejecución | US-11: aviso cuando baje un precio | Al activar el interruptor en Ajustes | Interruptor apagado, recordatorio dentro de la app, se puede reintentar | Preferencia local del recordatorio, no se sube a la nube, se borra al desinstalar | Pendiente en dispositivo físico |
-| **O1** Biometría | `USE_BIOMETRIC` (instalación) | `NSFaceIDUsageDescription` | Confirmar la publicación de un reporte | Al tocar «Guardar reporte» si el dispositivo la soporta | Alternativa: confirmación con PIN en la propia pantalla | No se guarda ningún dato biométrico | Capturas pendientes |
+| **O1** Biometría | `USE_BIOMETRIC` (instalación) | `NSFaceIDUsageDescription` | Confirmar guardar, editar o borrar un reporte | Al confirmar la acción, si el dispositivo la soporta | Sin biometría basta el diálogo de confirmación de la propia pantalla; no hay PIN | No se guarda ningún dato biométrico | Capturas pendientes |
 | **O2** Escáner QR/código | `CAMERA` (ejecución) | `NSCameraUsageDescription` | US-12: buscar un producto escaneando su código | Al tocar el botón de escanear en el formulario | Se escribe el producto manualmente | Solo el valor del código se copia al campo; no se sube | Capturas pendientes |
 | **Voz** Búsqueda por voz | `RECORD_AUDIO` (ejecución) | `NSMicrophoneUsageDescription`, `NSSpeechRecognitionUsageDescription` | Buscar un producto dictando | Al tocar el micrófono | Se escribe el producto | El audio lo procesa el servicio de voz; no se almacena en la app | Pendiente |
 | **O7** Contacto / WhatsApp | Sin permisos (`url_launcher` con `wa.me`) | Sin clave | US-13: enviar una oferta a un contacto | Al elegir «Enviar por WhatsApp» y escribir el número | Se usa «Compartir» del sistema | Teléfono escrito por el usuario; no se almacena | Capturas pendientes |
@@ -73,7 +73,7 @@ documenta en `docs/distribucion/README.md`.
 cd apps/mobile
 flutter build apk --release
 # resultado: build/app/outputs/flutter-apk/app-release.apk
-# inspeccionar con: aapt2 dump badging <apk> | grep uses-permission
+# inspeccionar con: aapt2 dump permissions <apk> y aapt2 dump badging <apk>
 ```
 
 - Permisos declarados por la app: `CAMERA`, `POST_NOTIFICATIONS`,
@@ -82,13 +82,37 @@ flutter build apk --release
   `flutter_local_notifications`, `local_auth`, `speech_to_text`).
 - Reglas de nube versionadas: `firestore.rules` y `storage.rules`; publicar con
   `firebase deploy --only firestore:rules,storage`.
-- Resultado de la revisión del manifiesto fusionado: **pendiente hasta compilar
-  el APK release** (registrar aquí la lista exacta y la fecha).
+- Resultado de la revisión del manifiesto fusionado (2026-12-05, APK release
+  firmado con un keystore temporal que no se sube; `versionName` 1.0.0,
+  `minSdk` 24, `targetSdk` 36), con `aapt2 dump permissions`:
+
+| Permiso | Origen | Tipo | Nota |
+| --- | --- | --- | --- |
+| `INTERNET` | Manifest de la app (también Firebase Auth) | Normal | Firebase y feed |
+| `POST_NOTIFICATIONS` | Manifest de la app | Ejecución | P3 |
+| `CAMERA` | Manifest de la app | Ejecución | P1 y O2 |
+| `ACCESS_COARSE_LOCATION` | Manifest de la app | Ejecución | P2 |
+| `USE_BIOMETRIC` | Manifest de la app | Normal | O1 |
+| `RECORD_AUDIO` | Manifest de la app | Ejecución | Búsqueda por voz |
+| `ACCESS_NETWORK_STATE` | `connectivity_plus` (también Firebase Auth) | Normal | Aviso sin conexión |
+| `VIBRATE` | `flutter_local_notifications` | Normal | Vibración del aviso |
+| `USE_FINGERPRINT` | `androidx.biometric` 1.1.0 | Normal | Equivalente antiguo de `USE_BIOMETRIC` para Android < 9 |
+| `com.google.android.providers.gsf.permission.READ_GSERVICES` | `recaptcha` (dependencia de Firebase Auth) | Normal | Lo usa la verificación antiabuso de Auth |
+| `mx.edu.utez.cazaofertas.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | `androidx.core` | Firma (propio de la app) | Protege receptores internos; ninguna otra app puede obtenerlo |
+
+  No aparece ningún permiso de la lista prohibida (ubicación precisa o en
+  segundo plano, almacenamiento, contactos, llamadas, SMS,
+  `QUERY_ALL_PACKAGES`). Hardware: cámara, ubicación y micrófono se declaran
+  `required="false"` (`uses-feature-not-required`); antes Android deducía
+  ubicación y micrófono como obligatorios por sus permisos, lo que en una
+  tienda ocultaría la app a equipos sin GPS o micrófono, aunque tiene
+  alternativa para ambos (zona manual y búsqueda escrita).
 
 ## 6. Evidencia pendiente (H6)
 
 Para cerrar H6 faltan las capturas en **dispositivo físico** de los tres estados
-de P1, P2, P3, O1 y O2, más la revisión del manifiesto fusionado. El emulador
+de P1, P2, P3, O1 y O2 (la revisión del manifiesto fusionado ya está en la
+sección 5). El emulador
 sirve para desarrollar, pero no como evidencia (FAQ del enunciado). Guardar las
 capturas en `docs/evidencias/permisos/` y completar esta tabla:
 
@@ -97,5 +121,5 @@ capturas en `docs/evidencias/permisos/` y completar esta tabla:
 | P1 Cámara | Pendiente | Pendiente | Pendiente | N/A |
 | P2 Ubicación | Pendiente | Pendiente | Pendiente | Pendiente |
 | P3 Notificaciones | Pendiente | Pendiente | Pendiente | Pendiente |
-| O1 Biometría | Pendiente | Alternativa PIN | N/A | N/A |
+| O1 Biometría | Pendiente | Diálogo de confirmación | N/A | N/A |
 | O2 Código | Pendiente | Pendiente | Pendiente | N/A |
