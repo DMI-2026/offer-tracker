@@ -28,7 +28,16 @@ consola.
 
 ## Qué falta en la consola (Authentication → Templates)
 
-Hace falta acceso al proyecto `offer-tracker-10c`.
+Hace falta acceso al proyecto `offer-tracker-10c`. La guía paso a paso para
+quien lo tenga, con el estado actual, está en
+[`docs/tareas-consola.md`](tareas-consola.md) (tarea 3).
+
+El 2026-12-06 se intentó aplicar el idioma, la URL de acción, el remitente y
+el asunto con la API de administración (`admin/v2/projects/…/config`) y la
+cuenta de servicio de la API: Firebase respondió
+`EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED` a todo y no cambió nada. Mientras no se
+configure, los correos llegan en español (el código pide `es`) pero con el
+texto y la página genéricos de Firebase.
 
 1. **Idioma de la plantilla:** *Template language* → Español.
 2. **Nombre del remitente:** `Cazaofertas`. El remitente sigue siendo
