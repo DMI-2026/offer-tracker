@@ -12,10 +12,18 @@ import 'repositorio_alertas.dart';
 /// Búsquedas guardadas y alertas de precio con alta, edición, pausa y baja en
 /// la nube, restringidas al usuario autenticado.
 class AlertasPage extends StatefulWidget {
-  const AlertasPage({super.key, required this.uid, this.controller});
+  const AlertasPage({
+    super.key,
+    required this.uid,
+    this.controller,
+    this.repositorio,
+  });
 
   final String uid;
   final AlertasController? controller;
+
+  /// Repositorio del controlador propio; por defecto, Firestore.
+  final RepositorioAlertas? repositorio;
 
   @override
   State<AlertasPage> createState() => _AlertasPageState();
@@ -31,7 +39,7 @@ class _AlertasPageState extends State<AlertasPage> {
     _propio = widget.controller == null;
     _controller = widget.controller ??
         AlertasController(
-          repositorio: FirestoreAlertasRepository(),
+          repositorio: widget.repositorio ?? FirestoreAlertasRepository(),
           uid: widget.uid,
         );
     _controller.cargar();

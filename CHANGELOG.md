@@ -36,6 +36,12 @@ y el proyecto usa versionado semántico.
 
 ### Corregido
 
+- Pruebas de Flutter (#52): 45 nuevas (137 → 182) para los repositorios de
+  Firestore (con `fake_cloud_firestore`, C-19), los flujos de
+  `FirebaseAuthRepository` (registro con reversión, verificación), las
+  notificaciones locales, Inicio, la navegación de `AppShell` y el lector QR.
+  La pestaña Alertas recibe su repositorio como Favoritos y Reportes
+  (`repositorioAlertas`), así que se puede probar sin Firebase.
 - Pruebas de la API (#52): 15 fallaban según las variables del ambiente
   (`PRECIOS_PROVEEDOR`, `ALERTAS_DB`, `RATE_LIMIT_*`): ahora cada prueba fija
   sus dependencias y `check.sh` repite la suite con un ambiente hostil. Pruebas

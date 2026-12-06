@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../alertas/alertas_page.dart';
+import '../alertas/repositorio_alertas.dart';
 import '../busqueda/repositorio_productos.dart';
 import '../busqueda/servicio_cercania.dart';
 import '../busqueda/servicio_conectividad.dart';
@@ -27,6 +28,7 @@ class AppShell extends StatefulWidget {
     required this.usuario,
     required this.onCerrarSesion,
     this.repositorioFavoritos,
+    this.repositorioAlertas,
     this.conectividad,
     this.servicioVoz,
     this.cercania,
@@ -42,6 +44,7 @@ class AppShell extends StatefulWidget {
   final RepositorioProductos repositorio;
   final RepositorioOfertasNube repositorioOfertasNube;
   final RepositorioFavoritos? repositorioFavoritos;
+  final RepositorioAlertas? repositorioAlertas;
   final UsuarioSesion usuario;
   final Future<void> Function() onCerrarSesion;
   final ServicioConectividad? conectividad;
@@ -122,7 +125,10 @@ class _AppShellState extends State<AppShell> {
         irABuscar: () => irA(1),
         irABuscarTermino: irABuscarTermino,
       ),
-      AlertasPage(uid: widget.usuario.id),
+      AlertasPage(
+        uid: widget.usuario.id,
+        repositorio: widget.repositorioAlertas,
+      ),
       CuentaNubePage(
         usuario: widget.usuario,
         repositorio: widget.repositorioOfertasNube,

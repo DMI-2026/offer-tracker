@@ -35,6 +35,8 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+  fake_cloud_firestore: ^4.4.0
+  mock_exceptions: ^0.8.2
 
 dependency_overrides:
   # Las versiones nuevas de estos plugins usan objective_c con hooks de native

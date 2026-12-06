@@ -1,6 +1,6 @@
 # Reporte de pruebas (docs/pruebas.md)
 
-Última ejecución: 2026-12-05 · rama `feat/52-pruebas-api`.
+Última ejecución: 2026-12-05 · rama `feat/52-pruebas-flutter`.
 Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 
 ## Comandos y resultado
@@ -8,7 +8,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | Comando | Dónde | Resultado |
 | --- | --- | --- |
 | `flutter analyze` | `apps/mobile` | `No issues found!` (0 avisos) con `strict-casts`, `strict-inference` y `strict-raw-types` (C-17) |
-| `flutter test` | `apps/mobile` | 137 pruebas, 137 en verde |
+| `flutter test` | `apps/mobile` | 182 pruebas, 182 en verde |
 | `npm run test:emulador` (levanta los emuladores de Firestore y Storage y corre las pruebas; requiere Java 21) | `apps/mobile/rules-tests` | 35 pruebas de reglas (27 Firestore + 8 Storage). También corre en CI, job `reglas` |
 | `node --test test/*.test.js` | `apps/api` | 82 pruebas, 82 en verde; `check.sh` las repite con un ambiente hostil (`PRECIOS_PROVEEDOR`, `ALERTAS_DB`, `RATE_LIMIT_*`, `NODE_ENV=production`…) y siguen en verde (#52) |
 | `node --test` | `apps/web` | 87 pruebas, 87 en verde |
@@ -27,6 +27,11 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `test/accesibilidad_test.dart` | Guías de Flutter (`androidTapTargetGuideline`, `labeledTapTargetGuideline`, `textContrastGuideline`) en Inicio, Buscar con resultados, Favoritos, Alertas, Cuenta, Ficha, Reportes y Ajustes, en tema claro y oscuro; las tarjetas tocables se anuncian como botón (#53). Sin los arreglos fallan 11 de 14. |
 | `test/android_manifest_test.dart` | El manifest declara exactamente los 6 permisos documentados, ninguno de la lista prohibida, y ubicación y micrófono como hardware opcional (#41). La lista fusionada del APK release está en `docs/permisos.md` §5. |
 | `test/core/registro_test.dart` | Los fallos se registran con contexto y tipo, nunca con el mensaje del error (#51). |
+| `test/nube/firestore_repositorios_test.dart` | #52, con `fake_cloud_firestore` (C-19): los repositorios de ofertas, reportes, alertas y favoritos guardan exactamente el mapa del modelo; listan solo lo del dueño, del más nuevo al más viejo y sin documentos mal formados; actualizar un documento borrado falla en vez de recrearlo; los rechazos de Firestore llegan al controlador y en ofertas se traducen a `PermisoNube`/`ConexionNube`. |
+| `test/sesion/firebase_auth_flujos_test.dart` | #52: iniciar sesión guarda el uid en el almacén seguro (y no lo guarda si falla); registrar crea el perfil `{correo, nombre}`, pone el nombre y envía la verificación; si el perfil no se guarda, borra la cuenta recién creada; si el correo de verificación falla, el registro sigue; comprobar la verificación fuerza un token nuevo solo cuando el correo ya está verificado. |
+| `test/notificaciones/servicio_notificaciones_test.dart` | #52: se inicializa una vez y sin pedir permisos al arrancar (y se reintenta si falla); el recordatorio usa la demora pedida y alarma inexacta (sin `SCHEDULE_EXACT_ALARM`); el diario se repite a la hora pedida y empieza mañana si la hora ya pasó; cancelar quita ambos. |
+| `test/inicio/inicio_page_test.dart` y `test/navegacion/app_shell_test.dart` | #52: cada acción de Inicio lleva a su destino (categorías con su término, alertas, buscar), también sin los callbacks opcionales; AppShell muestra cinco pestañas sin reportes, cada una abre su página, una categoría abre Buscar con el término y «Mis alertas» abre Alertas con el repositorio inyectado. |
+| `test/capacidades/lector_qr_page_test.dart` | #52: el lector entrega solo el primer código válido de cada captura, normalizado, y nada si ninguno sirve (sin cámara: se llama al `onDetect`). |
 | `test/core/app_check_test.dart` | En release App Check usa Play Integrity y DeviceCheck; en depuración, los proveedores de depuración; si la activación falla, la app arranca igual (#39). |
 | `apps/web/tests/accesibilidad.test.js` | Pestañas con flechas, Home y End (patrón ARIA); corazón con `aria-pressed`; tarjeta sin `aria-label` que contradiga su texto; imagen decorativa con `alt=""`; botones del encabezado con nombre en móvil; contraste AA de `--muted` (#53). Lighthouse Accessibility local: 100 (antes 92 en el sitio publicado). |
 | `apps/web/tests/datos-honestos.test.js` | La web no presenta datos simulados como reales: oferta real sin porcentaje de baja, ninguna pantalla usa la curva de historial simulada, sin «envío gratis» cuando no hay dato y textos de avisos honestos (#44). Atribución a Promodescuentos, el proxy `images.weserv.nl` nombrado en `legal.html` y el cron identificado como el proyecto (#46). |
