@@ -150,6 +150,10 @@ function cargarApp({ sesion = null, permiso = 'granted', conAvisos = true } = {}
     intencion: { pendiente: null },
     avisar: registrar('avisar'),
     Avisos: conAvisos ? { pedirPermiso: async () => permiso } : null,
+    // Regresión: el refactor 19e1463 quitó Iconos.pintar(document) y los
+    // íconos fijos de index.html (buscador, barra lateral, encabezado) dejaron
+    // de verse en la web publicada.
+    Iconos: { pintar: (raiz) => llamadas.push(['pintarIconos', raiz === undefined]) },
     Navegacion: {
       crearTabsTeclado: (el) => llamadas.push(['crearTabsTeclado', el === $('#tabbar')]),
       crearEscape: (config) => llamadas.push(['crearEscape', Object.keys(config).join(',')]),
@@ -179,6 +183,7 @@ describe('#52: arranque y enlaces de app.js', () => {
     assert.deepEqual(
       llamadas.map((l) => l.join(':')),
       [
+        'pintarIconos:true',
         'crearTabsTeclado:true',
         'crearEscape:ficha,login',
         'renderTodo',

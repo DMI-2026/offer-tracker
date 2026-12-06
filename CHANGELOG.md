@@ -76,6 +76,14 @@ y el proyecto usa versionado semántico.
 
 ### Corregido
 
+- Web: los íconos fijos de `index.html` (buscador, barra lateral, Guardados e
+  Ingresa) no se veían desde el refactor `19e1463`, que quitó
+  `Iconos.pintar(document)` del arranque. Una prueba exige que el arranque los
+  pinte. Además: marca de Cazaofertas arriba del riel de escritorio, subtítulo
+  alineado con el título, el origen de los datos como píldora y un ícono en
+  «Ofertas».
+
+
 - App: la ficha ya no inventa una gráfica de 30 días ni «el precio bajó X%»
   (era una serie generada a partir del precio). Sin historial real dice
   «Todavía no tenemos historial de precios»; con datos reales dibuja la

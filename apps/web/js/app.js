@@ -3,6 +3,10 @@
   var $ = App.$, avisar = App.avisar, Avisos = App.Avisos, Navegacion = App.Navegacion;
   var estado = App.estado;
 
+  // Íconos fijos de index.html (buscador, barra lateral, encabezado). Las
+  // vistas pintan los suyos al dibujarse.
+  App.Iconos.pintar();
+
   Navegacion.crearTabsTeclado($('#tabbar'));
   $('#tabbar').addEventListener('click', function (evento) {
     var tab = evento.target.closest('[data-vista]');
