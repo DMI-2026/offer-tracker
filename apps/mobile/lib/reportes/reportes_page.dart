@@ -12,6 +12,7 @@ import '../capacidades/servicio_foto.dart';
 import '../capacidades/servicio_qr.dart';
 import '../capacidades/servicio_ubicacion.dart';
 import '../core/formato.dart';
+import '../core/registro.dart';
 import '../core/validacion.dart';
 import '../diseno/tema_app.dart';
 import '../lector_qr_page.dart';
@@ -241,7 +242,7 @@ class _ReportesPageState extends State<ReportesPage> {
     } catch (error) {
       // Errores inesperados (no AuthFailure): mensaje genérico en la UI y en
       // el log solo el tipo, sin correo ni detalles (#51).
-      debugPrint('Verificación de correo falló: ${error.runtimeType}');
+      registrarFallo('Verificación de correo falló', error);
     } finally {
       if (mounted) setState(() => _verificando = false);
     }

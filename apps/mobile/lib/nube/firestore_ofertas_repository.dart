@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart';
 
+import '../core/lectura_tolerante.dart';
 import 'oferta_nube.dart';
 import 'repositorio_ofertas_nube.dart';
 
@@ -29,15 +29,11 @@ class FirestoreOfertasRepository implements RepositorioOfertasNube {
   @override
   Future<List<OfertaNube>> listar() => _intentar(() async {
         final consulta = await _ofertas.orderBy('producto').get();
-        final validas = <OfertaNube>[];
-        for (final documento in consulta.docs) {
-          try {
-            validas.add(_aOferta(documento));
-          } catch (error) {
-            debugPrint('Oferta ignorada por datos inválidos: ${documento.id}');
-          }
-        }
-        return List.unmodifiable(validas);
+        return leerDocumentos(
+          consulta.docs.map((doc) => (id: doc.id, datos: doc.data())),
+          OfertaNube.desdeMapa,
+          coleccion: 'ofertas',
+        );
       });
 
   @override

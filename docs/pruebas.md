@@ -1,6 +1,6 @@
 # Reporte de pruebas (docs/pruebas.md)
 
-Última ejecución: 2026-12-04 · rama `feat/refactor-seguridad-capas`.
+Última ejecución: 2026-12-05 · rama `fix/51-flutter-correctitud`.
 Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 
 ## Comandos y resultado
@@ -8,10 +8,10 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | Comando | Dónde | Resultado |
 | --- | --- | --- |
 | `flutter analyze` | `apps/mobile` | `No issues found!` (0 avisos) |
-| `flutter test` | `apps/mobile` | 89 pruebas, 89 en verde |
+| `flutter test` | `apps/mobile` | 101 pruebas, 101 en verde |
 | `npm run test:emulador` (levanta los emuladores de Firestore y Storage y corre las pruebas; requiere Java 21) | `apps/mobile/rules-tests` | 30 pruebas de reglas (22 Firestore + 8 Storage). También corre en CI, job `reglas` |
-| `node --test` | `apps/api` | 44 pruebas, 44 en verde |
-| `node --test` | `apps/web` | 60 pruebas, 60 en verde |
+| `node --test` | `apps/api` | 52 pruebas, 52 en verde |
+| `node --test` | `apps/web` | 62 pruebas, 62 en verde |
 | `flutter build apk --debug` | `apps/mobile` | APK generado |
 | `./scripts/check.sh` | raíz | `OK`: format, analyze, Flutter, API y web |
 
@@ -23,6 +23,8 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `test/sesion/firebase_errores_test.dart` | Cada código de Firebase Auth se convierte en la falla del dominio correcta. |
 | `test/sesion/puerta_sesion_test.dart` | Registro que llega al inicio, sesión guardada que entra sin login y credenciales incorrectas que se avisan sin salir de la pantalla. |
 | `test/nube/ofertas_nube_controller_test.dart` | `permission-denied` con mensaje de rol, traducción de códigos, y alta de oferta ordenada por producto. |
+| `test/core/lectura_tolerante_test.dart` | Un documento de Firestore mal formado (alertas, favoritos, reportes u ofertas) se ignora sin romper la lista, y el registro no incluye su id ni su contenido (#51). |
+| `test/core/registro_test.dart` | Los fallos se registran con contexto y tipo, nunca con el mensaje del error (#51). |
 | `test/ayudas/fakes_firebase.dart` | Dobles de `AuthRepository` y `RepositorioOfertasNube` para no depender de la red. |
 | `rules-tests/firestore.rules.test.js` | Cuenta normal: lee pero no escribe. Editor: escribe ofertas válidas. Nadie borra. Perfil limitado a `correo` y `nombre`. El dueño hace CRUD de su reporte; otra cuenta no puede leerlo, editarlo ni borrarlo. Sin correo verificado no se crean ni editan reportes (#39). Nadie cambia el `uid` de reportes, alertas o favoritos, ni escribe en `editores` o en perfiles ajenos (#49). |
 | `test/capacidades/capacidades_test.dart` | Estados del permiso, normalización y validación del QR, URL `wa.me` sin permisos y negación permanente con alternativa. |

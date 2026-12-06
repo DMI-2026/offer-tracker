@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../core/lectura_tolerante.dart';
 import 'alerta_guardada.dart';
 
 abstract interface class RepositorioAlertas {
@@ -22,10 +23,13 @@ class FirestoreAlertasRepository implements RepositorioAlertas {
     // Sin orderBy en Firestore: la combinación where+orderBy exige un índice
     // compuesto. Se ordena en cliente para que funcione sin desplegar índices.
     final snapshot = await _alertas.where('uid', isEqualTo: uid).get();
-    final alertas = snapshot.docs
-        .map((doc) => AlertaGuardada.desdeMapa(doc.id, doc.data()))
-        .toList();
-    alertas.sort((a, b) => b.creado.compareTo(a.creado));
+    final alertas = [
+      ...leerDocumentos(
+        snapshot.docs.map((doc) => (id: doc.id, datos: doc.data())),
+        AlertaGuardada.desdeMapa,
+        coleccion: 'alertas',
+      ),
+    ]..sort((a, b) => b.creado.compareTo(a.creado));
     return List.unmodifiable(alertas);
   }
 

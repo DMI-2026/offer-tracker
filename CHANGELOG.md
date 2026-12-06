@@ -12,6 +12,14 @@ y el proyecto usa versionado semántico.
   de Firestore y Storage (#39, C-16). La app explica el bloqueo en Reportes y
   permite reenviar el enlace o comprobar la verificación.
 
+### Corregido
+
+- Un documento mal formado en `alertas` o `favoritos` rompía toda la lista en
+  la app; ahora se ignora y se registra, igual que en reportes y ofertas, con
+  un lector común (`core/lectura_tolerante.dart`) (#51).
+- Los `catch (_)` silenciosos de ajustes, conectividad y voz registran el tipo
+  de error sin datos personales (`core/registro.dart`) (#51).
+
 ## [1.3.0] - 2026-12-04
 
 ### Seguridad

@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart';
 
+import '../core/lectura_tolerante.dart';
 import 'reporte.dart';
 
 abstract interface class RepositorioReportes {
@@ -22,15 +22,13 @@ class FirestoreReportesRepository implements RepositorioReportes {
   Future<List<Reporte>> listar(String uid) async {
     // where+orderBy exigiría un índice compuesto; se ordena en cliente.
     final snapshot = await _reportes.where('uid', isEqualTo: uid).get();
-    final reportes = <Reporte>[];
-    for (final doc in snapshot.docs) {
-      try {
-        reportes.add(Reporte.desdeMapa(doc.id, doc.data()));
-      } catch (error) {
-        debugPrint('Reporte ignorado por datos inválidos: ${doc.id}');
-      }
-    }
-    reportes.sort((a, b) => b.creado.compareTo(a.creado));
+    final reportes = [
+      ...leerDocumentos(
+        snapshot.docs.map((doc) => (id: doc.id, datos: doc.data())),
+        Reporte.desdeMapa,
+        coleccion: 'reportes',
+      ),
+    ]..sort((a, b) => b.creado.compareTo(a.creado));
     return List.unmodifiable(reportes);
   }
 

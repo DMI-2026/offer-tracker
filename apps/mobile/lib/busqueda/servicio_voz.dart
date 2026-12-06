@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:speech_to_text/speech_to_text.dart';
 
+import '../core/registro.dart';
+
 /// Voz → texto para buscar sin escribir. Detrás de una interfaz para poder
 /// probar la pantalla sin permisos de micrófono.
 abstract interface class ServicioVoz {
@@ -19,7 +21,8 @@ class ServicioVozDispositivo implements ServicioVoz {
   Future<bool> disponible() async {
     try {
       return await _speech.initialize(onError: (_) {}, onStatus: (_) {});
-    } catch (_) {
+    } catch (error) {
+      registrarFallo('Reconocimiento de voz no disponible', error);
       return false;
     }
   }

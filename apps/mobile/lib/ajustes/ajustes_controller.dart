@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../core/registro.dart';
 import '../notificaciones/servicio_notificaciones.dart';
 import 'preferencias_ajustes.dart';
 import 'servicio_permisos.dart';
@@ -48,7 +49,8 @@ class AjustesController extends ChangeNotifier {
         await preferencias.guardarRecordatorioActivo(false);
         await notificaciones.cancelarRecordatorios();
       }
-    } catch (_) {
+    } catch (error) {
+      registrarFallo('No se pudieron cargar los ajustes', error);
       _recordatorioActivo = false;
     } finally {
       _cargando = false;
@@ -90,7 +92,8 @@ class AjustesController extends ChangeNotifier {
           hora: 9,
           minuto: 0,
         );
-      } catch (_) {
+      } catch (error) {
+        registrarFallo('No se pudo programar el recordatorio', error);
         _recordatorioActivo = false;
         await preferencias.guardarRecordatorioActivo(false);
         return ResultadoRecordatorio.error;
@@ -115,7 +118,8 @@ class AjustesController extends ChangeNotifier {
         demora: const Duration(seconds: 5),
       );
       return true;
-    } catch (_) {
+    } catch (error) {
+      registrarFallo('No se pudo enviar el recordatorio de prueba', error);
       return false;
     }
   }
