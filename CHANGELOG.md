@@ -155,6 +155,11 @@ y el proyecto usa versionado semántico.
 
 ### Cambiado
 
+- Documentación: el cron solo regenera `ofertas.json` e `historial.json`; no
+  escribe en Firestore ni evalúa alertas (A-06, A-03 queda pendiente). La CSP
+  de la web y la diferencia entre alertas de la API (exigen correo verificado)
+  y de la app (no lo exigen) quedan descritas tal como son. La evidencia de
+  Firestore ya no publica el correo ni el UID de la cuenta editora.
 - El analizador de Flutter corre en modo estricto (`strict-casts`,
   `strict-inference`, `strict-raw-types`, C-17) y se quitan los 25
   `// ignore: deprecated_member_use` que estaban sobre el `import` de

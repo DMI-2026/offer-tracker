@@ -33,11 +33,11 @@ erDiagram
 | --- | --- | --- | --- | --- |
 | USUARIO | Firebase Auth + `usuarios/{uid}` | Persona con sesión iniciada (correo y nombre) | Firebase Auth y la app al registrarse | Su propio dueño y la API vía token |
 | EDITOR | `editores/{uid}` (Firestore) | Permiso activo de escritura sobre ofertas compartidas | La consola de Firebase | Las reglas de Firestore |
-| OFERTA | `ofertas/{id}` y `ofertas.json` | Precio publicado de un producto en una tienda | Cuenta editora o el cron del feed RSS | Toda cuenta con sesión / búsqueda |
+| OFERTA | `ofertas/{id}` y `ofertas.json` | Precio publicado de un producto en una tienda | `ofertas/{id}`: una cuenta editora; `ofertas.json`: el cron del feed RSS (no escribe en Firestore) | Toda cuenta con sesión / búsqueda |
 | PRODUCTO / TIENDA | Catálogo y `ofertas.json` | Artículo normalizado y comercio que publica el precio | El cron al procesar el feed o catálogo | La búsqueda y la ficha |
-| PRECIO | `historial.json` y serie de ficha | Precio registrado en una fecha determinada (M-02) | El cron diario / serie determinista local | La gráfica de historial |
+| PRECIO | `historial.json` | Precio registrado en una fecha determinada (M-02) | El cron, un punto por día | La gráfica de la web; la app todavía no lo lee y ya no inventa una serie |
 | REPORTE | `reportes/{id}` + `fotos/{uid}/{id}` | Oferta capturada en tienda con foto opcional y zona/ubicación | El usuario autenticado en la app | Solo el `uid` dueño |
-| ALERTA | `alertas/{id}` (Firestore; la API escribe el mismo documento, M-07) | Monto objetivo en centavos de un usuario para un producto | La app o `POST /api/alertas` | Solo el `uid` dueño |
+| ALERTA | `alertas/{id}` (Firestore; la API escribe el mismo documento, M-07) | Monto objetivo en centavos de un usuario para un producto | La app o `POST /api/alertas` | Solo el `uid` dueño. Ningún proceso las evalúa todavía (A-06) |
 | FAVORITO | `favoritos/{id}` (Firestore / `localStorage` web) | Producto y tienda guardados para seguimiento rápido | La app cuando el usuario toca guardar | Solo el `uid` dueño |
 
 ## Reglas transversales

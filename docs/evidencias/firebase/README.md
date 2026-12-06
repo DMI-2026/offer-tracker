@@ -11,8 +11,8 @@ contra el proyecto real.
 ## Capturas
 
 Tomadas en el emulador Pixel 8a (Android 15) con el APK de depuración del
-commit de esta rama. La cuenta de prueba es `alumno.10c@utez.edu.mx`; su
-contraseña no se guarda en el repositorio.
+commit de esta rama. El correo, el UID y la contraseña de la cuenta de
+prueba no se guardan en el repositorio.
 
 | Archivo | Qué demuestra |
 | --- | --- |
@@ -27,7 +27,10 @@ contraseña no se guarda en el repositorio.
 ## Documentos en Firestore
 
 `firestore-documentos.json` es la lectura real del proyecto (sin llaves de
-servicio: se usó la sesión del CLI de Firebase) al terminar la prueba.
+servicio: se usó la sesión del CLI de Firebase) al terminar la prueba. El
+correo y el UID de la cuenta editora se reemplazaron por
+`<correo-cuenta-evidencia>` y `<uid-cuenta-evidencia>`: un UID con permiso
+de editor no debe quedar publicado junto con su correo.
 
 - `usuarios/{uid}`: `correo` y `nombre`. Solo lo crea y lee su dueño.
 - `editores/{uid}`: habilitación de escritura. Nadie la escribe desde la app.

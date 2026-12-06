@@ -40,8 +40,11 @@ revisión encuentre controles explícitos, no cabos sueltos.
 
 ## Web
 
-- **CSP** por meta etiqueta: solo scripts propios, fuentes locales, conexiones
-  a Firebase y API configurada.
+- **CSP** por meta etiqueta: solo scripts propios, fuentes locales y
+  conexiones a Firebase Auth (`identitytoolkit` y `securetoken`). También
+  permite `http://localhost:3300` para la API en desarrollo; en la web
+  publicada `CAZA_API_URL` está vacío y la API no está desplegada, así que la
+  web habla directo con Firebase Auth.
 - Sin scripts de terceros (GSAP y Google Fonts se sustituyeron por Web
   Animations API y fuentes locales).
 - Todo texto que viene del feed se escapa antes de insertarse en el DOM.
@@ -64,6 +67,9 @@ revisión encuentre controles explícitos, no cabos sueltos.
 - Errores internos sin rutas ni detalles; 404 y 400 en JSON.
 - Tope de alertas por usuario y global; crear alertas exige correo verificado
   (403), así unas cuantas cuentas desechables no llenan el tope global.
+  Ojo: eso solo aplica a `POST /api/alertas`. La app crea alertas directo en
+  Firestore y las reglas de `alertas/{id}` exigen sesión y dueño, pero no
+  correo verificado ni un tope por usuario.
 - Si Firebase falla por red al verificar un token responde 503, no 401.
 - Caché del JSON de ofertas.
 - En producción detrás de Render/Heroku: `TRUST_PROXY=1` para que el rate
