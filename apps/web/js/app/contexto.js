@@ -247,7 +247,7 @@
     var nodos = document.querySelectorAll(selector);
     Array.prototype.forEach.call(nodos, function (nodo) {
       nodo.classList.toggle('activo', activo);
-      nodo.setAttribute('aria-label', activo ? 'Quitar de guardados' : 'Guardar producto');
+      nodo.setAttribute('aria-pressed', activo ? 'true' : 'false');
     });
   }
 

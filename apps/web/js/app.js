@@ -3,6 +3,7 @@
   var $ = App.$, avisar = App.avisar, Avisos = App.Avisos, Navegacion = App.Navegacion;
   var estado = App.estado;
 
+  Navegacion.crearTabsTeclado($('#tabbar'));
   $('#tabbar').addEventListener('click', function (evento) {
     var tab = evento.target.closest('[data-vista]');
     if (!tab) return;
