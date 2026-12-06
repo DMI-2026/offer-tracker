@@ -46,6 +46,12 @@ y el proyecto usa versionado semántico.
 
 ### Agregado
 
+- `docs/tareas-consola.md`: guía para quien tenga acceso a la consola de
+  Firebase (reglas, dominio autorizado, correos con `accion.html` y política
+  de contraseñas), con el estado real al 2026-12-06, cómo comprobar y cómo
+  volver atrás cada paso, y lo que no hay que hacer.
+
+
 - La web publicada y la app usan la API del servidor de Oracle
   (`https://cazaofertas.duckdns.org`, D-11): login, registro y cierre de
   sesión pasan por `/api/auth/*`, así que cerrar sesión revoca el refresh

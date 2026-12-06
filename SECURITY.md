@@ -166,6 +166,10 @@ documentos: el tope de reportes por usuario sigue pendiente (#39).
 
 ## Pendientes de configuración externa (no son código)
 
+Los pasos de consola de Firebase (reglas, dominio, correos y política de
+contraseñas), con el estado al 2026-12-06 y cómo comprobar y volver atrás
+cada uno, están en [`docs/tareas-consola.md`](docs/tareas-consola.md).
+
 1. **Firebase Console → Password policy:** mínimo 10, mayúscula, minúscula, número y símbolo. Hoy
    Firebase acepta 6 si se llama directo a su API; la web y el backend lo
    bloquean, pero la política del proyecto es la última barrera.

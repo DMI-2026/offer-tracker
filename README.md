@@ -54,7 +54,8 @@ App móvil (Flutter):
 
 La app usa el proyecto Firebase `offer-tracker-10c`. Email/Password debe estar
 habilitado en Authentication y las reglas se publican desde `apps/mobile` con
-`firebase deploy --only firestore:rules`. La configuración pública de Android
+`firebase deploy --only firestore:rules`; los pasos de consola pendientes (reglas,
+dominio, correos y política de contraseñas) están en `docs/tareas-consola.md`. La configuración pública de Android
 se versiona; nunca agregues llaves de servicio ni contraseñas. Las capturas y
 el reporte de pruebas están en `docs/evidencias/firebase/` y `docs/pruebas.md`.
 

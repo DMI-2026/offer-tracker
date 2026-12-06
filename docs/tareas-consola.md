@@ -1,0 +1,158 @@
+# Tareas en la consola de Firebase (docs/tareas-consola.md)
+
+Guía para **quien tenga rol de Propietario o Editor** en el proyecto
+`offer-tracker-10c`. El código ya está listo; esto solo se configura en la
+consola. Haz las tareas en orden; cada una dice cómo comprobar que quedó y cómo
+volver atrás. Si algo no coincide con lo que ves, **detente y avisa** en el
+grupo con una captura (sin correos ni contraseñas visibles).
+
+Tiempo total: 30–40 minutos.
+
+## Estado al 2026-12-06
+
+Leído de la configuración del proyecto con la cuenta de servicio de la API:
+
+| Ajuste | Ahora | Debe quedar |
+| --- | --- | --- |
+| Reglas de Firestore | Versión anterior a C-21 | La de `apps/mobile/firestore.rules` en `dev` |
+| Idioma de las plantillas | `en` (los correos ya salen en español porque el código lo pide) | Español |
+| URL de acción | `https://offer-tracker-10c.firebaseapp.com/__/auth/action` (página genérica de Firebase) | `https://dmi-2026.github.io/offer-tracker/accion.html` |
+| Remitente y asunto | Por defecto (`offer-tracker-10c`) | `Cazaofertas` |
+| Dominios autorizados | `localhost`, `offer-tracker-10c.firebaseapp.com`, `offer-tracker-10c.web.app` | Además `dmi-2026.github.io` |
+| Política de contraseñas | Ninguna (Firebase acepta 6 caracteres) | 10–64, mayúscula, minúscula, número y símbolo |
+
+Se intentó cambiar el idioma, la URL de acción, el remitente y el asunto por
+la API de administración y Firebase respondió `EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED`
+(no cambió nada). Por eso la tarea 3 se intenta desde la consola; si también
+ahí está bloqueado, se avisa y el equipo decide la alternativa (abajo).
+
+## Antes de empezar
+
+- [ ] Usa la cuenta de Google que tiene acceso al proyecto. Comprueba en
+      https://console.firebase.google.com/project/offer-tracker-10c/settings/iam
+      que tu correo aparece como **Propietario** o **Editor**.
+- [ ] Tu propia cuenta de Cazaofertas debe tener el correo verificado: con las
+      reglas nuevas, una cuenta sin verificar no crea alertas ni reportes.
+- [ ] Avisa al equipo: el APK que ya tengan instalado **dejará de crear
+      alertas** al publicar las reglas. Hay que instalar uno compilado desde
+      `dev` (usa ranuras `{uid}_0…_49`).
+
+## Tarea 1 · Publicar las reglas de Firestore
+
+**Qué hace:** activa C-21 (alertas solo con correo verificado y máximo 50 por
+usuario) y todas las reglas versionadas en el repositorio.
+
+Opción A, recomendada (usa exactamente el archivo del repositorio). Necesitas
+Node 20 o más reciente:
+
+```bash
+git clone https://github.com/DMI-2026/offer-tracker.git   # o, si ya lo tienes: git checkout dev && git pull
+cd offer-tracker
+git checkout dev
+npm install -g firebase-tools
+firebase login                     # abre el navegador: entra con la cuenta del proyecto
+cd apps/mobile
+firebase deploy --only firestore:rules
+```
+
+Debe terminar con `Deploy complete!`. El proyecto ya está fijado en
+`apps/mobile/.firebaserc`; no elijas otro.
+
+Opción B, sin instalar nada:
+
+1. Abre `apps/mobile/firestore.rules` en GitHub, rama `dev`:
+   https://github.com/DMI-2026/offer-tracker/blob/dev/apps/mobile/firestore.rules
+   y copia todo el contenido (botón *Copy raw file*).
+2. Entra a
+   https://console.firebase.google.com/project/offer-tracker-10c/firestore/databases/-default-/rules
+3. Borra lo que hay, pega y pulsa **Publicar**.
+
+**Comprobar:** en esa misma pestaña busca el texto `ranuraDeAlerta`. Si está, quedó.
+
+**Volver atrás:** en la pestaña Reglas, el panel de la izquierda guarda el
+historial; elige la versión anterior y publícala.
+
+**Storage:** entra a https://console.firebase.google.com/project/offer-tracker-10c/storage.
+Si ya hay un bucket, publica también `firebase deploy --only storage` (opción A)
+o pega `apps/mobile/storage.rules` en su pestaña Reglas. Si te pide crear un
+bucket o pasar al plan Blaze, **no lo hagas**: sáltate este paso.
+
+## Tarea 2 · Dominio autorizado
+
+1. Entra a https://console.firebase.google.com/project/offer-tracker-10c/authentication/settings
+2. **Dominios autorizados** → **Agregar dominio** → `dmi-2026.github.io` → Agregar.
+
+**Comprobar:** aparece en la lista. **Volver atrás:** el ícono de borrar de esa fila.
+
+## Tarea 3 · Correos en español con la página de Cazaofertas
+
+**Qué hace:** el enlace de «¿Olvidaste tu contraseña?» y de «Verifica tu
+correo» abre `accion.html` (diseño de Cazaofertas, pide la contraseña dos
+veces y aplica la regla de 10 caracteres) en vez de la página genérica.
+
+1. Entra a https://console.firebase.google.com/project/offer-tracker-10c/authentication/emails
+2. Abajo de la lista, **Idioma de la plantilla** → **Español** → Guardar.
+3. Abre **Restablecimiento de contraseña** (ícono de lápiz):
+   - **Nombre del remitente:** `Cazaofertas`
+   - **Asunto:** `Restablece tu contraseña de Cazaofertas`
+   - **Mensaje:** si deja editarlo, pega el HTML de «Restablecer contraseña»
+     de [`docs/correos-firebase.md`](correos-firebase.md). Si dice que el
+     mensaje no se puede editar, déjalo.
+   - Abajo: **Personalizar URL de acción** → pega
+     `https://dmi-2026.github.io/offer-tracker/accion.html` → Guardar.
+     Esta URL aplica a todos los correos.
+4. Abre **Verificación de dirección de correo electrónico**: remitente
+   `Cazaofertas`, asunto `Confirma tu correo en Cazaofertas` y, si se puede,
+   el HTML de «Verificación de correo». Guardar.
+
+**Si la consola no deja guardar** (mensaje de que no se permite actualizar la
+plantilla): no insistas, toma captura y avisa. Alternativa pendiente de
+decisión: que la API mande sus propios correos con un proveedor (Brevo,
+Resend o Gmail con contraseña de aplicación) y un enlace directo a
+`accion.html`; requiere crear esa cuenta y guardar su llave en el servidor.
+
+**Comprobar:** en https://dmi-2026.github.io/offer-tracker/ → Ingresa →
+«¿Olvidaste tu contraseña?» con tu correo. El correo debe venir de
+«Cazaofertas» y el enlace debe abrir `dmi-2026.github.io/offer-tracker/accion.html`.
+Prueba `abcdef` (debe rechazarla) y luego una contraseña válida.
+
+**Volver atrás:** quita la URL personalizada (vuelve a la de Firebase).
+
+## Tarea 4 · Política de contraseñas
+
+**Qué hace:** que Firebase rechace contraseñas débiles aunque alguien se salte
+la web, la app y la API.
+
+1. Entra a https://console.firebase.google.com/project/offer-tracker-10c/authentication/settings
+2. **Política de contraseñas**:
+   - Modo **Exigir** (*Require enforcement*).
+   - Largo mínimo `10`, máximo `64`.
+   - Marca mayúscula, minúscula, carácter numérico y no alfanumérico.
+   - **No** marques «Forzar la actualización al acceder»: las cuentas que ya
+     existen deben poder seguir entrando.
+3. Guardar.
+
+**Si pide «Actualizar a Firebase Authentication con Identity Platform» o
+activar facturación: detente y avisa.** El proyecto hoy es Firebase Auth
+básico (`FIREBASE_AUTH`); la mejora cambia límites y condiciones y la decide
+el equipo.
+
+**Comprobar:** al recargar la página, la política sigue en **Exigir** con
+esos valores. (La consola, al crear usuarios a mano, puede saltarse la
+política; no sirve como prueba.) **Volver atrás:** cambia el modo a
+*Notificar* o desactívala.
+
+## Lo que NO hay que hacer
+
+- No descargues llaves de la cuenta `firebase-adminsdk` ni de ninguna cuenta de
+  servicio, ni las subas a git o al chat. La API ya tiene la suya (`cazaofertas-api`).
+- No actives **Aplicar** (*enforce*) en App Check: la web no envía tokens de
+  App Check y se rompería el inicio de sesión.
+- No restrinjas la API key por dominio: la web y la app Android usan la misma
+  llave y la app dejaría de funcionar.
+- No pases el proyecto al plan Blaze sin acuerdo del equipo.
+
+## Al terminar
+
+Marca en el grupo qué tareas quedaron y la fecha, y actualiza la tabla
+«Estado» de arriba en un PR (`docs/<n>-consola`). Cualquier error con captura.
