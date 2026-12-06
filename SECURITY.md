@@ -95,13 +95,16 @@ revisión encuentre controles explícitos, no cabos sueltos.
 - Las descargas de Storage usan tokens de Firebase; no se comparten en el
   documento público.
 
-### Hueco conocido de las reglas (C-14)
+### Límites en las reglas (C-18)
 
-Las reglas actuales validan tipos y precios, pero **no** longitudes de texto,
-rangos de latitud/longitud ni formato de `creado`/`foto_url`. En esta entrega
-no se modifican para no invalidar documentos existentes; el hueco está cubierto
-por pruebas en `apps/mobile/rules-tests/firestore.rules.test.js` y se compensa
-en la app y la API. Antes de producción conviene añadir `.size()` y rangos.
+Las reglas de Firestore validan tipos **y** los mismos límites que la app y la
+API: longitudes de texto (producto 2–120, tienda 2–80, descripción ≤500, zona
+1–80, nombre ≤60), precio ≤ 10 000 000 000 centavos, latitud ±90 y longitud
+±180, `creado` en ISO 8601 y `foto_url` vacía o igual a `fotos/{uid}/{id}.jpg`.
+Antes (C-14) solo validaban tipos y un cliente modificado podía escribir textos
+de cualquier tamaño o un `foto_url` arbitrario. Las pruebas están en
+`apps/mobile/rules-tests/firestore.rules.test.js`. Las reglas no pueden contar
+documentos: el tope de reportes por usuario sigue pendiente (#39).
 
 ## Cargas de archivos (fotos de reportes)
 

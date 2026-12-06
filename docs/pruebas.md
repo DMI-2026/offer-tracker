@@ -1,6 +1,6 @@
 # Reporte de pruebas (docs/pruebas.md)
 
-Última ejecución: 2026-12-05 · rama `fix/49-foto-autenticada`.
+Última ejecución: 2026-12-05 · rama `feat/c18-limites-reglas`.
 Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 
 ## Comandos y resultado
@@ -9,7 +9,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | --- | --- | --- |
 | `flutter analyze` | `apps/mobile` | `No issues found!` (0 avisos) con `strict-casts`, `strict-inference` y `strict-raw-types` (C-17) |
 | `flutter test` | `apps/mobile` | 134 pruebas, 134 en verde |
-| `npm run test:emulador` (levanta los emuladores de Firestore y Storage y corre las pruebas; requiere Java 21) | `apps/mobile/rules-tests` | 32 pruebas de reglas (24 Firestore + 8 Storage). También corre en CI, job `reglas` |
+| `npm run test:emulador` (levanta los emuladores de Firestore y Storage y corre las pruebas; requiere Java 21) | `apps/mobile/rules-tests` | 35 pruebas de reglas (27 Firestore + 8 Storage). También corre en CI, job `reglas` |
 | `node --test test/*.test.js` | `apps/api` | 66 pruebas, 66 en verde |
 | `node --test` | `apps/web` | 87 pruebas, 87 en verde |
 | `flutter build apk --debug` | `apps/mobile` | APK generado |
@@ -32,7 +32,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `apps/web/tests/tiendas.test.js` | Un solo mapeo de tiendas para feed y API: claves estables sin acentos ni símbolos, cada tienda desconocida con su propia clave e ícono aparte (#54). |
 | `test/core/formato_test.dart`, `test/alertas/alertas_page_test.dart` y pruebas nuevas de favoritos y reportes | Los precios se escriben en pesos (con punto o coma decimal); editar sin tocar el precio lo conserva; los diálogos de alertas y favoritos no usan controladores liberados. |
 | `test/ayudas/fakes_firebase.dart` | Dobles de `AuthRepository` y `RepositorioOfertasNube` para no depender de la red. |
-| `rules-tests/firestore.rules.test.js` | Cuenta normal: lee pero no escribe. Editor: escribe ofertas válidas. Nadie borra. Perfil limitado a `correo` y `nombre`. El dueño hace CRUD de su reporte; otra cuenta no puede leerlo, editarlo ni borrarlo. Sin correo verificado no se crean ni editan reportes (#39). Nadie cambia el `uid` de reportes, alertas o favoritos, ni escribe en `editores` o en perfiles ajenos (#49). Una alerta creada por la API con su mapeo real se puede pausar y borrar desde la app; con campos extra ya no (#67). |
+| `rules-tests/firestore.rules.test.js` | Cuenta normal: lee pero no escribe. Editor: escribe ofertas válidas. Nadie borra. Perfil limitado a `correo` y `nombre`. El dueño hace CRUD de su reporte; otra cuenta no puede leerlo, editarlo ni borrarlo. Sin correo verificado no se crean ni editan reportes (#39). Nadie cambia el `uid` de reportes, alertas o favoritos, ni escribe en `editores` o en perfiles ajenos (#49). Una alerta creada por la API con su mapeo real se puede pausar y borrar desde la app; con campos extra ya no (#67). Límites de C-18: textos fuera de rango, precio sobre el máximo, coordenadas fuera de rango, `creado` sin formato ISO y `foto_url` que no sea la ruta propia se rechazan, y los valores en el límite pasan; un reporte anterior a #49 se edita conservando su enlace. |
 | `test/capacidades/capacidades_test.dart` | Estados del permiso, normalización y validación del QR, URL `wa.me` sin permisos y negación permanente con alternativa. |
 | `test/reportes/reportes_controller_test.dart` | Validación del formulario, subida de foto, guardado con ubicación, mensaje de `permission-denied` y borrado de reporte con su foto. `foto_url` guarda la ruta en Storage (nunca un enlace con token), editar un reporte viejo sustituye el enlace y la foto se descarga con la sesión; si falla, devuelve null (#49). |
 | `test/reportes/reportes_page_test.dart` | Formulario con todos los botones de capacidad; diálogo de permiso bloqueado con «Abrir ajustes» y alternativa de galería; aviso de correo sin verificar con «Guardar» desactivado y botones de reenviar y comprobar (#39); editar un reporte y enviarlo por WhatsApp sin usar un `TextEditingController` liberado (#51); «Ver foto» solo con foto, la muestra descargada con la sesión y explica si falla (#49). |
