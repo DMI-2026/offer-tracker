@@ -87,7 +87,8 @@ en la app y la API. Antes de producción conviene añadir `.size()` y rangos.
 5. **Despliegue API:** `FIREBASE_WEB_API_KEY`, `FIREBASE_SERVICE_ACCOUNT_JSON`,
    `TRUST_PROXY=1`, `CORS_ORIGINS` y límites.
 6. **Android release:** crear `android/key.properties` y firmar con release;
-   hoy el build avisa y cae a debug si falta.
+   sin ese archivo el build de release falla a propósito y el de debug sigue
+   funcionando (#42).
 
 ## Pruebas
 

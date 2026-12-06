@@ -8,7 +8,9 @@ plugins {
 }
 
 // La firma se lee de android/key.properties, que está fuera del control de
-// versiones. Si no existe, se conserva la firma debug para desarrollo.
+// versiones. Los builds debug no la necesitan; un build release sin ella
+// falla (ver la validación al final del archivo) en lugar de firmarse con la
+// llave debug (#42).
 val keystorePropertiesFile = rootProject.file("key.properties")
 val keystoreProperties = Properties().apply {
     if (keystorePropertiesFile.exists()) {
@@ -53,14 +55,27 @@ android {
 
     buildTypes {
         release {
-            signingConfig = if (keystorePropertiesFile.exists()) {
-                signingConfigs.getByName("release")
-            } else {
-                throw org.gradle.api.GradleException(
-                    "Falta android/key.properties. Crea el keystore de release y configúralo; no se permite firmar un release con la llave debug."
-                )
+            // Este bloque se evalúa en TODOS los builds (también en debug), así
+            // que aquí no se puede lanzar la excepción: rompería `flutter run`.
+            if (keystorePropertiesFile.exists()) {
+                signingConfig = signingConfigs.getByName("release")
             }
         }
+    }
+}
+
+// Solo cuando el build pide tareas de release de la app (assembleRelease,
+// bundleRelease, etc.) se exige key.properties. Así nunca se genera un APK/AAB
+// de release firmado con la llave debug, y los builds debug siguen funcionando.
+gradle.taskGraph.whenReady {
+    val pideRelease = allTasks.any { tarea ->
+        tarea.project == project && tarea.name.endsWith("Release")
+    }
+    if (pideRelease && !keystorePropertiesFile.exists()) {
+        throw GradleException(
+            "Falta android/key.properties. Crea el keystore de release y configúralo " +
+                "(docs/distribucion/README.md); no se permite firmar un release con la llave debug."
+        )
     }
 }
 
