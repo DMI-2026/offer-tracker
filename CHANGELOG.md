@@ -8,6 +8,11 @@ y el proyecto usa versionado semántico.
 
 ### Seguridad
 
+- `rules-tests`: `npm audit fix`, `firebase-tools` 15.38.1 y `@grpc/grpc-js`
+  ^1.14.7 para `@firebase/firestore`. De 23 alertas de Dependabot quedan 15
+  moderadas/altas dentro de `firebase-tools`, sin arreglo compatible; solo
+  afectan a la herramienta de pruebas, no a lo que se distribuye (C-20).
+
 - Las reglas de Firestore aplican los mismos límites que la app y la API
   (longitudes, precio máximo, coordenadas en rango, fecha ISO y `foto_url`
   solo con la ruta propia). Antes solo validaban tipos (C-18, reemplaza a
