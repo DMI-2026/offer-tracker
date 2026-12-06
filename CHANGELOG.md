@@ -49,6 +49,10 @@ y el proyecto usa versionado semántico.
 
 ### Cambiado
 
+- El analizador de Flutter corre en modo estricto (`strict-casts`,
+  `strict-inference`, `strict-raw-types`, C-17) y se quitan los 25
+  `// ignore: deprecated_member_use` que estaban sobre el `import` de
+  material y no silenciaban nada (#51).
 - Estructura de Flutter (#51): `busqueda_page.dart` pasa a `lib/busqueda/` y
   se divide en widgets (872 → 331 líneas); `reportes_page.dart` se divide en
   formulario, tarjeta, aviso y diálogos (876 → 451); el flujo de permisos sale

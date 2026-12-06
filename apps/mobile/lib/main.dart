@@ -1,6 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
-// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import 'busqueda/repositorio_productos.dart';

@@ -1,13 +1,13 @@
 # Reporte de pruebas (docs/pruebas.md)
 
-Última ejecución: 2026-12-05 · rama `docs/44-46-cierre`.
+Última ejecución: 2026-12-05 · rama `chore/51-analizador-estricto`.
 Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 
 ## Comandos y resultado
 
 | Comando | Dónde | Resultado |
 | --- | --- | --- |
-| `flutter analyze` | `apps/mobile` | `No issues found!` (0 avisos) |
+| `flutter analyze` | `apps/mobile` | `No issues found!` (0 avisos) con `strict-casts`, `strict-inference` y `strict-raw-types` (C-17) |
 | `flutter test` | `apps/mobile` | 111 pruebas, 111 en verde |
 | `npm run test:emulador` (levanta los emuladores de Firestore y Storage y corre las pruebas; requiere Java 21) | `apps/mobile/rules-tests` | 30 pruebas de reglas (22 Firestore + 8 Storage). También corre en CI, job `reglas` |
 | `node --test` | `apps/api` | 52 pruebas, 52 en verde |

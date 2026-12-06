@@ -1,6 +1,5 @@
 import 'fuente/lista_tres_estados_page.dart';
 import 'fuente/repositorio_ofertas_falso.dart';
-// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

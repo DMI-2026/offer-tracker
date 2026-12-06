@@ -1,6 +1,5 @@
 import 'package:cazaofertas/onboarding/onboarding_page.dart';
 import 'package:cazaofertas/onboarding/preferencias_onboarding.dart';
-// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

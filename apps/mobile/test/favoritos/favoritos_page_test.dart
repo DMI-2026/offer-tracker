@@ -6,7 +6,6 @@ import 'package:cazaofertas/favoritos/favoritos_controller.dart';
 import 'package:cazaofertas/favoritos/favoritos_page.dart';
 import 'package:cazaofertas/favoritos/repositorio_favoritos.dart';
 import 'package:cazaofertas/inicio/inicio_page.dart';
-// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
