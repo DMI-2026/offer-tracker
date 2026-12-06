@@ -8,23 +8,24 @@
 | I-02 | Los precios se piden desde el backend, nunca desde la app | La app llamando directo a cada tienda | La llave de la fuente queda en el servidor y se puede cachear |
 | I-03 | Todo dato externo se cachea 6 horas | Sin caché | Evita agotar el límite gratuito y responde aunque la fuente falle |
 | I-04 | Firebase `offer-tracker-10c` maneja sesión, perfiles y ofertas compartidas | Guardar sesión y datos sensibles solo en el dispositivo | Auth recuerda la sesión y las reglas de Firestore aplican permisos por identidad |
+| I-05 | Cloud Firestore y Firebase Storage concentran la persistencia en la nube de v1; la API sincroniza alertas mediante `apps/api/src/db/` con respaldo local | Mantener una instancia separada de PostgreSQL sin datos conectados | Un solo proyecto Firebase unifica identidad (`uid`), reglas de mínimo privilegio y almacenamiento de fotos (D-10) |
 
 ## Familias y orden en el roadmap
 
 | Orden | Familia | Integración | Para qué | Fase del SOW |
 | --- | --- | --- | --- | --- |
 | 1 | Autenticación | Firebase Auth | Iniciar sesión sin guardar contraseñas | Fase 3 |
-| 2 | Datos de precios | API de agregador de tiendas | Ofertas por producto y por tienda | Fase 1 |
-| 3 | Notificaciones | Firebase Cloud Messaging | Aviso de bajada de precio | Fase 2 |
-| 4 | Base de datos | PostgreSQL en la nube | Persistir usuarios, precios y alertas | Fase 1 |
-| 5 | Sesión y datos del prototipo | Firebase Auth + Firestore | Registrar cuentas, perfiles y demostrar reglas por rol | Fase 3 |
+| 2 | Datos de precios | RSS de Promodescuentos / API agregadora | Ofertas por producto y por tienda con atribución (D-09) | Fase 1 |
+| 3 | Notificaciones | Notificaciones locales (P3) y FCM planeado | Recordatorios en el dispositivo y aviso de bajada de precio | Fase 2 |
+| 4 | Base de datos en la nube | Cloud Firestore (`offer-tracker-10c`) | Persistir perfiles, ofertas, reportes, alertas y favoritos por `uid` (D-10) | Fases 1 a 3 |
+| 5 | Almacenamiento de archivos | Firebase Storage (`offer-tracker-10c`) | Guardar fotos comprimidas de reportes (`fotos/{uid}/{id}`) restringidas al dueño | Fase 2 |
 
-### Firebase Auth y Firestore
-- Datos que viajan: correo y nombre del perfil; producto, tienda, precio en centavos, moneda y estado de cada oferta.
-- Configuración pública: `firebase_options.dart` y `google-services.json` se versionan; ninguna llave de servicio se guarda en el repositorio.
-- Si falla: la app traduce los códigos de Firebase a mensajes entendibles y permite reintentar.
-- Permisos: una persona autenticada lee ofertas; solo un UID presente en `editores/{uid}` escribe; nadie elimina documentos.
-- Cómo se prueba: pruebas de errores, validaciones, puerta de sesión y mensaje de permiso, más una cuenta normal y una editora en dispositivo.
+### Firebase Auth, Firestore y Storage
+- Datos que viajan: correo y nombre del perfil (`usuarios/{uid}`); ofertas compartidas (`ofertas/{id}`); reportes con tienda, precio, zona y ruta de foto (`reportes/{id}` y `fotos/{uid}/{id}`); alertas (`alertas/{id}`) y favoritos (`favoritos/{id}`).
+- Configuración pública: `firebase_options.dart` y `google-services.json` se versionan; ninguna llave de servicio se guarda en el repositorio. En el backend, `apps/api/src/db/alertasRepositorio.js` usa `firebase-admin/firestore` cuando existe `FIREBASE_SERVICE_ACCOUNT_JSON` y cae en memoria/archivo JSON en desarrollo y pruebas.
+- Si falla: la app traduce los códigos de Firebase a mensajes entendibles, conserva la caché de la última búsqueda y permite reintentar.
+- Permisos: una persona autenticada lee ofertas; solo un UID activo en `editores/{uid}` escribe ofertas; cada usuario administra únicamente sus propios reportes, alertas, favoritos y fotos.
+- Cómo se prueba: pruebas de errores, validaciones, puerta de sesión y emulador de reglas (`rules-tests/`), más pruebas unitarias del repositorio en `apps/api/test/`.
 
 ### Estado de las integraciones (28 nov)
 - **Fuente de la demo (D-09):** la web publicada y el cron usan el RSS público de Promodescuentos (`scripts/actualizar-ofertas.mjs`), guardan `apps/web/datos/ofertas.json` y muestran la atribución con enlace a la publicación original. La API puede consumir el mismo feed con `PRECIOS_PROVEEDOR=promodescuentos`; el agregador contratado de I-02/I-03 sigue siendo el plan de producción.
