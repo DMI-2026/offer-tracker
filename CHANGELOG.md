@@ -14,6 +14,11 @@ y el proyecto usa versionado semántico.
 
 ### Corregido
 
+- Web: `legal.html` y `docs/fuentes.md` nombran el proxy de imágenes
+  `images.weserv.nl` como tercero que recibe la dirección de la imagen y la IP
+  de quien la carga (#46). Pruebas nuevas (`datos-honestos.test.js`) fijan que
+  la web no presenta datos simulados como reales (#44) y que atribuye la fuente
+  de las ofertas (#46).
 - Precios en la app móvil: los campos decían «Precio en centavos», pero se
   interpretaban como pesos, y los diálogos de edición se precargaban en
   centavos. Editar un reporte o una alerta sin tocar el precio lo multiplicaba
