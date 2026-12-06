@@ -8,6 +8,10 @@ y el proyecto usa versionado semántico.
 
 ### Seguridad
 
+- Las reglas de Firestore aplican los mismos límites que la app y la API
+  (longitudes, precio máximo, coordenadas en rango, fecha ISO y `foto_url`
+  solo con la ruta propia). Antes solo validaban tipos (C-18, reemplaza a
+  C-14).
 - Crear o editar reportes y subir fotos exige correo verificado en las reglas
   de Firestore y Storage (#39, C-16). La app explica el bloqueo en Reportes y
   permite reenviar el enlace o comprobar la verificación.

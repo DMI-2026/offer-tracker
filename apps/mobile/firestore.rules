@@ -14,6 +14,31 @@ service cloud.firestore {
         && request.auth.token.get('email_verified', false) == true;
     }
 
+    // C-18: límites iguales a los de la app y la API (core/validacion.dart,
+    // js/dominio/validacion.js). Un dato que el formulario acepta pasa aquí.
+    function texto(valor, minimo, maximo) {
+      return valor is string && valor.size() >= minimo && valor.size() <= maximo;
+    }
+
+    function centavos(valor, minimo) {
+      return valor is int && valor >= minimo && valor <= 10000000000;
+    }
+
+    // Fecha ISO 8601 como la escriben Dart (toIso8601String) y JS (toISOString).
+    function fechaIso(valor) {
+      return valor is string
+        && valor.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]{8,15}(Z|[+-][0-9]{2}:[0-9]{2})?');
+    }
+
+    function coordenada(valor, limite) {
+      return valor == null || (valor is number && valor >= -limite && valor <= limite);
+    }
+
+    // #49: foto_url guarda la ruta de la foto en Storage, nunca un enlace.
+    function rutaFoto(valor, id) {
+      return valor == '' || valor == 'fotos/' + request.auth.uid + '/' + id + '.jpg';
+    }
+
     function esEditor() {
       return tieneSesion()
         && exists(/databases/$(database)/documents/editores/$(request.auth.uid))
@@ -26,11 +51,10 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly([
           'producto', 'tienda', 'precio_centavos', 'moneda', 'activa'
         ])
-        && request.resource.data.producto is string
-        && request.resource.data.tienda is string
-        && request.resource.data.precio_centavos is int
-        && request.resource.data.precio_centavos >= 0
-        && request.resource.data.moneda is string
+        && texto(request.resource.data.producto, 2, 120)
+        && texto(request.resource.data.tienda, 2, 80)
+        && centavos(request.resource.data.precio_centavos, 0)
+        && texto(request.resource.data.moneda, 3, 3)
         && request.resource.data.activa is bool;
       allow delete: if false;
     }
@@ -40,8 +64,8 @@ service cloud.firestore {
       allow create, update: if tieneSesion()
         && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['correo', 'nombre'])
-        && request.resource.data.correo is string
-        && request.resource.data.nombre is string;
+        && texto(request.resource.data.correo, 3, 254)
+        && texto(request.resource.data.nombre, 0, 60);
       allow delete: if false;
     }
 
@@ -52,6 +76,17 @@ service cloud.firestore {
 
     // F2: segunda entidad del dominio, perteneciente al usuario autenticado.
     // Alta, consulta, edición y baja; nadie puede cambiar el dueño.
+    function datosDeReporte(datos) {
+      return texto(datos.producto, 2, 120)
+        && texto(datos.tienda, 2, 80)
+        && centavos(datos.precio_centavos, 1)
+        && texto(datos.descripcion, 0, 500)
+        && texto(datos.zona, 1, 80)
+        && fechaIso(datos.creado)
+        && coordenada(datos.latitud, 90)
+        && coordenada(datos.longitud, 180);
+    }
+
     match /reportes/{id} {
       allow read: if tieneSesion() && resource.data.uid == request.auth.uid;
       allow create: if correoVerificado()
@@ -60,18 +95,8 @@ service cloud.firestore {
           'uid', 'producto', 'tienda', 'precio_centavos', 'descripcion',
           'zona', 'latitud', 'longitud', 'foto_url', 'creado'
         ])
-        && request.resource.data.producto is string
-        && request.resource.data.tienda is string
-        && request.resource.data.precio_centavos is int
-        && request.resource.data.precio_centavos > 0
-        && request.resource.data.descripcion is string
-        && request.resource.data.zona is string
-        && request.resource.data.foto_url is string
-        && request.resource.data.creado is string
-        && (request.resource.data.latitud == null
-            || request.resource.data.latitud is float)
-        && (request.resource.data.longitud == null
-            || request.resource.data.longitud is float);
+        && datosDeReporte(request.resource.data)
+        && rutaFoto(request.resource.data.foto_url, id);
       allow update: if correoVerificado()
         && resource.data.uid == request.auth.uid
         && request.resource.data.uid == resource.data.uid
@@ -79,19 +104,18 @@ service cloud.firestore {
           'uid', 'producto', 'tienda', 'precio_centavos', 'descripcion',
           'zona', 'latitud', 'longitud', 'foto_url', 'creado'
         ])
-        && request.resource.data.producto is string
-        && request.resource.data.tienda is string
-        && request.resource.data.descripcion is string
-        && request.resource.data.zona is string
-        && request.resource.data.foto_url is string
-        && request.resource.data.creado is string
-        && request.resource.data.precio_centavos is int
-        && request.resource.data.precio_centavos > 0
-        && (request.resource.data.latitud == null
-            || request.resource.data.latitud is float)
-        && (request.resource.data.longitud == null
-            || request.resource.data.longitud is float);
+        && datosDeReporte(request.resource.data)
+        // Un reporte anterior a #49 puede conservar su enlace sin cambiarlo.
+        && (rutaFoto(request.resource.data.foto_url, id)
+            || request.resource.data.foto_url == resource.data.foto_url);
       allow delete: if tieneSesion() && resource.data.uid == request.auth.uid;
+    }
+
+    function datosDeAlerta(datos) {
+      return texto(datos.termino, 2, 120)
+        && centavos(datos.objetivo_centavos, 1)
+        && datos.activa is bool
+        && fechaIso(datos.creado);
     }
 
     // Búsquedas guardadas / alertas de precio del usuario (extras).
@@ -102,23 +126,23 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly([
           'uid', 'termino', 'objetivo_centavos', 'activa', 'creado'
         ])
-        && request.resource.data.termino is string
-        && request.resource.data.objetivo_centavos is int
-        && request.resource.data.objetivo_centavos > 0
-        && request.resource.data.activa is bool
-        && request.resource.data.creado is string;
+        && datosDeAlerta(request.resource.data);
       allow update: if tieneSesion()
         && resource.data.uid == request.auth.uid
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.keys().hasOnly([
           'uid', 'termino', 'objetivo_centavos', 'activa', 'creado'
         ])
-        && request.resource.data.termino is string
-        && request.resource.data.activa is bool
-        && request.resource.data.creado is string
-        && request.resource.data.objetivo_centavos is int
-        && request.resource.data.objetivo_centavos > 0;
+        && datosDeAlerta(request.resource.data);
       allow delete: if tieneSesion() && resource.data.uid == request.auth.uid;
+    }
+
+    function datosDeFavorito(datos) {
+      return texto(datos.producto, 2, 120)
+        && texto(datos.tienda, 2, 80)
+        && centavos(datos.precio_centavos, 0)
+        && texto(datos.moneda, 3, 3)
+        && fechaIso(datos.creado);
     }
 
     // US-06 / H-04: favoritos del usuario sincronizados en la nube.
@@ -129,24 +153,14 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly([
           'uid', 'producto', 'tienda', 'precio_centavos', 'moneda', 'creado'
         ])
-        && request.resource.data.producto is string
-        && request.resource.data.tienda is string
-        && request.resource.data.precio_centavos is int
-        && request.resource.data.precio_centavos >= 0
-        && request.resource.data.moneda is string
-        && request.resource.data.creado is string;
+        && datosDeFavorito(request.resource.data);
       allow update: if tieneSesion()
         && resource.data.uid == request.auth.uid
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.keys().hasOnly([
           'uid', 'producto', 'tienda', 'precio_centavos', 'moneda', 'creado'
         ])
-        && request.resource.data.producto is string
-        && request.resource.data.tienda is string
-        && request.resource.data.moneda is string
-        && request.resource.data.creado is string
-        && request.resource.data.precio_centavos is int
-        && request.resource.data.precio_centavos >= 0;
+        && datosDeFavorito(request.resource.data);
       allow delete: if tieneSesion() && resource.data.uid == request.auth.uid;
     }
   }

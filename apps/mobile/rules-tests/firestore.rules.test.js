@@ -249,45 +249,148 @@ test('#39: sin correo verificado sí puede borrar su reporte', async () => {
   await assertSucceeds(deleteDoc(doc(db, 'reportes/previo')));
 });
 
-// Las reglas actuales validan tipos y precios, pero no longitudes ni rangos.
-// Estas pruebas documentan el hueco: la app y la API compensan en el cliente.
-// No se cambian las reglas en esta entrega (decisión del equipo).
-test('hueco documentado: una cadena muy larga se acepta en reportes', async () => {
+// C-18 (reemplaza a C-14): las reglas aplican los mismos límites que la app y
+// la API. Antes estas tres pruebas documentaban que se aceptaba cualquier cosa.
+test('C-18: textos fuera de límite se rechazan; en el límite se aceptan', async () => {
   const db = cuentaVerificada('usuario-1').firestore();
+  await assertFails(
+    setDoc(doc(db, 'reportes/largo'), {
+      ...reporteValido('usuario-1'),
+      producto: 'x'.repeat(5000),
+      descripcion: 'y'.repeat(5000),
+    }),
+  );
+  await assertFails(
+    setDoc(doc(db, 'reportes/corto'), { ...reporteValido('usuario-1'), producto: 'x' }),
+  );
+  await assertFails(
+    setDoc(doc(db, 'reportes/sin-zona'), { ...reporteValido('usuario-1'), zona: '' }),
+  );
   await assertSucceeds(
-    setDoc(
-      doc(db, 'reportes/reporte-largo'),
-      {
-        ...reporteValido('usuario-1'),
-        producto: 'x'.repeat(5000),
-        descripcion: 'y'.repeat(5000),
-      },
-    ),
+    setDoc(doc(db, 'reportes/en-limite'), {
+      ...reporteValido('usuario-1'),
+      producto: 'x'.repeat(120),
+      tienda: 't'.repeat(80),
+      descripcion: 'd'.repeat(500),
+      zona: 'z'.repeat(80),
+    }),
+  );
+  await assertFails(
+    setDoc(doc(db, 'alertas/larga'), { ...alertaValida('usuario-1'), termino: 'x'.repeat(121) }),
+  );
+  await assertFails(
+    setDoc(doc(db, 'favoritos/largo'), { ...favoritoValido('usuario-1'), tienda: 't'.repeat(81) }),
+  );
+  await assertFails(
+    setDoc(doc(db, 'favoritos/moneda'), { ...favoritoValido('usuario-1'), moneda: 'PESOS' }),
+  );
+  await assertFails(
+    setDoc(doc(db, 'usuarios/usuario-1'), { correo: 'a@b.mx', nombre: 'n'.repeat(61) }),
   );
 });
 
-test('hueco documentado: latitud/longitud fuera de rango se aceptan', async () => {
+test('C-18: precios por encima del máximo se rechazan', async () => {
   const db = cuentaVerificada('usuario-1').firestore();
+  await assertFails(
+    setDoc(doc(db, 'reportes/caro'), {
+      ...reporteValido('usuario-1'),
+      precio_centavos: 10000000001,
+    }),
+  );
   await assertSucceeds(
-    setDoc(
-      doc(db, 'reportes/reporte-rango'),
-      { ...reporteValido('usuario-1'), latitud: 999.5, longitud: -999.5 },
-    ),
+    setDoc(doc(db, 'reportes/tope'), {
+      ...reporteValido('usuario-1'),
+      precio_centavos: 10000000000,
+    }),
+  );
+  await assertFails(
+    setDoc(doc(db, 'alertas/cara'), {
+      ...alertaValida('usuario-1'),
+      objetivo_centavos: 10000000001,
+    }),
   );
 });
 
-test('hueco documentado: creado y foto_url no validan formato', async () => {
+test('C-18: latitud y longitud fuera de rango se rechazan', async () => {
+  const db = cuentaVerificada('usuario-1').firestore();
+  await assertFails(
+    setDoc(doc(db, 'reportes/rango'), {
+      ...reporteValido('usuario-1'),
+      latitud: 999.5,
+      longitud: -999.5,
+    }),
+  );
+  await assertSucceeds(
+    setDoc(doc(db, 'reportes/borde'), {
+      ...reporteValido('usuario-1'),
+      latitud: -90.0,
+      longitud: 179.999,
+    }),
+  );
+  await assertSucceeds(
+    setDoc(doc(db, 'reportes/sin-ubicacion'), {
+      ...reporteValido('usuario-1'),
+      latitud: null,
+      longitud: null,
+    }),
+  );
+});
+
+test('C-18: creado es una fecha ISO como la de Dart o JS', async () => {
+  const db = cuentaVerificada('usuario-1').firestore();
+  await assertFails(
+    setDoc(doc(db, 'reportes/fecha'), { ...reporteValido('usuario-1'), creado: 'no-es-fecha' }),
+  );
+  // toIso8601String() de Dart, sin zona y con microsegundos.
+  await assertSucceeds(
+    setDoc(doc(db, 'reportes/dart'), {
+      ...reporteValido('usuario-1'),
+      creado: '2026-12-05T10:00:00.123456',
+    }),
+  );
+  // toISOString() de JS (la API).
+  await assertSucceeds(
+    setDoc(doc(db, 'alertas/js'), {
+      ...alertaValida('usuario-1'),
+      creado: '2026-12-05T10:00:00.000Z',
+    }),
+  );
+});
+
+test('C-18 y #49: foto_url solo puede ser vacía o la ruta propia en Storage', async () => {
   const db = cuentaVerificada('usuario-1').firestore();
   await assertSucceeds(
-    setDoc(
-      doc(db, 'reportes/reporte-formato'),
-      {
-        ...reporteValido('usuario-1'),
-        creado: 'no-es-fecha',
-        foto_url: 'javascript:alert(1)',
-      },
-    ),
+    setDoc(doc(db, 'reportes/r1'), {
+      ...reporteValido('usuario-1'),
+      foto_url: 'fotos/usuario-1/r1.jpg',
+    }),
   );
+  for (const foto of [
+    'javascript:alert(1)',
+    'https://firebasestorage.googleapis.com/v0/b/x/o/f.jpg?token=abc',
+    'fotos/usuario-2/r2.jpg',
+    'fotos/usuario-1/otro-id.jpg',
+  ]) {
+    await assertFails(
+      setDoc(doc(db, 'reportes/r2'), { ...reporteValido('usuario-1'), foto_url: foto }),
+    );
+  }
+});
+
+test('C-18: un reporte anterior a #49 se edita conservando su enlace', async () => {
+  const enlace = 'https://firebasestorage.googleapis.com/v0/b/x/o/f.jpg?token=abc';
+  await ambiente.withSecurityRulesDisabled((contexto) =>
+    setDoc(doc(contexto.firestore(), 'reportes/viejo'), {
+      ...reporteValido('usuario-1'),
+      foto_url: enlace,
+    }),
+  );
+  const db = cuentaVerificada('usuario-1').firestore();
+  const referencia = doc(db, 'reportes/viejo');
+  await assertSucceeds(updateDoc(referencia, { zona: 'Norte' }));
+  await assertSucceeds(updateDoc(referencia, { foto_url: 'fotos/usuario-1/viejo.jpg' }));
+  // Volver a poner un enlace distinto ya no se permite.
+  await assertFails(updateDoc(referencia, { foto_url: `${enlace}2` }));
 });
 
 test('precio 0 se rechaza en reportes pero se acepta en favoritos', async () => {
