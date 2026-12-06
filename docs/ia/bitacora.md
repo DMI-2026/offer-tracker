@@ -141,6 +141,19 @@
 - **Declaración:** asistido por IA; revisado y verificado por Diego Adir Mesino
   Escobar (PanAdir). Sin credenciales ni datos personales reales.
 
+### 2026-12-05 · H6/H7 — Alineación documental de base de datos y capa `src/db` (D-10)
+
+- **Herramienta:** Antigravity (asistente integrado en el editor).
+- **Prompt (resumen):** «Revisa la coherencia de base de datos entre los documentos
+  y la app (Firebase vs PostgreSQL) e implementa una capa unificada para que no
+  existan contradicciones».
+- **Resultado:** decisiones `D-10`, `I-05`, `A-05` y `M-06` actualizadas en
+  `docs/01-alcance.md`, `docs/03-integraciones.md`, `docs/04-arquitectura.md` y
+  `docs/05-datos.md`; implementación de `apps/api/src/db/alertasRepositorio.js`
+  conectada a `alertasServicio.js` y pruebas en `apps/api/test/alertasRepositorio.test.js`.
+- **Declaración:** asistido por IA; revisado y verificado por Diego Adir Mesino
+  Escobar (PanAdir). Sin credenciales ni datos personales reales.
+
 ## Plantilla para la siguiente entrega
 
 ```md
