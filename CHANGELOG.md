@@ -8,6 +8,13 @@ y el proyecto usa versionado semántico.
 
 ### Seguridad
 
+- Web: la sesión ya no se guarda en `localStorage` por defecto. Sin la nueva
+  casilla «Mantener sesión iniciada» (desmarcada) vive en `sessionStorage` y
+  se borra al cerrar el navegador; así otra página del origen compartido
+  `dmi-2026.github.io` no puede leerla desde otra pestaña. Las sesiones
+  guardadas antes pasan a `sessionStorage`. SECURITY.md suma «Riesgos
+  conocidos» con lo que sigue sin resolver.
+
 - `rules-tests`: `npm audit fix`, `firebase-tools` 15.38.1 y `@grpc/grpc-js`
   ^1.14.7 para `@firebase/firestore`. De 23 alertas de Dependabot quedan 15
   moderadas/altas dentro de `firebase-tools`, sin arreglo compatible; solo

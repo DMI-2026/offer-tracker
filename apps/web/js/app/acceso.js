@@ -23,6 +23,8 @@
     '<label class="campo-auth"><span>Correo</span><input id="login-correo" type="email" autocomplete="email" maxlength="254" placeholder="tu@correo.com"></label>' +
     '<label class="campo-auth"><span>Contraseña</span><input id="login-pass" type="password" autocomplete="current-password" maxlength="4096" placeholder="Tu contraseña"></label>' +
     '<label class="ver-pass"><input type="checkbox" id="ver-login"> Mostrar contraseña</label>' +
+    '<label class="ver-pass recordar"><input type="checkbox" id="login-recordar"> Mantener sesión iniciada</label>' +
+    '<p class="auth-hint">Márcala solo en tu propio dispositivo. Sin marcar, la sesión se cierra al cerrar el navegador.</p>' +
     '<p class="auth-err" id="login-err" role="status" aria-live="polite" hidden></p>' +
     '<button class="btn btn-amarillo auth-submit" type="submit">Entrar</button>' +
     '<button class="auth-link" id="btn-olvido" type="button">¿Olvidaste tu contraseña?</button>' +
@@ -35,6 +37,7 @@
     '<div class="fuerza" id="reg-fuerza" data-nivel="0" aria-hidden="true"><span></span><span></span><span></span><span></span></div>' +
     '<label class="campo-auth"><span>Repite la contraseña</span><input id="reg-pass2" type="password" autocomplete="new-password" minlength="10" maxlength="64" placeholder="Otra vez"></label>' +
     '<label class="ver-pass"><input type="checkbox" id="ver-registro"> Mostrar contraseñas</label>' +
+    '<label class="ver-pass recordar"><input type="checkbox" id="reg-recordar"> Mantener sesión iniciada</label>' +
     '<p class="auth-hint">Mínimo 10 caracteres, con mayúscula, minúscula, número y símbolo.</p>' +
     '<p class="auth-err" id="reg-err" role="status" aria-live="polite" hidden></p>' +
     '<button class="btn btn-amarillo auth-submit" type="submit">Crear cuenta</button>' +
@@ -166,7 +169,11 @@
     var boton = $('#form-login button[type="submit"]');
     boton.disabled = true;
     try {
-      var sesion = await Auth.iniciarSesion({ correo: correo, contrasena: pass });
+      var sesion = await Auth.iniciarSesion({
+        correo: correo,
+        contrasena: pass,
+        recordar: $('#login-recordar').checked,
+      });
       sesionIniciada(sesion, 'Sesión iniciada.');
     } catch (error) {
       mostrarError('#login-err', Auth.mapearError(error));
@@ -199,7 +206,12 @@
     var boton = $('#form-registro button[type="submit"]');
     boton.disabled = true;
     try {
-      var sesion = await Auth.registrar({ nombre: nombre, correo: correo, contrasena: pass });
+      var sesion = await Auth.registrar({
+        nombre: nombre,
+        correo: correo,
+        contrasena: pass,
+        recordar: $('#reg-recordar').checked,
+      });
       sesionIniciada(
         sesion,
         sesion.verificacionEnviada === false
