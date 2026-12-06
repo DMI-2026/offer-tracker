@@ -14,6 +14,11 @@ y el proyecto usa versionado semántico.
 
 ### Corregido
 
+- Android: ubicación y micrófono dejan de ser hardware obligatorio
+  (`uses-feature required="false"`); Android los deducía de sus permisos y una
+  tienda ocultaría la app a equipos sin GPS o micrófono, aunque tiene
+  alternativa para ambos. `docs/permisos.md` registra los permisos del APK
+  release con su origen y quita la alternativa «PIN», que ya no existe (#41).
 - Web: `legal.html` y `docs/fuentes.md` nombran el proxy de imágenes
   `images.weserv.nl` como tercero que recibe la dirección de la imagen y la IP
   de quien la carga (#46). Pruebas nuevas (`datos-honestos.test.js`) fijan que
