@@ -92,13 +92,10 @@ async function buscarEnOfertasJson(consulta, { ruta = RUTA_OFERTAS, datos } = {}
       `${oferta.titulo || ''} ${oferta.tienda || ''} ${oferta.categoria || ''}`,
     ).includes(q);
   });
-  // Si el término tiene pocas ofertas reales, se completan con otras ofertas
-  // del mismo feed para que siempre haya varias tarjetas que comparar.
-  const ids = new Set(coincidentes.map((oferta) => oferta.id));
-  const extras = paquete.ofertas.filter(
-    (oferta) => !ids.has(oferta.id) && !coincidentes.includes(oferta),
-  );
-  const seleccionadas = [...coincidentes, ...extras].slice(0, 10);
+  // Solo lo que coincide con la búsqueda. Antes se rellenaba con otras
+  // ofertas del feed y la app comparaba (y marcaba «mejor») productos que no
+  // tenían nada que ver con lo buscado.
+  const seleccionadas = coincidentes.slice(0, 10);
   const validas = [];
   for (const oferta of seleccionadas) {
     try {

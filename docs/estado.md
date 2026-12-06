@@ -97,7 +97,7 @@ controlador → repositorio → servicio).
 | Onboarding de 3 pantallas | ✅ | `lib/onboarding/`, se muestra solo la primera vez. |
 | Búsquedas guardadas / alertas editables | ✅ | Entidad `alertas/{id}` con CRUD por uid y reglas; `AlertasPage` con alta, edición, pausa y baja. |
 | Voz → búsqueda | ✅ | `speech_to_text` detrás de `ServicioVoz`, botón de micrófono en Buscar. |
-| Orden por cercanía | ✅ | `ServicioCercania` usa P2 y coordenadas de ejemplo; botón en la ficha. |
+| Orden por cercanía | 🟡 | `ServicioCercania` usa P2 y coordenadas de ejemplo; botón en la ficha con la aclaración «las ubicaciones de las tiendas son de ejemplo». Falta un catálogo de sucursales reales. |
 | Push real por bajada (FCM) | 🟡 | Documentado en `docs/03-integraciones.md`; requiere credenciales y disparador en la nube. |
 
 ## 8. Lo que todavía bloquea la entrega final
