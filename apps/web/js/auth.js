@@ -158,7 +158,9 @@
     try {
       respuesta = await fetch(IDENTITY + ruta + '?key=' + encodeURIComponent(cfg.apiKey), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        // Idioma de los correos que manda Firebase (recuperación y
+        // verificación) y de la página a la que llevan sus enlaces.
+        headers: { 'Content-Type': 'application/json', 'X-Firebase-Locale': 'es' },
         body: JSON.stringify(cuerpo || {}),
         signal: esperar(),
       });

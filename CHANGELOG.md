@@ -46,6 +46,12 @@ y el proyecto usa versionado semántico.
 
 ### Agregado
 
+- Correos de cuenta en español: la web, la API y la app los piden con idioma
+  `es`, así que el correo y la página de su enlace salen en español.
+- `accion.html`: página propia, con el diseño de Cazaofertas, para
+  restablecer la contraseña y verificar o recuperar el correo. Exige la misma
+  contraseña que el registro antes de mandarla a Firebase. Se activa con la
+  «URL de acción personalizada» de la consola (`docs/correos-firebase.md`).
 - API: las alertas se guardan en la colección `alertas` de Firestore
   (`ALERTAS_DB=firestore`) con el mismo documento que la app, así que una
   alerta creada por la API aparece y se puede pausar en la app, y al revés.

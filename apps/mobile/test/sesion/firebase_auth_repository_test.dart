@@ -14,6 +14,13 @@ class _AuthFalsa implements FirebaseAuth {
   final Object? errorCierre;
   final correosRecuperacion = <String>[];
   var cierres = 0;
+  String? idioma;
+  String? idiomaAlEnviar;
+
+  @override
+  Future<void> setLanguageCode(String? languageCode) async {
+    idioma = languageCode;
+  }
 
   @override
   Future<void> sendPasswordResetEmail({
@@ -21,6 +28,7 @@ class _AuthFalsa implements FirebaseAuth {
     ActionCodeSettings? actionCodeSettings,
   }) async {
     correosRecuperacion.add(email);
+    idiomaAlEnviar = idioma;
     if (errorRecuperacion case final FirebaseAuthException error) throw error;
   }
 
@@ -81,6 +89,15 @@ void main() {
           .recuperarContrasena(correo: 'baja@utez.edu.mx');
 
       expect(auth.correosRecuperacion, ['baja@utez.edu.mx']);
+    });
+
+    test('el correo se pide en español (correo y página del enlace)', () async {
+      final auth = _AuthFalsa();
+
+      await repositorio(auth, _AlmacenFalso())
+          .recuperarContrasena(correo: 'jose@utez.edu.mx');
+
+      expect(auth.idiomaAlEnviar, 'es');
     });
 
     test('una cuenta existente también termina sin error', () async {

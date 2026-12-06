@@ -187,7 +187,10 @@ documentos: el tope de reportes por usuario sigue pendiente (#39).
    sesión.
    Además, restricciones de API key (dominio web, paquete Android y SHA-1)
    para evitar abuso de cuota/costo.
-4. **Plantilla de verificación de correo** revisada y con remitente válido.
+4. **Plantillas de correo y URL de acción:** idioma español, remitente
+   «Cazaofertas» y *Customize action URL* hacia `accion.html`, que aplica la
+   política de contraseñas de la app al restablecerla. Pasos y textos en
+   `docs/correos-firebase.md`.
 5. **Despliegue API:** `FIREBASE_WEB_API_KEY`, `FIREBASE_SERVICE_ACCOUNT_JSON`,
    `TRUST_PROXY=1`, `CORS_ORIGINS` y límites.
 6. **Android release:** crear `android/key.properties` y firmar con release;

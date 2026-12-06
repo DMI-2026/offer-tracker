@@ -83,7 +83,8 @@ function crearAuthRutas({
     try {
       respuesta = await fetchFn(`${IDENTITY}${ruta}?key=${encodeURIComponent(apiKey)}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        // Idioma de los correos de Firebase y de la página de sus enlaces.
+        headers: { 'Content-Type': 'application/json', 'X-Firebase-Locale': 'es' },
         body: JSON.stringify(cuerpo || {}),
         signal: AbortSignal.timeout(10000),
       });

@@ -348,6 +348,21 @@ describe('API auth: errores con detalle y verificación', () => {
 });
 
 describe('API auth: olvidé mi contraseña', () => {
+  test('pide los correos a Firebase en español', async () => {
+    const idiomas = [];
+    const api = await conApi(async (url, opciones) => {
+      if (url.includes('accounts:sendOobCode')) idiomas.push(opciones.headers['X-Firebase-Locale']);
+      return url.includes('accounts:signUp') ? cuentaCreada(JSON.parse(opciones.body)) : respuesta({});
+    });
+    try {
+      await api.pedir('/recuperar', { correo: 'ana@example.com' });
+      await api.pedir('/registro', { nombre: 'Ana', correo: 'ana@example.com', contrasena: 'Segura123!' });
+      assert.deepEqual(idiomas, ['es', 'es']);
+    } finally {
+      await api.cerrar();
+    }
+  });
+
   test('una cuenta inexistente o deshabilitada responde igual que una que existe', async () => {
     for (const codigo of ['EMAIL_NOT_FOUND', 'USER_DISABLED']) {
       const api = await conApi(async () => fallaFirebase(codigo));

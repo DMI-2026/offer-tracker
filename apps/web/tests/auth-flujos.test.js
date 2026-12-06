@@ -44,7 +44,7 @@ function cargarAuth({ responder = () => json({}), backend = '', almacen = {}, se
         cuerpo = JSON.parse(opciones.body);
       } catch (error) {}
       const autorizacion = (opciones.headers || {}).Authorization || '';
-      pedidas.push({ url, cuerpo, autorizacion });
+      pedidas.push({ url, cuerpo, autorizacion, cabeceras: opciones.headers || {} });
       return responder(url, cuerpo);
     },
   };
@@ -214,6 +214,24 @@ describe('auth: olvidé mi contraseña', () => {
         'ana@example.com',
       ),
       { codigo: 'RESET_PASSWORD_EXCEED_LIMIT' },
+    );
+  });
+});
+
+describe('auth: correos en español', () => {
+  test('los correos de recuperación y verificación se piden en español', async () => {
+    const { Auth, pedidas } = cargarAuth({
+      responder: (url) =>
+        url.includes('accounts:signUp') ? json({ idToken: 't', refreshToken: 'r', localId: 'u1' }) : json({}),
+    });
+
+    await Auth.recuperarContrasena('ana@example.com');
+    await Auth.registrar({ nombre: 'Ana', correo: 'ana@example.com', contrasena: 'Segura123!' });
+
+    const correos = pedidas.filter((p) => p.url.includes('accounts:sendOobCode'));
+    assert.deepEqual(
+      correos.map((p) => [p.cuerpo.requestType, p.cabeceras['X-Firebase-Locale']]),
+      [['PASSWORD_RESET', 'es'], ['VERIFY_EMAIL', 'es']],
     );
   });
 });
