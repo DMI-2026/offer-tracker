@@ -85,151 +85,149 @@ class TarjetaOferta extends StatelessWidget {
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(24),
-        onTap: () async {
-          await Navigator.of(context).push<bool>(
-            MaterialPageRoute<bool>(
-              builder: (_) => DetalleOfertaPage(
-                oferta: oferta,
-                ofertas: ofertas,
-                cercania: cercania,
-                producto: consulta,
-                favoritos: favoritos,
-              ),
-            ),
-          );
-        },
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Hero(
-                tag: DetalleOfertaPage.etiquetaHero(oferta),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(17),
-                  child: oferta.img.isNotEmpty
-                      ? Image.network(
-                          oferta.img,
-                          width: 54,
-                          height: 54,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) =>
-                              _InicialOferta(inicial: inicial, mejor: mejor),
-                        )
-                      : _InicialOferta(inicial: inicial, mejor: mejor),
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: () async {
+            await Navigator.of(context).push<bool>(
+              MaterialPageRoute<bool>(
+                builder: (_) => DetalleOfertaPage(
+                  oferta: oferta,
+                  ofertas: ofertas,
+                  cercania: cercania,
+                  producto: consulta,
+                  favoritos: favoritos,
                 ),
               ),
-              const SizedBox(width: 13),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            oferta.tienda,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: esquema.onSurface,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                        ),
-                        if (mejor) ...[
-                          const SizedBox(width: 7),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 7,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: ColoresApp.verdeOscuro,
-                              borderRadius: BorderRadius.circular(99),
-                            ),
-                            child: const Text(
-                              'MEJOR',
+            );
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Hero(
+                  tag: DetalleOfertaPage.etiquetaHero(oferta),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(17),
+                    child: oferta.img.isNotEmpty
+                        ? Image.network(
+                            oferta.img,
+                            width: 54,
+                            height: 54,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) =>
+                                _InicialOferta(inicial: inicial, mejor: mejor),
+                          )
+                        : _InicialOferta(inicial: inicial, mejor: mejor),
+                  ),
+                ),
+                const SizedBox(width: 13),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              oferta.tienda,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 8,
+                                color: esquema.onSurface,
                                 fontWeight: FontWeight.w900,
                               ),
                             ),
                           ),
+                          if (mejor) ...[
+                            const SizedBox(width: 7),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 7,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: ColoresApp.verdeOscuro,
+                                borderRadius: BorderRadius.circular(99),
+                              ),
+                              child: const Text(
+                                'MEJOR',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 8,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ),
+                          ],
                         ],
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Actualizado: $actualizado',
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodyMedium
-                          ?.copyWith(fontSize: 11),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    '${(oferta.precioCentavos / 100).toStringAsFixed(2)} ${oferta.moneda}',
-                    style: TextStyle(
-                      color: esquema.onSurface,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (favoritos != null)
-                        ListenableBuilder(
-                          listenable: favoritos!,
-                          builder: (context, _) {
-                            final activo = favoritos!.esFavorito(
-                              producto: consulta,
-                              tienda: oferta.tienda,
-                            );
-                            return IconButton(
-                              key: Key('oferta-fav-${oferta.tienda}'),
-                              visualDensity: VisualDensity.compact,
-                              padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints(
-                                minWidth: 32,
-                                minHeight: 32,
-                              ),
-                              tooltip: activo
-                                  ? 'Quitar de favoritos'
-                                  : 'Guardar en favoritos',
-                              onPressed: () => _alternarFavorito(context),
-                              icon: Icon(
-                                activo
-                                    ? Icons.favorite_rounded
-                                    : Icons.favorite_border_rounded,
-                                size: 20,
-                                color: activo
-                                    ? const Color(0xFFE35168)
-                                    : esquema.primary,
-                              ),
-                            );
-                          },
-                        ),
-                      Icon(
-                        Icons.arrow_forward_rounded,
-                        color: esquema.primary,
-                        size: 18,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Actualizado: $actualizado',
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyMedium
+                            ?.copyWith(fontSize: 11),
                       ),
                     ],
                   ),
-                ],
-              ),
-            ],
+                ),
+                const SizedBox(width: 8),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      '${(oferta.precioCentavos / 100).toStringAsFixed(2)} ${oferta.moneda}',
+                      style: TextStyle(
+                        color: esquema.onSurface,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (favoritos != null)
+                          ListenableBuilder(
+                            listenable: favoritos!,
+                            builder: (context, _) {
+                              final activo = favoritos!.esFavorito(
+                                producto: consulta,
+                                tienda: oferta.tienda,
+                              );
+                              return IconButton(
+                                key: Key('oferta-fav-${oferta.tienda}'),
+                                // Tamaño estándar: 48 dp de área táctil (#53).
+                                tooltip: activo
+                                    ? 'Quitar de favoritos'
+                                    : 'Guardar en favoritos',
+                                onPressed: () => _alternarFavorito(context),
+                                icon: Icon(
+                                  activo
+                                      ? Icons.favorite_rounded
+                                      : Icons.favorite_border_rounded,
+                                  size: 20,
+                                  color: activo
+                                      ? const Color(0xFFE35168)
+                                      : esquema.primary,
+                                ),
+                              );
+                            },
+                          ),
+                        Icon(
+                          Icons.arrow_forward_rounded,
+                          color: esquema.primary,
+                          size: 18,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

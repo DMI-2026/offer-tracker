@@ -350,81 +350,84 @@ class _FavoritoCard extends StatelessWidget {
 
     return Card(
       key: Key('favorito-${favorito.id}'),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(24),
-        onTap: onAbrir,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Container(
-                width: 64,
-                height: 72,
-                decoration: BoxDecoration(
-                  color: colorIcono,
-                  borderRadius: BorderRadius.circular(20),
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: onAbrir,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Container(
+                  width: 64,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    color: colorIcono,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Icon(
+                    Icons.local_offer_rounded,
+                    color: ColoresApp.tinta,
+                    size: 30,
+                  ),
                 ),
-                child: const Icon(
-                  Icons.local_offer_rounded,
-                  color: ColoresApp.tinta,
-                  size: 30,
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        favorito.producto,
+                        style: TextStyle(
+                          color: esquema.onSurface,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        favorito.tienda,
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyMedium
+                            ?.copyWith(fontSize: 12),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Toca para comparar hoy',
+                        style: TextStyle(
+                          color: esquema.primary,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(
-                      favorito.producto,
-                      style: TextStyle(
-                        color: esquema.onSurface,
-                        fontWeight: FontWeight.w800,
+                    IconButton(
+                      key: Key('favorito-quitar-${favorito.id}'),
+                      tooltip: 'Quitar de favoritos',
+                      onPressed: onQuitar,
+                      icon: const Icon(
+                        Icons.favorite_rounded,
+                        color: Color(0xFFE35168),
                       ),
                     ),
-                    const SizedBox(height: 4),
                     Text(
-                      favorito.tienda,
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodyMedium
-                          ?.copyWith(fontSize: 12),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Toca para comparar hoy',
+                      precioTexto,
                       style: TextStyle(
-                        color: esquema.primary,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
+                        color: esquema.onSurface,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w900,
                       ),
                     ),
                   ],
                 ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  IconButton(
-                    key: Key('favorito-quitar-${favorito.id}'),
-                    tooltip: 'Quitar de favoritos',
-                    onPressed: onQuitar,
-                    icon: const Icon(
-                      Icons.favorite_rounded,
-                      color: Color(0xFFE35168),
-                    ),
-                  ),
-                  Text(
-                    precioTexto,
-                    style: TextStyle(
-                      color: esquema.onSurface,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                ],
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
