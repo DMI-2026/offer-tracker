@@ -49,7 +49,8 @@ App móvil (Flutter):
     flutter pub get
     flutter analyze
     flutter test
-    flutter run --dart-define=API_BASE_URL=https://TU-SERVIDOR
+    flutter run   # depuración: API en localhost:3000; release: https://cazaofertas.duckdns.org
+    flutter run --dart-define=API_BASE_URL=https://OTRO-SERVIDOR   # opcional
 
 La app usa el proyecto Firebase `offer-tracker-10c`. Email/Password debe estar
 habilitado en Authentication y las reglas se publican desde `apps/mobile` con

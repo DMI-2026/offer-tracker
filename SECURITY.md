@@ -27,8 +27,9 @@ revisión encuentre controles explícitos, no cabos sueltos.
   (incluye revocación). Las alertas se filtran por `req.usuario.uid`.
 - El backend puede revocar refresh tokens al cerrar sesión (`/api/auth/cerrar`);
   la web renueva el token antes de llamar, para que la API no lo rechace por
-  vencido. **Solo aplica si la web usa la API**; la web publicada no la usa
-  (ver «Riesgos conocidos»).
+  vencido. La web publicada usa la API desde D-11
+  (`CAZA_API_URL=https://cazaofertas.duckdns.org`), así que cerrar sesión sí
+  revoca el refresh token.
 - Web: por defecto la sesión (idToken y refreshToken) vive en
   `sessionStorage`: se borra al cerrar el navegador y otra página del mismo
   origen abierta en otra pestaña no puede leerla. Solo con la casilla
@@ -208,7 +209,7 @@ Lo que todavía no está resuelto, para que no se dé por cerrado:
 | --- | --- | --- | --- |
 | Firebase acepta contraseñas de 6 caracteres | La web, la app y la API piden 10 con mayúscula, número y símbolo, pero quien llame directo a Firebase con la API key pública, o use la página de restablecimiento de Firebase, puede poner menos | *Password policy* con *Require enforcement* en la consola (punto 1 de arriba) | Quien tenga acceso a la consola |
 | Origen compartido en GitHub Pages | Mitigado: sin «Mantener sesión iniciada» la sesión no queda en `localStorage`. Con la casilla marcada, una página publicada en otro repositorio de la organización podría leerla. Hoy solo `offer-tracker` tiene Pages | Publicar la web en un origen propio (fase 4B) | Equipo, al decidir el hosting |
-| Cerrar sesión en la web publicada no revoca el refresh token | Se borra la sesión del navegador, pero un refresh token ya robado sigue sirviendo hasta que se revoque en la consola o cambie la contraseña. Firebase no permite revocarlo desde el navegador | Publicar la API (`/api/auth/cerrar`) o una Cloud Function y configurar `CAZA_API_URL` | Equipo, al decidir el despliegue de la API |
+| La web depende de un solo servidor | Desde D-11 el inicio de sesión de la web pasa por la API de Oracle; si la VM se cae, nadie entra a la web (las búsquedas sí caen al JSON local). La cuenta gratuita de Oracle puede recuperar VM ociosas | Vigilar `/api/salud`; volver a `CAZA_API_URL = ''` es el plan B | Equipo |
 | Las alertas no se evalúan | Se guardan, pero ningún proceso compara precios ni avisa (A-06) | Disparador en la nube con FCM | Pendiente (fase 4C) |
 | Correo y UID de la cuenta editora en el historial de git | Se quitaron de los archivos actuales, pero siguen en commits viejos. El UID solo no da acceso | Contraseña fuerte en esa cuenta; quitarle el rol de editor cuando no se necesite | Dueño de la cuenta |
 

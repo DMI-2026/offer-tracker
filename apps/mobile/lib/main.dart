@@ -9,6 +9,7 @@ import 'busqueda/servicio_cercania.dart';
 import 'busqueda/servicio_conectividad.dart';
 import 'busqueda/servicio_voz.dart';
 import 'capacidades/servicios_capacidades.dart';
+import 'core/api_url.dart';
 import 'core/app_check.dart';
 import 'diseno/preferencias_tema.dart';
 import 'diseno/tema_app.dart';
@@ -28,21 +29,12 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await activarAppCheck();
-  const url = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue: kDebugMode ? 'http://localhost:3000' : '',
+  final base = resolverUrlApi(
+    const String.fromEnvironment('API_BASE_URL'),
+    depuracion: kDebugMode,
   );
-  var base = Uri.parse(url);
-  final anfitrionLocal = kDebugMode &&
-      base.scheme == 'http' &&
-      (base.host == 'localhost' || base.host == '10.0.2.2');
-  if (base.host.isEmpty || (base.scheme != 'https' && !anfitrionLocal)) {
-    // Sin URL válida la app sigue abriendo; las búsquedas muestran su error
-    // en vez de tumbar el arranque (builds de release sin --dart-define).
-    debugPrint(
-      'API_BASE_URL no configurada: las búsquedas en línea se omiten.',
-    );
-    base = Uri.parse('https://api-cazaofertas.invalid');
+  if (base == urlApiInvalida) {
+    debugPrint('API_BASE_URL inválida: las búsquedas en línea se omiten.');
   }
   final notificaciones = ServicioNotificacionesLocal();
   await notificaciones.inicializar();
