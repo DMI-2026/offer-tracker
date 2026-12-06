@@ -36,6 +36,10 @@ y el proyecto usa versionado semántico.
 
 ### Corregido
 
+- Historial de precios: desde el 2026-12-04 `historial.json` no se volvía a
+  escribir (la serie previa se editaba en su lugar y la comparación siempre
+  daba «sin cambios»), así que ninguna oferta publicada tenía gráfica. Las
+  pruebas ahora leen el archivo, no solo el valor devuelto.
 - Web: el precache del service worker no incluía `js/main.mjs` ni
   `js/dominio/*`, que carga `index.html`; si la primera visita sin red llegaba
   antes de que esos archivos se guardaran en tiempo de ejecución, la app no

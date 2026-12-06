@@ -1,6 +1,6 @@
 # Reporte de pruebas (docs/pruebas.md)
 
-Última ejecución: 2026-12-05 · rama `feat/52-pruebas-web`.
+Última ejecución: 2026-12-06 · rama `fix/historial-ofertas`.
 Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 
 ## Comandos y resultado
@@ -51,6 +51,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `test/integracion/flujo_principal_test.dart` | Integración del flujo principal: iniciar sesión → publicar reporte con foto y ubicación → listar con el uid correcto. |
 | `test/busqueda/repositorio_con_cache_test.dart` | El último resultado se guarda y se devuelve si la red falla; sin caché se propaga el error. |
 | `test/busqueda/busqueda_offline_test.dart` | Sin conexión aparece el aviso y la lista guardada, con botón de reintento (F7). |
+| `scripts/actualizar-ofertas.test.mjs` | Normalizador del feed (límite, formatos de precio, imágenes inseguras, fechas inválidas) e historial: un punto por día, máximo 60, y lo nuevo se **escribe en el archivo** (antes solo se revisaba el valor devuelto y el archivo dejó de actualizarse). 14 pruebas. |
 | `apps/api/test/alertasFirestore.test.js` | #67 por HTTP con un Firestore falso: el documento tiene exactamente los campos que permite `firestore.rules` (leídos del archivo), la respuesta 201 llega solo después de que Firestore confirma, si falla responde 503 sin dejar alerta, la lista sale de Firestore (incluidas las de la app, sin las de otra cuenta ni las mal formadas), el tope por usuario cuenta en Firestore y solo se acepta MXN (M-07). |
 | `apps/api/test/alertasRepositorio.test.js` | Mapeo entre la alerta de la API y el documento de la app; guardar y listar en Firestore; si Firestore o el archivo fallan, la alerta no se crea. |
 | `apps/api/test/firebaseAdmin.test.js` | Con el SDK real (firebase-admin 14) y una cuenta de servicio falsa generada en la prueba: la verificación de tokens se configura, auth y Firestore comparten una sola app y una credencial vacía o inválida da `CONFIG`. Antes, `admin.credential.cert` ya no existía y toda petición con token respondía 500. |
