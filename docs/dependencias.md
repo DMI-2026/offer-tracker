@@ -26,6 +26,18 @@
 | `http` | ^1.6.0 | Dart | Cliente Express con timeout. |
 | `uuid` | ^4.6.0 | Dart | Identificadores de reporte. |
 | `shared_preferences` | ^2.5.6 | Flutter | Preferencias locales de Ajustes. |
+| `firebase_app_check` | ^0.4.9 | Google | #39: Play Integrity / DeviceCheck. |
+
+Solo para pruebas (`dev_dependencies`, no entran al APK):
+
+| Paquete | Versión fijada | Publisher | Uso / decisión |
+| --- | --- | --- | --- |
+| `flutter_lints` | ^4.0.0 | Flutter | Reglas del analizador (C-17). |
+| `fake_cloud_firestore` | ^4.4.0 | atn832 (wafrat.com) | Firestore en memoria para probar los repositorios (C-19, #52). |
+| `mock_exceptions` | ^0.8.2 | atn832 (wafrat.com) | Inyecta fallos en documentos del Firestore falso (C-19). |
+
+`fake_cloud_firestore` baja `equatable` (transitiva de `flutter_timezone`) de
+3.0.0 a 2.1.0, dentro del rango que acepta `flutter_timezone`.
 
 ### Excepciones documentadas (overrides)
 
@@ -51,7 +63,7 @@ defensa podría romper F1/F2/P1–P3. La decisión C-10 queda registrada en
 | Paquete | Versión | Publisher | Uso |
 | --- | --- | --- | --- |
 | `express` | ^4.21.2 | Express.js | Rutas y middleware. |
-| `firebase-admin` | ^13.x | Google | S4: `verifyIdToken` desde credencial de servicio. |
+| `firebase-admin` | ^14.5.1 | Google | S4: `verifyIdToken` y Firestore de alertas (#67) con la API modular; exige Node 22. |
 
 `npm audit`: 0 vulnerabilidades en la última ejecución.
 
