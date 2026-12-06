@@ -44,6 +44,23 @@ revisión encuentre controles explícitos, no cabos sueltos.
 - Tope de alertas por usuario y global; caché del JSON de ofertas.
 - En producción detrás de Render/Heroku: `TRUST_PROXY=1` para que el rate
   limit use la IP real.
+- Solo salen al cliente códigos de una lista blanca (`CODIGOS_PUBLICOS` en
+  `authRutas.js`); cualquier otro código de Firebase o interno (por ejemplo
+  `SIN_CONFIG` u `OPERATION_NOT_ALLOWED`) se devuelve como `ERROR`.
+
+### Enumeración de cuentas
+
+- **Inicio de sesión:** web, API y móvil responden "Correo o contraseña
+  incorrectos" tanto si la cuenta no existe como si la contraseña está mal o
+  la cuenta está deshabilitada (`EMAIL_NOT_FOUND`, `INVALID_PASSWORD`,
+  `USER_DISABLED`).
+- **Recuperar contraseña:** las tres capas muestran el mismo mensaje exista o
+  no la cuenta; en móvil `user-not-found` se trata como éxito.
+- **Registro (riesgo aceptado):** "Ese correo ya está registrado" sí revela que
+  la cuenta existe. Ocultarlo en la UI no protege nada, porque el endpoint
+  `accounts:signUp` de Firebase responde `EMAIL_EXISTS` a cualquiera que tenga
+  la API key pública. Se mitiga con el límite de intentos de Firebase y del
+  backend, y activando *Email enumeration protection* en Firebase Console.
 
 ## Límites de entrada (C-12)
 

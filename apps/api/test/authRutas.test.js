@@ -13,6 +13,9 @@ function fetchFalso() {
       if (cuerpo.email === 'existe@example.com') {
         return respuesta({ error: { message: 'EMAIL_EXISTS' } }, 400);
       }
+      if (cuerpo.email === 'raro@example.com') {
+        return respuesta({ error: { message: 'OPERATION_NOT_ALLOWED' } }, 400);
+      }
       return respuesta({
         idToken: 'id-token',
         refreshToken: 'refresh-token',
@@ -22,6 +25,9 @@ function fetchFalso() {
       });
     }
     if (url.includes('accounts:signInWithPassword')) {
+      if (cuerpo.email === 'deshabilitada@example.com') {
+        return respuesta({ error: { message: 'USER_DISABLED' } }, 400);
+      }
       if (cuerpo.password !== 'Segura123!') {
         return respuesta({ error: { message: 'INVALID_LOGIN_CREDENTIALS' } }, 400);
       }
@@ -115,6 +121,32 @@ describe('API auth (puente Firebase)', () => {
     assert.equal(datos.error, 'No se pudo completar el acceso.');
   });
 
+  test('una cuenta deshabilitada responde igual que una contraseña incorrecta', async () => {
+    const pedir = (correo) =>
+      fetch(`${base}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ correo, contrasena: 'incorrecta1' }),
+      });
+    const deshabilitada = await pedir('deshabilitada@example.com');
+    const incorrecta = await pedir('nuevo@example.com');
+
+    assert.equal(deshabilitada.status, 401);
+    assert.equal(incorrecta.status, 401);
+    assert.deepEqual(await deshabilitada.json(), await incorrecta.json());
+  });
+
+  test('los códigos internos de Firebase no llegan al cliente', async () => {
+    const res = await fetch(`${base}/api/auth/registro`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nombre: 'Kuki', correo: 'raro@example.com', contrasena: 'Segura123!' }),
+    });
+    const datos = await res.json();
+    assert.equal(datos.codigo, 'ERROR');
+    assert.doesNotMatch(JSON.stringify(datos), /OPERATION_NOT_ALLOWED/);
+  });
+
   test('recuperación responde siempre igual, exista o no la cuenta', async () => {
     const res = await fetch(`${base}/api/auth/recuperar`, {
       method: 'POST',
@@ -140,5 +172,34 @@ describe('API auth (puente Firebase)', () => {
     });
     assert.equal(res.status, 200);
     assert.equal(revocados, 1);
+  });
+});
+
+describe('API auth sin configuración', () => {
+  test('no revela que falta la API key de Firebase', async () => {
+    const app = crearApp({
+      limites: { global: 1000, auth: 1000, alertas: 1000 },
+      verificarToken: async () => { throw new Error('no'); },
+      auth: { fetchFn: fetchFalso(), apiKey: '' },
+    });
+    const servidorSinConfig = await new Promise((resolve) => {
+      const s = app.listen(0, () => resolve(s));
+    });
+    try {
+      const res = await fetch(
+        `http://127.0.0.1:${servidorSinConfig.address().port}/api/auth/login`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ correo: 'nuevo@example.com', contrasena: 'Segura123!' }),
+        },
+      );
+      assert.equal(res.status, 503);
+      const datos = await res.json();
+      assert.equal(datos.codigo, 'ERROR');
+      assert.doesNotMatch(JSON.stringify(datos), /SIN_CONFIG/);
+    } finally {
+      await new Promise((resolve) => servidorSinConfig.close(resolve));
+    }
   });
 });

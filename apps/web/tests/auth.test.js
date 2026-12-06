@@ -35,6 +35,20 @@ describe('auth: validaciones del cliente', () => {
     assert.match(Auth.mapearError({ codigo: 'DESCONOCIDO' }), /No pudimos completar/);
   });
 
+  test('el login no revela si la cuenta existe o está deshabilitada', () => {
+    const generico = Auth.mapearError({ codigo: 'INVALID_LOGIN_CREDENTIALS' });
+    assert.equal(generico, 'Correo o contraseña incorrectos.');
+    assert.equal(Auth.mapearError({ codigo: 'EMAIL_NOT_FOUND' }), generico);
+    assert.equal(Auth.mapearError({ codigo: 'INVALID_PASSWORD' }), generico);
+    assert.equal(Auth.mapearError({ codigo: 'USER_DISABLED' }), generico);
+  });
+
+  test('el mensaje de la política de Firebase coincide con el mínimo real', () => {
+    const mensaje = Auth.mapearError({ codigo: 'PASSWORD_DOES_NOT_MEET_REQUIREMENTS' });
+    assert.match(mensaje, new RegExp('al menos ' + Auth.MIN + ' caracteres'));
+    assert.doesNotMatch(mensaje, /8/);
+  });
+
   test('sin ventana no se reporta configuración', () => {
     assert.equal(Auth.configurada(), false);
   });

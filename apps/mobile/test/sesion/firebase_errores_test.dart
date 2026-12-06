@@ -8,6 +8,7 @@ void main() {
       'wrong-password': CredencialesInvalidas,
       'user-not-found': CredencialesInvalidas,
       'invalid-email': CredencialesInvalidas,
+      'user-disabled': CredencialesInvalidas,
       'email-already-in-use': CorreoYaRegistrado,
       'weak-password': ContrasenaDebil,
       'too-many-requests': DemasiadosIntentos,

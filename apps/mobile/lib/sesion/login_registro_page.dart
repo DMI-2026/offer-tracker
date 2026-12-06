@@ -36,57 +36,22 @@ class _LoginRegistroPageState extends State<LoginRegistroPage> {
   }
 
   Future<void> _recuperar() async {
-    final correo = TextEditingController(text: _correo.text);
-    final acepto = await showDialog<bool>(
+    // El diálogo es dueño de su controlador y lo libera cuando termina su
+    // animación de salida; antes se liberaba aquí mientras el TextField
+    // seguía montado y la app lanzaba "used after being disposed".
+    final correo = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Recuperar contraseña'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              'Te enviaremos un correo con el enlace para restablecerla.',
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              key: const Key('recuperar-correo'),
-              controller: correo,
-              keyboardType: TextInputType.emailAddress,
-              maxLength: LimitesApp.correoMax,
-              inputFormatters: [
-                LengthLimitingTextInputFormatter(LimitesApp.correoMax),
-              ],
-              decoration: const InputDecoration(
-                labelText: 'Correo',
-                counterText: '',
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Enviar'),
-          ),
-        ],
-      ),
+      builder: (context) => _DialogoRecuperar(correoInicial: _correo.text),
     );
-    if (acepto != true) {
-      correo.dispose();
-      return;
-    }
-    final ok = await widget.controller.recuperarContrasena(correo.text);
-    correo.dispose();
+    if (correo == null) return;
+    final ok = await widget.controller.recuperarContrasena(correo);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
           ok
-              ? 'Revisa tu correo para restablecer la contraseña.'
+              ? 'Si el correo tiene una cuenta, te enviamos un enlace para '
+                  'restablecer la contraseña.'
               : widget.controller.error.isEmpty
                   ? 'No se pudo enviar el correo.'
                   : widget.controller.error,
@@ -255,6 +220,64 @@ class _LoginRegistroPageState extends State<LoginRegistroPage> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _DialogoRecuperar extends StatefulWidget {
+  const _DialogoRecuperar({required this.correoInicial});
+
+  final String correoInicial;
+
+  @override
+  State<_DialogoRecuperar> createState() => _DialogoRecuperarState();
+}
+
+class _DialogoRecuperarState extends State<_DialogoRecuperar> {
+  late final _correo = TextEditingController(text: widget.correoInicial);
+
+  @override
+  void dispose() {
+    _correo.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Recuperar contraseña'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text(
+            'Te enviaremos un correo con el enlace para restablecerla.',
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            key: const Key('recuperar-correo'),
+            controller: _correo,
+            keyboardType: TextInputType.emailAddress,
+            maxLength: LimitesApp.correoMax,
+            inputFormatters: [
+              LengthLimitingTextInputFormatter(LimitesApp.correoMax),
+            ],
+            decoration: const InputDecoration(
+              labelText: 'Correo',
+              counterText: '',
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _correo.text),
+          child: const Text('Enviar'),
+        ),
+      ],
     );
   }
 }

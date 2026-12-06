@@ -97,4 +97,40 @@ void main() {
     expect(find.text('Inicia sesión'), findsOneWidget);
     await auth.cerrar();
   });
+
+  testWidgets('recuperar contraseña responde igual exista o no la cuenta', (
+    tester,
+  ) async {
+    final auth = AuthRepositoryFake();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: crearTemaApp(),
+        home: PuertaSesion(
+          authRepository: auth,
+          repositorioProductos: RepositorioProductosVacio(),
+          repositorioOfertasNube: OfertasNubeFake(),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('recuperar-contrasena')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('recuperar-correo')),
+      'nadie@utez.edu.mx',
+    );
+    await tester.tap(find.text('Enviar'));
+    await tester.pumpAndSettle();
+
+    expect(auth.llamadasRecuperacion, 1);
+    expect(
+      find.text(
+        'Si el correo tiene una cuenta, te enviamos un enlace para '
+        'restablecer la contraseña.',
+      ),
+      findsOneWidget,
+    );
+    await auth.cerrar();
+  });
 }

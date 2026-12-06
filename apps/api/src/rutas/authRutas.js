@@ -17,6 +17,27 @@ const {
 
 const IDENTITY = 'https://identitytoolkit.googleapis.com/v1/';
 
+// Únicos códigos que el cliente puede ver. Cualquier otro código de Firebase
+// (OPERATION_NOT_ALLOWED, SIN_CONFIG, USER_DISABLED…) revelaría detalles
+// internos o de la cuenta, así que sale como 'ERROR'.
+const CODIGOS_PUBLICOS = new Set([
+  'VALIDACION',
+  'INVALID_LOGIN_CREDENTIALS',
+  'EMAIL_EXISTS',
+  'WEAK_PASSWORD',
+  'TOO_MANY_ATTEMPTS_TRY_LATER',
+  'SIN_CONEXION',
+]);
+
+// En login, cualquiera de estos significa "no puedes entrar con eso" y se
+// responde igual, para no revelar si la cuenta existe o está deshabilitada.
+const CODIGOS_LOGIN_FALLIDO = new Set([
+  'EMAIL_NOT_FOUND',
+  'INVALID_PASSWORD',
+  'INVALID_LOGIN_CREDENTIALS',
+  'USER_DISABLED',
+]);
+
 function crearAuthRutas({
   verificarToken,
   fetchFn = globalThis.fetch,
@@ -68,7 +89,7 @@ function crearAuthRutas({
         estado >= 400 && estado < 500 && estado !== 401
           ? 'Solicitud inválida.'
           : 'No se pudo completar el acceso.',
-      codigo: (error && error.codigo) || 'ERROR',
+      codigo: CODIGOS_PUBLICOS.has(error && error.codigo) ? error.codigo : 'ERROR',
     });
   }
 
@@ -142,8 +163,9 @@ function crearAuthRutas({
           emailVerified: !!sesion.emailVerified,
         });
       } catch (error) {
-        if (error && (error.codigo === 'EMAIL_NOT_FOUND' || error.codigo === 'INVALID_PASSWORD' || error.codigo === 'INVALID_LOGIN_CREDENTIALS')) {
+        if (error && CODIGOS_LOGIN_FALLIDO.has(error.codigo)) {
           error.codigo = 'INVALID_LOGIN_CREDENTIALS';
+          error.estado = 401;
         }
         responderError(res, error);
       }
