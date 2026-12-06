@@ -38,6 +38,38 @@ void main() {
     expect(oferta.img, 'https://images.example/oferta.jpg');
   });
 
+  test('conserva el nombre del producto y marca el catálogo de ejemplo',
+      () async {
+    Future<Oferta> buscarCon(String fuente) async {
+      final repo = RepositorioProductosHttp(
+        base,
+        get: (uri, {headers}) async => http.Response.bytes(
+          utf8.encode(
+            jsonEncode({
+              'fuente': fuente,
+              'ofertas': [
+                {
+                  'nombre': 'Audífonos Sony WH-1000XM5',
+                  'tienda': 'Amazon',
+                  'precioCentavos': 599900,
+                  'moneda': 'MXN',
+                  'actualizadoEn': '2026-11-11T12:00:00Z',
+                },
+              ],
+            }),
+          ),
+          200,
+        ),
+      );
+      return (await repo.buscar('audífonos')).single;
+    }
+
+    final simulada = await buscarCon('catalogo-simulado');
+    expect(simulada.nombre, 'Audífonos Sony WH-1000XM5');
+    expect(simulada.ejemplo, isTrue);
+    expect((await buscarCon('promodescuentos')).ejemplo, isFalse);
+  });
+
   test('rechaza un error HTTP y una oferta incompleta', () async {
     for (final respuesta in [
       http.Response('{}', 503),

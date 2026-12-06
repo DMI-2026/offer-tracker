@@ -4,7 +4,8 @@ import '../capacidades/servicio_ubicacion.dart';
 import 'repositorio_productos.dart';
 
 /// Ordena tiendas por cercanía usando la ubicación en primer plano (P2).
-/// Las coordenadas son de ejemplo y se sustituyen por las reales del catálogo.
+/// Las coordenadas son de ejemplo (varias tiendas solo venden en línea): la
+/// ficha lo aclara junto al botón hasta tener sucursales reales.
 class ServicioCercania {
   ServicioCercania({required this.ubicacion});
 

@@ -117,9 +117,11 @@ describe('F3: proveedor de precios', () => {
 
     assert.equal(resultado.configurado, true);
     assert.equal(resultado.fuente, 'promodescuentos');
+    // Solo lo que coincide: rellenar con otras ofertas hacía que la app
+    // marcara como «mejor» un producto distinto al buscado.
     assert.deepEqual(
       resultado.ofertas.map((o) => o.nombre),
-      ['Audífonos Sony', 'Detergente'],
+      ['Audífonos Sony'],
     );
     assert.ok(resultado.ofertas[0].img.startsWith('https://images.weserv.nl/'));
   });
@@ -141,7 +143,7 @@ describe('F3: proveedor de precios', () => {
           },
           {
             id: 'malo',
-            titulo: 'Enlace inseguro',
+            titulo: 'Audífonos con enlace inseguro',
             tienda: 'Tienda',
             precioCentavos: 10000,
             moneda: 'MXN',

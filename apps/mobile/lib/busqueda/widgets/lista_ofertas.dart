@@ -25,10 +25,11 @@ class ListaOfertas extends StatelessWidget {
   Widget build(BuildContext context) {
     final minimoPrecio =
         ofertas.map((o) => o.precioCentavos).reduce((a, b) => a < b ? a : b);
+    final hayEjemplo = ofertas.any((o) => o.ejemplo);
 
     final lista = ListView.builder(
       padding: const EdgeInsets.only(bottom: 24),
-      itemCount: ofertas.length + 1,
+      itemCount: ofertas.length + 1 + (hayEjemplo ? 1 : 0),
       itemBuilder: (context, i) {
         if (i == 0) {
           return Padding(
@@ -63,7 +64,13 @@ class ListaOfertas extends StatelessWidget {
             ),
           );
         }
-        final indice = i - 1;
+        if (i == 1 && hayEjemplo) {
+          return const Padding(
+            padding: EdgeInsets.only(bottom: 12),
+            child: _AvisoEjemplo(),
+          );
+        }
+        final indice = i - 1 - (hayEjemplo ? 1 : 0);
         final oferta = ofertas[indice];
         return TweenAnimationBuilder<double>(
           duration: Duration(milliseconds: 300 + indice * 90),
@@ -93,6 +100,33 @@ class ListaOfertas extends StatelessWidget {
       color: ColoresApp.verdeOscuro,
       backgroundColor: Theme.of(context).colorScheme.surface,
       child: lista,
+    );
+  }
+}
+
+class _AvisoEjemplo extends StatelessWidget {
+  const _AvisoEjemplo();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF4D6),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: const Row(
+        children: [
+          Icon(Icons.info_outline_rounded, size: 18, color: ColoresApp.tinta),
+          SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'Son datos de ejemplo: el proveedor de precios no está disponible.',
+              style: TextStyle(color: ColoresApp.tinta, fontSize: 12.5),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -152,7 +152,7 @@ class TarjetaOferta extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(99),
                               ),
                               child: const Text(
-                                'MEJOR',
+                                'MÁS BARATA',
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontSize: 8,
@@ -163,6 +163,18 @@ class TarjetaOferta extends StatelessWidget {
                           ],
                         ],
                       ),
+                      if (oferta.nombre.isNotEmpty) ...[
+                        const SizedBox(height: 3),
+                        Text(
+                          oferta.nombre,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyMedium
+                              ?.copyWith(fontSize: 12.5),
+                        ),
+                      ],
                       const SizedBox(height: 6),
                       Text(
                         'Actualizado: $actualizado',

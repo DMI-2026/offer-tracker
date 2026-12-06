@@ -8,7 +8,8 @@ import '../diseno/tema_app.dart';
 import '../favoritos/favoritos_controller.dart';
 
 /// Ficha de una oferta: transición Hero desde la tarjeta, comparativa de
-/// tiendas e histórico de precios dibujado con animación.
+/// tiendas e histórico de precios dibujado con animación cuando hay datos
+/// reales (antes se inventaba una serie de 30 días y un «bajó X%»).
 class DetalleOfertaPage extends StatefulWidget {
   const DetalleOfertaPage({
     super.key,
@@ -17,6 +18,7 @@ class DetalleOfertaPage extends StatefulWidget {
     this.cercania,
     this.producto,
     this.favoritos,
+    this.historial,
   });
 
   final Oferta oferta;
@@ -25,32 +27,15 @@ class DetalleOfertaPage extends StatefulWidget {
   final String? producto;
   final FavoritosController? favoritos;
 
+  /// Precios registrados de esta oferta, del más viejo al más nuevo, en
+  /// centavos. Sin al menos dos puntos no se dibuja la gráfica.
+  final List<int>? historial;
+
   @override
   State<DetalleOfertaPage> createState() => _DetalleOfertaPageState();
 
   static String etiquetaHero(Oferta oferta) =>
       'oferta-${oferta.tienda}-${oferta.precioCentavos}';
-
-  /// Serie determinista de 30 días que termina en el precio actual.
-  static List<int> historial(Oferta oferta, {int dias = 30}) {
-    var semilla = oferta.precioCentavos;
-    for (final codigo in oferta.tienda.runes) {
-      semilla += codigo * 7;
-    }
-    var x = semilla % 977;
-    final puntos = <int>[];
-    for (var i = 0; i < dias; i++) {
-      x = (x * 1103515245 + 12345) % 2147483648;
-      puntos.add(
-        math.max(
-          0,
-          (oferta.precioCentavos * (1 + (x / 2147483648 - 0.5) * 0.18)).round(),
-        ),
-      );
-    }
-    puntos[dias - 1] = oferta.precioCentavos;
-    return puntos;
-  }
 }
 
 class _DetalleOfertaPageState extends State<DetalleOfertaPage> {
@@ -75,15 +60,8 @@ class _DetalleOfertaPageState extends State<DetalleOfertaPage> {
   @override
   Widget build(BuildContext context) {
     final oferta = widget.oferta;
-    final puntos = DetalleOfertaPage.historial(oferta);
-    final maximo = puntos.reduce(math.max);
-    final minimo = puntos.reduce(math.min);
-    final diferencia = maximo - minimo;
-    final baja = puntos.first > oferta.precioCentavos;
-    final porcentaje = diferencia == 0
-        ? 0
-        : (((puntos.first - oferta.precioCentavos) / puntos.first) * 100)
-            .round();
+    final puntos = widget.historial ?? const <int>[];
+    final conHistorial = puntos.length >= 2;
 
     return Scaffold(
       body: CustomScrollView(
@@ -223,29 +201,43 @@ class _DetalleOfertaPageState extends State<DetalleOfertaPage> {
                     icon: const Icon(Icons.near_me_rounded),
                     label: const Text('Ordenar por cercanía'),
                   ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Las ubicaciones de las tiendas son de ejemplo: el orden es '
+                    'ilustrativo.',
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodySmall
+                        ?.copyWith(fontSize: 11.5),
+                  ),
                 ],
                 const SizedBox(height: 20),
                 Text(
-                  'Historial de 30 días',
+                  'Historial de precios',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  baja
-                      ? 'El precio bajó $porcentaje% respecto al mes pasado.'
-                      : 'El precio se mantuvo estable o subió este mes.',
+                  conHistorial
+                      ? 'Mínimo ${_pesos(puntos.reduce(math.min))} y máximo '
+                          '${_pesos(puntos.reduce(math.max))} en '
+                          '${puntos.length} registros.'
+                      : 'Todavía no tenemos historial de precios de esta oferta.',
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
-                const SizedBox(height: 12),
-                Container(
-                  height: 170,
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surface,
-                    borderRadius: BorderRadius.circular(24),
+                if (conHistorial) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    key: const Key('detalle-grafico'),
+                    height: 170,
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.surface,
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: _GraficoPrecios(puntos: puntos),
                   ),
-                  child: _GraficoPrecios(puntos: puntos),
-                ),
+                ],
                 const SizedBox(height: 18),
                 FilledButton.icon(
                   key: const Key('detalle-reportar'),

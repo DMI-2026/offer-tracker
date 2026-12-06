@@ -9,6 +9,8 @@ class Oferta {
     this.moneda,
     this.actualizadoEn, [
     this.img = '',
+    this.nombre = '',
+    this.ejemplo = false,
   ]);
 
   final String tienda;
@@ -16,6 +18,16 @@ class Oferta {
   final String moneda;
   final DateTime actualizadoEn;
   final String img;
+
+  /// Producto de la oferta. Una búsqueda puede traer productos distintos, así
+  /// que la tarjeta lo muestra para no compararlos como si fueran el mismo.
+  final String nombre;
+
+  /// La API respondió con su catálogo de ejemplo (sin proveedor real).
+  final bool ejemplo;
+
+  Oferta comoEjemplo() =>
+      Oferta(tienda, precioCentavos, moneda, actualizadoEn, img, nombre, true);
 
   factory Oferta.desdeJson(Object? json) {
     if (json
@@ -32,7 +44,18 @@ class Oferta {
         {'img': final String valor} => valor,
         _ => '',
       };
-      return Oferta(tienda, precio, moneda, DateTime.parse(fecha), imagen);
+      final nombre = switch (json) {
+        {'nombre': final String valor} => valor.trim(),
+        _ => '',
+      };
+      return Oferta(
+        tienda,
+        precio,
+        moneda,
+        DateTime.parse(fecha),
+        imagen,
+        nombre,
+      );
     }
     throw const FormatException('Oferta inválida');
   }
@@ -59,7 +82,11 @@ class RepositorioProductosHttp implements RepositorioProductos {
     }
     final datos = jsonDecode(utf8.decode(respuesta.bodyBytes));
     if (datos case {'ofertas': final List<dynamic> ofertas}) {
-      return ofertas.map(Oferta.desdeJson).toList()
+      final ejemplo = datos['fuente'] == 'catalogo-simulado';
+      return ofertas
+          .map(Oferta.desdeJson)
+          .map((oferta) => ejemplo ? oferta.comoEjemplo() : oferta)
+          .toList()
         ..sort((a, b) => a.precioCentavos.compareTo(b.precioCentavos));
     }
     throw const FormatException('Respuesta inválida');

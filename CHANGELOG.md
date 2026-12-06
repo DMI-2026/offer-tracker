@@ -36,6 +36,16 @@ y el proyecto usa versionado semántico.
 
 ### Corregido
 
+- App: la ficha ya no inventa una gráfica de 30 días ni «el precio bajó X%»
+  (era una serie generada a partir del precio). Sin historial real dice
+  «Todavía no tenemos historial de precios»; con datos reales dibuja la
+  gráfica y resume mínimo y máximo.
+- App y API: una búsqueda ya no se rellena con ofertas que no coinciden. La
+  tarjeta muestra el producto y la etiqueta «MEJOR» pasa a «MÁS BARATA»,
+  porque los resultados pueden ser productos distintos. Si la API responde con
+  su catálogo de ejemplo, la lista lo avisa.
+- App: «Ordenar por cercanía» aclara que las ubicaciones de las tiendas son de
+  ejemplo.
 - Cuenta móvil: en «olvidé mi contraseña», un correo que Firebase rechaza
   dice «Escribe un correo válido» (antes «Correo o contraseña incorrectos») y
   una cuenta deshabilitada recibe la misma respuesta que una que existe. Un
