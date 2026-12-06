@@ -178,7 +178,8 @@
     if (salir) salir.hidden = !estado.sesion;
     if (!etiqueta) return;
     if (estado.sesion) {
-      var nombre = (estado.sesion.nombre || estado.sesion.correo || '').split('@')[0];
+      // String(): la sesión viene de localStorage y podría traer otro tipo.
+      var nombre = String(estado.sesion.nombre || estado.sesion.correo || '').split('@')[0];
       etiqueta.textContent = nombre.charAt(0).toUpperCase() + nombre.slice(1);
     } else {
       etiqueta.textContent = 'Ingresa';

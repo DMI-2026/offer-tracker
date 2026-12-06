@@ -19,6 +19,12 @@ y el proyecto usa versionado semántico.
   con `aria-pressed` y nombra el producto; los botones Guardados e Ingresa
   tienen nombre accesible en móvil; el texto secundario (`--muted`) sube a
   contraste AA. Lighthouse Accessibility pasa de 92 a 100 (#53).
+- Web: Steam, Cyberpuerta y DDTech compartían la clave de tienda `tag` (se
+  usaba el nombre del ícono como clave), así que se mostraban con el nombre de
+  la primera registrada y se mezclaban al comparar. El feed y la API usan ahora
+  un solo módulo, `js/dominio/tiendas.js` (#54).
+- El sitio publicado ya no permite conexiones a `localhost` en su CSP: el
+  deploy de Pages lo quita y falla si queda alguno (#54).
 - Un documento mal formado en `alertas` o `favoritos` rompía toda la lista en
   la app; ahora se ignora y se registra, igual que en reportes y ofertas, con
   un lector común (`core/lectura_tolerante.dart`) (#51).

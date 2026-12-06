@@ -33,3 +33,12 @@ test('el HTML carga un único módulo de entrada', () => {
   assert.match(html, /<script type="module" src="js\/main\.mjs"><\/script>/);
   assert.doesNotMatch(html, /<script src="js\//);
 });
+
+test('el sitio publicado no permite conexiones a localhost en la CSP (#54)', () => {
+  const flujo = fs.readFileSync(path.join(__dirname, '..', '..', '..', '.github', 'workflows', 'pages-dev.yml'), 'utf8');
+  assert.match(flujo, /sed -i 's# http:\/\/localhost:3300##' dist\/index\.html/);
+  assert.match(flujo, /if grep -q 'localhost' dist\/index\.html; then/);
+  // El mismo reemplazo del deploy deja la CSP sin localhost.
+  const publicado = leer('index.html').replace(' http://localhost:3300', '');
+  assert.doesNotMatch(publicado, /localhost/);
+});
