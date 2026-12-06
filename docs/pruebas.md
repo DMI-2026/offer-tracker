@@ -1,6 +1,6 @@
 # Reporte de pruebas (docs/pruebas.md)
 
-Última ejecución: 2026-12-05 · rama `feat/c18-limites-reglas`.
+Última ejecución: 2026-12-05 · rama `feat/52-pruebas-api`.
 Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 
 ## Comandos y resultado
@@ -10,7 +10,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `flutter analyze` | `apps/mobile` | `No issues found!` (0 avisos) con `strict-casts`, `strict-inference` y `strict-raw-types` (C-17) |
 | `flutter test` | `apps/mobile` | 137 pruebas, 137 en verde |
 | `npm run test:emulador` (levanta los emuladores de Firestore y Storage y corre las pruebas; requiere Java 21) | `apps/mobile/rules-tests` | 35 pruebas de reglas (27 Firestore + 8 Storage). También corre en CI, job `reglas` |
-| `node --test test/*.test.js` | `apps/api` | 66 pruebas, 66 en verde |
+| `node --test test/*.test.js` | `apps/api` | 82 pruebas, 82 en verde; `check.sh` las repite con un ambiente hostil (`PRECIOS_PROVEEDOR`, `ALERTAS_DB`, `RATE_LIMIT_*`, `NODE_ENV=production`…) y siguen en verde (#52) |
 | `node --test` | `apps/web` | 87 pruebas, 87 en verde |
 | `flutter build apk --debug` | `apps/mobile` | APK generado |
 | `./scripts/check.sh` | raíz | `OK`: format, analyze, Flutter, API y web |
@@ -43,8 +43,9 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `apps/api/test/alertasFirestore.test.js` | #67 por HTTP con un Firestore falso: el documento tiene exactamente los campos que permite `firestore.rules` (leídos del archivo), la respuesta 201 llega solo después de que Firestore confirma, si falla responde 503 sin dejar alerta, la lista sale de Firestore (incluidas las de la app, sin las de otra cuenta ni las mal formadas), el tope por usuario cuenta en Firestore y solo se acepta MXN (M-07). |
 | `apps/api/test/alertasRepositorio.test.js` | Mapeo entre la alerta de la API y el documento de la app; guardar y listar en Firestore; si Firestore o el archivo fallan, la alerta no se crea. |
 | `apps/api/test/firebaseAdmin.test.js` | Con el SDK real (firebase-admin 14) y una cuenta de servicio falsa generada en la prueba: la verificación de tokens se configura, auth y Firestore comparten una sola app y una credencial vacía o inválida da `CONFIG`. Antes, `admin.credential.cert` ya no existía y toda petición con token respondía 500. |
-| `apps/api/test/proveedorPrecios.test.js` | F3: sin URL usa respaldo, con URL envía credencial y valida, rechaza ofertas inválidas y avisa si el proveedor falla. |
-| `apps/api/test/apiIntegracion.test.js` | S4: sin token responde 401 y las alertas se filtran por el uid del token. |
+| `apps/api/test/proveedorPrecios.test.js` | F3: sin URL usa respaldo, con URL envía credencial y valida, rechaza ofertas inválidas y avisa si el proveedor falla. Cada caso fija el formato del proveedor: antes tres fallaban si el ambiente tenía `PRECIOS_PROVEEDOR=promodescuentos` (#52). |
+| `apps/api/test/apiIntegracion.test.js` | S4: sin token responde 401 y las alertas se filtran por el uid del token (con una alerta ajena ya guardada que no debe salir). Límites y repositorio explícitos (#52). |
+| `apps/api/test/autenticacion.test.js` | #52: el middleware deja pasar un `Bearer` válido con la identidad verificada; sin cabecera, con otro esquema o sin token responde 401 sin llamar al verificador; token vencido o revocado, 401; sin credencial del servidor, 500 sin detalles; errores de red de Firebase, 503. `verificarConFirebase` revisa la revocación y solo expone uid, correo y verificación; `revocarTokens` no llama a Firebase sin uid. |
 | `test/ficha/detalle_oferta_page_test.dart` | Ficha con comparativa, histórico determinista de 30 días y acción de reportar (animaciones Hero y gráfico). |
 | `test/onboarding/onboarding_test.dart` | Tres pasos del onboarding y marca de «ya visto». |
 | `test/alertas/alertas_controller_test.dart` | Alta, edición, pausa y baja de alertas/búsquedas guardadas con repositorio falso. |

@@ -36,6 +36,12 @@ y el proyecto usa versionado semántico.
 
 ### Corregido
 
+- Pruebas de la API (#52): 15 fallaban según las variables del ambiente
+  (`PRECIOS_PROVEEDOR`, `ALERTAS_DB`, `RATE_LIMIT_*`): ahora cada prueba fija
+  sus dependencias y `check.sh` repite la suite con un ambiente hostil. Pruebas
+  nuevas del middleware de token y de `verificarConFirebase` (el cliente de
+  Auth se puede inyectar), y aserciones que comparan contenido en vez de
+  longitudes o valores verdaderos (UUID con regex, mensaje exacto).
 - API: con `firebase-admin` 14 (desde el 2026-11-28) ya no existen
   `admin.credential` ni `admin.auth`, así que la verificación de tokens fallaba
   como «error de configuración» y toda petición a `/api/alertas` con sesión

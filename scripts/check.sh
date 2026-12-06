@@ -21,6 +21,15 @@ done
   cd apps/api
   npm ci
   node --test test/*.test.js
+  # #52: las pruebas no dependen del ambiente. Se repiten con variables que
+  # cambiarían el resultado si alguna usara los valores por defecto.
+  PRECIOS_PROVEEDOR=promodescuentos PRECIOS_API_URL=https://proveedor.invalid \
+  PRECIOS_API_KEY=clave-falsa OFERTAS_JSON=/no/existe.json \
+  ALERTAS_DB=firestore ALERTAS_JSON=/no/existe/alertas.json \
+  RATE_LIMIT_GLOBAL=1 RATE_LIMIT_PRODUCTOS=1 RATE_LIMIT_ALERTAS=1 RATE_LIMIT_AUTH=1 \
+  NODE_ENV=production CORS_ORIGINS=https://otro.invalid TRUST_PROXY=1 \
+  FIREBASE_SERVICE_ACCOUNT_JSON='{}' FIREBASE_WEB_API_KEY=clave-falsa \
+    node --test --test-reporter=dot test/*.test.js
 )
 
 node --test scripts/actualizar-ofertas.test.mjs

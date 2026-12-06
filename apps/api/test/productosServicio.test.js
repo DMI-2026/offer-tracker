@@ -25,8 +25,9 @@ describe('productosServicio', () => {
       const ofertasSinAcento = productosServicio.buscarOfertas('audifonos');
       const ofertasMayusculas = productosServicio.buscarOfertas('AUDIFONOS');
 
-      assert.equal(ofertasConAcento.length, ofertasSinAcento.length);
-      assert.equal(ofertasConAcento.length, ofertasMayusculas.length);
+      assert.ok(ofertasConAcento.length > 0);
+      assert.deepEqual(ofertasSinAcento, ofertasConAcento);
+      assert.deepEqual(ofertasMayusculas, ofertasConAcento);
     });
 
     test('las ofertas están ordenadas de menor a mayor precio (H-01)', () => {
@@ -42,13 +43,15 @@ describe('productosServicio', () => {
     test('cada oferta cumple con el modelo de datos (M-01: precio en centavos enteros y moneda MXN)', () => {
       const ofertas = productosServicio.buscarOfertas('audífonos');
       for (const oferta of ofertas) {
-        assert.ok(oferta.id, 'Debe tener id');
-        assert.ok(oferta.nombre, 'Debe tener nombre');
-        assert.ok(oferta.tienda, 'Debe tener tienda');
+        assert.match(oferta.id, /^prod-[0-9]{3}$/);
+        assert.equal(typeof oferta.nombre, 'string');
+        assert.ok(oferta.nombre.length >= 2, 'Debe tener nombre');
+        assert.equal(typeof oferta.tienda, 'string');
+        assert.ok(oferta.tienda.length >= 2, 'Debe tener tienda');
         assert.ok(Number.isInteger(oferta.precioCentavos), 'precioCentavos debe ser un entero');
         assert.ok(oferta.precioCentavos > 0, 'precioCentavos debe ser mayor a 0');
         assert.equal(oferta.moneda, 'MXN', 'La moneda por defecto debe ser MXN');
-        assert.ok(oferta.actualizadoEn, 'Debe incluir actualizadoEn');
+        assert.ok(!Number.isNaN(Date.parse(oferta.actualizadoEn)), 'actualizadoEn debe ser una fecha');
       }
     });
   });
@@ -58,7 +61,7 @@ describe('productosServicio', () => {
       const historial = productosServicio.obtenerHistorial('prod-001');
       assert.ok(Array.isArray(historial));
       assert.ok(historial.length > 0);
-      assert.ok(historial[0].fecha);
+      assert.match(historial[0].fecha, /^[0-9]{4}-[0-9]{2}-[0-9]{2}/);
       assert.ok(Number.isInteger(historial[0].precioCentavos));
     });
 
