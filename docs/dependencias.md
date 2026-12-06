@@ -67,6 +67,33 @@ defensa podría romper F1/F2/P1–P3. La decisión C-10 queda registrada en
 
 `npm audit`: 0 vulnerabilidades en la última ejecución.
 
+## 2b. Node (`apps/mobile/rules-tests`, solo pruebas de reglas)
+
+| Paquete | Versión | Publisher | Uso |
+| --- | --- | --- | --- |
+| `@firebase/rules-unit-testing` | ^6.0.0 | Google | Contextos con y sin sesión contra el emulador. |
+| `firebase` | ^13.0.0 | Google | Cliente que usa `rules-unit-testing` (peer). |
+| `firebase-tools` | 15.38.1 (exacta) | Google | `emulators:exec` para Firestore y Storage. |
+
+Nada de esto llega a la app, a la web ni a la API: solo corre en la máquina
+de quien prueba y en el job `reglas` de CI.
+
+`npm audit` (2026-12-05): de 23 alertas de Dependabot quedan **15 (14
+moderadas, 1 alta)**, todas dentro del árbol de `firebase-tools` (`tar`,
+`glob`, `minimatch`, `uuid`, `@opentelemetry/core`).
+
+- `npm audit fix` quitó la crítica de `websocket-driver` y otras de
+  `archiver`/`gaxios`.
+- `firebase-tools` pasó de 15.37.0 a 15.38.1 (la última).
+- `overrides` sube `@grpc/grpc-js` de `@firebase/firestore` de 1.9.16 a
+  ^1.14.7 (misma major; la 1.9 tenía una alta). Las 35 pruebas de reglas
+  pasan en el emulador con el cambio.
+- Lo que queda solo se arregla con majors que `firebase-tools` no declara
+  (`tar` 8, `glob` 13, `minimatch` 11) o bajando a `firebase-tools` 13 y
+  `firebase` 9, que es lo que propone `npm audit fix --force` y rompería el
+  emulador. Se acepta como riesgo de herramienta de desarrollo (C-20) y se
+  revisa cuando salga una versión nueva de `firebase-tools`.
+
 ## 3. Cómo verificar
 
 ```bash
@@ -77,6 +104,10 @@ flutter pub deps --style=compact | Select-String publisher  # o revisar pub.dev
 cd ../../apps/api
 npm audit
 npm outdated
+
+cd ../mobile/rules-tests
+npm audit
+npm run test:emulador   # requiere Java 21
 ```
 
 ## 4. Estado
