@@ -3,7 +3,6 @@ import 'package:cazaofertas/diseno/tema_app.dart';
 import 'package:cazaofertas/sesion/auth_failure.dart';
 import 'package:cazaofertas/sesion/puerta_sesion.dart';
 import 'package:cazaofertas/sesion/usuario_sesion.dart';
-// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
