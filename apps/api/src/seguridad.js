@@ -2,20 +2,44 @@
 // Middlewares propios (sin dependencias extra): cabeceras, CORS por lista,
 // límite de peticiones en memoria y manejo de errores sin filtrar detalles.
 
-const ORIGENES_POR_DEFECTO = [
-  'https://dmi-2026.github.io',
+const ORIGENES_PRODUCCION = ['https://dmi-2026.github.io'];
+
+// Servidores locales de la web; solo se aceptan fuera de producción.
+const ORIGENES_DESARROLLO = [
   'http://localhost:8092',
   'http://127.0.0.1:8092',
   'http://localhost:8095',
   'http://127.0.0.1:8095',
 ];
 
-function origenesPermitidos() {
-  const extra = String(process.env.CORS_ORIGINS || '')
+function esProduccion(env = process.env) {
+  return env.NODE_ENV === 'production';
+}
+
+function origenesPermitidos(env = process.env) {
+  const extra = String(env.CORS_ORIGINS || '')
     .split(',')
     .map((origen) => origen.trim())
     .filter(Boolean);
-  return new Set([...ORIGENES_POR_DEFECTO, ...extra]);
+  return new Set([
+    ...ORIGENES_PRODUCCION,
+    ...(esProduccion(env) ? [] : ORIGENES_DESARROLLO),
+    ...extra,
+  ]);
+}
+
+/**
+ * Falla al arrancar si la configuración de producción es peligrosa.
+ * TRUST_PROXY debe declararse: detrás de un proxy (Render/Heroku) con 0 todas
+ * las peticiones comparten la IP del proxy y el rate limit bloquea a todos.
+ */
+function validarEntorno(env = process.env) {
+  if (!esProduccion(env)) return;
+  if (env.TRUST_PROXY !== '0' && env.TRUST_PROXY !== '1') {
+    throw new Error(
+      'TRUST_PROXY debe ser 1 (detrás de un proxy como Render) o 0 (expuesto directo) en producción.'
+    );
+  }
 }
 
 function cabecerasSeguridad(req, res, next) {
@@ -116,6 +140,8 @@ function envolverAsync(fn) {
 }
 
 module.exports = {
+  origenesPermitidos,
+  validarEntorno,
   cabecerasSeguridad,
   crearCors,
   crearLimitador,

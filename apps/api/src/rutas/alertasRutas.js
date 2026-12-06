@@ -6,6 +6,15 @@ const router = Router();
 
 // POST /api/alertas — la identidad viene del token verificado (S4).
 router.post('/', (req, res) => {
+  // Crear exige correo verificado (como reportes en Firestore, C-16): frena
+  // que cuentas desechables llenen el tope global de alertas.
+  if (!req.usuario.correoVerificado) {
+    res.status(403).json({
+      error: 'Verifica tu correo para crear alertas.',
+      codigo: 'CORREO_NO_VERIFICADO',
+    });
+    return;
+  }
   try {
     const { productoId, montoObjetivoCentavos, moneda } = req.body || {};
     const alerta = alertasServicio.crearAlerta({

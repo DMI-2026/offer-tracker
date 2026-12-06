@@ -1,6 +1,8 @@
 const { test, describe, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { crearApp } = require('../src/app');
+const { origenesPermitidos, validarEntorno } = require('../src/seguridad');
+const { middlewareVerificarToken } = require('../src/servicios/autenticacionServicio');
 
 describe('seguridad HTTP', () => {
   let servidor;
@@ -66,5 +68,58 @@ describe('seguridad HTTP', () => {
     const segunda = await fetch(`${base}/api/productos?q=audifonos`);
     assert.equal(segunda.status, 429);
     assert.ok(segunda.headers.get('retry-after'));
+  });
+});
+
+describe('configuración de producción', () => {
+  test('en producción no se aceptan orígenes localhost', () => {
+    const produccion = origenesPermitidos({ NODE_ENV: 'production', CORS_ORIGINS: 'https://extra.test' });
+    assert.deepEqual([...produccion].sort(), ['https://dmi-2026.github.io', 'https://extra.test']);
+
+    const desarrollo = origenesPermitidos({ NODE_ENV: 'development', CORS_ORIGINS: '' });
+    assert.ok(desarrollo.has('http://localhost:8092'));
+    assert.ok(desarrollo.has('https://dmi-2026.github.io'));
+  });
+
+  test('en producción TRUST_PROXY debe declararse de forma explícita', () => {
+    assert.throws(() => validarEntorno({ NODE_ENV: 'production' }), /TRUST_PROXY/);
+    assert.throws(() => validarEntorno({ NODE_ENV: 'production', TRUST_PROXY: '' }), /TRUST_PROXY/);
+    assert.throws(() => validarEntorno({ NODE_ENV: 'production', TRUST_PROXY: 'si' }), /TRUST_PROXY/);
+    assert.doesNotThrow(() => validarEntorno({ NODE_ENV: 'production', TRUST_PROXY: '1' }));
+    assert.doesNotThrow(() => validarEntorno({ NODE_ENV: 'production', TRUST_PROXY: '0' }));
+    assert.doesNotThrow(() => validarEntorno({}));
+  });
+});
+
+describe('verificación de token: 401 frente a 503', () => {
+  async function estadoCon(error) {
+    const middleware = middlewareVerificarToken({
+      verificarToken: async () => { throw error; },
+    });
+    let estado = 0;
+    let cuerpo = null;
+    const res = {
+      status(codigo) { estado = codigo; return this; },
+      json(datos) { cuerpo = datos; return this; },
+    };
+    await middleware({ get: () => 'Bearer x' }, res, () => { estado = 200; });
+    return { estado, cuerpo };
+  }
+
+  test('token revocado, expirado o inválido responde 401', async () => {
+    for (const code of ['auth/id-token-revoked', 'auth/id-token-expired', 'auth/argument-error']) {
+      const error = Object.assign(new Error('x'), { code });
+      assert.equal((await estadoCon(error)).estado, 401, code);
+    }
+    assert.equal((await estadoCon(new Error('sin código'))).estado, 401);
+  });
+
+  test('una caída de red al verificar responde 503 y no cierra la sesión', async () => {
+    for (const code of ['app/network-error', 'app/network-timeout', 'auth/internal-error']) {
+      const error = Object.assign(new Error('x'), { code });
+      const { estado, cuerpo } = await estadoCon(error);
+      assert.equal(estado, 503, code);
+      assert.deepEqual(cuerpo, { error: 'Servicio de autenticación no disponible.' });
+    }
   });
 });

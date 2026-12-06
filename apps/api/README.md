@@ -25,7 +25,9 @@ Endpoints previstos (fase 1):
 - Cuerpo JSON máximo 16 KB; timeouts de cabeceras y request.
 - `/api/alertas` exige token de Firebase verificado (y revisa revocación).
 - Los errores internos no devuelven rutas ni detalles al cliente.
-- En producción detrás de un proxy (Render/Heroku) configura `TRUST_PROXY=1` para que el límite use la IP real.
+- En producción (`NODE_ENV=production`) es **obligatorio** declarar `TRUST_PROXY`: `1` detrás de un proxy (Render/Heroku) para que el límite use la IP real, `0` si la API está expuesta directo. Sin él, la API no arranca. En producción tampoco se aceptan los orígenes `localhost` en CORS.
+- Crear alertas exige correo verificado (403 `CORREO_NO_VERIFICADO`); consultarlas no.
+- Si Firebase no responde al verificar un token, la API devuelve 503 (no 401), para que el cliente no cierre la sesión por una caída de red.
 - Las alertas siguen en memoria y tienen tope por usuario; si se necesita persistencia, se conecta una base de datos.
 
 ### Puente de autenticación (opcional)
