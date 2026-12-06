@@ -1,4 +1,5 @@
 import 'package:cazaofertas/capacidades/estado_permiso.dart';
+import 'package:cazaofertas/reportes/reporte.dart';
 import 'package:cazaofertas/reportes/reportes_controller.dart';
 import 'package:cazaofertas/reportes/reportes_page.dart';
 import 'package:cazaofertas/sesion/usuario_sesion.dart';
@@ -23,6 +24,7 @@ void main() {
     UsuarioSesion sesion = usuario,
     Future<String> Function()? onReenviar,
     Future<String> Function()? onComprobar,
+    ContactoFalso? contacto,
   }) {
     return MaterialApp(
       home: ReportesPage(
@@ -34,7 +36,7 @@ void main() {
         ubicacion: UbicacionFalsa(),
         biometria: BiometriaFalsa(hayBiometria: false),
         compartir: CompartirFalso(),
-        contacto: ContactoFalso(),
+        contacto: contacto ?? ContactoFalso(),
         qr: QrFalso(),
       ),
     );
@@ -226,6 +228,91 @@ void main() {
       await tester.tap(find.byKey(const Key('verificacion-comprobar')));
       await tester.pumpAndSettle();
       expect(intentos, 2);
+    });
+  });
+
+  group('diálogos con campos de texto', () {
+    const reporte = Reporte(
+      id: 'r1',
+      uid: 'uid-1',
+      producto: 'Café de grano',
+      tienda: 'Soriana',
+      precioCentavos: 15900,
+      descripcion: '',
+      zona: 'Centro',
+      creado: '2026-12-05T10:00:00.000Z',
+    );
+
+    Future<(ReportesController, RepositorioReportesFalso)> abrirMenu(
+      WidgetTester tester, {
+      ContactoFalso? contacto,
+    }) async {
+      final repositorio = RepositorioReportesFalso(iniciales: [reporte]);
+      final controller = ReportesController(
+        repositorio: repositorio,
+        fotos: AlmacenFotosFalso(),
+        uid: usuario.id,
+      );
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        montar(controller: controller, foto: FotoFalsa(), contacto: contacto),
+      );
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('reporte-r1')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.byKey(const Key('acciones-r1')));
+      await tester.pumpAndSettle();
+      return (controller, repositorio);
+    }
+
+    testWidgets(
+        'editar guarda y cierra el diálogo sin usar un controlador liberado', (
+      tester,
+    ) async {
+      final (_, repositorio) = await abrirMenu(tester);
+      await tester.tap(find.text('Editar'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(const Key('editar-tienda')), 'Walmart');
+      await tester.enterText(find.byKey(const Key('editar-precio')), '149');
+      await tester.tap(find.text('Guardar'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(repositorio.llamadasActualizar, 1);
+      expect(repositorio.reportes.single.tienda, 'Walmart');
+      expect(repositorio.reportes.single.precioCentavos, 14900);
+      expect(find.text('Reporte actualizado.'), findsOneWidget);
+    });
+
+    testWidgets('cancelar la edición no actualiza nada', (tester) async {
+      final (_, repositorio) = await abrirMenu(tester);
+      await tester.tap(find.text('Editar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(repositorio.llamadasActualizar, 0);
+    });
+
+    testWidgets('WhatsApp abre el chat con el teléfono escrito',
+        (tester) async {
+      final contacto = ContactoFalso();
+      await abrirMenu(tester, contacto: contacto);
+      await tester.tap(find.text('Enviar por WhatsApp'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+          find.byKey(const Key('whatsapp-telefono')), '5512345678');
+      await tester.tap(find.text('Abrir WhatsApp'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(contacto.urls.single.path, '/5512345678');
     });
   });
 }

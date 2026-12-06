@@ -6,7 +6,7 @@ import '../busqueda/repositorio_productos.dart';
 import '../busqueda/servicio_cercania.dart';
 import '../busqueda/servicio_conectividad.dart';
 import '../busqueda/servicio_voz.dart';
-import '../busqueda_page.dart';
+import '../busqueda/busqueda_page.dart';
 import '../capacidades/servicios_capacidades.dart';
 import '../favoritos/favoritos_controller.dart';
 import '../favoritos/favoritos_page.dart';

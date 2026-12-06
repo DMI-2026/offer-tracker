@@ -24,6 +24,19 @@ y el proyecto usa versionado semántico.
   un lector común (`core/lectura_tolerante.dart`) (#51).
 - Los `catch (_)` silenciosos de ajustes, conectividad y voz registran el tipo
   de error sin datos personales (`core/registro.dart`) (#51).
+- Editar un reporte o enviarlo por WhatsApp lanzaba «A TextEditingController
+  was used after being disposed» al cerrar el diálogo; los diálogos ahora son
+  dueños de sus controladores (#51).
+
+### Cambiado
+
+- Estructura de Flutter (#51): `busqueda_page.dart` pasa a `lib/busqueda/` y
+  se divide en widgets (872 → 331 líneas); `reportes_page.dart` se divide en
+  formulario, tarjeta, aviso y diálogos (876 → 451); el flujo de permisos sale
+  a `capacidades/flujo_permiso.dart`; `lector_qr_page.dart` pasa a
+  `capacidades/`; `nivelacion_t3` sale de `lib/` a `test/nivelacion_t3/`;
+  las listas de reportes, favoritos, alertas y ofertas se construyen de forma
+  perezosa (`SliverList.builder`).
 
 ## [1.3.0] - 2026-12-04
 
