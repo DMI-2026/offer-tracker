@@ -10,7 +10,7 @@
 | --- | --- |
 | Origen | **Ofertas reales** del RSS público de Promodescuentos; el catálogo de 6 productos sigue siendo de ejemplo. |
 | Formato | Entero en centavos (`precio`, `envio`) con moneda MXN. `129900` = $1,299.00. |
-| Vigencia | `actualizadoEn` y `hace` salen del feed; pueden cambiar sin aviso. |
+| Vigencia | `hace` sale de la fecha de cada oferta en el feed (si la fecha es inválida queda vacía). `actualizadoEn` lo pone el script cuando las ofertas cambian; si son las mismas, no se reescribe el archivo (#45). Los precios pueden cambiar sin aviso. |
 | Uso | Demostración informativa. Verifica el precio final en la publicación original. |
 
 El feed se lee cada 30 minutos con un User-Agent que identifica al proyecto. No se raspan

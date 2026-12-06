@@ -13,6 +13,7 @@ import { join } from 'node:path';
 
 import {
   actualizarHistorial,
+  guardarOfertas,
   mapearItem,
   parsearFeed,
   precioACentavos,
@@ -128,6 +129,54 @@ test('actualizarHistorial ignora ofertas sin clave o sin precio', async () => {
     );
 
     assert.deepEqual(serie, {});
+  } finally {
+    await rm(carpeta, { recursive: true, force: true });
+  }
+});
+
+// #45: una fecha mal formada no debe tirar todo el feed.
+test('mapearItem tolera una fecha inválida y deja fecha en null', () => {
+  const oferta = mapearItem(crearItem({ fecha: 'no-es-una-fecha' }), 0);
+  assert.equal(oferta.fecha, null);
+  assert.equal(oferta.titulo, 'Audífonos Bluetooth');
+  assert.equal(oferta.precioCentavos, 129900);
+});
+
+test('parsearFeed conserva las ofertas válidas aunque una traiga fecha inválida', () => {
+  const xml =
+    '<rss><channel>' +
+    '<item>' + crearItem({ fecha: '32/13/2026' }) + '</item>' +
+    '<item>' + crearItem({ enlace: 'https://www.promodescuentos.com/ofertas/tv-777' }) + '</item>' +
+    '</channel></rss>';
+  const ofertas = parsearFeed(xml);
+  assert.equal(ofertas.length, 2);
+  assert.deepEqual(ofertas.map((o) => o.clave), ['123456', '777']);
+  assert.equal(ofertas[0].fecha, null);
+  assert.equal(ofertas[1].fecha, '2026-12-03T10:00:00.000Z');
+});
+
+// #45: si las ofertas no cambian, el archivo queda idéntico y el cron no
+// hace commit (antes actualizadoEn cambiaba en cada corrida).
+test('guardarOfertas no reescribe si las ofertas no cambiaron', async () => {
+  const carpeta = await mkdtemp(join(tmpdir(), 'ofertas-'));
+  try {
+    const ruta = join(carpeta, 'ofertas.json');
+    const ofertas = [mapearItem(crearItem(), 0)];
+
+    assert.equal(await guardarOfertas(ofertas, ruta), true);
+    const primero = await readFile(ruta, 'utf8');
+
+    await new Promise((listo) => setTimeout(listo, 5));
+    assert.equal(await guardarOfertas(ofertas, ruta), false);
+    assert.equal(await readFile(ruta, 'utf8'), primero);
+
+    const distintas = [mapearItem(crearItem({ precio: '999.00' }), 0)];
+    assert.equal(await guardarOfertas(distintas, ruta), true);
+    const segundo = JSON.parse(await readFile(ruta, 'utf8'));
+    assert.equal(segundo.ofertas[0].precioCentavos, 99900);
+    assert.equal(segundo.total, 1);
+    assert.equal(segundo.fuente, 'Promodescuentos');
+    assert.notEqual(segundo.actualizadoEn, JSON.parse(primero).actualizadoEn);
   } finally {
     await rm(carpeta, { recursive: true, force: true });
   }
