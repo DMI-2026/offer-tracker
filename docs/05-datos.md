@@ -36,7 +36,7 @@ erDiagram
 | PRODUCTO / TIENDA | Catálogo y `ofertas.json` | Artículo normalizado y comercio que publica el precio | El cron al procesar el feed o catálogo | La búsqueda y la ficha |
 | PRECIO | `historial.json` y serie de ficha | Precio registrado en una fecha determinada (M-02) | El cron diario / serie determinista local | La gráfica de historial |
 | REPORTE | `reportes/{id}` + `fotos/{uid}/{id}` | Oferta capturada en tienda con foto opcional y zona/ubicación | El usuario autenticado en la app | Solo el `uid` dueño |
-| ALERTA | `alertas/{id}` (Firestore y `src/db/`) | Monto objetivo en centavos de un usuario para un producto | La app o `POST /api/alertas` | Solo el `uid` dueño |
+| ALERTA | `alertas/{id}` (Firestore) y memoria de la API | Monto objetivo en centavos de un usuario para un producto | La app o `POST /api/alertas` | Solo el `uid` dueño |
 | FAVORITO | `favoritos/{id}` (Firestore / `localStorage` web) | Producto y tienda guardados para seguimiento rápido | La app cuando el usuario toca guardar | Solo el `uid` dueño |
 
 ## Reglas transversales

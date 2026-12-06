@@ -15,9 +15,9 @@ Que una persona que quiere comprar un producto encuentre en segundos en qué tie
 | D-05 | Notificaciones push con Firebase Cloud Messaging | Correo electrónico | El aviso sirve solo si llega al momento y al celular | 2026-11-11 |
 | D-06 | Autenticación con Firebase Auth (correo y Google) | Usuarios y contraseñas propios | No queremos guardar contraseñas; Auth ya resuelve hash, recuperación y verificación | 2026-11-11 |
 | D-07 | Pagos y compra dentro de la app quedan fuera de la v1 | Carrito con pago integrado | Manejo de dinero y datos de tarjeta: riesgo alto sin tiempo para probarlo | 2026-11-11 |
-| D-08 | Base de datos PostgreSQL en el servicio en la nube | SQLite en el servidor | SQLite no aguanta dos procesos ni respaldos automáticos en la nube | 2026-11-11 |
+| D-08 | Base de datos PostgreSQL en el servicio en la nube (reemplazada en v1 por D-10) | SQLite en el servidor | SQLite no aguanta dos procesos ni respaldos automáticos en la nube | 2026-11-11 |
 | D-09 | Fuente actual: RSS público de Promodescuentos con atribución visible, sin alojar imágenes; para producción se pedirá autorización o se usará API/afiliados oficiales | Scraping directo de tiendas o republicar sin permiso | El RSS es estable y permite demo; sus términos prohíben reproducir sin autorización | 2026-12-04 |
-| D-10 | Unificar la persistencia en la nube de v1 en Cloud Firestore y Firebase Storage (`offer-tracker-10c`), con respaldo local en `apps/api/src/db/` | Operar PostgreSQL/Supabase separado junto a Firebase | Evita dividir cuentas, reglas y cuotas entre dos proveedores; Firestore y Storage ya cubren perfiles, ofertas, reportes, alertas, favoritos y fotos con reglas por `uid` (actualiza D-08 para v1) | 2026-12-05 |
+| D-10 | Unificar la persistencia en la nube de v1 en Cloud Firestore y Firebase Storage (`offer-tracker-10c`) | Operar PostgreSQL/Supabase separado junto a Firebase | Evita dividir cuentas, reglas y cuotas entre dos proveedores; Firestore y Storage ya cubren perfiles, ofertas, reportes, alertas, favoritos y fotos con reglas por `uid` (actualiza D-08 para v1) | 2026-12-05 |
 
 ## Módulos y fases
 

@@ -149,8 +149,8 @@
   existan contradicciones».
 - **Resultado:** decisiones `D-10`, `I-05`, `A-05` y `M-06` actualizadas en
   `docs/01-alcance.md`, `docs/03-integraciones.md`, `docs/04-arquitectura.md` y
-  `docs/05-datos.md`; implementación de `apps/api/src/db/alertasRepositorio.js`
-  conectada a `alertasServicio.js` y pruebas en `apps/api/test/alertasRepositorio.test.js`.
+  `docs/05-datos.md`. La documentación se integró por separado (PR propio); la
+  capa `apps/api/src/db/alertasRepositorio.js` sigue en revisión en el PR #67.
 - **Declaración:** asistido por IA; revisado y verificado por Diego Adir Mesino
   Escobar (PanAdir). Sin credenciales ni datos personales reales.
 
