@@ -36,6 +36,28 @@ y el proyecto usa versionado semántico.
 
 ### Corregido
 
+- Cuenta web y API: los errores de Firebase que traen detalle
+  (`TOO_MANY_ATTEMPTS_TRY_LATER : …`) ya se traducen a su mensaje en vez de
+  «No pudimos completar la operación», y la API conserva su estado (429, 400).
+- Cuenta web: sin conexión, una sesión vencida ya no se borra; solo se cierra
+  si Firebase dice que el refresh token no sirve (revocado, vencido, cuenta
+  deshabilitada).
+- Cuenta web: cerrar sesión con la API revoca con un token renovado (antes
+  mandaba el vencido y la API respondía 401 sin revocar nada).
+- Cuenta web y API: después de iniciar sesión se lee el perfil, porque el
+  login de Firebase no trae `emailVerified` y el perfil mostraba «correo sin
+  verificar» a cuentas ya verificadas. `/api/auth/yo` también lo lee del
+  perfil y no del token, que puede ser viejo.
+- Cuenta web y API: el registro avisa si el correo de verificación no se pudo
+  enviar (antes decía «Revisa tu correo» siempre) y rechaza contraseñas que
+  contienen el correo también en la web.
+- Cuenta web y API: el login acepta contraseñas de más de 64 caracteres (tope
+  de Firebase, 4096); el de 64 queda solo para contraseñas nuevas.
+- Olvidé mi contraseña (web y API): solo «la cuenta no existe» o «está
+  deshabilitada» se responde como éxito; sin red, sin configuración o con demasiados intentos se muestra
+  el error en vez de un falso «te enviamos un enlace». El botón muestra
+  «Enviando enlace…», no se puede pulsar dos veces y el aviso de éxito ya no
+  sale en la caja roja de error; se anuncia a lectores de pantalla.
 - Historial de precios: desde el 2026-12-04 `historial.json` no se volvía a
   escribir (la serie previa se editaba en su lugar y la comparación siempre
   daba «sin cambios»), así que ninguna oferta publicada tenía gráfica. Las

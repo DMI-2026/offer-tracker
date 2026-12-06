@@ -19,6 +19,29 @@
   var MIN = Validacion.LIMITES.contrasena.min;
   var MAX = Validacion.LIMITES.contrasena.max;
   var TIEMPO_ESPERA_MS = 10000;
+  // Tope del login: el de Firebase. El de 64 es solo para contraseñas nuevas;
+  // una cuenta creada desde la consola o la app puede tener una más larga.
+  var MAX_LOGIN = 4096;
+  // Errores de renovación que significan que la sesión ya no sirve. Cualquier
+  // otro (sin red, servidor caído) conserva la sesión guardada.
+  var SESION_INVALIDA = [
+    'TOKEN_EXPIRED',
+    'USER_DISABLED',
+    'USER_NOT_FOUND',
+    'INVALID_REFRESH_TOKEN',
+    'INVALID_GRANT_TYPE',
+    'MISSING_REFRESH_TOKEN',
+    'PROJECT_NUMBER_MISMATCH',
+    'SIN_CONFIG',
+  ];
+  // En «olvidé mi contraseña», solo esto se trata como éxito: decir otra cosa
+  // revelaría si el correo tiene cuenta o si está deshabilitada.
+  var RECUPERAR_NEUTRO = ['EMAIL_NOT_FOUND', 'USER_DISABLED'];
+
+  /** Firebase manda «CODIGO : detalle en inglés»; solo importa el código. */
+  function codigoLimpio(texto) {
+    return String(texto == null ? '' : texto).split(' : ')[0].trim();
+  }
 
   function config() {
     if (typeof window === 'undefined') return {};
@@ -64,7 +87,7 @@
 
   function mapearError(error) {
     if (error && error.codigo === 'VALIDACION' && error.mensaje) return error.mensaje;
-    var codigo = String((error && (error.codigo || error.code || error.message)) || '');
+    var codigo = codigoLimpio(error && (error.codigo || error.code || error.message));
     var tabla = {
       EMAIL_EXISTS: 'Ese correo ya está registrado. Inicia sesión o recupera tu contraseña.',
       INVALID_LOGIN_CREDENTIALS: 'Correo o contraseña incorrectos.',
@@ -78,6 +101,7 @@
       WEAK_PASSWORD: 'La contraseña es demasiado débil.',
       PASSWORD_DOES_NOT_MEET_REQUIREMENTS:
         'La contraseña debe tener al menos ' + MIN + ' caracteres, con mayúscula, minúscula, número y símbolo.',
+      INVALID_EMAIL: 'Correo inválido.',
       TOO_MANY_ATTEMPTS_TRY_LATER: 'Demasiados intentos. Espera unos minutos e intenta de nuevo.',
       OPERATION_NOT_ALLOWED: 'El acceso con correo no está habilitado en este proyecto.',
       API_KEY_INVALID: 'La configuración de acceso no es válida.',
@@ -146,7 +170,7 @@
       datos = await respuesta.json();
     } catch (error) {}
     if (!respuesta.ok) {
-      throw { codigo: (datos && datos.error && datos.error.message) || 'ERROR' };
+      throw { codigo: codigoLimpio(datos && datos.error && datos.error.message) || 'ERROR' };
     }
     return datos;
   }
@@ -183,15 +207,28 @@
     }
   }
 
+  /**
+   * Borra la sesión local al instante y, con la API, revoca los refresh
+   * tokens en Firebase. El idToken guardado puede estar vencido (la API lo
+   * rechazaría con 401), así que primero se renueva. Si algo falla, la sesión
+   * local ya se borró; la promesa solo sirve para esperar la revocación.
+   */
   function cerrarSesion() {
     var sesion = leerSesion();
-    if (sesion && usarBackend()) {
-      // Revoca el refresh token en Firebase; si falla, la sesión local se borra igual.
-      pedirBackend('/api/auth/cerrar', {}, sesion.idToken).catch(function () {});
-    }
     try {
       localStorage.removeItem(CLAVE);
     } catch (error) {}
+    if (!sesion || !usarBackend()) return Promise.resolve();
+    return tokenVigente(sesion)
+      .then(function (token) {
+        return pedirBackend('/api/auth/cerrar', {}, token);
+      })
+      .catch(function () {});
+  }
+
+  async function tokenVigente(sesion) {
+    if (Date.now() < sesion.expira - 60000) return sesion.idToken;
+    return (await renovar(sesion.refreshToken)).idToken;
   }
 
   async function renovar(refreshToken) {
@@ -213,7 +250,7 @@
       datos = await respuesta.json();
     } catch (error) {}
     if (!respuesta.ok) {
-      throw { codigo: (datos && datos.error && datos.error.message) || 'ERROR' };
+      throw { codigo: codigoLimpio(datos && datos.error && datos.error.message) || 'ERROR' };
     }
     return {
       idToken: datos.id_token,
@@ -233,8 +270,13 @@
       guardarSesion(actualizada);
       return actualizada;
     } catch (error) {
-      cerrarSesion();
-      return null;
+      if (SESION_INVALIDA.indexOf(error && error.codigo) !== -1) {
+        cerrarSesion();
+        return null;
+      }
+      // Sin red o servicio caído: se conserva la sesión; las peticiones que
+      // usen el token vencido fallarán y se reintentará al volver la red.
+      return sesion;
     }
   }
 
@@ -243,7 +285,7 @@
     var correo = String((datos && datos.correo) || '').trim();
     var contrasena = String((datos && datos.contrasena) || '');
     var invalido =
-      validarNombre(nombre) || validarCorreo(correo) || validarContrasena(contrasena);
+      validarNombre(nombre) || validarCorreo(correo) || validarContrasena(contrasena, { correo: correo, nombre: nombre });
     if (invalido) throw { codigo: 'VALIDACION', mensaje: invalido };
 
     if (usarBackend()) {
@@ -252,7 +294,10 @@
         correo: correo,
         contrasena: contrasena,
       });
-      return guardarSesion(sesionDesde(creado, { nombre: nombre, correo: correo }));
+      return conAviso(
+        guardarSesion(sesionDesde(creado, { nombre: nombre, correo: correo })),
+        creado.verificacionEnviada !== false
+      );
     }
 
     var respuesta = await pedir('accounts:signUp', {
@@ -271,13 +316,34 @@
         });
       } catch (error) {}
     }
+    var enviada = true;
     try {
       await pedir('accounts:sendOobCode', {
         requestType: 'VERIFY_EMAIL',
         idToken: sesion.idToken,
       });
+    } catch (error) {
+      enviada = false;
+    }
+    return conAviso(guardarSesion(sesion), enviada);
+  }
+
+  /** Copia de la sesión con el resultado del correo de verificación (no se guarda). */
+  function conAviso(sesion, enviada) {
+    return Object.assign({}, sesion, { verificacionEnviada: enviada });
+  }
+
+  /** signInWithPassword no trae emailVerified: se lee del perfil. */
+  async function completarPerfil(sesion) {
+    try {
+      var datos = await pedir('accounts:lookup', { idToken: sesion.idToken });
+      var usuario = datos && datos.users && datos.users[0];
+      if (usuario) {
+        sesion.verificado = !!usuario.emailVerified;
+        sesion.nombre = usuario.displayName || sesion.nombre;
+      }
     } catch (error) {}
-    return guardarSesion(sesion);
+    return sesion;
   }
 
   async function iniciarSesion(datos) {
@@ -286,7 +352,7 @@
     var invalido = validarCorreo(correo);
     if (invalido) throw { codigo: 'VALIDACION', mensaje: invalido };
     if (!contrasena) throw { codigo: 'VALIDACION', mensaje: 'Escribe tu contraseña.' };
-    if (contrasena.length > MAX) throw { codigo: 'VALIDACION', mensaje: 'La contraseña no puede pasar de ' + MAX + ' caracteres.' };
+    if (contrasena.length > MAX_LOGIN) throw { codigo: 'VALIDACION', mensaje: 'Correo o contraseña incorrectos.' };
 
     if (usarBackend()) {
       var sesion = await pedirBackend('/api/auth/login', {
@@ -301,7 +367,7 @@
       password: contrasena,
       returnSecureToken: true,
     });
-    return guardarSesion(sesionDesde(respuesta, { correo: correo }));
+    return guardarSesion(await completarPerfil(sesionDesde(respuesta, { correo: correo })));
   }
 
   async function recuperarContrasena(correo) {
@@ -312,10 +378,14 @@
       await pedirBackend('/api/auth/recuperar', { correo: limpio });
       return;
     }
-    await pedir('accounts:sendOobCode', {
-      requestType: 'PASSWORD_RESET',
-      email: limpio,
-    });
+    try {
+      await pedir('accounts:sendOobCode', {
+        requestType: 'PASSWORD_RESET',
+        email: limpio,
+      });
+    } catch (error) {
+      if (RECUPERAR_NEUTRO.indexOf(error && error.codigo) === -1) throw error;
+    }
   }
 
   async function verificarCorreo() {
@@ -342,13 +412,7 @@
         sesion.verificado = !!yo.correoVerificado;
         guardarSesion(sesion);
       } else {
-        var datos = await pedir('accounts:lookup', { idToken: sesion.idToken });
-        var usuario = datos && datos.users && datos.users[0];
-        if (usuario) {
-          sesion.verificado = !!usuario.emailVerified;
-          sesion.nombre = usuario.displayName || sesion.nombre;
-          guardarSesion(sesion);
-        }
+        guardarSesion(await completarPerfil(sesion));
       }
     } catch (error) {}
     return sesion;
@@ -357,6 +421,7 @@
   return {
     MIN,
     MAX,
+    MAX_LOGIN,
     configurada,
     usarBackend,
     validarCorreo,

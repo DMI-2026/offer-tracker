@@ -203,3 +203,187 @@ describe('API auth sin configuración', () => {
     }
   });
 });
+
+/** Levanta la API con un fetch falso propio y devuelve una función para pedir. */
+async function conApi(fetchFn, { apiKey = 'api-key-prueba', verificarToken } = {}) {
+  const app = crearApp({
+    limites: { global: 1000, auth: 1000, alertas: 1000 },
+    verificarToken:
+      verificarToken ||
+      (async (token) => {
+        if (token !== 'token-ok') throw new Error('no');
+        return { uid: 'uid-1', correo: 'a@b.com', correoVerificado: false };
+      }),
+    auth: { fetchFn, apiKey, revocar: async () => {} },
+  });
+  const s = await new Promise((resolve) => {
+    const srv = app.listen(0, () => resolve(srv));
+  });
+  const raiz = `http://127.0.0.1:${s.address().port}/api/auth`;
+  const pedir = (ruta, cuerpo, cabeceras = {}) =>
+    fetch(`${raiz}${ruta}`, {
+      method: cuerpo === undefined ? 'GET' : 'POST',
+      headers: { 'Content-Type': 'application/json', ...cabeceras },
+      body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+    });
+  return { pedir, cerrar: () => new Promise((resolve) => s.close(resolve)) };
+}
+
+const fallaFirebase = (mensaje) => respuesta({ error: { message: mensaje } }, 400);
+const cuentaCreada = (cuerpo) =>
+  respuesta({ idToken: 'id-token', refreshToken: 'r', expiresIn: '3600', localId: 'uid-1', email: cuerpo.email });
+
+describe('API auth: errores con detalle y verificación', () => {
+  test('un código de Firebase con « : detalle» conserva su estado y su código', async () => {
+    const api = await conApi(async () =>
+      fallaFirebase('TOO_MANY_ATTEMPTS_TRY_LATER : Access to this account has been temporarily disabled'),
+    );
+    try {
+      const res = await api.pedir('/login', { correo: 'ana@example.com', contrasena: 'Segura123!' });
+      assert.equal(res.status, 429);
+      const datos = await res.json();
+      assert.equal(datos.codigo, 'TOO_MANY_ATTEMPTS_TRY_LATER');
+      assert.doesNotMatch(JSON.stringify(datos), /temporarily/);
+    } finally {
+      await api.cerrar();
+    }
+  });
+
+  test('la política de contraseñas de Firebase llega como 400 con su código', async () => {
+    const api = await conApi(async () =>
+      fallaFirebase('PASSWORD_DOES_NOT_MEET_REQUIREMENTS : Missing password requirements: [x]'),
+    );
+    try {
+      const res = await api.pedir('/registro', { nombre: 'Ana', correo: 'ana@example.com', contrasena: 'Segura123!' });
+      assert.equal(res.status, 400);
+      assert.equal((await res.json()).codigo, 'PASSWORD_DOES_NOT_MEET_REQUIREMENTS');
+    } finally {
+      await api.cerrar();
+    }
+  });
+
+  test('registro informa si el correo de verificación no salió', async () => {
+    const api = await conApi(async (url, opciones) => {
+      if (url.includes('accounts:signUp')) return cuentaCreada(JSON.parse(opciones.body));
+      if (url.includes('accounts:sendOobCode')) return fallaFirebase('QUOTA_EXCEEDED');
+      return respuesta({});
+    });
+    try {
+      const res = await api.pedir('/registro', { nombre: 'Ana', correo: 'ana@example.com', contrasena: 'Segura123!' });
+      assert.equal(res.status, 201);
+      assert.equal((await res.json()).verificacionEnviada, false);
+    } finally {
+      await api.cerrar();
+    }
+  });
+
+  test('registro rechaza una contraseña que contiene el correo', async () => {
+    let llamadas = 0;
+    const api = await conApi(async () => {
+      llamadas += 1;
+      return respuesta({});
+    });
+    try {
+      const res = await api.pedir('/registro', {
+        nombre: 'Ana',
+        correo: 'anagarcia@example.com',
+        contrasena: 'Anagarcia1!',
+      });
+      assert.equal(res.status, 400);
+      assert.equal(llamadas, 0);
+    } finally {
+      await api.cerrar();
+    }
+  });
+
+  test('login acepta contraseñas largas y refleja el correo verificado', async () => {
+    const larga = 'a'.repeat(100);
+    let enviada = '';
+    const api = await conApi(async (url, opciones) => {
+      const cuerpo = JSON.parse(opciones.body);
+      if (url.includes('signInWithPassword')) {
+        enviada = cuerpo.password;
+        return respuesta({ idToken: 'id-token', refreshToken: 'r', expiresIn: '3600', localId: 'uid-1', email: cuerpo.email });
+      }
+      if (url.includes('accounts:lookup')) return respuesta({ users: [{ emailVerified: true, displayName: 'Ana' }] });
+      return respuesta({});
+    });
+    try {
+      const res = await api.pedir('/login', { correo: 'ana@example.com', contrasena: larga });
+      assert.equal(res.status, 200);
+      const datos = await res.json();
+      assert.equal(enviada, larga);
+      assert.equal(datos.emailVerified, true);
+      assert.equal(datos.displayName, 'Ana');
+    } finally {
+      await api.cerrar();
+    }
+  });
+
+  test('/yo lee la verificación del perfil, no del token (que puede ser viejo)', async () => {
+    const api = await conApi(async (url) =>
+      url.includes('accounts:lookup') ? respuesta({ users: [{ emailVerified: true }] }) : respuesta({}),
+    );
+    try {
+      const res = await api.pedir('/yo', undefined, { Authorization: 'Bearer token-ok' });
+      assert.equal(res.status, 200);
+      assert.equal((await res.json()).correoVerificado, true);
+    } finally {
+      await api.cerrar();
+    }
+  });
+
+  test('/yo usa el dato del token si el perfil no responde', async () => {
+    const api = await conApi(async () => {
+      throw new TypeError('sin red');
+    });
+    try {
+      const res = await api.pedir('/yo', undefined, { Authorization: 'Bearer token-ok' });
+      assert.equal(res.status, 200);
+      assert.equal((await res.json()).correoVerificado, false);
+    } finally {
+      await api.cerrar();
+    }
+  });
+});
+
+describe('API auth: olvidé mi contraseña', () => {
+  test('una cuenta inexistente o deshabilitada responde igual que una que existe', async () => {
+    for (const codigo of ['EMAIL_NOT_FOUND', 'USER_DISABLED']) {
+      const api = await conApi(async () => fallaFirebase(codigo));
+      try {
+        const res = await api.pedir('/recuperar', { correo: 'nadie@example.com' });
+        assert.equal(res.status, 200, codigo);
+        assert.match((await res.json()).mensaje, /Si el correo existe/, codigo);
+      } finally {
+        await api.cerrar();
+      }
+    }
+  });
+
+  test('sin red con Firebase o sin configuración responde 503, no un falso «enviado»', async () => {
+    for (const [nombre, fetchFn, apiKey] of [
+      ['sin red', async () => { throw new TypeError('sin red'); }, 'api-key-prueba'],
+      ['sin API key', async () => respuesta({}), ''],
+    ]) {
+      const api = await conApi(fetchFn, { apiKey });
+      try {
+        const res = await api.pedir('/recuperar', { correo: 'ana@example.com' });
+        assert.equal(res.status, 503, nombre);
+        assert.doesNotMatch(JSON.stringify(await res.json()), /Si el correo existe|SIN_CONFIG/, nombre);
+      } finally {
+        await api.cerrar();
+      }
+    }
+  });
+
+  test('demasiados intentos responde 429', async () => {
+    const api = await conApi(async () => fallaFirebase('TOO_MANY_ATTEMPTS_TRY_LATER'));
+    try {
+      const res = await api.pedir('/recuperar', { correo: 'ana@example.com' });
+      assert.equal(res.status, 429);
+    } finally {
+      await api.cerrar();
+    }
+  });
+});

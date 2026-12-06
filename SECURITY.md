@@ -10,9 +10,12 @@ revisión encuentre controles explícitos, no cabos sueltos.
 - La contraseña la guarda **Firebase Auth** (hash gestionado por Google); la
   app nunca almacena contraseñas.
 - Registro con correo duplicado rechazado (`EMAIL_EXISTS`).
-- Validación de contraseña en el cliente y en el backend: 10–64 caracteres,
-  letras y números. La política de Firebase Console es la que evita saltarse
-  la validación del navegador.
+- Validación de contraseña nueva en el cliente y en el backend: 10–64
+  caracteres, con mayúscula, minúscula, número y símbolo, que no sea común ni
+  contenga el correo. El login acepta hasta 4096 (tope de Firebase) para no
+  dejar fuera cuentas creadas en otro lado. Quien llame directo a Firebase con
+  la API key pública se salta esta validación: la que manda es la *Password
+  policy* de Firebase Console, que debe estar activa y exigida.
 - Verificación de correo al registrar; el perfil muestra el estado y permite
   reenviarla.
 - Móvil (#39, C-16): las reglas de Firestore y Storage exigen
@@ -22,7 +25,17 @@ revisión encuentre controles explícitos, no cabos sueltos.
   token nuevo, porque el anterior sigue trayendo `email_verified == false`.
 - Tokens de Firebase verificados en Express con `verifyIdToken(..., true)`
   (incluye revocación). Las alertas se filtran por `req.usuario.uid`.
-- El backend puede revocar refresh tokens al cerrar sesión (`/api/auth/cerrar`).
+- El backend puede revocar refresh tokens al cerrar sesión (`/api/auth/cerrar`);
+  la web renueva el token antes de llamar, para que la API no lo rechace por
+  vencido.
+- Web: la sesión (idToken y refreshToken) vive en `localStorage`. Cualquier
+  script que corra en el mismo origen puede leerla, así que la CSP no permite
+  scripts de terceros ni `unsafe-inline` en `script-src`. En GitHub Pages el origen
+  `dmi-2026.github.io` es compartido con otros repositorios de la
+  organización; por eso se recomienda un origen propio (por ejemplo Firebase
+  Hosting; pendiente de decidir).
+  Sin conexión una sesión vencida se conserva; se borra solo si Firebase dice
+  que el refresh token ya no sirve.
 - En móvil el UID vive en Keystore/Keychain; el token lo maneja el SDK nativo.
 
 ## Web
@@ -66,7 +79,9 @@ revisión encuentre controles explícitos, no cabos sueltos.
   la cuenta está deshabilitada (`EMAIL_NOT_FOUND`, `INVALID_PASSWORD`,
   `USER_DISABLED`).
 - **Recuperar contraseña:** las tres capas muestran el mismo mensaje exista o
-  no la cuenta; en móvil `user-not-found` se trata como éxito.
+  no la cuenta; solo `EMAIL_NOT_FOUND` y `USER_DISABLED` (`user-not-found`
+  y `user-disabled` en móvil) se tratan como éxito. Un fallo real (sin red, sin configuración, demasiados intentos)
+  sí se informa, para no decir «te enviamos un enlace» cuando no salió.
 - **Registro (riesgo aceptado):** "Ese correo ya está registrado" sí revela que
   la cuenta existe. Ocultarlo en la UI no protege nada, porque el endpoint
   `accounts:signUp` de Firebase responde `EMAIL_EXISTS` a cualquiera que tenga
