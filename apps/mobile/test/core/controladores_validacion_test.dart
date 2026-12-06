@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:cazaofertas/alertas/alerta_guardada.dart';
 import 'package:cazaofertas/alertas/alertas_controller.dart';
 import 'package:cazaofertas/alertas/repositorio_alertas.dart';
@@ -29,7 +31,7 @@ class _AlertasEspia implements RepositorioAlertas {
 
 class _FotosInvalidas implements ServicioAlmacenamientoFotos {
   @override
-  Future<String> subir({
+  Future<void> subir({
     required String uid,
     required String reporteId,
     required String ruta,
@@ -40,6 +42,13 @@ class _FotosInvalidas implements ServicioAlmacenamientoFotos {
 
   @override
   Future<void> borrar({required String uid, required String reporteId}) async {}
+
+  @override
+  Future<Uint8List> descargar({
+    required String uid,
+    required String reporteId,
+  }) async =>
+      Uint8List(0);
 }
 
 void main() {

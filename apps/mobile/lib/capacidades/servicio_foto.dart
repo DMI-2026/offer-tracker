@@ -1,9 +1,11 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../core/validacion.dart';
 import '../core/validacion_imagen.dart';
 import 'estado_permiso.dart';
 
@@ -109,14 +111,25 @@ class ServicioFotoDispositivo implements ServicioFoto {
   }
 }
 
+/// Ruta de la foto de un reporte en Storage. Es lo que se guarda en
+/// `foto_url` (#49): sin token, solo se puede leer con la sesión del dueño.
+String rutaFotoReporte(String uid, String reporteId) =>
+    'fotos/$uid/$reporteId.jpg';
+
 /// Almacenamiento de la foto en la nube, con ruta por dueño.
 abstract interface class ServicioAlmacenamientoFotos {
-  Future<String> subir({
+  /// Sube la foto a [rutaFotoReporte]. No devuelve un enlace de descarga:
+  /// un enlace con token deja ver la foto a quien lo tenga, sin reglas.
+  Future<void> subir({
     required String uid,
     required String reporteId,
     required String ruta,
   });
   Future<void> borrar({required String uid, required String reporteId});
+
+  /// Descarga la foto con la sesión del usuario, así que pasa por
+  /// storage.rules (solo el dueño), a diferencia de un enlace con token.
+  Future<Uint8List> descargar({required String uid, required String reporteId});
 }
 
 class AlmacenamientoFotosFirebase implements ServicioAlmacenamientoFotos {
@@ -125,10 +138,10 @@ class AlmacenamientoFotosFirebase implements ServicioAlmacenamientoFotos {
 
   final FirebaseStorage _storage;
 
-  String _ruta(String uid, String id) => 'fotos/$uid/$id.jpg';
+  String _ruta(String uid, String id) => rutaFotoReporte(uid, id);
 
   @override
-  Future<String> subir({
+  Future<void> subir({
     required String uid,
     required String reporteId,
     required String ruta,
@@ -143,15 +156,26 @@ class AlmacenamientoFotosFirebase implements ServicioAlmacenamientoFotos {
       );
     }
     final referencia = _storage.ref(_ruta(uid, reporteId));
-    final tarea = await referencia.putFile(
+    await referencia.putFile(
       File(ruta),
       SettableMetadata(contentType: validacion.tipo!.mimeType),
     );
-    return tarea.ref.getDownloadURL();
   }
 
   @override
   Future<void> borrar({required String uid, required String reporteId}) async {
     await _storage.ref(_ruta(uid, reporteId)).delete();
+  }
+
+  @override
+  Future<Uint8List> descargar({
+    required String uid,
+    required String reporteId,
+  }) async {
+    final bytes = await _storage
+        .ref(_ruta(uid, reporteId))
+        .getData(LimitesApp.imagenMaxBytes);
+    if (bytes == null) throw StateError('La foto no existe.');
+    return bytes;
   }
 }

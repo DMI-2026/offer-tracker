@@ -121,10 +121,12 @@ en la app y la API. Antes de producción conviene añadir `.size()` y rangos.
   arbitrario con `contentType: image/jpeg` pasa las reglas actuales. Está
   documentado con una prueba en `rules-tests/storage.rules.test.js`; la firma
   real se exige en el cliente.
-- **Riesgo de `foto_url`:** se guarda la URL de descarga con token en
-  Firestore. Si esa URL se filtra (captura, log, respaldo), el archivo es
-  público aunque las reglas restrinjan la lectura por `uid`. Migrar a guardar
-  la ruta `fotos/{uid}/{id}` queda como trabajo futuro.
+- **`foto_url` (#49, resuelto):** se guarda la ruta `fotos/{uid}/{id}.jpg`, no
+  la URL de descarga con token, y la app muestra la foto con `getData()`, que
+  pasa por `storage.rules` (solo el dueño). Al editar un reporte anterior se
+  sustituye su URL por la ruta. Las fotos subidas antes conservan su token en
+  Storage: quien ya tuviera esa URL podría verla hasta que se reemplace la foto
+  o se revoque el token en la consola de Firebase.
 - **Integridad del feed:** las ofertas de la web pasan por
   `validarItemFeed` (título/tienda strings, precio entero positivo y enlace
   https) y el proxy de imágenes solo acepta `https`. La API también exige

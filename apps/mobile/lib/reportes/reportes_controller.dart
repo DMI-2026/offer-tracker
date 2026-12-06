@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 
 import '../capacidades/servicio_foto.dart';
 import '../capacidades/servicio_ubicacion.dart';
+import '../core/registro.dart';
 import '../core/validacion.dart';
 import '../core/validacion_imagen.dart';
 import '../nube/repositorio_ofertas_nube.dart';
@@ -111,9 +112,10 @@ class ReportesController extends ChangeNotifier {
     }
     final id = _uuid.v4();
     try {
-      String fotoUrl = '';
+      var fotoUrl = '';
       if (foto != null) {
-        fotoUrl = await _fotos.subir(uid: _uid, reporteId: id, ruta: foto.ruta);
+        await _fotos.subir(uid: _uid, reporteId: id, ruta: foto.ruta);
+        fotoUrl = rutaFotoReporte(_uid, id);
       }
       final reporte = Reporte(
         id: id,
@@ -164,13 +166,13 @@ class ReportesController extends ChangeNotifier {
       return false;
     }
     try {
-      var fotoUrl = reporte.fotoUrl;
+      // Un reporte anterior a #49 puede traer un enlace con token: se
+      // sustituye por la ruta en Storage al guardarlo.
+      var fotoUrl =
+          reporte.fotoUrl.isEmpty ? '' : rutaFotoReporte(_uid, reporte.id);
       if (foto != null) {
-        fotoUrl = await _fotos.subir(
-          uid: _uid,
-          reporteId: reporte.id,
-          ruta: foto.ruta,
-        );
+        await _fotos.subir(uid: _uid, reporteId: reporte.id, ruta: foto.ruta);
+        fotoUrl = rutaFotoReporte(_uid, reporte.id);
       }
       await _repositorio.actualizar(
         reporte.copiarCon(
@@ -188,6 +190,17 @@ class ReportesController extends ChangeNotifier {
       _error = _mensaje(error, 'actualizar');
       _notificar();
       return false;
+    }
+  }
+
+  /// Bytes de la foto del reporte, leídos con la sesión del dueño (#49).
+  /// Devuelve null si no se pudo descargar; el fallo se registra sin datos.
+  Future<Uint8List?> descargarFoto(Reporte reporte) async {
+    try {
+      return await _fotos.descargar(uid: _uid, reporteId: reporte.id);
+    } catch (error) {
+      registrarFallo('No se pudo descargar la foto', error);
+      return null;
     }
   }
 

@@ -338,4 +338,103 @@ void main() {
       expect(contacto.urls.single.path, '/5512345678');
     });
   });
+
+  group('#49 ver foto', () {
+    Future<AlmacenFotosFalso> abrirMenu(
+      WidgetTester tester, {
+      required String fotoUrl,
+    }) async {
+      final fotos = AlmacenFotosFalso();
+      final controller = ReportesController(
+        repositorio: RepositorioReportesFalso(
+          iniciales: [
+            Reporte(
+              id: 'r1',
+              uid: 'uid-1',
+              producto: 'Café de grano',
+              tienda: 'Soriana',
+              precioCentavos: 15900,
+              descripcion: '',
+              zona: 'Centro',
+              creado: '2026-12-05T10:00:00.000Z',
+              fotoUrl: fotoUrl,
+            ),
+          ],
+        ),
+        fotos: fotos,
+        uid: usuario.id,
+      );
+      addTearDown(controller.dispose);
+      await tester
+          .pumpWidget(montar(controller: controller, foto: FotoFalsa()));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('reporte-r1')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.byKey(const Key('acciones-r1')));
+      await tester.pumpAndSettle();
+      return fotos;
+    }
+
+    testWidgets('con foto, «Ver foto» la descarga con la sesión y la muestra', (
+      tester,
+    ) async {
+      final fotos = await abrirMenu(tester, fotoUrl: 'fotos/uid-1/r1.jpg');
+
+      await tester.tap(find.text('Ver foto'));
+      await tester.pumpAndSettle();
+
+      expect(fotos.descargadas, ['uid-1/r1']);
+      final imagen =
+          tester.widget<Image>(find.byKey(const Key('foto-reporte')));
+      expect((imagen.image as MemoryImage).bytes, fotos.bytes);
+    });
+
+    testWidgets('sin foto no se ofrece «Ver foto»', (tester) async {
+      await abrirMenu(tester, fotoUrl: '');
+      expect(find.text('Ver foto'), findsNothing);
+      expect(find.text('Editar'), findsOneWidget);
+    });
+
+    testWidgets('si la descarga falla lo explica sin romper', (tester) async {
+      final fotos = AlmacenFotosFalso()..fallarDescarga = true;
+      final controller = ReportesController(
+        repositorio: RepositorioReportesFalso(
+          iniciales: const [
+            Reporte(
+              id: 'r1',
+              uid: 'uid-1',
+              producto: 'Café de grano',
+              tienda: 'Soriana',
+              precioCentavos: 15900,
+              descripcion: '',
+              zona: 'Centro',
+              creado: '2026-12-05T10:00:00.000Z',
+              fotoUrl: 'fotos/uid-1/r1.jpg',
+            ),
+          ],
+        ),
+        fotos: fotos,
+        uid: usuario.id,
+      );
+      addTearDown(controller.dispose);
+      await tester
+          .pumpWidget(montar(controller: controller, foto: FotoFalsa()));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('reporte-r1')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.byKey(const Key('acciones-r1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ver foto'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('No se pudo cargar la foto.'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
 }
