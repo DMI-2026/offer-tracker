@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:uuid/uuid.dart';
 
 import '../core/validacion.dart';
 import '../nube/repositorio_ofertas_nube.dart';
@@ -7,11 +6,25 @@ import 'alerta_guardada.dart';
 import 'repositorio_alertas.dart';
 
 class AlertasController extends ChangeNotifier {
-  AlertasController({required this.repositorio, required this.uid});
+  AlertasController({
+    required this.repositorio,
+    required this.uid,
+    this.correoVerificado = true,
+  });
 
   final RepositorioAlertas repositorio;
   final String uid;
-  final Uuid _uuid = const Uuid();
+
+  /// Las reglas de Firestore exigen correo verificado para crear o editar
+  /// alertas. La página lo actualiza cuando cambia la sesión.
+  bool correoVerificado;
+
+  /// Igual que el tope de la API. Las reglas solo aceptan IDs {uid}_0 a
+  /// {uid}_49 (no pueden contar documentos).
+  static const maxAlertas = 50;
+
+  static const mensajeSinVerificar = 'Verifica tu correo para guardar '
+      'alertas. Puedes reenviar el enlace desde Reportes.';
 
   List<AlertaGuardada> _alertas = const [];
   bool _cargando = false;
@@ -67,10 +80,24 @@ class AlertasController extends ChangeNotifier {
       _notificar();
       return false;
     }
+    if (!correoVerificado) {
+      _error = mensajeSinVerificar;
+      _notificar();
+      return false;
+    }
     try {
+      final ocupadas =
+          (await repositorio.listar(uid)).map((alerta) => alerta.id).toSet();
+      final libre = _primeraRanuraLibre(ocupadas);
+      if (libre == null) {
+        _error = 'Llegaste al máximo de $maxAlertas alertas. Borra alguna '
+            'para crear otra.';
+        _notificar();
+        return false;
+      }
       await repositorio.crear(
         AlertaGuardada(
-          id: _uuid.v4(),
+          id: libre,
           uid: uid,
           termino: termino.trim(),
           objetivoCentavos: objetivoCentavos,
@@ -87,7 +114,20 @@ class AlertasController extends ChangeNotifier {
     }
   }
 
+  String? _primeraRanuraLibre(Set<String> ocupadas) {
+    for (var n = 0; n < maxAlertas; n++) {
+      final id = '${uid}_$n';
+      if (!ocupadas.contains(id)) return id;
+    }
+    return null;
+  }
+
   Future<bool> actualizar(AlertaGuardada alerta) async {
+    if (!correoVerificado) {
+      _error = mensajeSinVerificar;
+      _notificar();
+      return false;
+    }
     try {
       await repositorio.actualizar(alerta);
       await cargar();

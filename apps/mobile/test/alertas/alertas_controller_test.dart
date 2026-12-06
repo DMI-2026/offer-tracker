@@ -57,4 +57,79 @@ void main() {
     expect(await controller.borrar(alerta.id), isTrue);
     expect(controller.alertas, isEmpty);
   });
+
+  group('reglas de Firestore: ranuras y correo verificado', () {
+    test('usa la primera ranura libre {uid}_n y reutiliza las borradas',
+        () async {
+      final repo = _RepositorioFalso();
+      final controller = AlertasController(repositorio: repo, uid: 'uid-1');
+      addTearDown(controller.dispose);
+
+      await controller.crear(termino: 'Audífonos', objetivoCentavos: 42000);
+      await controller.crear(termino: 'Monitor', objetivoCentavos: 300000);
+      expect(repo.alertas.map((a) => a.id), ['uid-1_0', 'uid-1_1']);
+
+      await controller.borrar('uid-1_0');
+      await controller.crear(termino: 'Teclado', objetivoCentavos: 90000);
+      expect(
+          repo.alertas.map((a) => a.id), containsAll(['uid-1_0', 'uid-1_1']));
+    });
+
+    test('con 50 alertas no intenta crear otra y lo explica', () async {
+      final repo = _RepositorioFalso();
+      for (var n = 0; n < 50; n++) {
+        repo.alertas.add(
+          AlertaGuardada(
+            id: 'uid-1_$n',
+            uid: 'uid-1',
+            termino: 'Producto $n',
+            objetivoCentavos: 1000,
+            activa: true,
+            creado: '2026-12-05T10:00:00.000',
+          ),
+        );
+      }
+      final controller = AlertasController(repositorio: repo, uid: 'uid-1');
+      addTearDown(controller.dispose);
+
+      final ok =
+          await controller.crear(termino: 'Otro', objetivoCentavos: 1000);
+
+      expect(ok, isFalse);
+      expect(repo.alertas, hasLength(50));
+      expect(controller.error, contains('máximo de 50 alertas'));
+    });
+
+    test('sin correo verificado no crea ni edita, y explica cómo verificar',
+        () async {
+      final repo = _RepositorioFalso();
+      final controller = AlertasController(
+        repositorio: repo,
+        uid: 'uid-1',
+        correoVerificado: false,
+      );
+      addTearDown(controller.dispose);
+
+      expect(
+        await controller.crear(termino: 'Audífonos', objetivoCentavos: 42000),
+        isFalse,
+      );
+      expect(repo.alertas, isEmpty);
+      expect(controller.error, startsWith('Verifica tu correo'));
+
+      controller.correoVerificado = true;
+      expect(
+        await controller.crear(termino: 'Audífonos', objetivoCentavos: 42000),
+        isTrue,
+      );
+      controller.correoVerificado = false;
+      expect(
+        await controller.actualizar(
+          controller.alertas.single.copiarCon(activa: false),
+        ),
+        isFalse,
+      );
+      expect(repo.alertas.single.activa, isTrue);
+    });
+  });
 }

@@ -72,9 +72,11 @@ revisión encuentre controles explícitos, no cabos sueltos.
 - Errores internos sin rutas ni detalles; 404 y 400 en JSON.
 - Tope de alertas por usuario y global; crear alertas exige correo verificado
   (403), así unas cuantas cuentas desechables no llenan el tope global.
-  Ojo: eso solo aplica a `POST /api/alertas`. La app crea alertas directo en
-  Firestore y las reglas de `alertas/{id}` exigen sesión y dueño, pero no
-  correo verificado ni un tope por usuario.
+  La app crea alertas directo en Firestore con las mismas dos barreras en
+  las reglas (C-21): crear o editar exige `email_verified` (borrar no) y el
+  ID debe ser una ranura `{uid}_0` a `{uid}_49`, porque las reglas no pueden
+  contar documentos. Las alertas que crea la API no pasan por las reglas y
+  cuentan contra el tope de la API.
 - Si Firebase falla por red al verificar un token responde 503, no 401.
 - Caché del JSON de ofertas.
 - En producción detrás de Render/Heroku: `TRUST_PROXY=1` para que el rate

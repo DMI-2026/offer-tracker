@@ -118,16 +118,26 @@ service cloud.firestore {
         && fechaIso(datos.creado);
     }
 
-    // Búsquedas guardadas / alertas de precio del usuario (extras).
+    // Las reglas no pueden contar documentos: el tope de alertas por usuario
+    // (50, igual que la API) se aplica con el ID. La app solo crea en
+    // ranuras {uid}_0 a {uid}_49; las que crea la API (con Admin SDK) no
+    // pasan por aquí y ya cuentan contra su propio tope.
+    function ranuraDeAlerta(id) {
+      return id.matches(request.auth.uid + "_([0-9]|[1-4][0-9])");
+    }
+
+    // Búsquedas guardadas / alertas de precio del usuario (extras). Crear o
+    // editar exige correo verificado, igual que POST /api/alertas; borrar no.
     match /alertas/{id} {
       allow read: if tieneSesion() && resource.data.uid == request.auth.uid;
-      allow create: if tieneSesion()
+      allow create: if correoVerificado()
+        && ranuraDeAlerta(id)
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly([
           'uid', 'termino', 'objetivo_centavos', 'activa', 'creado'
         ])
         && datosDeAlerta(request.resource.data);
-      allow update: if tieneSesion()
+      allow update: if correoVerificado()
         && resource.data.uid == request.auth.uid
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.keys().hasOnly([

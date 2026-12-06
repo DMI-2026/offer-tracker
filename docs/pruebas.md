@@ -1,6 +1,6 @@
 # Reporte de pruebas (docs/pruebas.md)
 
-Última ejecución: 2026-12-05 · rama `feat/sesion-recordarme`.
+Última ejecución: 2026-12-05 · rama `feat/reglas-alertas`.
 Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 
 ## Comandos y resultado
@@ -8,8 +8,8 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | Comando | Dónde | Resultado |
 | --- | --- | --- |
 | `flutter analyze` | `apps/mobile` | `No issues found!` (0 avisos) con `strict-casts`, `strict-inference` y `strict-raw-types` (C-17) |
-| `flutter test` | `apps/mobile` | 193 pruebas, 193 en verde |
-| `npm run test:emulador` (levanta los emuladores de Firestore y Storage y corre las pruebas; requiere Java 21) | `apps/mobile/rules-tests` | 35 pruebas de reglas (27 Firestore + 8 Storage). También corre en CI, job `reglas` |
+| `flutter test` | `apps/mobile` | 196 pruebas, 196 en verde |
+| `npm run test:emulador` (levanta los emuladores de Firestore y Storage y corre las pruebas; requiere Java 21) | `apps/mobile/rules-tests` | 37 pruebas de reglas (29 Firestore + 8 Storage). También corre en CI, job `reglas` |
 | `node --test test/*.test.js` | `apps/api` | 92 pruebas, 92 en verde; `check.sh` las repite con un ambiente hostil (`PRECIOS_PROVEEDOR`, `ALERTAS_DB`, `RATE_LIMIT_*`, `NODE_ENV=production`…) y siguen en verde (#52) |
 | `node --test` | `apps/web` | 164 pruebas, 164 en verde |
 | `npm run check` | `apps/web` | `node --check` de todos los scripts de `js/` y `sw.js` (una prueba exige que la lista esté completa) |
@@ -64,7 +64,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `test/busqueda/lista_ofertas_test.dart` | Cada tarjeta muestra el producto, la etiqueta es «MÁS BARATA» (no «MEJOR») y el catálogo de ejemplo de la API se avisa. |
 | `test/repositorio_productos_test.dart` | Cliente HTTP de búsqueda: codifica la consulta, conserva precio, moneda, fecha e imagen, lee el nombre del producto, marca las ofertas del catálogo de ejemplo y rechaza errores HTTP u ofertas incompletas. |
 | `test/onboarding/onboarding_test.dart` | Tres pasos del onboarding y marca de «ya visto». |
-| `test/alertas/alertas_controller_test.dart` | Alta, edición, pausa y baja de alertas/búsquedas guardadas con repositorio falso. |
+| `test/alertas/alertas_controller_test.dart` | Alta, edición, pausa y baja de alertas/búsquedas guardadas con repositorio falso. Usa la primera ranura libre `{uid}_n` y reutiliza las borradas; con 50 no intenta crear otra; sin correo verificado no crea ni edita y explica cómo verificar (C-21). |
 | `test/busqueda/servicio_cercania_test.dart` | Orden por cercanía usando la ubicación, sin mutar la lista original. |
 | `test/busqueda/servicio_voz_test.dart` | Voz→texto con servicio disponible y sin micrófono. |
 | `test/diseno/tema_app_test.dart` | Tema claro/oscuro y persistencia de la preferencia. |

@@ -128,6 +128,7 @@ class _AppShellState extends State<AppShell> {
       AlertasPage(
         uid: widget.usuario.id,
         repositorio: widget.repositorioAlertas,
+        correoVerificado: widget.usuario.correoVerificado,
       ),
       CuentaNubePage(
         usuario: widget.usuario,
