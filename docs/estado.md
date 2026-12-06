@@ -74,7 +74,7 @@ controlador → repositorio → servicio).
 | 4 de widget | ✅ | Búsqueda, Favoritos (4 estados y confirmación), Inicio, Ajustes (permiso denegado y estados), nivelación y Reportes. |
 | 1 de integración | ✅ | `test/integracion/flujo_principal_test.dart`: sesión → nube → foto/ubicación → listado. |
 | Un solo comando | ✅ | `./scripts/check.sh` (format, analyze, Flutter, API y web). |
-| Reglas en emulador | 🟡 | 7 pruebas en `apps/mobile/rules-tests/` (requiere emulador de Firestore). |
+| Reglas en emulador | ✅ | 30 pruebas en `apps/mobile/rules-tests/` (Firestore + Storage); corren en CI (job `reglas`) y en local con `npm run test:emulador`. |
 | Debug y release | ✅ | APK y AAB release compilados y firmados; hashes en `docs/distribucion/README.md`. |
 
 ## 6. Liberación y repositorio

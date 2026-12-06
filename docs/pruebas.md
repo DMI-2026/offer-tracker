@@ -8,8 +8,8 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | Comando | Dónde | Resultado |
 | --- | --- | --- |
 | `flutter analyze` | `apps/mobile` | `No issues found!` (0 avisos) |
-| `flutter test` | `apps/mobile` | 80 pruebas, 80 en verde |
-| `npm --prefix rules-tests test` con los emuladores de Firestore y Storage | `apps/mobile` | 21 pruebas de reglas (15 Firestore + 6 Storage; requieren emulador) |
+| `flutter test` | `apps/mobile` | 89 pruebas, 89 en verde |
+| `npm run test:emulador` (levanta los emuladores de Firestore y Storage y corre las pruebas; requiere Java 21) | `apps/mobile/rules-tests` | 30 pruebas de reglas (22 Firestore + 8 Storage). También corre en CI, job `reglas` |
 | `node --test` | `apps/api` | 44 pruebas, 44 en verde |
 | `node --test` | `apps/web` | 60 pruebas, 60 en verde |
 | `flutter build apk --debug` | `apps/mobile` | APK generado |
@@ -24,10 +24,10 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `test/sesion/puerta_sesion_test.dart` | Registro que llega al inicio, sesión guardada que entra sin login y credenciales incorrectas que se avisan sin salir de la pantalla. |
 | `test/nube/ofertas_nube_controller_test.dart` | `permission-denied` con mensaje de rol, traducción de códigos, y alta de oferta ordenada por producto. |
 | `test/ayudas/fakes_firebase.dart` | Dobles de `AuthRepository` y `RepositorioOfertasNube` para no depender de la red. |
-| `rules-tests/firestore.rules.test.js` | Cuenta normal: lee pero no escribe. Editor: escribe ofertas válidas. Nadie borra. Perfil limitado a `correo` y `nombre`. El dueño hace CRUD de su reporte; otra cuenta no puede leerlo, editarlo ni borrarlo. |
+| `rules-tests/firestore.rules.test.js` | Cuenta normal: lee pero no escribe. Editor: escribe ofertas válidas. Nadie borra. Perfil limitado a `correo` y `nombre`. El dueño hace CRUD de su reporte; otra cuenta no puede leerlo, editarlo ni borrarlo. Sin correo verificado no se crean ni editan reportes (#39). Nadie cambia el `uid` de reportes, alertas o favoritos, ni escribe en `editores` o en perfiles ajenos (#49). |
 | `test/capacidades/capacidades_test.dart` | Estados del permiso, normalización y validación del QR, URL `wa.me` sin permisos y negación permanente con alternativa. |
 | `test/reportes/reportes_controller_test.dart` | Validación del formulario, subida de foto, guardado con ubicación, mensaje de `permission-denied` y borrado de reporte con su foto. |
-| `test/reportes/reportes_page_test.dart` | Formulario con todos los botones de capacidad; diálogo de permiso bloqueado con «Abrir ajustes» y alternativa de galería. |
+| `test/reportes/reportes_page_test.dart` | Formulario con todos los botones de capacidad; diálogo de permiso bloqueado con «Abrir ajustes» y alternativa de galería; aviso de correo sin verificar con «Guardar» desactivado y botones de reenviar y comprobar (#39). |
 | `test/integracion/flujo_principal_test.dart` | Integración del flujo principal: iniciar sesión → publicar reporte con foto y ubicación → listar con el uid correcto. |
 | `test/busqueda/repositorio_con_cache_test.dart` | El último resultado se guarda y se devuelve si la red falla; sin caché se propaga el error. |
 | `test/busqueda/busqueda_offline_test.dart` | Sin conexión aparece el aviso y la lista guardada, con botón de reintento (F7). |
@@ -48,7 +48,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `apps/web/tests/regresiones.test.js` | Los dos `ReferenceError` de arranque, el bypass de caché del service worker y el único módulo de entrada. |
 | `apps/api/test/validacion.test.js` | Paridad de la validación compartida con la web, incluida la regla de no contener el correo y las URLs https. |
 | `test/core/validacion_imagen_test.dart` | Firma real de JPEG/PNG/WebP, poliglota, ZIP/SVG/PDF, vacío, truncado y exceso de 5 MB. |
-| `rules-tests/storage.rules.test.js` | Dueño, tamaño >5 MB, contentType no-imagen, uid ajeno, anónimo y el hueco documentado de bytes arbitrarios. |
+| `rules-tests/storage.rules.test.js` | Dueño, tamaño >5 MB, contentType no-imagen, uid ajeno, anónimo, subida sin correo verificado (#39) y el hueco documentado de bytes arbitrarios. |
 
 ## Prueba manual en dispositivo
 
@@ -62,7 +62,9 @@ al agregar el UID a `editores/{uid}`.
 ```bash
 ./scripts/check.sh
 
-cd apps/mobile
-firebase emulators:exec --only firestore,storage --project offer-tracker-10c-rules-test \
-  "npm --prefix rules-tests test"
+# Reglas: firebase-tools va fijado en rules-tests/package.json (no hace falta
+# instalarlo global). Requiere Java 21.
+cd apps/mobile/rules-tests
+npm ci
+npm run test:emulador
 ```
