@@ -1,8 +1,0 @@
-.env
-.env.*
-*.key
-secretos/
-despliegue/
-node_modules/
-test/
-README.md
