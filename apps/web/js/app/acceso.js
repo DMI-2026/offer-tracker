@@ -21,9 +21,9 @@
     '<button id="tab-login" class="on" type="button">Iniciar sesión</button><button id="tab-registro" type="button">Crear cuenta</button></div>' +
     '<form class="auth-form" id="form-login" novalidate>' +
     '<label class="campo-auth"><span>Correo</span><input id="login-correo" type="email" autocomplete="email" maxlength="254" placeholder="tu@correo.com"></label>' +
-    '<label class="campo-auth"><span>Contraseña</span><input id="login-pass" type="password" autocomplete="current-password" maxlength="64" placeholder="Tu contraseña"></label>' +
+    '<label class="campo-auth"><span>Contraseña</span><input id="login-pass" type="password" autocomplete="current-password" maxlength="4096" placeholder="Tu contraseña"></label>' +
     '<label class="ver-pass"><input type="checkbox" id="ver-login"> Mostrar contraseña</label>' +
-    '<p class="auth-err" id="login-err" hidden></p>' +
+    '<p class="auth-err" id="login-err" role="status" aria-live="polite" hidden></p>' +
     '<button class="btn btn-amarillo auth-submit" type="submit">Entrar</button>' +
     '<button class="auth-link" id="btn-olvido" type="button">¿Olvidaste tu contraseña?</button>' +
     '<button class="auth-link" id="ir-registro" type="button">¿No tienes cuenta? Crea una</button>' +
@@ -36,7 +36,7 @@
     '<label class="campo-auth"><span>Repite la contraseña</span><input id="reg-pass2" type="password" autocomplete="new-password" minlength="10" maxlength="64" placeholder="Otra vez"></label>' +
     '<label class="ver-pass"><input type="checkbox" id="ver-registro"> Mostrar contraseñas</label>' +
     '<p class="auth-hint">Mínimo 10 caracteres, con mayúscula, minúscula, número y símbolo.</p>' +
-    '<p class="auth-err" id="reg-err" hidden></p>' +
+    '<p class="auth-err" id="reg-err" role="status" aria-live="polite" hidden></p>' +
     '<button class="btn btn-amarillo auth-submit" type="submit">Crear cuenta</button>' +
     '<button class="auth-link" id="ir-login" type="button">Ya tengo cuenta</button>' +
     '</form>' +
@@ -116,7 +116,15 @@
     var caja = $(id);
     if (!caja) return;
     caja.textContent = texto;
+    caja.classList.remove('auth-ok');
     caja.hidden = false;
+  }
+
+  /** Misma caja que los errores, pero en verde: no es un fallo. */
+  function mostrarExito(id, texto) {
+    mostrarError(id, texto);
+    var caja = $(id);
+    if (caja) caja.classList.add('auth-ok');
   }
 
   function limpiarError(id) {
@@ -192,7 +200,12 @@
     boton.disabled = true;
     try {
       var sesion = await Auth.registrar({ nombre: nombre, correo: correo, contrasena: pass });
-      sesionIniciada(sesion, 'Cuenta creada. Revisa tu correo para verificarla.');
+      sesionIniciada(
+        sesion,
+        sesion.verificacionEnviada === false
+          ? 'Cuenta creada, pero no pudimos enviar el correo de verificación. Pídelo otra vez desde tu perfil.'
+          : 'Cuenta creada. Revisa tu correo para verificarla.'
+      );
     } catch (error) {
       mostrarError('#reg-err', Auth.mapearError(error));
     } finally {
@@ -201,24 +214,30 @@
   });
 
   $('#btn-olvido').addEventListener('click', async function () {
+    var boton = this;
+    if (!Auth || boton.disabled) return;
     var correo = $('#login-correo').value.trim();
-    if (!Auth) return;
-    var invalido = Auth.validarCorreo(correo);
-    if (invalido) {
+    limpiarError('#login-err');
+    if (Auth.validarCorreo(correo)) {
       mostrarError('#login-err', 'Escribe tu correo para enviarte el enlace.');
+      $('#login-correo').focus();
       return;
     }
+    var texto = boton.textContent;
+    boton.disabled = true;
+    boton.textContent = 'Enviando enlace…';
     try {
+      // Auth ya trata «la cuenta no existe» como éxito para no revelar correos.
       await Auth.recuperarContrasena(correo);
-      mostrarError('#login-err', 'Si el correo existe, te enviamos un enlace para restablecerla.');
-      $('#login-err').hidden = false;
+      mostrarExito(
+        '#login-err',
+        'Si hay una cuenta con ese correo, te enviamos un enlace para restablecer la contraseña. Revisa también la carpeta de spam.'
+      );
     } catch (error) {
-      // No revelar si el correo existe: mismo mensaje para todos los casos.
-      if (error && (error.codigo === 'EMAIL_NOT_FOUND' || error.codigo === 'INVALID_EMAIL')) {
-        mostrarError('#login-err', 'Si el correo existe, te enviamos un enlace para restablecerla.');
-      } else {
-        mostrarError('#login-err', Auth.mapearError(error));
-      }
+      mostrarError('#login-err', Auth.mapearError(error));
+    } finally {
+      boton.disabled = false;
+      boton.textContent = texto;
     }
   });
 

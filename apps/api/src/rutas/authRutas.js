@@ -9,7 +9,6 @@ const {
 } = require('../servicios/autenticacionServicio');
 const { envolverAsync } = require('../seguridad');
 const {
-  LIMITES,
   validarCorreo,
   validarContrasena,
   validarNombre,
@@ -25,6 +24,7 @@ const CODIGOS_PUBLICOS = new Set([
   'INVALID_LOGIN_CREDENTIALS',
   'EMAIL_EXISTS',
   'WEAK_PASSWORD',
+  'PASSWORD_DOES_NOT_MEET_REQUIREMENTS',
   'TOO_MANY_ATTEMPTS_TRY_LATER',
   'SIN_CONEXION',
 ]);
@@ -37,6 +37,31 @@ const CODIGOS_LOGIN_FALLIDO = new Set([
   'INVALID_LOGIN_CREDENTIALS',
   'USER_DISABLED',
 ]);
+
+// En «olvidé mi contraseña», solo esto se responde como éxito: cualquier otro
+// error (sin red, sin configuración, cuota) se informa en vez de fingir que
+// el enlace salió.
+const CODIGOS_RECUPERAR_NEUTROS = new Set(['EMAIL_NOT_FOUND']);
+
+// Tope del login: el de Firebase. El de 64 solo aplica a contraseñas nuevas.
+const MAX_CONTRASENA_LOGIN = 4096;
+
+const ESTADOS_FIREBASE = {
+  EMAIL_EXISTS: 409,
+  TOO_MANY_ATTEMPTS_TRY_LATER: 429,
+  WEAK_PASSWORD: 400,
+  PASSWORD_DOES_NOT_MEET_REQUIREMENTS: 400,
+};
+
+/** Firebase manda «CODIGO : detalle en inglés»; solo importa el código. */
+function codigoLimpio(mensaje) {
+  return String(mensaje || '').split(' : ')[0].trim();
+}
+
+function tokenDe(req) {
+  const cabecera = req.get('authorization') || '';
+  return cabecera.startsWith('Bearer ') ? cabecera.slice(7).trim() : '';
+}
 
 function crearAuthRutas({
   verificarToken,
@@ -73,13 +98,23 @@ function crearAuthRutas({
       datos = await respuesta.json();
     } catch (error) {}
     if (!respuesta.ok) {
-      const codigo = (datos && datos.error && datos.error.message) || 'ERROR_AUTH';
+      const codigo = codigoLimpio(datos && datos.error && datos.error.message) || 'ERROR_AUTH';
       const error = new Error('No se pudo completar el acceso.');
       error.codigo = codigo;
-      error.estado = codigo === 'EMAIL_EXISTS' ? 409 : codigo === 'TOO_MANY_ATTEMPTS_TRY_LATER' ? 429 : 401;
+      error.estado = ESTADOS_FIREBASE[codigo] || 401;
       throw error;
     }
     return datos;
+  }
+
+  /** Perfil actual en Firebase (emailVerified no viene en el login ni se actualiza en el token). */
+  async function perfil(idToken) {
+    try {
+      const datos = await identity('accounts:lookup', { idToken });
+      return (datos && Array.isArray(datos.users) && datos.users[0]) || null;
+    } catch (error) {
+      return null;
+    }
   }
 
   function responderError(res, error) {
@@ -117,12 +152,16 @@ function crearAuthRutas({
             returnSecureToken: false,
           });
         } catch (error) {}
+        let verificacionEnviada = true;
         try {
           await identity('accounts:sendOobCode', {
             requestType: 'VERIFY_EMAIL',
             idToken: creado.idToken,
           });
-        } catch (error) {}
+        } catch (error) {
+          verificacionEnviada = false;
+          console.error(`[api] verificación de correo no enviada: ${error && error.codigo}`);
+        }
         res.status(201).json({
           idToken: creado.idToken,
           refreshToken: creado.refreshToken,
@@ -131,6 +170,7 @@ function crearAuthRutas({
           email: creado.email || correo,
           displayName: nombre,
           emailVerified: false,
+          verificacionEnviada,
         });
       } catch (error) {
         responderError(res, error);
@@ -143,7 +183,7 @@ function crearAuthRutas({
     envolverAsync(async (req, res) => {
       const correo = String((req.body && req.body.correo) || '').trim();
       const contrasena = String((req.body && req.body.contrasena) || '');
-      if (validarCorreo(correo) || !contrasena || contrasena.length > LIMITES.contrasena.max) {
+      if (validarCorreo(correo) || !contrasena || contrasena.length > MAX_CONTRASENA_LOGIN) {
         res.status(400).json({ error: 'Correo o contraseña inválidos.', codigo: 'VALIDACION' });
         return;
       }
@@ -153,14 +193,15 @@ function crearAuthRutas({
           password: contrasena,
           returnSecureToken: true,
         });
+        const usuario = await perfil(sesion.idToken);
         res.json({
           idToken: sesion.idToken,
           refreshToken: sesion.refreshToken,
           expiresIn: sesion.expiresIn,
           localId: sesion.localId,
           email: sesion.email || correo,
-          displayName: sesion.displayName || '',
-          emailVerified: !!sesion.emailVerified,
+          displayName: (usuario && usuario.displayName) || sesion.displayName || '',
+          emailVerified: !!(usuario ? usuario.emailVerified : sesion.emailVerified),
         });
       } catch (error) {
         if (error && CODIGOS_LOGIN_FALLIDO.has(error.codigo)) {
@@ -182,28 +223,40 @@ function crearAuthRutas({
       }
       try {
         await identity('accounts:sendOobCode', { requestType: 'PASSWORD_RESET', email: correo });
-      } catch (error) {}
+      } catch (error) {
+        if (!CODIGOS_RECUPERAR_NEUTROS.has(error && error.codigo)) {
+          // Se registra el código, nunca el correo.
+          console.error(`[api] recuperación no enviada: ${error && error.codigo}`);
+          responderError(res, error);
+          return;
+        }
+      }
       // Misma respuesta exista o no la cuenta (no revela correos).
       res.json({ mensaje: 'Si el correo existe, enviamos el enlace.' });
     })
   );
 
-  router.get('/yo', requerirToken, (req, res) => {
-    res.json({
-      uid: req.usuario.uid,
-      correo: req.usuario.correo,
-      correoVerificado: !!req.usuario.correoVerificado,
-    });
-  });
+  router.get(
+    '/yo',
+    requerirToken,
+    envolverAsync(async (req, res) => {
+      // El claim email_verified del token no cambia hasta renovarlo; el
+      // perfil sí. Si Firebase no responde, se usa el del token.
+      const usuario = await perfil(tokenDe(req));
+      res.json({
+        uid: req.usuario.uid,
+        correo: req.usuario.correo,
+        correoVerificado: !!(usuario ? usuario.emailVerified : req.usuario.correoVerificado),
+      });
+    })
+  );
 
   router.post(
     '/verificar',
     requerirToken,
     envolverAsync(async (req, res) => {
-      const cabecera = req.get('authorization') || '';
-      const token = cabecera.startsWith('Bearer ') ? cabecera.slice(7).trim() : '';
       try {
-        await identity('accounts:sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: token });
+        await identity('accounts:sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: tokenDe(req) });
         res.json({ mensaje: 'Correo de verificación enviado.' });
       } catch (error) {
         responderError(res, error);

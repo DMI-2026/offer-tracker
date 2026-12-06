@@ -242,6 +242,11 @@
   border-left: 3px solid #D24B37;
   border-radius: 6px;
 }
+.auth-err.auth-ok {
+  color: #1F5130;
+  background: #ECF7EE;
+  border-left-color: #2F8A4C;
+}
 .auth-err[hidden] { display: none; }
 .auth-skip {
   align-self: center;

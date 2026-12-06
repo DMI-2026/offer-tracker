@@ -1,6 +1,6 @@
 # Reporte de pruebas (docs/pruebas.md)
 
-Última ejecución: 2026-12-06 · rama `fix/historial-ofertas`.
+Última ejecución: 2026-12-05 · rama `fix/cuenta-web-api`.
 Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 
 ## Comandos y resultado
@@ -10,8 +10,8 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `flutter analyze` | `apps/mobile` | `No issues found!` (0 avisos) con `strict-casts`, `strict-inference` y `strict-raw-types` (C-17) |
 | `flutter test` | `apps/mobile` | 182 pruebas, 182 en verde |
 | `npm run test:emulador` (levanta los emuladores de Firestore y Storage y corre las pruebas; requiere Java 21) | `apps/mobile/rules-tests` | 35 pruebas de reglas (27 Firestore + 8 Storage). También corre en CI, job `reglas` |
-| `node --test test/*.test.js` | `apps/api` | 82 pruebas, 82 en verde; `check.sh` las repite con un ambiente hostil (`PRECIOS_PROVEEDOR`, `ALERTAS_DB`, `RATE_LIMIT_*`, `NODE_ENV=production`…) y siguen en verde (#52) |
-| `node --test` | `apps/web` | 143 pruebas, 143 en verde |
+| `node --test test/*.test.js` | `apps/api` | 92 pruebas, 92 en verde; `check.sh` las repite con un ambiente hostil (`PRECIOS_PROVEEDOR`, `ALERTAS_DB`, `RATE_LIMIT_*`, `NODE_ENV=production`…) y siguen en verde (#52) |
+| `node --test` | `apps/web` | 159 pruebas, 159 en verde |
 | `npm run check` | `apps/web` | `node --check` de todos los scripts de `js/` y `sw.js` (una prueba exige que la lista esté completa) |
 | `flutter build apk --debug` | `apps/mobile` | APK generado |
 | `./scripts/check.sh` | raíz | `OK`: format, analyze, Flutter, API y web |
@@ -33,6 +33,8 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `test/notificaciones/servicio_notificaciones_test.dart` | #52: se inicializa una vez y sin pedir permisos al arrancar (y se reintenta si falla); el recordatorio usa la demora pedida y alarma inexacta (sin `SCHEDULE_EXACT_ALARM`); el diario se repite a la hora pedida y empieza mañana si la hora ya pasó; cancelar quita ambos. |
 | `test/inicio/inicio_page_test.dart` y `test/navegacion/app_shell_test.dart` | #52: cada acción de Inicio lleva a su destino (categorías con su término, alertas, buscar), también sin los callbacks opcionales; AppShell muestra cinco pestañas sin reportes, cada una abre su página, una categoría abre Buscar con el término y «Mis alertas» abre Alertas con el repositorio inyectado. |
 | `test/capacidades/lector_qr_page_test.dart` | #52: el lector entrega solo el primer código válido de cada captura, normalizado, y nada si ninguno sirve (sin cámara: se llama al `onDetect`). |
+| `apps/web/tests/auth-flujos.test.js` | `js/auth.js` con fetch y localStorage falsos: códigos de Firebase con « : detalle»; registro que valida la contraseña contra el correo y avisa si la verificación no salió; login con contraseña de más de 64 caracteres que lee `emailVerified` del perfil; «olvidé» neutro solo para `EMAIL_NOT_FOUND`; sin red la sesión vencida se conserva y con token revocado se cierra; cerrar sesión con la API revoca con un token renovado. 16 pruebas, 12 en rojo antes del cambio. |
+| `apps/api/test/authRutas.test.js` | Puente de autenticación: además de lo anterior, códigos con detalle conservan 429/400, el registro informa `verificacionEnviada`, el login acepta contraseñas largas y refleja el correo verificado, `/yo` lee el perfil (y usa el token si Firebase no responde), y `/recuperar` responde 503/429 en vez de un falso «enviado». 10 pruebas nuevas, 7 en rojo antes del cambio. |
 | `apps/web/tests/sw.test.js` | #52: el service worker en un contexto aislado. El precache incluye todo lo que carga `index.html` (antes faltaban `js/main.mjs` y `js/dominio/*`) y nada inexistente; install guarda solo respuestas 200 y tolera fallos; activate borra solo cachés viejas; no intercepta POST, otro origen, `/api/` ni peticiones con `Authorization`; navegación sin red sirve `index.html`; red primero sin pisar la copia buena con un error; tipografías caché primero. |
 | `apps/web/tests/api.test.js` | #52: sin URL no hay `CazaApi`; la consulta va codificada y con tiempo límite; las ofertas se agrupan por producto, se completan con el catálogo y registran tiendas nuevas; ítems inválidos se omiten; errores HTTP y respuestas sin `ofertas` lanzan con mensaje exacto. |
 | `apps/web/tests/componentes.test.js` | #52: `crearImagen` escapa URL y texto; respaldo de imágenes rotas (una vez, con ícono); carga diferida; trampa de foco de la ficha (Tab y Shift+Tab dan la vuelta, al cerrar vuelve el foco). |
