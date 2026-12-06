@@ -8,7 +8,8 @@
 | M-02 | Cada precio es una fila nueva con su fecha | Un solo precio que se sobrescribe | Sin historial no hay gráfica ni alertas |
 | M-03 | Las alertas se marcan como atendidas, no se borran | Borrarlas al disparar | El usuario puede revisar cuándo se le avisó |
 | M-04 | Las ofertas y perfiles en Firestore nunca se eliminan desde la app | Permitir borrado al cliente | Conserva evidencia y evita pérdidas accidentales durante el proyecto |
-| M-05 | El rol editor existe como documento `editores/{uid}` | Campo editable dentro del perfil | Una persona no puede asignarse permisos a sí misma |
+| M-05 | El rol editor existe como documento `editores/{uid}` con `activo == true` | Campo editable dentro del perfil | Una persona no puede asignarse permisos a sí misma |
+| M-06 | `reportes`, `alertas` y `favoritos` guardan el `uid` inmutable del dueño y permiten CRUD completo solo a ese `uid` | Registros compartidos sin dueño o sin opción de baja | Cumple mínimo privilegio (S4) y permite al usuario eliminar sus propios datos y fotos (D-10) |
 
 ## ERD conceptual
 
@@ -16,6 +17,7 @@
 erDiagram
   USUARIO ||--o{ ALERTA : crea
   USUARIO ||--o{ FAVORITO : guarda
+  USUARIO ||--o{ REPORTE : publica
   PRODUCTO ||--o{ PRECIO : tiene
   TIENDA ||--o{ PRECIO : publica
   PRODUCTO ||--o{ ALERTA : vigila
@@ -26,21 +28,21 @@ erDiagram
 
 ## Diccionario breve
 
-| Entidad | Qué representa | Quién la crea | Quién la lee |
-| --- | --- | --- | --- |
-| USUARIO | Persona con sesión iniciada | Firebase Auth, al registrarse | La API en cada petición protegida |
-| PRODUCTO | El artículo buscado, con nombre normalizado | El cron al encontrar coincidencias | La búsqueda de la app |
-| TIENDA | Comercio que publica un precio | El cron a partir de la fuente | La ficha del producto |
-| PRECIO | El precio de un producto en una tienda, en una fecha | El cron cada 30 minutos | La gráfica de historial |
-| ALERTA | El monto objetivo de un usuario para un producto | La app cuando el usuario la pide | El cron al evaluar bajadas |
-| FAVORITO | Producto guardado por un usuario | La app | La lista de favoritos |
-| OFERTA | Precio compartido de un producto en una tienda | Una cuenta editora | Toda cuenta con sesión |
-| EDITOR | Permiso de escritura asociado al UID de Auth | La consola de Firebase | Las reglas de Firestore |
+| Entidad | Dónde vive (v1) | Qué representa | Quién la crea | Quién la lee |
+| --- | --- | --- | --- | --- |
+| USUARIO | Firebase Auth + `usuarios/{uid}` | Persona con sesión iniciada (correo y nombre) | Firebase Auth y la app al registrarse | Su propio dueño y la API vía token |
+| EDITOR | `editores/{uid}` (Firestore) | Permiso activo de escritura sobre ofertas compartidas | La consola de Firebase | Las reglas de Firestore |
+| OFERTA | `ofertas/{id}` y `ofertas.json` | Precio publicado de un producto en una tienda | Cuenta editora o el cron del feed RSS | Toda cuenta con sesión / búsqueda |
+| PRODUCTO / TIENDA | Catálogo y `ofertas.json` | Artículo normalizado y comercio que publica el precio | El cron al procesar el feed o catálogo | La búsqueda y la ficha |
+| PRECIO | `historial.json` y serie de ficha | Precio registrado en una fecha determinada (M-02) | El cron diario / serie determinista local | La gráfica de historial |
+| REPORTE | `reportes/{id}` + `fotos/{uid}/{id}` | Oferta capturada en tienda con foto opcional y zona/ubicación | El usuario autenticado en la app | Solo el `uid` dueño |
+| ALERTA | `alertas/{id}` (Firestore) y memoria de la API | Monto objetivo en centavos de un usuario para un producto | La app o `POST /api/alertas` | Solo el `uid` dueño |
+| FAVORITO | `favoritos/{id}` (Firestore / `localStorage` web) | Producto y tienda guardados para seguimiento rápido | La app cuando el usuario toca guardar | Solo el `uid` dueño |
 
 ## Reglas transversales
 
-- Identificadores: UUID generados por el servidor.
+- Identificadores: UID de Firebase Auth para usuarios y UUID v4 para alertas, favoritos y reportes.
 - Fechas en UTC con formato ISO 8601; la app las muestra en hora local.
-- Dinero: entero en centavos con moneda explícita (MXN por defecto) (M-01).
-- Borrado: nada se borra en duro salvo la cuenta del usuario, que arrastra en cascada sus alertas y favoritos.
-- Datos personales: correo y nombre se eliminan al borrar la cuenta; los precios históricos se conservan sin dueño.
+- Dinero: entero en centavos con moneda explícita (`MXN` por defecto) (M-01).
+- Borrado: `ofertas` y `usuarios` no se borran desde el cliente (M-04); en cambio, cada usuario puede eliminar sus propios `reportes` (junto con su foto en Storage), `alertas` y `favoritos` (M-06).
+- Datos personales: solo correo, nombre, ubicación aproximada/zona y foto opcional de reporte, aislados por `uid`.
