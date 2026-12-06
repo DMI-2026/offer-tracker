@@ -19,6 +19,7 @@ import 'reportes_controller.dart';
 import 'widgets/aviso_verificar_correo.dart';
 import 'widgets/confirmacion_animada.dart';
 import 'widgets/dialogo_editar_reporte.dart';
+import 'widgets/dialogo_foto_reporte.dart';
 import 'widgets/dialogo_telefono.dart';
 import 'widgets/formulario_reporte.dart';
 import 'widgets/tarjeta_reporte.dart';
@@ -281,6 +282,12 @@ class _ReportesPageState extends State<ReportesPage> {
 
   Future<void> _alElegir(Reporte reporte, AccionReporte accion) async {
     switch (accion) {
+      case AccionReporte.verFoto:
+        await mostrarFotoReporte(
+          context,
+          titulo: reporte.producto,
+          descarga: widget.controller.descargarFoto(reporte),
+        );
       case AccionReporte.editar:
         await _editar(reporte);
       case AccionReporte.borrar:

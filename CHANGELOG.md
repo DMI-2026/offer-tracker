@@ -11,6 +11,11 @@ y el proyecto usa versionado semántico.
 - Crear o editar reportes y subir fotos exige correo verificado en las reglas
   de Firestore y Storage (#39, C-16). La app explica el bloqueo en Reportes y
   permite reenviar el enlace o comprobar la verificación.
+- La foto de un reporte ya no se guarda como enlace de descarga con token
+  (visible para cualquiera que tuviera el enlace, sin pasar por las reglas):
+  `foto_url` guarda la ruta en Storage y la app la muestra con «Ver foto»
+  mediante `getData()`, que solo funciona para el dueño. Editar un reporte
+  anterior sustituye su enlace (#49).
 
 ### Agregado
 

@@ -56,7 +56,7 @@ En la app, los estados se modelan con `enum EstadoPermiso` en
 | Dato | Finalidad | Retención | ¿Se sube a la nube? |
 | --- | --- | --- | --- |
 | Correo y nombre | Identificar la cuenta y el perfil | Mientras exista la cuenta | Sí, `usuarios/{uid}` (solo esos dos campos) |
-| Foto del producto | Documentar el reporte de precio | Hasta que se borre el reporte | Sí, `fotos/{uid}/{id}` con acceso solo al dueño. La descarga usa un enlace con token; si se comparte, deja de ser privada. |
+| Foto del producto | Documentar el reporte de precio | Hasta que se borre el reporte | Sí, `fotos/{uid}/{id}` con acceso solo al dueño. En `foto_url` se guarda la ruta, no un enlace con token, y la app la descarga con la sesión (`getData()`), así que pasa por `storage.rules` (#49). |
 | Coordenada aproximada / zona | Ubicar la tienda del reporte | Hasta que se borre el reporte | Sí, dentro del documento `reportes/{id}` |
 | Precio, tienda, producto y descripción | Comparar ofertas | Hasta que se borre el reporte | Sí, `reportes/{id}` |
 | Preferencia de recordatorio | Programar la notificación local | Hasta desinstalar o desactivar | No |
