@@ -83,12 +83,12 @@
       '</div>' +
       bloqueHistorial(producto) +
       '<div class="bloque alerta-form"><h3>Precio objetivo</h3>' +
-      '<p>Guarda tu precio objetivo y revísalo cuando quieras.</p>' +
+      '<p>La web compara tu objetivo con las ofertas de hoy mientras esta página está abierta y, si lo alcanza, te muestra un aviso del navegador.</p>' +
       '<div class="alerta-linea">' +
       '<input id="alerta-objetivo" type="number" min="1" max="100000000" step="0.01" inputmode="decimal" placeholder="Precio objetivo" aria-label="Precio objetivo en pesos">' +
-      '<button class="btn btn-amarillo" id="ficha-alerta" type="button">Avisarme</button>' +
+      '<button class="btn btn-amarillo" id="ficha-alerta" type="button">Crear alerta</button>' +
       '</div>' +
-      '<p class="nota">Se guarda en este dispositivo.</p></div></div>';
+      '<p class="nota">Se guarda solo en este navegador. Los avisos al celular son de la app Android.</p></div></div>';
     Iconos.pintar($('#sheet-panel'));
     Componentes.engancharImagenes($('#sheet-panel'));
 
@@ -146,19 +146,23 @@
       });
       persistir();
       App.renderTodo();
-      avisar('Alerta creada.');
+      avisar('Alerta creada en este navegador.');
       cerrarFicha();
     });
     $('#ficha-compartir').addEventListener('click', function () {
       var texto = producto.nombre + ': ' + Util.pesos(mejor.precio) + ' en ' + Datos.TIENDAS[mejor.t].nombre;
+      // Enlace https de la oferta; si no tiene, el de la web.
+      var url = enlaceDeProducto(producto, mejor) || String(W.location.href).split('#')[0];
       if (W.navigator.share) {
-        W.navigator.share({ title: 'Cazaofertas', text: texto }).catch(function () {});
+        W.navigator.share({ title: 'Cazaofertas', text: texto, url: url }).catch(function () {});
       } else if (W.navigator.clipboard) {
-        W.navigator.clipboard.writeText(texto).then(function () {
+        W.navigator.clipboard.writeText(texto + ' ' + url).then(function () {
           avisar('Enlace copiado al portapapeles.');
+        }, function () {
+          avisar(url);
         });
       } else {
-        avisar(texto);
+        avisar(url);
       }
     });
     Array.prototype.forEach.call($('#sheet-panel').querySelectorAll('[data-ir]'), function (boton) {
