@@ -1,6 +1,6 @@
 # offer-tracker · cazaofertas
 
-Aplicación que compara precios de un producto entre varias tiendas y avisa cuando el precio baja, para que una persona decida su compra en segundos.
+Aplicación que busca un producto entre las ofertas del día de varias tiendas (RSS de Promodescuentos), las ordena por precio y, en la app Android, manda un aviso push cuando una oferta llega al precio objetivo de una alerta (D-15; iOS no está configurado).
 
 Sitio publicado: https://dmi-2026.github.io/offer-tracker/
 
@@ -35,8 +35,9 @@ App web (ofertas del día):
     cd apps/web
     python -m http.server 8095
 
-Abre `http://localhost:8095`. El módulo web comparte el contrato de datos con
-la API y sus pruebas viven en `apps/web/tests/`:
+Abre `http://localhost:8095`. La portada lee `apps/web/datos/ofertas.json`
+(no la API, D-14; contrato en `apps/web/docs/api.md`) y sus pruebas viven en
+`apps/web/tests/`:
 
     cd apps/web
     node --test
@@ -69,8 +70,10 @@ Sustituye la URL por el origen HTTPS de Express accesible desde el teléfono.
 Para probar en Android por USB con el servidor local, inicia Express con
 `npm ci` y `npm start` desde `apps/api`. Desde `apps/mobile`, ejecuta
 `adb reverse tcp:3000 tcp:3000` y después `flutter run`. En debug la app usa
-`localhost:3000`. Busca «audífonos» para comparar las tres ofertas del catálogo
-de prueba. Para probar el reintento, detén Express, busca otra vez y vuelve
+`localhost:3000`. Sin `.env`, la API de desarrollo responde con el catálogo de
+ejemplo (`fuente: "catalogo-simulado"`, con aviso): busca «audífonos» para ver
+sus tres ofertas. Con `cp .env.example .env` (`PRECIOS_PROVEEDOR=promodescuentos`)
+busca en las ofertas reales de `apps/web/datos/ofertas.json`. Para probar el reintento, detén Express, busca otra vez y vuelve
 a iniciarlo antes de tocar «Reintentar».
 
 Avisos de precio (FCM): con sesión y el permiso de notificaciones (se pide

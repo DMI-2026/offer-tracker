@@ -45,38 +45,49 @@ código se sirven desde el mismo origen; las imágenes y Firebase Auth usan HTTP
 - **Cómo se prueba:** abrir una tarjeta y ver la burbuja y la entrada de la
   ficha; no debe haber errores de consola.
 
+## Proxy de imágenes (images.weserv.nl)
+
+- **Qué se pide:** las miniaturas de las ofertas. `js/ofertas.js`
+  (`imagenProxy`) arma `https://images.weserv.nl/?url=<imagen del feed>`; el
+  proxy las descarga del CDN de Promodescuentos y la web no las aloja. Solo
+  con `CAZA_MOSTRAR_IMAGENES_FEED = true` y si la URL es `https`.
+- **Datos que viajan:** la URL de la imagen; el proxy ve la IP del visitante
+  (lo declara `legal.html`).
+- **Si falla:** el mismo respaldo con el ícono de la app.
+
+## API y Firebase Auth
+
+- **Qué se pide:** con `CAZA_API_URL` (en la web publicada,
+  `https://cazaofertas.duckdns.org`, D-11), registro, inicio de sesión,
+  recuperación, verificación, perfil y cierre van a `/api/auth/*`. La
+  renovación del token va directo a `securetoken.googleapis.com`. Sin
+  `CAZA_API_URL`, todo va directo a Firebase Auth por REST.
+- **Datos que viajan:** correo, nombre y contraseña (solo al registrar o
+  entrar) y el token de sesión, siempre por HTTPS.
+- **No se pide:** `/api/productos`. La portada lee `datos/ofertas.json`
+  (D-14); ver `api.md`.
+
 ## Orden de carga
 
 ```html
-<script src="js/config.js"></script>
-<script src="js/iconos.js"></script>
-<script src="js/datos.js"></script>
-<script src="js/util.js"></script>
-<script src="js/estado.js"></script>
-<script src="js/filtros.js"></script>
-<script src="js/cuentas.js"></script>
-<script src="js/componentes.js"></script>
-<script src="js/producto.js"></script>
-<script src="js/navegacion.js"></script>
-<script src="js/ofertas.js"></script>
-<script src="js/auth.js"></script>
-<script src="js/notificaciones.js"></script>
-<script src="js/api.js"></script>
-<script src="js/app/contexto.js"></script>
-<script src="js/app/inicio.js"></script>
-<script src="js/app/listas.js"></script>
-<script src="js/app/ficha.js"></script>
-<script src="js/app/acceso.js"></script>
-<script src="js/app.js"></script>
+<script type="module" src="js/main.mjs"></script>
 ```
 
-`iconos.js` y `datos.js` van antes que el resto porque los módulos de interfaz
-los usan al pintar; `pwa.js` se registra al final, en el evento `load`.
+Es la única etiqueta `<script>` de `index.html` (C-13). `js/main.mjs` importa
+los módulos en este orden: `dominio/validacion.js`, `dominio/tiendas.js`,
+`config.js`, `iconos.js`, `datos.js`, `util.js`, `ofertas.js`, `estado.js`,
+`filtros.js`, `cuentas.js`, `componentes.js`, `producto.js`,
+`navegacion.js`, `auth.js`, `notificaciones.js`, `api.js`, `app/contexto.js`,
+`app/inicio.js`, `app/listas.js`, `app/ficha.js`, `app/acceso.js`, `app.js` y
+`pwa.js`. Los módulos siguen siendo UMD/globales para probarse con
+`node --test`; `pwa.js` registra el service worker en el evento `load`.
 
 ## Privacidad
 
-Ninguna de las tres integraciones recibe datos personales del usuario. Las
-imágenes y las fuentes se piden por HTTPS y no se adjuntan cookies propias.
+Unsplash, las tipografías y las animaciones no reciben datos personales del
+usuario. El proxy de imágenes ve la IP de quien abre la página; la API y
+Firebase Auth reciben el correo y el token solo para la sesión. Todo va por
+HTTPS y no se adjuntan cookies propias.
 
 ## Legal: ofertas de Promodescuentos
 

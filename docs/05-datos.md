@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | M-01 | El precio se guarda en centavos enteros | Número decimal | Evita errores de redondeo en las comparaciones |
 | M-02 | Cada precio es una fila nueva con su fecha | Un solo precio que se sobrescribe | Sin historial no hay gráfica ni alertas |
-| M-03 | Las alertas se marcan como atendidas, no se borran | Borrarlas al disparar | El usuario puede revisar cuándo se le avisó |
+| M-03 | Las alertas se marcan como atendidas, no se borran. Se implementó distinto (2026-12-07): la alerta sigue activa después de avisar y el último aviso queda en `avisos/{alertaId}` (M-10), que solo lee la API; no hay estado «atendida» y la persona no ve en la app cuándo se le avisó | Borrarlas al disparar | El usuario puede revisar cuándo se le avisó |
 | M-04 | Las ofertas y perfiles en Firestore nunca se eliminan desde la app | Permitir borrado al cliente | Conserva evidencia y evita pérdidas accidentales durante el proyecto |
 | M-05 | El rol editor existe como documento `editores/{uid}` con `activo == true` | Campo editable dentro del perfil | Una persona no puede asignarse permisos a sí misma |
 | M-06 | `reportes`, `alertas` y `favoritos` guardan el `uid` inmutable del dueño y permiten CRUD completo solo a ese `uid` | Registros compartidos sin dueño o sin opción de baja | Cumple mínimo privilegio (S4) y permite al usuario eliminar sus propios datos (D-10) |

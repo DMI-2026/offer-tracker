@@ -6,11 +6,13 @@
 
 | Dato | Para qué | Retención |
 | --- | --- | --- |
-| Correo y nombre | Crear y mantener tu cuenta | Hasta que elimines la cuenta |
+| Correo y nombre | Crear y mantener tu cuenta | Mientras exista la cuenta. La app aún no tiene un botón para borrarla; se pide al equipo |
 | Foto del producto (opcional) | Adjuntarla a tu reporte de precio. **Se guarda solo en tu teléfono**: nunca se sube a ningún servidor | Hasta que borres el reporte o desinstales la app |
 | Ubicación aproximada | Ubicar la zona de la tienda al registrar un reporte | Hasta que borres el reporte |
 | Precio, tienda y producto | Comparar ofertas y mostrar alertas | Hasta que borres el registro |
-| Preferencia de notificaciones | Programar recordatorios locales | Hasta desactivarla o desinstalar |
+| Preferencia de notificaciones | Programar el recordatorio diario local | Hasta desactivarla o desinstalar (se queda en el teléfono) |
+| Token de notificaciones del teléfono | Enviarte los avisos de precio de tus alertas (Firebase Cloud Messaging, solo Android) | Hasta que cierres sesión, apagues los avisos o el token deje de servir |
+| Alertas de precio (búsqueda y precio objetivo) | Revisarlas cada 30 minutos contra las ofertas del día y avisarte | Hasta que borres la alerta |
 
 No recopilamos datos de contacto completos, SMS, llamadas ni historial de
 ubicación en segundo plano. La foto del reporte no sale de tu teléfono.

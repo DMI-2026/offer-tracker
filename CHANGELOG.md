@@ -393,6 +393,32 @@ y el proyecto usa versionado semántico.
   Firestore ya no aceptan `foto_url` en reportes; un reporte viejo se sigue
   leyendo y al editarlo la app borra ese campo. Hay que volver a publicar las
   reglas (`firebase deploy --only firestore:rules`).
+- Documentación al día con el código (2026-12-07). Totales de pruebas
+  corridos de nuevo y concentrados en `docs/pruebas.md` (Flutter 293, reglas
+  33, API 180, feed 15, web 226); `SECURITY.md`, `docs/estado.md` y
+  `docs/dependencias.md` remiten ahí. Corregido: la web publicada sí usa la
+  API para la sesión (D-11) y lee las ofertas de `ofertas.json` (D-14); ya no
+  hay «caché de 6 horas» (I-03, R-01 y arquitectura: cron cada 30 min, timer
+  del servidor cada 30 min y relectura por fecha de modificación); el
+  diagrama de arquitectura (la API lee `ofertas.json`, la web entra por
+  `/api/auth`, la llave es archivo, FCM y `dispositivos/{uid}`); la URL de
+  producción en la instalación limpia; el orden de carga de la web
+  (`js/main.mjs`, C-13) en el checklist y en `apps/web/docs`; `check.sh` sí
+  corre las pruebas web; `apps/web/docs/api.md` describe `ofertas.json`,
+  `historial.json` y la API reales; D-06 sin Google, D-02 con la web aparte,
+  P-01 con Inicio y M-03 sin estado «atendida» (notas fechadas); la web ya no
+  está fuera de alcance en el PRD; las miniaturas pasan por
+  `images.weserv.nl`; los avisos push son solo de Android (iOS sin
+  configurar) y la web solo avisa con la página abierta; la app no tiene
+  modo invitado ni botón para borrar la cuenta (expediente de tienda,
+  política de privacidad y arquitectura); el token de FCM en la política y
+  el formulario de datos; las plantillas de correo dicen «guardar reportes y
+  alertas»; los flujos programados corren desde la rama por defecto, que es
+  `dev`; publishers verificados en pub.dev y paquetes que faltaban
+  (`speech_to_text`, `timezone`, `dotenv`); `docs/qa.md` queda como
+  histórico y remite a `apps/web/docs/smoke.md`; `estilos.css` ya no se cita;
+  el comentario de `apps/web/js/config.js` ya no dice que las búsquedas usan
+  `/api/productos`.
 
 ### Quitado
 

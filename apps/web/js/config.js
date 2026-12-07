@@ -1,8 +1,9 @@
 /* Configuración pública de la web.
  *
  * - CAZA_API_URL: API Express (D-11, servidor de Oracle). Con ella el login pasa por
- *   /api/auth/* (validación y límites también en el backend) y las búsquedas
- *   usan /api/productos. Vacía = Firebase Auth directo + JSON local.
+ *   /api/auth/* (validación y límites también en el backend). Las ofertas
+ *   siempre salen de datos/ofertas.json: la portada no usa /api/productos
+ *   (D-14). Vacía = Firebase Auth directo.
  * - CAZA_FIREBASE: proyecto público de Firebase (la API key es pública;
  *   los permisos reales los ponen Firebase Auth y Firestore).
  */

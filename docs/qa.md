@@ -1,5 +1,12 @@
 # Checklist de QA manual (docs/qa.md)
 
+> **Histórico (2026-12-07).** Esta lista es de la v1 de noviembre, con el
+> catálogo de ejemplo, chips de categoría, filtros de precio y tienda, orden
+> por ahorro y fichas de 3 ofertas: nada de eso existe ya en la web, que solo
+> muestra las ofertas reales de `datos/ofertas.json` (D-14). Para la web
+> actual usa [`apps/web/docs/smoke.md`](../apps/web/docs/smoke.md). Se conserva
+> como evidencia de la corrida registrada en `docs/reporte-qa.md`.
+>
 > Recorrido de 20 pasos para validar la app web antes de cada entrega.
 > Se ejecuta a mano en el navegador; los hallazgos se registran en `docs/reporte-qa.md`.
 >

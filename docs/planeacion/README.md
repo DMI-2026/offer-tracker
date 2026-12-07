@@ -54,7 +54,7 @@ demostración (`apps/web`) y evidencia en `docs/`.
 | Integrante | Capacidad / requisito | Evidencia |
 | --- | --- | --- |
 | Victor Javier Brito Vega | Coordinación, ramas, publicación, accesibilidad | Historial de `dev`, `docs/checklist.md` |
-| PanAdir | Sistema visual, interfaz y responsive | `apps/web/css/estilos.css`, `apps/mobile/lib/diseno/` |
+| PanAdir | Sistema visual, interfaz y responsive | `apps/web/css/` (`base.css`, `componentes.css`, `responsive.css`, `ajustes.css`), `apps/mobile/lib/diseno/` |
 | Sergio Jhoel Garduño Cruz | Datos, filtros, cálculos y pruebas | `apps/web/tests/`, `docs/05-datos.md` |
 | Gael Castañeda Beltrán | SOW, PRD, convenciones y textos | `docs/01-alcance.md`, `docs/02-prd.md` |
 | Josué Rosales García | Catálogo, QA manual y reporte | `docs/qa.md`, `docs/reporte-qa.md` |

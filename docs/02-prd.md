@@ -4,7 +4,7 @@
 
 | # | Decisión | Alternativa descartada | Por qué |
 | --- | --- | --- | --- |
-| P-01 | La búsqueda es la pantalla inicial de la app | Pantalla de inicio con categorías | El usuario llega con un producto en mente; un toque menos para su objetivo |
+| P-01 | La búsqueda es la pantalla inicial de la app. Cambió (2026-12-07): la app abre en Inicio (categorías, acceso a Buscar y a Mis alertas) y Buscar es la segunda pestaña | Pantalla de inicio con categorías | El usuario llega con un producto en mente; un toque menos para su objetivo |
 | P-02 | La comparación muestra solo tiendas con precio vigente | Mostrar también tiendas sin precio | Un renglón vacío confunde y hace dudar del dato |
 | P-03 | La alerta se registra solo con sesión iniciada | Alertas anónimas por correo | Necesitamos saber a qué dispositivo enviar el push (D-05) |
 | P-04 | Los favoritos se guardan en la nube | Guardarlos en el celular | Cambiar de teléfono no debe perder la lista |
@@ -30,7 +30,7 @@ Como persona con una sesión iniciada, quiero pedir un aviso cuando el precio ba
 
 - Módulo del SOW: Historial y alertas · fase 2 · Prioridad: alta.
 - Criterio 1: al guardar la alerta, la app confirma con el monto y el producto en menos de 1 s.
-- Criterio 2: cuando una oferta del día cuyo título contiene la búsqueda llega al monto o menos, llega una notificación push al dispositivo en la siguiente revisión de la API (cada 30 minutos), si los avisos están activos (D-15).
+- Criterio 2: cuando una oferta del día cuyo título contiene la búsqueda llega al monto o menos, llega una notificación push al dispositivo Android en la siguiente revisión de la API (cada 30 minutos), si los avisos están activos (D-15). En iOS no hay push (la app no tiene configuración de Firebase para iOS) y en la web la alerta solo avisa mientras la página está abierta.
 
 ### H-04 · Favoritos
 Como persona registrada, quiero guardar productos favoritos para ver sus precios actuales sin buscarlos otra vez.
@@ -41,7 +41,7 @@ Como persona registrada, quiero guardar productos favoritos para ver sus precios
 
 ## Criterios de aceptación (forma Dado/Cuando/Entonces)
 
-- Dado que no hay sesión, cuando toco "Crear alerta", entonces la app me manda a iniciar sesión y conserva el producto buscado.
+- Dado que no hay sesión, cuando toco "Crear alerta", entonces la app me manda a iniciar sesión y conserva el producto buscado. (2026-12-07: la app no se puede usar sin sesión, así que el caso no ocurre; en la web las alertas son locales del navegador y no piden sesión.)
 - Dado que la fuente de precios no responde, cuando abro la ficha, entonces veo la última hora de actualización y los precios guardados.
 
 ## Requisitos no funcionales
@@ -54,4 +54,6 @@ Como persona registrada, quiero guardar productos favoritos para ver sus precios
 
 ## Fuera de alcance
 
-Pagos en línea (D-07), versión web fuera de la app, cupones y comparación de envíos.
+Pagos en línea (D-07), cupones y comparación de envíos.
+
+La versión web estaba fuera de alcance, pero se construyó y está publicada en GitHub Pages (`apps/web`, 2026-12-07) con un alcance menor que la app: ofertas del día de `datos/ofertas.json` (D-14), guardados y alertas en el navegador (avisan solo con la página abierta) e inicio de sesión con la misma cuenta. No tiene reportes, favoritos en la nube ni avisos push.

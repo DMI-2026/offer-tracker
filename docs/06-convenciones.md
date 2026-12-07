@@ -20,8 +20,8 @@
 | C-14 | (Reemplazada por C-18) Las reglas de Firestore no se endurecen en esta entrega; la app y la API compensan longitudes y rangos | Cambiar reglas y romper documentos existentes | Se documenta el hueco en `SECURITY.md` y se cubre con pruebas de reglas que describen el comportamiento actual |
 | C-15 | Las fotos de reporte se validan por magic bytes (JPEG/PNG/WebP) y tamaño (5 MB) antes de guardarlas en el teléfono, y su ruta local (`fotos_reportes/{uid}/{id}.jpg`) se arma solo con ids que pasan `^[A-Za-z0-9_-]{1,128}$`. Actualizada por D-13: antes se validaban antes de subirlas a Storage | Confiar en la extensión o armar la ruta con el nombre del archivo elegido | Un archivo renombrado no entra al almacenamiento de la app y un id con `/`, `\` o `..` no puede escribir fuera de `fotos_reportes/` (path traversal) |
 | C-16 | Crear o editar reportes exige `email_verified == true` en las reglas; leer y borrar lo propio no (#39). Es la única excepción a C-14 | Confiar solo en la app o dejar escribir a cuentas sin verificar | Frena el abuso con cuentas desechables sin invalidar documentos existentes: no cambia qué datos son válidos, solo quién puede escribirlos |
-| C-18 | Las reglas de Firestore aplican los mismos límites que la app y la API: longitudes de texto, precio máximo, latitud/longitud en rango, `creado` en ISO 8601; desde D-13 el reporte no acepta `foto_url`. Reemplaza a C-14 | Mantener C-14 y confiar solo en el cliente | Un cliente modificado escribía cualquier cosa con la configuración pública. Solo afecta escrituras nuevas; un reporte anterior con `foto_url` se lee igual y al editarlo la app borra ese campo |
 | C-17 | El analizador de Flutter corre con `strict-casts`, `strict-inference` y `strict-raw-types`; sin `// ignore` generales (#51) | Solo `flutter_lints`, que deja pasar `dynamic` implícito | Los datos de Firestore llegan como `dynamic`: un cast implícito mal hecho falla en ejecución, no al compilar |
+| C-18 | Las reglas de Firestore aplican los mismos límites que la app y la API: longitudes de texto, precio máximo, latitud/longitud en rango, `creado` en ISO 8601; desde D-13 el reporte no acepta `foto_url`. Reemplaza a C-14 | Mantener C-14 y confiar solo en el cliente | Un cliente modificado escribía cualquier cosa con la configuración pública. Solo afecta escrituras nuevas; un reporte anterior con `foto_url` se lee igual y al editarlo la app borra ese campo |
 | C-19 | Los repositorios de Firestore de la app se prueban con `fake_cloud_firestore` (y `mock_exceptions` para fallos en documentos), solo en `dev_dependencies`; el emulador queda para las reglas (#52) | Emulador para todo, o dobles a mano de `Query` | El emulador pide Java y tarda; `Query` es `@sealed` y un doble a mano no revisa el documento guardado. El doble en memoria corre en `flutter test` y en el hook |
 | C-20 | En `rules-tests` se aplican `npm audit fix`, la última `firebase-tools` y `overrides` solo dentro de la misma major; las alertas restantes del árbol de `firebase-tools` se aceptan como riesgo de herramienta de desarrollo | `npm audit fix --force` (baja a `firebase-tools` 13 y `firebase` 9) u `overrides` a otras majors | Son dependencias que no se distribuyen; forzar majors puede romper el emulador sin que lo note ninguna prueba. Se revisa con cada versión de `firebase-tools` (`docs/dependencias.md`) |
 | C-21 | Las alertas creadas desde la app exigen correo verificado para crear o editar (borrar no) y un ID de ranura `{uid}_0` a `{uid}_49`; la app usa la primera ranura libre | Contar alertas con un documento contador por usuario, o dejar la app sin tope | Las reglas no pueden contar documentos y un contador exige transacciones que la app y la API tendrían que mantener; la ranura en el ID da el mismo tope de 50 que la API sin estado extra |
@@ -30,10 +30,11 @@
 ## Organización del repositorio
 
 ```
-apps/mobile/  app Flutter: pantallas, estado y pruebas
-apps/api/     backend Node + Express: rutas, servicios y pruebas
+apps/mobile/  app Flutter: pantallas, estado, pruebas y reglas de Firestore (rules-tests/)
+apps/api/     backend Node + Express: rutas, servicios, pruebas y despliegue (Docker)
+apps/web/     web estática (HTML, CSS y JS sin compilación) con sus pruebas
 docs/         alcance, producto, integraciones, arquitectura, datos y convenciones
-scripts/      check.sh: verifica todo el proyecto
+scripts/      check.sh (verifica todo el proyecto) y actualizar-ofertas.mjs (feed)
 ```
 
 ## Patrones de diseño seleccionados
@@ -46,12 +47,15 @@ scripts/      check.sh: verifica todo el proyecto
 
 - Flutter: una carpeta por funcionalidad (`lib/busqueda/`, `lib/ficha/`, `lib/alertas/`), cada una con su pantalla, su estado y su prueba.
 - Backend: `src/rutas/`, `src/servicios/`, `src/db/`; nombres en español y variables en camelCase.
-- Formato obligatorio: `dart format .` antes de cada commit.
+- Formato obligatorio: `dart format lib test` en `apps/mobile` antes de cada commit (`check.sh` falla si cambia algo).
 
 ## Estrategia de testing
 
 - Flutter: `flutter test` — widget tests de cada pantalla y pruebas de la clase de estado.
-- Backend: `node --test` — pruebas de los servicios con respuestas simuladas de la fuente de precios.
+- Backend: `node --test` — pruebas de los servicios con respuestas simuladas de la fuente de precios, Firestore y FCM falsos.
+- Web: `node --test` en `apps/web` — lógica y vistas con un DOM mínimo falso.
+- Reglas de Firestore: `npm run test:emulador` en `apps/mobile/rules-tests` (emulador, Java 21; job `reglas` de CI).
+- Totales por suite: `docs/pruebas.md`.
 - Si falla algo, el commit no entra (C-04).
 
 ## Flujo de Git

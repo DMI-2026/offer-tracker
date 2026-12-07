@@ -15,27 +15,26 @@
 
 ```mermaid
 flowchart LR
-  A["App Flutter"] --> B["API Node + Express"]
-  A --> E["Firebase Auth"]
-  A --> C[("Cloud Firestore")]
-  W["App Web (PWA)"] --> B
-  W --> E
-  W --> J[("ofertas.json / historial.json")]
-  B --> C
-  B --> D["Fuente de precios (RSS / API)"]
-  B --> E
-  F["Cron GitHub Actions (30 min)"] --> J
-  T["Timer del servidor (30 min)"] -->|descarga| K[("ofertas.json en el servidor")]
+  RSS["RSS de Promodescuentos"] --> F["Cron GitHub Actions (30 min)"]
+  F --> J[("ofertas.json / historial.json en GitHub Pages")]
+  W["App Web (PWA)"] --> J
+  W -->|"/api/auth/*"| B["API Node + Express (Oracle, D-11)"]
+  W -->|"renovar token"| E["Firebase Auth"]
+  T["Timer del servidor (30 min)"] -->|descarga| K[("/datos/ofertas.json e historial.json")]
   J -.-> T
-  B -->|"avisos de alertas (30 min)"| K
-  B -->|"lee alertas y dispositivos"| C
-  B --> G["Firebase Cloud Messaging"]
+  A["App Flutter (Android)"] -->|"/api/productos"| B
+  A --> E
+  A --> C[("Cloud Firestore")]
+  B -->|"lee por mtime"| K
+  B --> E
+  B -->|"alertas, perfiles, dispositivos, avisos"| C
+  B -->|"avisos de alertas (30 min)"| G["Firebase Cloud Messaging"]
   G -->|aviso push| A
 ```
 
 - **App Flutter (`apps/mobile`):** pantallas de inicio, búsqueda con caché offline, ficha (la gráfica de historial solo aparece con datos reales; hoy la app no los recibe), favoritos, alertas, cuenta y reportes con capacidades del dispositivo.
-- **App Web (`apps/web`):** PWA que consume el catálogo/historial del feed (o la API Express si se configura), autentica con Firebase Auth y guarda preferencias locales en `localStorage`.
-- **API Express (`apps/api`):** verifica tokens con Firebase Admin, aplica rate limit/caché sobre la fuente de precios y guarda alertas en Firestore con `src/db/alertasRepositorio.js` (`ALERTAS_DB=firestore`); sin esa variable usa memoria o el archivo de `ALERTAS_JSON`, solo para desarrollo. Responde 201 cuando Firestore confirmó la escritura. Con la misma variable, el puente `/api/auth` crea el perfil `usuarios/{uid}` de quien se registra o entra desde la web si falta (`src/db/perfilesRepositorio.js`, M-08); si falla, el acceso sigue y solo se registra el código del error.
+- **App Web (`apps/web`):** PWA que muestra las ofertas e historial de `datos/ofertas.json` y `datos/historial.json` publicados con la web (no consulta `/api/productos`, D-14). La sesión pasa por el puente `/api/auth/*` de la API (D-11); solo la renovación del token va directo a Firebase Auth. Guardados y alertas viven en `localStorage` y las alertas solo se revisan con la página abierta.
+- **API Express (`apps/api`):** busca en el `ofertas.json` que el timer del servidor descarga de GitHub Pages (`OFERTAS_JSON`; no consulta el RSS) y sirve el historial real de `historial.json` (`HISTORIAL_JSON`); los relee cuando cambia su fecha de modificación. Verifica tokens con Firebase Admin, aplica rate limit y guarda alertas en Firestore con `src/db/alertasRepositorio.js` (`ALERTAS_DB=firestore`); sin esa variable usa memoria o el archivo de `ALERTAS_JSON`, solo para desarrollo. Responde 201 cuando Firestore confirmó la escritura. Con la misma variable, el puente `/api/auth` crea el perfil `usuarios/{uid}` de quien se registra o entra desde la web si falta (`src/db/perfilesRepositorio.js`, M-08); si falla, el acceso sigue y solo se registra el código del error.
 - **Cloud Firestore (`offer-tracker-10c`):** almacena perfiles (`usuarios`), roles (`editores`), catálogo compartido (`ofertas`), reportes (`reportes`, sin foto: la foto opcional se queda en el teléfono, D-13), alertas (`alertas`), favoritos (`favoritos`), tokens de dispositivo (`dispositivos/{uid}`) y último aviso por alerta (`avisos/{alertaId}`, solo la API).
 - **Firebase Auth:** emite y valida la identidad del usuario en móvil, web y backend.
 - **Cron de precios:** actualiza cada 30 minutos `ofertas.json` y acumula un punto diario real en `historial.json`. No escribe en Firestore ni evalúa alertas (A-06).
@@ -44,13 +43,13 @@ flowchart LR
 
 ## Cómo escala
 
-- Primer cuello de botella: la llamada a la fuente de precios. Se resuelve con la caché de 6 horas (I-03) y procesando productos en lotes.
-- La búsqueda se pagina; no se agrega caché en memoria hasta superar 500 usuarios al día.
+- Primer cuello de botella: la fuente de precios. Ni la web ni la API llaman al RSS por cada búsqueda: el cron lo baja una vez cada 30 minutos y todos leen el `ofertas.json` resultante (I-03, actualizada).
+- La API devuelve como máximo 10 ofertas por búsqueda y la web pinta de 12 en 12; no se agrega otra caché hasta superar 500 usuarios al día.
 - No se optimiza la gráfica de historial hasta que haya más de 10 000 precios guardados.
 
 ## Cómo se aísla
 
 - Autenticación: Firebase Auth emite el token; la API lo verifica en cada petición protegida.
 - Autorización: cada usuario solo lee y escribe sus favoritos y alertas; la API filtra por el identificador del token y nunca por un parámetro del cliente.
-- Secretos: llaves de la fuente de precios y de administrador de Firebase solo en variables de entorno del servidor (I-01).
-- Datos personales: solo correo, nombre y token de dispositivo; se eliminan al borrar la cuenta.
+- Secretos: la cuenta de servicio de Firebase (`cazaofertas-api`) es un archivo de solo lectura montado como secreto de Docker y leído con `FIREBASE_SERVICE_ACCOUNT_FILE` (D-11); nunca va en variables, en la imagen ni en git. Las demás variables viven en el `.env` del servidor (I-01).
+- Datos personales: solo correo, nombre, ubicación aproximada del reporte y token de dispositivo (`dispositivos/{uid}`, que se borra al cerrar sesión o apagar los avisos). La persona borra sus reportes, alertas y favoritos desde la app; la app no tiene un botón para borrar la cuenta y el perfil no se borra desde el cliente (M-04).

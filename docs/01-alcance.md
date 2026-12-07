@@ -9,11 +9,11 @@ Que una persona que quiere comprar un producto encuentre en segundos en qué tie
 | # | Decisión | Alternativa descartada | Por qué | Fecha |
 | --- | --- | --- | --- | --- |
 | D-01 | Metodología ágil: Scrum con sprints de una semana y revisión los viernes | Cascada con entregas por mes | El curso tiene semanas de 5 días y necesitamos retroalimentación del profesor cada semana | 2026-11-11 |
-| D-02 | App móvil en Flutter (un solo código para Android y web) | App nativa Android con Kotlin | El equipo ya trabajó Flutter en las semanas 4 a 7 y no hay tiempo para aprender dos stacks | 2026-11-11 |
+| D-02 | App móvil en Flutter (un solo código para Android y web). La web se hizo aparte en HTML, CSS y JavaScript sin compilación (`apps/web`) y Firebase solo está configurado para Android en la app (2026-12-07) | App nativa Android con Kotlin | El equipo ya trabajó Flutter en las semanas 4 a 7 y no hay tiempo para aprender dos stacks | 2026-11-11 |
 | D-03 | Backend propio en Node.js + Express | Firebase puro (sin servidor) | La comparación de precios y las alertas necesitan lógica programada y un cron; Firestore solo no alcanza | 2026-11-11 |
 | D-04 | Precios desde la API pública de un agregador de tiendas, con respaldo de scraping manual autorizado | Scraping directo de cada tienda | El scraping directo se bloquea con facilidad y es frágil; preferimos una fuente con contrato | 2026-11-11 |
 | D-05 | Notificaciones push con Firebase Cloud Messaging. Desde 2026-12-07 las envía la API cada 30 minutos (A-03) a la app Android | Correo electrónico | El aviso sirve solo si llega al momento y al celular | 2026-11-11 |
-| D-06 | Autenticación con Firebase Auth (correo y Google) | Usuarios y contraseñas propios | No queremos guardar contraseñas; Auth ya resuelve hash, recuperación y verificación | 2026-11-11 |
+| D-06 | Autenticación con Firebase Auth (correo y Google). Google no se implementó: solo correo y contraseña (2026-12-07) | Usuarios y contraseñas propios | No queremos guardar contraseñas; Auth ya resuelve hash, recuperación y verificación | 2026-11-11 |
 | D-07 | Pagos y compra dentro de la app quedan fuera de la v1 | Carrito con pago integrado | Manejo de dinero y datos de tarjeta: riesgo alto sin tiempo para probarlo | 2026-11-11 |
 | D-08 | Base de datos PostgreSQL en el servicio en la nube (reemplazada en v1 por D-10) | SQLite en el servidor | SQLite no aguanta dos procesos ni respaldos automáticos en la nube | 2026-11-11 |
 | D-09 | Fuente actual: RSS público de Promodescuentos con atribución visible, sin alojar imágenes; para producción se pedirá autorización o se usará API/afiliados oficiales | Scraping directo de tiendas o republicar sin permiso | El RSS es estable y permite demo; sus términos prohíben reproducir sin autorización | 2026-12-04 |
@@ -47,7 +47,7 @@ Que una persona que quiere comprar un producto encuentre en segundos en qué tie
 
 | # | Riesgo | Mitigación | Responsable |
 | --- | --- | --- | --- |
-| R-01 | La fuente de precios bloquea o cambia su API | Se cachea la última respuesta 6 horas y la app muestra "precio de hace X horas"; si falla 3 veces seguidas se avisa al equipo | Sergio Jhoel Garduño Cruz |
+| R-01 | La fuente de precios bloquea o cambia su API | Plan original: caché de 6 horas. Lo real (2026-12-07): el cron baja el RSS cada 30 minutos y, si falla, quedan publicados los últimos `ofertas.json` e `historial.json`, que el servidor descarga cada 30 minutos y la API relee por fecha de modificación (I-03). Cada oferta muestra hace cuánto se actualizó. Un fallo del cron deja el flujo en rojo en GitHub Actions; no hay aviso automático tras 3 fallos | Sergio Jhoel Garduño Cruz |
 | R-02 | Un precio guardado ya no es el real al abrir la tienda | La ficha muestra la hora de actualización y el enlace va a la tienda oficial | PanAdir |
 | R-03 | FCM no entrega la notificación | La alerta se guarda igual en la base y se muestra en la lista al abrir la app | José Eduardo Casarrubias Aleman |
 | R-04 | Se filtra una llave de servicio en el repositorio | .gitignore desde el primer commit y revisión del PR antes de fusionar | José Eduardo Casarrubias Aleman |
@@ -56,7 +56,7 @@ Que una persona que quiere comprar un producto encuentre en segundos en qué tie
 
 1. Una búsqueda devuelve al menos 3 ofertas de tiendas distintas en menos de 2 segundos.
 2. Cada oferta muestra tienda, precio, moneda y hora de actualización.
-3. Un usuario con sesión y avisos activos crea una alerta y recibe el aviso push a más tardar en la siguiente revisión (cada 30 minutos) después de que una oferta del día llegue a su precio objetivo (D-15).
+3. Un usuario con sesión y avisos activos en la app Android (iOS no está configurado; la web solo avisa con la página abierta) crea una alerta y recibe el aviso push a más tardar en la siguiente revisión (cada 30 minutos) después de que una oferta del día llegue a su precio objetivo (D-15).
 4. Toda pantalla de la app funciona sin conexión mostrando los últimos datos guardados.
 5. Con 50 usuarios simultáneos la búsqueda sigue respondiendo en menos de 3 segundos.
 

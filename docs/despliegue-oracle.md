@@ -6,8 +6,10 @@ usa la API con `CAZA_API_URL` (`apps/web/js/config.js`, permitida en la CSP de
 `index.html`). La app Flutter la usa por defecto en release
 (`lib/core/api_url.dart`); `--dart-define=API_BASE_URL` la cambia.
 
-**Plan B:** si el servidor falla, `CAZA_API_URL = ''` devuelve la web a Firebase
-directo y al JSON local.
+**Plan B:** si el servidor falla, `CAZA_API_URL = ''` devuelve el inicio de
+sesión de la web a Firebase Auth directo. Las ofertas de la web no dependen
+del servidor (salen de `datos/ofertas.json`, D-14); la búsqueda de la app y
+los avisos push sí.
 
 ```
 GitHub Pages / app ──HTTPS──► cazaofertas.duckdns.org ──► Caddy (80/443, compartido)
@@ -143,7 +145,20 @@ GitHub Actions, con tres intentos separados por 30 segundos. Si los tres
 fallan, el job queda en rojo y GitHub manda correo a quien hizo el último
 cambio a ese archivo (para cambiar quién recibe el aviso, basta con que esa
 persona haga un commit al archivo). Solo hace un GET público, sin secretos.
-También se puede correr a mano en *Actions → Salud de la API → Run workflow*.
+También se puede correr a mano en *Actions → Salud de la API → Run workflow*
+(`workflow_dispatch`).
+
+GitHub solo ejecuta los flujos programados (`schedule`) con la versión del
+archivo que está en la rama por defecto del repositorio. En
+`DMI-2026/offer-tracker` la rama por defecto es `dev` (no `main`; se revisa
+en *Settings → General → Default branch* o con
+`gh repo view --json defaultBranchRef`), así que el chequeo corre desde que
+`salud-api.yml` llegó a `dev`. Si algún día la rama por defecto pasa a ser
+`main`, el chequeo y la actualización de ofertas (`ofertas.yml`) solo
+correrán cuando esos archivos estén en `main`; mientras tanto se corren a
+mano. `ofertas.yml` siempre hace checkout de `dev` y sube los datos a `dev`,
+corra desde la rama que corra. Al 2026-12-07 `main` no tiene ningún flujo
+en `.github/workflows/`.
 
 Límites: GitHub puede retrasar los jobs programados varios minutos y los
 desactiva si el repositorio pasa 60 días sin actividad; en ese caso se
