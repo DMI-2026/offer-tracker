@@ -12,8 +12,8 @@ const {
 const { crearServicioAlertas } = require('../src/servicios/alertasServicio');
 const { crearFirestoreFalso } = require('./ayudas/firestoreFalso');
 
-const REGEX_UUID_V4 =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+// C-21: el ID de una alerta es la ranura `{uid}_0` a `{uid}_49`.
+const RANURA = /^uid-1_([0-9]|[1-4][0-9])$/;
 
 describe('db/alertasRepositorio (D-10, A-04, M-07)', () => {
   test('mapea entre la alerta de la API y el documento que escribe la app', () => {
@@ -92,7 +92,8 @@ describe('db/alertasRepositorio (D-10, A-04, M-07)', () => {
       montoObjetivoCentavos: 85000,
     });
 
-    assert.match(creada.id, REGEX_UUID_V4);
+    assert.match(creada.id, RANURA);
+    assert.equal(creada.id, 'uid-1_0');
     assert.equal(dbFalso.documentos.get(creada.id).uid, 'uid-1');
 
     const delUsuario = await servicio.listarAlertas('uid-1');

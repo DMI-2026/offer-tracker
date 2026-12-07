@@ -72,7 +72,6 @@ Reporte _reporte(String id,
       creado: creado,
       latitud: 18.92,
       longitud: -99.23,
-      fotoUrl: 'fotos/$uid/$id.jpg',
     );
 
 AlertaGuardada _alerta(String id,
@@ -186,7 +185,7 @@ void main() {
   });
 
   group('FirestoreReportesRepository', () {
-    test('crear guarda el documento con el id del reporte y la ruta de la foto',
+    test('crear guarda el documento con el id del reporte y sin foto_url',
         () async {
       await FirestoreReportesRepository(firestore: db).crear(_reporte('r1'));
 
@@ -200,7 +199,6 @@ void main() {
         'zona': 'Centro',
         'latitud': 18.92,
         'longitud': -99.23,
-        'foto_url': 'fotos/uid-1/r1.jpg',
         'creado': '2026-12-01T10:00:00Z',
       });
     });
@@ -245,10 +243,28 @@ void main() {
       expect(tras['producto'], 'Leche deslactosada');
       expect(tras['precio_centavos'], 3190);
       expect(tras['latitud'], isNull);
-      expect(tras['foto_url'], '');
+      expect(tras.containsKey('foto_url'), isFalse);
 
       await repositorio.borrar('r1');
       expect((await db.collection('reportes').doc('r1').get()).exists, isFalse);
+    });
+
+    test(
+        'D-13: actualizar un reporte viejo quita su foto_url y leerlo no '
+        'se rompe', () async {
+      await db.collection('reportes').doc('viejo').set({
+        ..._reporte('viejo').aMapa(),
+        'foto_url': '',
+      });
+      final repositorio = FirestoreReportesRepository(firestore: db);
+
+      final leido = (await repositorio.listar('uid-1')).single;
+      expect(leido.producto, 'Leche viejo');
+
+      await repositorio.actualizar(leido.copiarCon(precioCentavos: 3190));
+      final tras = (await db.collection('reportes').doc('viejo').get()).data()!;
+      expect(tras['precio_centavos'], 3190);
+      expect(tras.containsKey('foto_url'), isFalse);
     });
 
     test('actualizar un reporte que ya no existe falla en lugar de crearlo',

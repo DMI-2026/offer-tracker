@@ -31,7 +31,7 @@ class _AlertasEspia implements RepositorioAlertas {
 
 class _FotosInvalidas implements ServicioAlmacenamientoFotos {
   @override
-  Future<void> subir({
+  Future<void> guardar({
     required String uid,
     required String reporteId,
     required String ruta,
@@ -44,11 +44,15 @@ class _FotosInvalidas implements ServicioAlmacenamientoFotos {
   Future<void> borrar({required String uid, required String reporteId}) async {}
 
   @override
-  Future<Uint8List> descargar({
+  Future<bool> existe({required String uid, required String reporteId}) async =>
+      false;
+
+  @override
+  Future<Uint8List?> leer({
     required String uid,
     required String reporteId,
   }) async =>
-      Uint8List(0);
+      null;
 }
 
 void main() {

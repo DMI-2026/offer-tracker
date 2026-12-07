@@ -9,7 +9,12 @@ describe('seguridad HTTP', () => {
   let base;
 
   before(async () => {
-    const app = crearApp({ limites: { global: 100, productos: 1, alertas: 1 } });
+    // Proveedor explícito: con NODE_ENV=production y sin ofertas.json la
+    // búsqueda respondería 503 SIN_DATOS y no se probaría el límite (#52).
+    const app = crearApp({
+      limites: { global: 100, productos: 1, alertas: 1 },
+      opcionesProveedor: { formato: 'generico', url: '', produccion: false },
+    });
     await new Promise((resolve) => {
       servidor = app.listen(0, () => {
         base = `http://127.0.0.1:${servidor.address().port}`;

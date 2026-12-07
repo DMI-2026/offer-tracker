@@ -71,7 +71,7 @@ Avisos de precio (FCM): con sesión y el permiso de notificaciones (se pide
 con explicación al crear una alerta o en Ajustes → «Avisos de precio»), la
 app guarda el token del teléfono en `dispositivos/{uid}` y la API, cada 30
 minutos, avisa cuando una oferta del día cuyo título contiene tu búsqueda
-llega a tu precio objetivo (D-13). El «Recordatorio de precios» de Ajustes es
+llega a tu precio objetivo (D-14). El «Recordatorio de precios» de Ajustes es
 otra cosa: un recordatorio local diario a las 9:00. En las pruebas FCM es un
 doble (`test/notificaciones/fakes_avisos.dart`).
 

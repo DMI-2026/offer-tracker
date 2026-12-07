@@ -1,11 +1,10 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-import '../core/validacion.dart';
 import '../core/validacion_imagen.dart';
 import 'estado_permiso.dart';
 
@@ -111,71 +110,93 @@ class ServicioFotoDispositivo implements ServicioFoto {
   }
 }
 
-/// Ruta de la foto de un reporte en Storage. Es lo que se guarda en
-/// `foto_url` (#49): sin token, solo se puede leer con la sesión del dueño.
-String rutaFotoReporte(String uid, String reporteId) =>
-    'fotos/$uid/$reporteId.jpg';
+/// Solo letras, números, `-` y `_`: así un id no puede traer `/`, `\` ni
+/// `..` y la ruta nunca sale de `fotos_reportes/`.
+final RegExp _idSeguro = RegExp(r'^[A-Za-z0-9_-]{1,128}$');
 
-/// Almacenamiento de la foto en la nube, con ruta por dueño.
+/// Segmentos de la ruta local de la foto de un reporte (D-13):
+/// `fotos_reportes/{uid}/{reporteId}.jpg`, dentro del directorio privado de
+/// la app. Se arma solo con ids validados, nunca con una ruta del usuario.
+/// Lanza [ArgumentError] si algún id no es seguro.
+List<String> segmentosFotoLocal(String uid, String reporteId) {
+  for (final id in [uid, reporteId]) {
+    if (!_idSeguro.hasMatch(id)) {
+      throw ArgumentError.value(id, 'id', 'Identificador no válido.');
+    }
+  }
+  return ['fotos_reportes', uid, '$reporteId.jpg'];
+}
+
+/// D-13: la foto del reporte se guarda solo en este teléfono. Nunca se sube a
+/// Firebase ni a ningún servidor; se borra con el reporte o al desinstalar.
 abstract interface class ServicioAlmacenamientoFotos {
-  /// Sube la foto a [rutaFotoReporte]. No devuelve un enlace de descarga:
-  /// un enlace con token deja ver la foto a quien lo tenga, sin reglas.
-  Future<void> subir({
+  /// Valida la imagen de [ruta] (tipo real y tamaño) y la copia a la ruta
+  /// local del reporte. Lanza [ImagenInvalidaException] si no es válida.
+  Future<void> guardar({
     required String uid,
     required String reporteId,
     required String ruta,
   });
   Future<void> borrar({required String uid, required String reporteId});
 
-  /// Descarga la foto con la sesión del usuario, así que pasa por
-  /// storage.rules (solo el dueño), a diferencia de un enlace con token.
-  Future<Uint8List> descargar({required String uid, required String reporteId});
+  /// Si la foto está en este teléfono (otro equipo o una reinstalación no
+  /// la tienen).
+  Future<bool> existe({required String uid, required String reporteId});
+
+  /// Bytes de la foto, o null si no está en este teléfono.
+  Future<Uint8List?> leer({required String uid, required String reporteId});
 }
 
-class AlmacenamientoFotosFirebase implements ServicioAlmacenamientoFotos {
-  AlmacenamientoFotosFirebase({FirebaseStorage? storage})
-      : _storage = storage ?? FirebaseStorage.instance;
+class AlmacenamientoFotosLocal implements ServicioAlmacenamientoFotos {
+  AlmacenamientoFotosLocal({Future<Directory> Function()? directorioBase})
+      : _directorioBase = directorioBase ?? getApplicationDocumentsDirectory;
 
-  final FirebaseStorage _storage;
+  /// Directorio privado de la app (`getApplicationDocumentsDirectory`); en
+  /// las pruebas, uno temporal.
+  final Future<Directory> Function() _directorioBase;
 
-  String _ruta(String uid, String id) => rutaFotoReporte(uid, id);
+  Future<File> _archivo(String uid, String reporteId) async {
+    final segmentos = segmentosFotoLocal(uid, reporteId);
+    final base = await _directorioBase();
+    return File([base.path, ...segmentos].join(Platform.pathSeparator));
+  }
 
   @override
-  Future<void> subir({
+  Future<void> guardar({
     required String uid,
     required String reporteId,
     required String ruta,
   }) async {
-    // Defensa en profundidad: aunque la foto venga del selector, se vuelve a
-    // validar que el contenido sea realmente una imagen y se declara su tipo
-    // real (no el que sugiere la extensión).
+    final destino = await _archivo(uid, reporteId);
+    // Aunque la foto venga del selector, se vuelve a validar que el contenido
+    // sea realmente una imagen y que no pase de 5 MB.
     final validacion = await validarArchivoImagen(ruta);
     if (!validacion.valida) {
       throw ImagenInvalidaException(
         validacion.error ?? 'El archivo no es una imagen válida.',
       );
     }
-    final referencia = _storage.ref(_ruta(uid, reporteId));
-    await referencia.putFile(
-      File(ruta),
-      SettableMetadata(contentType: validacion.tipo!.mimeType),
-    );
+    await destino.parent.create(recursive: true);
+    await File(ruta).copy(destino.path);
   }
 
   @override
   Future<void> borrar({required String uid, required String reporteId}) async {
-    await _storage.ref(_ruta(uid, reporteId)).delete();
+    final archivo = await _archivo(uid, reporteId);
+    if (await archivo.exists()) await archivo.delete();
   }
 
   @override
-  Future<Uint8List> descargar({
+  Future<bool> existe({required String uid, required String reporteId}) async =>
+      (await _archivo(uid, reporteId)).exists();
+
+  @override
+  Future<Uint8List?> leer({
     required String uid,
     required String reporteId,
   }) async {
-    final bytes = await _storage
-        .ref(_ruta(uid, reporteId))
-        .getData(LimitesApp.imagenMaxBytes);
-    if (bytes == null) throw StateError('La foto no existe.');
-    return bytes;
+    final archivo = await _archivo(uid, reporteId);
+    if (!await archivo.exists()) return null;
+    return archivo.readAsBytes();
   }
 }

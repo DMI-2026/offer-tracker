@@ -18,8 +18,10 @@ const ofertaValida = {
 };
 
 // Formato explícito en cada caso: PRECIOS_PROVEEDOR, PRECIOS_API_URL u otra
-// variable del ambiente no cambian el resultado (#52).
-const GENERICO = { formato: 'generico' };
+// variable del ambiente no cambian el resultado (#52). `produccion: false`
+// fija el respaldo de desarrollo aunque el ambiente tenga NODE_ENV=production
+// (en producción no hay catálogo de ejemplo: catalogoSimulado.test.js).
+const GENERICO = { formato: 'generico', produccion: false };
 
 function respuestaJson(datos, ok = true, status = 200) {
   return Promise.resolve({ ok, status, json: async () => datos });
@@ -37,7 +39,7 @@ describe('F3: proveedor de precios', () => {
     });
     assert.equal(api.fuente, 'catalogo-simulado');
     assert.deepEqual(api.ofertas, productosServicio.buscarOfertas('audifonos'));
-    assert.equal(api.aviso, null);
+    assert.match(api.aviso, /ejemplo/i);
   });
 
   test('consulta la URL configurada con credencial y valida la respuesta', async () => {

@@ -8,6 +8,18 @@ y el proyecto usa versionado semántico.
 
 ### Seguridad
 
+- Pruebas de reglas: `overrides` sube `tar` a ^8.1.4 dentro de
+  `firebase-tools` y quita la única alerta alta de `npm audit` en
+  `apps/mobile/rules-tests` (solo herramienta de pruebas; quedan 14
+  moderadas sin arreglo seguro, `docs/dependencias.md`).
+
+- API: los errores internos ya no llegan al cliente. `POST /api/alertas` con
+  `productoId` numérico o `moneda` arreglo respondía
+  `400 {"error":"productoId.trim is not a function"}`; ahora la validación
+  exige texto y `respuestaDeError` (`src/seguridad.js`, también en el
+  manejador global) solo muestra el mensaje de un `AppError` público: todo
+  otro error responde un mensaje genérico por estado con código `ERROR`.
+
 - Reglas de Firestore: crear o editar alertas exige correo verificado, igual
   que `POST /api/alertas` (borrar no), y el ID debe ser `{uid}_0` a
   `{uid}_49`, lo que limita a 50 alertas por usuario desde la app (C-21). La
@@ -51,12 +63,12 @@ y el proyecto usa versionado semántico.
 
 ### Agregado
 
-- Avisos push de las alertas de precio (FCM, D-05, A-03, #104). La API
+- Avisos push de las alertas de precio (FCM, D-05, A-03). La API
   (`src/servicios/avisosServicio.js`, `AVISOS_ALERTAS=1`) revisa cada 30
   minutos las alertas activas contra las ofertas del día y, si una oferta cuyo
   título contiene todas las palabras de la búsqueda está al precio objetivo o
   menos, manda un aviso al teléfono del dueño; no repite la misma oferta si no
-  bajó más ni avisa más de una vez cada 12 horas por alerta (D-13). Borra los
+  bajó más ni avisa más de una vez cada 12 horas por alerta (D-14). Borra los
   tokens que FCM invalida y sus logs solo llevan conteos. La app
   (`firebase_messaging`) guarda el token en `dispositivos/{uid}` cuando hay
   sesión y permiso (pedido con explicación al crear una alerta o desde el
@@ -112,6 +124,33 @@ y el proyecto usa versionado semántico.
   el registro lo crea con `{correo, nombre}` y el login lo crea si falta, sin
   pisar uno existente (M-08), con `ALERTAS_DB=firestore`. Si Firestore falla,
   el registro y el login responden igual y el log no lleva correo ni uid.
+- API: `GET /api/productos/:id/historial` lee el historial real
+  (`historial.json`, por `HISTORIAL_JSON`, recargado por mtime) en vez de una
+  serie inventada para `prod-001`; sin archivo o sin serie responde `[]` con
+  `fuente: "sin-historial"`. `actualizar-ofertas.sh` baja también
+  `historial.json` de Pages con la misma validación y movimiento atómico, y el
+  Compose pasa `HISTORIAL_JSON=/datos/historial.json`.
+- API: `POST /api/alertas` usa la primera ranura libre `{uid}_0`…`{uid}_49`
+  (C-21) en vez de `randomUUID`, con `create()` para no pisar una ranura que
+  la app ocupó; con las 50 llenas responde 409 `LIMITE_ALERTAS` (antes 429).
+- API: el catálogo de ejemplo siempre sale con `fuente: "catalogo-simulado"` y
+  un `aviso`; en producción nunca se sirve: sin `ofertas.json` válido
+  `GET /api/productos` responde 503 `SIN_DATOS` (la web y la app ya lo
+  muestran como búsqueda no disponible).
+- API: `.env.example` arranca tal cual en desarrollo (`NODE_ENV=development`,
+  `ALERTAS_DB` vacía, sin JSON de ejemplo inválido), suma `HISTORIAL_JSON`,
+  `PRECIOS_CACHE_TTL_MS` y `FIREBASE_SERVICE_ACCOUNT_FILE` y quita
+  `API_BASE_URL` (es el `--dart-define` de Flutter, documentado en el nuevo
+  `apps/mobile/README.md`). Una prueba exige que cada variable que lee `src/`
+  esté documentada.
+- Docs de la API: sin menciones a Render/Heroku tras D-11 (README,
+  `.env.example`, mensajes de `seguridad.js`, SECURITY.md); el README trae la
+  tabla real de rutas, el CORS real y las variables; `docs/03-integraciones.md`
+  ya no promete servir «la última copia en caché» si falla el proveedor y
+  aclara que el modo `generico` no tiene URL configurada (desarrollo o
+  proveedor futuro); `docs/05-datos.md` cambia «UUID v4 para alertas» por las
+  ranuras C-21.
+
 - Web: los íconos fijos de `index.html` (buscador, barra lateral, Guardados e
   Ingresa) no se veían desde el refactor `19e1463`, que quitó
   `Iconos.pintar(document)` del arranque. Una prueba exige que el arranque los
@@ -250,6 +289,18 @@ y el proyecto usa versionado semántico.
   `capacidades/`; `nivelacion_t3` sale de `lib/` a `test/nivelacion_t3/`;
   las listas de reportes, favoritos, alertas y ofertas se construyen de forma
   perezosa (`SliverList.builder`).
+- Móvil: la foto del reporte ya no se sube; se guarda solo en el teléfono
+  (D-13). El proyecto `offer-tracker-10c` no tiene bucket de Storage y
+  crearlo exige el plan Blaze, así que un reporte con foto fallaba por
+  completo. «Tomar foto» y «Elegir de galería» siguen (P1): la foto validada
+  y reducida se copia a `fotos_reportes/{uid}/{id}.jpg` en el directorio
+  privado de la app (ruta armada solo con ids validados), se borra con el
+  reporte y «Ver foto» solo aparece si el archivo está en ese teléfono. Se
+  quitan `firebase_storage`, `storage.rules` y sus pruebas, y el emulador de
+  Storage; se agrega `path_provider` como dependencia directa. Las reglas de
+  Firestore ya no aceptan `foto_url` en reportes; un reporte viejo se sigue
+  leyendo y al editarlo la app borra ese campo. Hay que volver a publicar las
+  reglas (`firebase deploy --only firestore:rules`).
 
 ## [1.3.0] - 2026-12-04
 

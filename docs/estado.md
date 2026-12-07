@@ -28,9 +28,9 @@
 | --- | --- | --- |
 | F1 | ✅ | Registro, inicio, cierre, persistencia y **recuperación de contraseña** con Firebase Auth; Express verifica el token (S4). |
 | F2 | ✅ | Entidades con CRUD en la nube: `ofertas/{id}`, `reportes/{id}` y `favoritos/{id}` (pertenecientes al usuario). Reglas con dueño y primitivas de alta/consulta/edición/baja probadas. |
-| F3 | ✅ | Servicio de proveedor de precios en Express con URL y credencial por entorno, timeout de 5 s, validación de respuesta y respaldo al catálogo simulado con aviso. `apps/api/.env.example` documenta las variables sin secretos. |
+| F3 | ✅ | Servicio de proveedor de precios en Express con URL y credencial por entorno, timeout de 5 s, validación de respuesta y respaldo al catálogo de ejemplo con aviso solo fuera de producción (en producción, sin `ofertas.json` válido responde 503 `SIN_DATOS`). `apps/api/.env.example` documenta las variables sin secretos. |
 | F4 | ✅ | Login, Inicio, Buscar, Favoritos, Alertas, Cuenta, Ajustes, Reportes y lector QR, con navegación inferior y `Navigator.push`. |
-| F5 | 🟡 | Validación en cliente (formularios, controladores) y reglas equivalentes en Firestore/Storage. El backend valida montos pero no todavía todos los campos. |
+| F5 | 🟡 | Validación en cliente (formularios, controladores) y reglas equivalentes en Firestore. El backend valida montos pero no todavía todos los campos. |
 | F6 | ✅ | Todas las pantallas remotas (`Buscar`, `Favoritos`, `Alertas`, `Cuenta y nube` y `Reportes`) muestran explícitamente carga, datos, vacío y error con opción de reintento. |
 | F7 | ✅ | `connectivity_plus` detecta la pérdida de red; el repositorio con caché conserva el último resultado, muestra aviso «Sin conexión» y permite reintentar sin cerrar la app. |
 
@@ -41,7 +41,7 @@
 | S1 | 🟡 | `flutter_secure_storage` guarda el uid de sesión; el token lo administra el SDK nativo de Firebase. Falta verificar el borrado en dispositivo limpio. |
 | S2 | 🟡 | Release exige HTTPS; debug permite `http://localhost` con manifiesto de red solo en debug. Falta probar release. |
 | S3 | ✅ | Sin secretos en el repositorio (`google-services.json` y `firebase_options.dart` son configuración pública). `apps/api/.env.example` documenta las variables sin valores reales; keystore y credenciales quedan fuera. |
-| S4 | ✅ | Reglas de Firestore y Storage por identidad, con `editores/{uid}` y dueño de reporte/foto; Express verifica `verifyIdToken` y filtra alertas por `req.usuario.uid`, con pruebas de 401 y aislamiento entre usuarios. |
+| S4 | ✅ | Reglas de Firestore por identidad, con `editores/{uid}` y dueño de reporte; Express verifica `verifyIdToken` y filtra alertas por `req.usuario.uid`, con pruebas de 401 y aislamiento entre usuarios. |
 | S5 | 🟡 | Los mensajes al usuario son legibles y no muestran códigos técnicos; falta revisar logs de release. |
 | S6 | 🟡 | Inventario completo en `docs/permisos.md` y aviso de privacidad en Ajustes. Falta evidencia física de los tres estados. |
 | S7 | 🟡 | Validación de entradas en cliente y de respuestas (`Oferta.desdeJson`), reglas en la nube. Backend parcial. |
@@ -51,9 +51,9 @@
 
 | ID | Estado | Detalle |
 | --- | --- | --- |
-| P1 Cámara/galería | 🟡 | `image_picker` con reducción a 1200 px / calidad 70; subida a `fotos/{uid}/{id}` con `storage.rules` de dueño; diálogo en contexto y alternativa de galería. Falta evidencia en teléfono real. |
+| P1 Cámara/galería | 🟡 | `image_picker` con reducción a 1200 px / calidad 70; la foto se valida (tipo real y 5 MB) y se guarda solo en el teléfono (`fotos_reportes/{uid}/{id}.jpg`, D-13), sin Storage; se borra con el reporte. Diálogo en contexto y alternativa de galería. Falta evidencia en teléfono real. |
 | P2 Ubicación | 🟡 | `geolocator` con precisión media, permiso en contexto, detección de GPS apagado y zona manual. Sin `ACCESS_FINE_LOCATION`. Falta evidencia en teléfono real. |
-| P3 Notificaciones | 🟡 | Recordatorio diario y de prueba, permiso en contexto, tres estados e interruptor; avisos push de alertas por FCM (#104). Falta evidencia física. |
+| P3 Notificaciones | 🟡 | Recordatorio diario y de prueba, permiso en contexto, tres estados e interruptor; avisos push de alertas por FCM. Falta evidencia física. |
 | O1 Biometría (2) | 🟡 | `local_auth` para confirmar la publicación, con alternativa PIN. Falta evidencia física. |
 | O2 Escáner QR (2) | 🟡 | `mobile_scanner` en vivo que rellena el producto del reporte. Falta evidencia física. |
 | O7 Contacto (1) | 🟡 | `url_launcher` con `wa.me`, sin permisos de contactos. Falta evidencia. |
@@ -72,9 +72,9 @@ controlador → repositorio → servicio).
 | --- | --- | --- |
 | 8 unitarias | ✅ | 61 pruebas Flutter en total (incluye controladores, favoritos, QR, contacto, permisos, reportes, sesión, caché, ficha animada, onboarding, alertas, voz, cercanía y tema). |
 | 4 de widget | ✅ | Búsqueda, Favoritos (4 estados y confirmación), Inicio, Ajustes (permiso denegado y estados), nivelación y Reportes. |
-| 1 de integración | ✅ | `test/integracion/flujo_principal_test.dart`: sesión → nube → foto/ubicación → listado. |
+| 1 de integración | ✅ | `test/integracion/flujo_principal_test.dart`: sesión → nube → foto local/ubicación → listado. |
 | Un solo comando | ✅ | `./scripts/check.sh` (format, analyze, Flutter, API y web). |
-| Reglas en emulador | ✅ | 30 pruebas en `apps/mobile/rules-tests/` (Firestore + Storage); corren en CI (job `reglas`) y en local con `npm run test:emulador`. |
+| Reglas en emulador | ✅ | 29 pruebas de Firestore en `apps/mobile/rules-tests/` (no hay reglas de Storage, D-13); corren en CI (job `reglas`) y en local con `npm run test:emulador`. |
 | Debug y release | ✅ | APK y AAB release compilados y firmados; hashes en `docs/distribucion/README.md`. |
 
 ## 6. Liberación y repositorio
@@ -98,7 +98,7 @@ controlador → repositorio → servicio).
 | Búsquedas guardadas / alertas editables | ✅ | Entidad `alertas/{id}` con CRUD por uid y reglas; `AlertasPage` con alta, edición, pausa y baja. |
 | Voz → búsqueda | ✅ | `speech_to_text` detrás de `ServicioVoz`, botón de micrófono en Buscar. |
 | Orden por cercanía | 🟡 | `ServicioCercania` usa P2 y coordenadas de ejemplo; botón en la ficha con la aclaración «las ubicaciones de las tiendas son de ejemplo». Falta un catálogo de sucursales reales. |
-| Push real por bajada (FCM) | 🟡 | Implementado (#104): la API evalúa las alertas cada 30 min y avisa por FCM (A-03, D-13); la app registra el token en `dispositivos/{uid}`. Falta desplegar la imagen nueva, publicar las reglas y la evidencia en teléfono real. |
+| Push real por bajada (FCM) | 🟡 | Implementado: la API evalúa las alertas cada 30 min y avisa por FCM (A-03, D-14); la app registra el token en `dispositivos/{uid}`. Falta desplegar la imagen nueva, publicar las reglas y la evidencia en teléfono real. |
 
 ## 8. Lo que todavía bloquea la entrega final
 

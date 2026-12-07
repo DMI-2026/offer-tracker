@@ -42,35 +42,44 @@ class FotoFalsa implements ServicioFoto {
   }
 }
 
+/// Doble del almacenamiento local de fotos (D-13): recuerda qué fotos hay
+/// «en el teléfono» con claves `uid/reporteId`.
 class AlmacenFotosFalso implements ServicioAlmacenamientoFotos {
-  final List<String> subidas = [];
+  final Set<String> existentes = {};
+  final List<String> guardadas = [];
   final List<String> borradas = [];
-  final List<String> descargadas = [];
+  final List<String> leidas = [];
   Uint8List bytes = Uint8List.fromList([0xFF, 0xD8, 0xFF]);
-  bool fallarDescarga = false;
+  bool fallarLectura = false;
 
   @override
-  Future<void> subir({
+  Future<void> guardar({
     required String uid,
     required String reporteId,
     required String ruta,
   }) async {
-    subidas.add('$uid/$reporteId');
+    guardadas.add('$uid/$reporteId');
+    existentes.add('$uid/$reporteId');
   }
 
   @override
   Future<void> borrar({required String uid, required String reporteId}) async {
     borradas.add('$uid/$reporteId');
+    existentes.remove('$uid/$reporteId');
   }
 
   @override
-  Future<Uint8List> descargar({
+  Future<bool> existe({required String uid, required String reporteId}) async =>
+      existentes.contains('$uid/$reporteId');
+
+  @override
+  Future<Uint8List?> leer({
     required String uid,
     required String reporteId,
   }) async {
-    descargadas.add('$uid/$reporteId');
-    if (fallarDescarga) throw Exception('sin red');
-    return bytes;
+    leidas.add('$uid/$reporteId');
+    if (fallarLectura) throw Exception('disco');
+    return existentes.contains('$uid/$reporteId') ? bytes : null;
   }
 }
 

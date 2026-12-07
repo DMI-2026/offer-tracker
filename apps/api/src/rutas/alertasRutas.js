@@ -1,16 +1,16 @@
 // apps/api/src/rutas/alertasRutas.js
 const { Router } = require('express');
 const alertasServicio = require('../servicios/alertasServicio');
+const { respuestaDeError } = require('../seguridad');
 
+// Solo un AppError público muestra su mensaje; cualquier otro error responde
+// un mensaje genérico por estado (sin «x.trim is not a function»).
 function responderError(res, error) {
-  const estado = Number(error.estado) || 400;
-  const mensaje =
-    estado >= 500
-      ? 'Error interno.'
-      : error.publico === false
-        ? 'Solicitud inválida.'
-        : error.message;
-  res.status(estado).json({ error: mensaje, codigo: error.codigo || 'VALIDACION' });
+  const { estado, cuerpo } = respuestaDeError(error);
+  if (estado >= 500 && cuerpo.codigo === 'ERROR') {
+    console.error(`[alertas] error inesperado: ${(error && error.name) || 'Error'}`);
+  }
+  res.status(estado).json(cuerpo);
 }
 
 /**

@@ -1,38 +1,28 @@
 // apps/api/src/servicios/proveedorPreciosServicio.js
-// F3: proveedor de precios de terceros detrás de un servicio. La URL y la
-// credencial se leen del entorno; nunca se versionan. Si no hay URL, la API
-// usa el catálogo simulado (comportamiento anterior).
+// F3: proveedor de precios detrás de un servicio. Dos formatos:
+// - promodescuentos (el que usa el servidor): lee ofertas.json, generado por
+//   scripts/actualizar-ofertas.mjs desde el RSS de Promodescuentos.
+// - generico: consulta PRECIOS_API_URL con PRECIOS_API_KEY. Hoy no hay
+//   ninguna URL configurada (ni en el servidor ni en el repositorio); queda
+//   para desarrollo y para un proveedor futuro. Sin URL, la búsqueda cae al
+//   catálogo de ejemplo fuera de producción (productosServicio).
+// La URL y la credencial se leen del entorno; nunca se versionan.
 
-const fs = require('node:fs/promises');
-const path = require('node:path');
 const { validarUrlHttps } = require('../dominio/validacion');
+const { resolverRutaDatos, crearLectorJson } = require('./archivosDatos');
 
 const URL_PROVEEDOR = process.env.PRECIOS_API_URL || '';
 const CLAVE_PROVEEDOR = process.env.PRECIOS_API_KEY || '';
 const TIEMPO_ESPERA_MS = Number(process.env.PRECIOS_TIMEOUT_MS || 5000);
 const FORMATO = process.env.PRECIOS_PROVEEDOR || 'generico';
-const RUTA_CONFIGURADA = process.env.OFERTAS_JSON || '';
-const RUTA_OFERTAS = RUTA_CONFIGURADA
-  ? path.isAbsolute(RUTA_CONFIGURADA)
-    ? RUTA_CONFIGURADA
-    : path.resolve(__dirname, '../../../..', RUTA_CONFIGURADA)
-  : path.resolve(__dirname, '../../../web/datos/ofertas.json');
+const RUTA_OFERTAS = resolverRutaDatos(process.env.OFERTAS_JSON, 'ofertas.json');
 
-let cacheOfertas = { ruta: '', mtimeMs: 0, datos: null };
+// El JSON se lee una sola vez por versión del archivo (mtime).
+const leerOfertas = crearLectorJson();
+// Solo modo generico: respuestas recientes por consulta. Si el proveedor
+// falla no se sirve esta caché vencida: la búsqueda cae al respaldo.
 const cacheConsultas = new Map();
 const TTL_CONSULTA_MS = Number(process.env.PRECIOS_CACHE_TTL_MS || 5 * 60 * 1000);
-
-/** Lee el JSON una sola vez por versión del archivo (mtime). */
-async function leerOfertas(ruta) {
-  const info = await fs.stat(ruta);
-  if (cacheOfertas.ruta === ruta && cacheOfertas.mtimeMs === info.mtimeMs && cacheOfertas.datos) {
-    return cacheOfertas.datos;
-  }
-  const texto = await fs.readFile(ruta, 'utf8');
-  const datos = JSON.parse(texto);
-  cacheOfertas = { ruta, mtimeMs: info.mtimeMs, datos };
-  return datos;
-}
 
 function validarOferta(cruda) {
   if (!cruda || typeof cruda !== 'object') {

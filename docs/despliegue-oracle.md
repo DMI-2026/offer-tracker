@@ -70,8 +70,8 @@ chmod 400 secretos/firebase.json
 cp .env.example .env && chmod 600 .env
 #    CAZA_UID=$(id -u), CAZA_GID=$(id -g) y FIREBASE_WEB_API_KEY (la de apps/web/js/config.js)
 
-# 3. Ofertas y su actualización cada 30 min
-chmod +x actualizar-ofertas.sh && ./actualizar-ofertas.sh
+# 3. Ofertas e historial, y su actualización cada 30 min
+chmod +x actualizar-ofertas.sh && ./actualizar-ofertas.sh   # datos/ofertas.json y datos/historial.json
 sudo cp cazaofertas-ofertas.service cazaofertas-ofertas.timer /etc/systemd/system/
 sudo systemctl daemon-reload && sudo systemctl enable --now cazaofertas-ofertas.timer
 
@@ -83,10 +83,27 @@ cp Caddyfile /home/ubuntu/caddy-sitios/cazaofertas.caddy
 docker exec lingoflow-caddy caddy reload --config /etc/caddy/Caddyfile
 ```
 
+## Datos: `ofertas.json` e `historial.json`
+
+`actualizar-ofertas.sh` baja los dos archivos que publica GitHub Pages
+(`https://dmi-2026.github.io/offer-tracker/datos/`), revisa su forma (lista
+`ofertas` / objeto `series`) y los mueve de forma atómica a `datos/`. El
+Compose monta esa carpeta en `/datos` (solo lectura) y le pasa a la API
+`OFERTAS_JSON=/datos/ofertas.json` y `HISTORIAL_JSON=/datos/historial.json`;
+la API los relee cuando cambia su fecha de modificación.
+
+- Sin `ofertas.json` (o dañado), `GET /api/productos` responde **503
+  `SIN_DATOS`**: en producción nunca se sirve el catálogo de ejemplo.
+- Sin `historial.json` o sin serie para un producto,
+  `GET /api/productos/:id/historial` responde `historial: []` con
+  `fuente: "sin-historial"`; nunca inventa puntos.
+
 ## Comprobar
 
 ```bash
 curl -s https://cazaofertas.duckdns.org/api/salud
+curl -s 'https://cazaofertas.duckdns.org/api/productos?q=a' | head -c 300       # fuente: promodescuentos
+ls -l datos/   # ofertas.json e historial.json, actualizados en los últimos 30 min
 # CORS: solo GitHub Pages
 curl -sI -H 'Origin: https://dmi-2026.github.io' https://cazaofertas.duckdns.org/api/salud | grep -i access-control
 curl -sI -H 'Origin: https://otro.example' https://cazaofertas.duckdns.org/api/salud | grep -ci access-control   # 0
@@ -138,6 +155,10 @@ reactiva desde la misma pestaña.
 cd ~/offer-tracker && git pull --ff-only
 cd apps/api/despliegue && docker compose up -d --build --wait
 ```
+
+Si el cambio agrega un archivo de datos (como `historial.json`), córrelo una
+vez a mano antes de reconstruir: `./actualizar-ofertas.sh`. El timer lo
+mantiene después.
 
 Si el nuevo contenedor no queda sano, `git checkout <commit anterior>` y repite
 `docker compose up -d --build --wait`.

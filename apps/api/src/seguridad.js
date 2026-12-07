@@ -2,6 +2,8 @@
 // Middlewares propios (sin dependencias extra): cabeceras, CORS por lista,
 // límite de peticiones en memoria y manejo de errores sin filtrar detalles.
 
+const { AppError } = require('./dominio/errors');
+
 const ORIGENES_PRODUCCION = ['https://dmi-2026.github.io'];
 
 // Servidores locales de la web; solo se aceptan fuera de producción.
@@ -30,14 +32,15 @@ function origenesPermitidos(env = process.env) {
 
 /**
  * Falla al arrancar si la configuración de producción es peligrosa.
- * TRUST_PROXY debe declararse: detrás de un proxy (Render/Heroku) con 0 todas
- * las peticiones comparten la IP del proxy y el rate limit bloquea a todos.
+ * TRUST_PROXY debe declararse: detrás de un proxy inverso (Caddy en el
+ * servidor de Oracle, D-11) con 0 todas las peticiones comparten la IP del
+ * proxy y el rate limit bloquea a todos.
  */
 function validarEntorno(env = process.env) {
   if (!esProduccion(env)) return;
   if (env.TRUST_PROXY !== '0' && env.TRUST_PROXY !== '1') {
     throw new Error(
-      'TRUST_PROXY debe ser 1 (detrás de un proxy como Render) o 0 (expuesto directo) en producción.'
+      'TRUST_PROXY debe ser 1 (detrás de un proxy inverso como Caddy) o 0 (expuesto directo) en producción.'
     );
   }
 }
@@ -119,18 +122,48 @@ function manejadorNoEncontrado(req, res) {
   res.status(404).json({ error: 'Ruta no encontrada.' });
 }
 
+// Mensaje genérico por estado para todo error que no sea un AppError público.
+const MENSAJES_GENERICOS = {
+  400: 'Solicitud inválida.',
+  401: 'No autorizado.',
+  403: 'Acceso denegado.',
+  404: 'No encontrado.',
+  409: 'Conflicto con el estado actual.',
+  429: 'Demasiadas peticiones. Intenta más tarde.',
+  503: 'Servicio no disponible. Intenta más tarde.',
+};
+
+/**
+ * Traduce un error a la respuesta HTTP segura. Solo un AppError con
+ * `publico !== false` muestra su mensaje y su código: cualquier otro error
+ * (TypeError, errores de librerías, AppError no públicos) responde un mensaje
+ * genérico por estado y código 'ERROR', sin detalles internos.
+ * @returns {{estado: number, cuerpo: {error: string, codigo: string}}}
+ */
+function respuestaDeError(error) {
+  const crudo = Number(error && (error.estado || error.status || error.statusCode));
+  const estado = Number.isInteger(crudo) && crudo >= 400 && crudo <= 599 ? crudo : 500;
+  if (error instanceof AppError && error.publico !== false) {
+    return { estado, cuerpo: { error: error.message, codigo: error.codigo } };
+  }
+  if (estado >= 500 && estado !== 503) {
+    return { estado: 500, cuerpo: { error: 'Error interno.', codigo: 'ERROR' } };
+  }
+  const mensaje = MENSAJES_GENERICOS[estado] || 'Solicitud inválida.';
+  return { estado, cuerpo: { error: mensaje, codigo: 'ERROR' } };
+}
+
 function manejadorErrores(error, req, res, next) {
   if (res.headersSent) {
     next(error);
     return;
   }
-  const estado = Number((error && (error.estado || error.status || error.statusCode))) || 500;
-  if (estado >= 500) {
+  const { estado, cuerpo } = respuestaDeError(error);
+  if (estado >= 500 && !(error instanceof AppError)) {
+    // El detalle se queda en el log del servidor; al cliente, solo lo genérico.
     console.error(`[api] ${req.method} ${req.originalUrl}: ${error && error.message}`);
-    res.status(500).json({ error: 'Error interno.' });
-    return;
   }
-  res.status(estado).json({ error: 'Solicitud inválida.' });
+  res.status(estado).json(cuerpo);
 }
 
 function envolverAsync(fn) {
@@ -147,5 +180,6 @@ module.exports = {
   crearLimitador,
   manejadorNoEncontrado,
   manejadorErrores,
+  respuestaDeError,
   envolverAsync,
 };

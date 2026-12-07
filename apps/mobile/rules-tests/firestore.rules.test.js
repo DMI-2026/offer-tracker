@@ -6,7 +6,14 @@ import {
   assertSucceeds,
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { deleteDoc, doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
+import {
+  deleteDoc,
+  deleteField,
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+} from 'firebase/firestore';
 import { createRequire } from 'node:module';
 
 // El mapeo real de la API (#67): si diverge de las reglas, falla aquí.
@@ -29,7 +36,7 @@ after(async () => {
   await ambiente.cleanup();
 });
 
-// #39: reportes y fotos exigen correo verificado (claim email_verified).
+// #39: crear o editar reportes exige correo verificado (claim email_verified).
 function cuentaVerificada(uid) {
   return ambiente.authenticatedContext(uid, { email_verified: true });
 }
@@ -101,7 +108,6 @@ function reporteValido(uid) {
     zona: 'Centro',
     latitud: 19.7,
     longitud: -101.2,
-    foto_url: '',
     creado: '2026-11-27T10:00:00.000Z',
   };
 }
@@ -357,40 +363,40 @@ test('C-18: creado es una fecha ISO como la de Dart o JS', async () => {
   );
 });
 
-test('C-18 y #49: foto_url solo puede ser vacía o la ruta propia en Storage', async () => {
+test('D-13: un reporte con foto_url se rechaza, aunque esté vacía', async () => {
   const db = cuentaVerificada('usuario-1').firestore();
-  await assertSucceeds(
-    setDoc(doc(db, 'reportes/r1'), {
-      ...reporteValido('usuario-1'),
-      foto_url: 'fotos/usuario-1/r1.jpg',
-    }),
-  );
+  await assertSucceeds(setDoc(doc(db, 'reportes/r1'), reporteValido('usuario-1')));
   for (const foto of [
-    'javascript:alert(1)',
+    '',
+    'fotos/usuario-1/r2.jpg',
     'https://firebasestorage.googleapis.com/v0/b/x/o/f.jpg?token=abc',
-    'fotos/usuario-2/r2.jpg',
-    'fotos/usuario-1/otro-id.jpg',
   ]) {
     await assertFails(
       setDoc(doc(db, 'reportes/r2'), { ...reporteValido('usuario-1'), foto_url: foto }),
     );
   }
+  await assertFails(
+    updateDoc(doc(db, 'reportes/r1'), { foto_url: 'fotos/usuario-1/r1.jpg' }),
+  );
 });
 
-test('C-18: un reporte anterior a #49 se edita conservando su enlace', async () => {
-  const enlace = 'https://firebasestorage.googleapis.com/v0/b/x/o/f.jpg?token=abc';
+test('D-13: un reporte viejo con foto_url se lee y se edita quitando ese campo', async () => {
   await ambiente.withSecurityRulesDisabled((contexto) =>
     setDoc(doc(contexto.firestore(), 'reportes/viejo'), {
       ...reporteValido('usuario-1'),
-      foto_url: enlace,
+      foto_url: '',
     }),
   );
   const db = cuentaVerificada('usuario-1').firestore();
   const referencia = doc(db, 'reportes/viejo');
-  await assertSucceeds(updateDoc(referencia, { zona: 'Norte' }));
-  await assertSucceeds(updateDoc(referencia, { foto_url: 'fotos/usuario-1/viejo.jpg' }));
-  // Volver a poner un enlace distinto ya no se permite.
-  await assertFails(updateDoc(referencia, { foto_url: `${enlace}2` }));
+  await assertSucceeds(getDoc(referencia));
+  // Conservar el campo ya no pasa `keys().hasOnly`.
+  await assertFails(updateDoc(referencia, { zona: 'Norte' }));
+  // Así edita la app (repositorio_reportes.dart): borra `foto_url`.
+  await assertSucceeds(
+    updateDoc(referencia, { zona: 'Norte', foto_url: deleteField() }),
+  );
+  assert.equal((await getDoc(referencia)).data().foto_url, undefined);
 });
 
 test('precio 0 se rechaza en reportes pero se acepta en favoritos', async () => {

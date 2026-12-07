@@ -10,14 +10,14 @@ import 'servicio_ubicacion.dart';
 class ServiciosCapacidades {
   ServiciosCapacidades({
     ServicioFoto? foto,
-    ServicioAlmacenamientoFotos? fotosNube,
+    ServicioAlmacenamientoFotos? fotosLocales,
     ServicioUbicacion? ubicacion,
     ServicioBiometria? biometria,
     ServicioQr? qr,
     ServicioCompartir? compartir,
     ServicioContacto? contacto,
   })  : foto = foto ?? ServicioFotoDispositivo(),
-        fotosNube = fotosNube ?? AlmacenamientoFotosFirebase(),
+        fotosLocales = fotosLocales ?? AlmacenamientoFotosLocal(),
         ubicacion = ubicacion ?? ServicioUbicacionDispositivo(),
         biometria = biometria ?? ServicioBiometriaDispositivo(),
         qr = qr ?? ServicioQrDispositivo(),
@@ -25,7 +25,7 @@ class ServiciosCapacidades {
         contacto = contacto ?? ServicioContactoSistema();
 
   final ServicioFoto foto;
-  final ServicioAlmacenamientoFotos fotosNube;
+  final ServicioAlmacenamientoFotos fotosLocales;
   final ServicioUbicacion ubicacion;
   final ServicioBiometria biometria;
   final ServicioQr qr;

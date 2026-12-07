@@ -4,7 +4,7 @@
  *   /api/auth/* (validación y límites también en el backend) y las búsquedas
  *   usan /api/productos. Vacía = Firebase Auth directo + JSON local.
  * - CAZA_FIREBASE: proyecto público de Firebase (la API key es pública;
- *   los permisos reales los ponen Firebase Auth, Firestore y Storage).
+ *   los permisos reales los ponen Firebase Auth y Firestore).
  */
 window.CAZA_API_URL = 'https://cazaofertas.duckdns.org';
 // Miniaturas del feed: se piden al CDN de la fuente a través de un proxy de

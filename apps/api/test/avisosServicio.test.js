@@ -439,6 +439,25 @@ describe('evaluarAlertas', () => {
   });
 });
 
+test('leerOfertasDelDia lee el paquete de ofertas.json y rechaza uno sin lista', async () => {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const path = require('node:path');
+  const { leerOfertasDelDia } = require('../src/servicios/proveedorPreciosServicio');
+  const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'avisos-'));
+  try {
+    const valida = path.join(carpeta, 'ofertas.json');
+    fs.writeFileSync(valida, JSON.stringify({ actualizadoEn: 'x', ofertas: [oferta()] }));
+    assert.deepEqual((await leerOfertasDelDia(valida)).ofertas, [oferta()]);
+
+    const invalida = path.join(carpeta, 'otra.json');
+    fs.writeFileSync(invalida, JSON.stringify({ ofertas: 'no' }));
+    await assert.rejects(leerOfertasDelDia(invalida), /no es válido/);
+  } finally {
+    fs.rmSync(carpeta, { recursive: true, force: true });
+  }
+});
+
 describe('programarAvisos', () => {
   function relojFalso() {
     const reloj = { intervalos: [], esperas: [], limpiados: 0 };

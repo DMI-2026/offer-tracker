@@ -1,6 +1,6 @@
 # Permisos y privacidad (docs/permisos.md)
 
-> Inventario de capacidades del dispositivo para H6.Última revisión: 2026-12-05.
+> Inventario de capacidades del dispositivo para H6. Última revisión: 2026-12-07.
 > Regla general: cada permiso se pide **en contexto**, justo antes de la acción,
 > con un diálogo que explica qué se usa, para qué y qué pasa si se niega.
 > Si se niega, la app sigue siendo usable con una alternativa.
@@ -9,8 +9,8 @@
 
 | Capacidad | Permiso Android (tipo) | Clave iOS | Historia de usuario | Momento de la solicitud | Si se niega | Dato, finalidad y retención | Evidencia (3 estados) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **P1** Cámara | `CAMERA` (ejecución) | `NSCameraUsageDescription` | US-09: fotografiar el producto de un reporte | Al tocar «Tomar foto» en Reportar oferta, tras el diálogo «Usar la cámara» | Se continúa sin foto o se elige de galería | Imagen reducida a 1200 px / calidad 70; se sube a `fotos/{uid}/{id}`; se elimina al borrar el reporte | Capturas pendientes en dispositivo físico |
-| **P1** Galería | Sin permiso de almacenamiento (selector del sistema) | `NSPhotoLibraryUsageDescription` | US-09: elegir una foto ya guardada | Al tocar «Elegir de galería» | Se continúa sin foto | Misma finalidad y retención que la cámara | Capturas pendientes |
+| **P1** Cámara | `CAMERA` (ejecución) | `NSCameraUsageDescription` | US-09: fotografiar el producto de un reporte | Al tocar «Tomar foto» en Reportar oferta, tras el diálogo «Usar la cámara» | Se continúa sin foto o se elige de galería | Imagen reducida a 1200 px / calidad 70; se guarda **solo en el teléfono**, en el directorio privado de la app (`fotos_reportes/{uid}/{id}.jpg`, D-13); nunca se sube; se borra con el reporte o al desinstalar | Capturas pendientes en dispositivo físico |
+| **P1** Galería | Sin permiso de almacenamiento (selector del sistema) | `NSPhotoLibraryUsageDescription` | US-09: elegir una foto ya guardada | Al tocar «Elegir de galería» | Se continúa sin foto | Misma finalidad, almacenamiento local y retención que la cámara | Capturas pendientes |
 | **P2** Ubicación en primer foreground | `ACCESS_COARSE_LOCATION` (ejecución) | `NSLocationWhenInUseUsageDescription` | US-10: ubicar la tienda del reporte | Al tocar «Usar mi ubicación», tras el diálogo «Usar tu ubicación» | Se elige una zona manual (Centro, Norte, Sur, Oriente, Poniente) | Coordenadas redondeadas a 3 decimales (~110 m, `ReportesController`), nunca con precisión de metros; las reglas exigen que estén en rango (C-18); se eliminan con el reporte | Capturas pendientes en dispositivo físico |
 | **P3** Notificaciones (locales y push) | `POST_NOTIFICATIONS` (ejecución, Android 13+) | Autorización en ejecución | US-11: aviso push cuando una oferta del día llega al precio objetivo de una alerta (revisado cada 30 min por la API) y recordatorio diario local a las 9:00 | Al crear una alerta (una vez por sesión, «Avisos de precio») o al activar «Avisos de precio» o «Recordatorio de precios» en Ajustes, siempre tras el diálogo explicativo; nunca al arrancar | Sin avisos ni recordatorio; las alertas siguen guardadas y se revisan en la app; se puede reintentar desde Alertas o Ajustes | Recordatorio: preferencia local, no se sube. Avisos: el token de FCM del teléfono se guarda en `dispositivos/{uid}` (solo el dueño y la API lo leen) y se borra al cerrar sesión, al apagar los avisos o si FCM lo invalida | Pendiente en dispositivo físico |
 | **O1** Biometría | `USE_BIOMETRIC` (instalación) | `NSFaceIDUsageDescription` | Confirmar guardar, editar o borrar un reporte | Al confirmar la acción, si el dispositivo la soporta | Sin biometría basta el diálogo de confirmación de la propia pantalla; no hay PIN | No se guarda ningún dato biométrico | Capturas pendientes |
@@ -21,15 +21,19 @@
 
 `ACCESS_FINE_LOCATION`, `ACCESS_BACKGROUND_LOCATION`, permisos de almacenamiento,
 `READ_CONTACTS`, `CALL_PHONE`, `READ_SMS` y `QUERY_ALL_PACKAGES` **no se usan**.
-O2 reutiliza la cámara de P1 y no suma un permiso nuevo. Las optativas elegidas
+O2 reutiliza la cámara de P1 y no suma un permiso nuevo. Desde D-13 la foto
+de P1 no sale del teléfono: no hay Firebase Storage ni subida a ningún servidor. Las optativas elegidas
 suman **O1 (2) + O2 (2) + O7 (1) + O10 (1) = 6 puntos**, con cuatro capacidades
 distintas y ninguna de 3 puntos (no requiere aprobación extraordinaria).
 
 ## 2. Textos de propósito (en español, en la pantalla previa)
 
 - Cámara: «Usamos la cámara sólo para tomar la foto del producto que estás
-  reportando. La reducimos antes de subirla y sólo la ves tú. Si la niegas,
-  puedes elegir una foto de la galería.»
+  reportando. La reducimos y se queda en tu teléfono: no se sube a ningún
+  servidor. Si la niegas, puedes elegir una foto de la galería.» En iOS,
+  `NSCameraUsageDescription` cubre la foto del reporte y el lector de códigos,
+  y `NSPhotoLibraryUsageDescription` aclara que la foto se guarda en el
+  teléfono.
 - Ubicación: «Usamos tu ubicación aproximada sólo al registrar un reporte, para
   saber en qué zona está la tienda. No la guardamos con precisión de metros. Si
   la niegas, puedes elegir una zona de la lista.»
@@ -64,7 +68,7 @@ En la app, los estados se modelan con `enum EstadoPermiso` en
 | Dato | Finalidad | Retención | ¿Se sube a la nube? |
 | --- | --- | --- | --- |
 | Correo y nombre | Identificar la cuenta y el perfil | Mientras exista la cuenta | Sí, `usuarios/{uid}` (solo esos dos campos) |
-| Foto del producto | Documentar el reporte de precio | Hasta que se borre el reporte | Sí, `fotos/{uid}/{id}` con acceso solo al dueño. En `foto_url` se guarda la ruta, no un enlace con token, y la app la descarga con la sesión (`getData()`), así que pasa por `storage.rules` (#49). |
+| Foto del producto | Documentar el reporte de precio | Hasta que se borre el reporte o se desinstale la app | **No** (D-13). Se copia al directorio privado de la app (`fotos_reportes/{uid}/{id}.jpg`, ruta armada solo con ids validados); el documento `reportes/{id}` no lleva `foto_url`. «Ver foto» solo aparece si el archivo está en ese teléfono y nunca muestra fotos de otra cuenta. |
 | Coordenada redondeada a 3 decimales / zona | Ubicar la tienda del reporte | Hasta que se borre el reporte | Sí, dentro del documento `reportes/{id}` |
 | Precio, tienda, producto y descripción | Comparar ofertas | Hasta que se borre el reporte | Sí, `reportes/{id}` |
 | Preferencia de recordatorio | Programar la notificación local | Hasta desinstalar o desactivar | No |
@@ -92,8 +96,8 @@ flutter build apk --release
   `flutter_local_notifications`, `local_auth`, `speech_to_text`).
   `firebase_messaging` no agrega permisos de ejecución: usa el mismo
   `POST_NOTIFICATIONS` de P3.
-- Reglas de nube versionadas: `firestore.rules` y `storage.rules`; publicar con
-  `firebase deploy --only firestore:rules,storage`.
+- Reglas de nube versionadas: `firestore.rules` (no hay reglas de Storage,
+  D-13); publicar con `firebase deploy --only firestore:rules`.
 - Resultado de la revisión del manifiesto fusionado (2026-12-05, APK release
   firmado con un keystore temporal que no se sube; `versionName` 1.0.0,
   `minSdk` 24, `targetSdk` 36), con `aapt2 dump permissions`:

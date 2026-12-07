@@ -14,7 +14,7 @@ Actualizado tras ejecutar las tareas en la consola y con Firebase CLI:
 
 | Ajuste | Estado actual | Meta |
 | --- | --- | --- |
-| Reglas de Firestore | ✅ Publicadas desde `apps/mobile/firestore.rules` en `dev` (incluye C-21 / `ranuraDeAlerta`). ⚠️ Tras fusionar #104 hay que volver a publicarlas (`dispositivos` y `avisos`, C-22). Storage sin bucket creado (omitido para no activar plan Blaze) | La de `apps/mobile/firestore.rules` en `dev` |
+| Reglas de Firestore | ✅ Publicadas desde `apps/mobile/firestore.rules` en `dev` (incluye C-21 / `ranuraDeAlerta`). Tras D-13 hay que volver a publicarlas: los reportes ya no aceptan `foto_url`. ⚠️ Tras fusionar los avisos push también: `dispositivos` y `avisos` (C-22) | La de `apps/mobile/firestore.rules` en `dev` |
 | Idioma de las plantillas | ✅ `es` (leído con la cuenta de servicio el 2026-12-06; además el código pide `es` en cada correo) | Español |
 | URL de acción | ⚠️ Bloqueado en proyecto (`https://offer-tracker-10c.firebaseapp.com/__/auth/action`) | `https://dmi-2026.github.io/offer-tracker/accion.html` |
 | Remitente y asunto | ⚠️ Bloqueado en proyecto (por defecto `offer-tracker-10c`) | `Cazaofertas` |
@@ -39,7 +39,8 @@ de Firebase.
       reglas nuevas, una cuenta sin verificar no crea alertas ni reportes.
 - [ ] Avisa al equipo: el APK que ya tengan instalado **dejará de crear
       alertas** al publicar las reglas. Hay que instalar uno compilado desde
-      `dev` (usa ranuras `{uid}_0…_49`).
+      `dev` (usa ranuras `{uid}_0…_49`). Lo mismo con los reportes desde
+      D-13: un APK anterior manda `foto_url` y las reglas nuevas lo rechazan.
 
 ## Tarea 1 · Publicar las reglas de Firestore
 
@@ -76,12 +77,12 @@ Opción B, sin instalar nada:
 **Volver atrás:** en la pestaña Reglas, el panel de la izquierda guarda el
 historial; elige la versión anterior y publícala.
 
-**Storage:** entra a https://console.firebase.google.com/project/offer-tracker-10c/storage.
-Si ya hay un bucket, publica también `firebase deploy --only storage` (opción A)
-o pega `apps/mobile/storage.rules` en su pestaña Reglas. Si te pide crear un
-bucket o pasar al plan Blaze, **no lo hagas**: sáltate este paso.
+**Storage:** no hay nada que hacer. El proyecto no usa Firebase Storage y no
+hay reglas de Storage en el repositorio (D-13): la foto del reporte se guarda
+solo en el teléfono. No
+crees un bucket ni pases al plan Blaze.
 
-### Volver a publicar tras fusionar los avisos push (#104)
+### Volver a publicar tras fusionar los avisos push
 
 `firestore.rules` suma `dispositivos/{uid}` (token de FCM, solo su dueño) y
 `avisos/{id}` (solo la API) (C-22). Hasta que se publiquen, la app no puede

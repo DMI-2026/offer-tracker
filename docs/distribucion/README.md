@@ -70,8 +70,8 @@ Get-FileHash -Algorithm SHA256 build\app\outputs\bundle\release\app-release.aab
 
 1. Instalar el APK en un dispositivo limpio (sin datos previos de la app):
    `adb install -r app-release.apk`.
-2. Verificar: arranque, login, búsqueda con red, modo avión, foto, ubicación y
-   notificación local.
+2. Verificar: arranque, login, búsqueda con red, modo avión, foto (se ve con
+   «Ver foto» y no se sube), ubicación, lector de códigos y notificación local.
 3. Registrar hash, versión, modelo de dispositivo, Android/iOS y resultado.
 
 ### Privada
@@ -105,5 +105,6 @@ Expediente listo para enviar:
 
 - La compilación release usa el mismo código que las pruebas; no se desactivan
   asserts ni se muestran mensajes técnicos (S5).
-- Las reglas de Firestore y Storage se publican desde `apps/mobile` con
-  `firebase deploy --only firestore:rules,storage` antes de la instalación limpia.
+- Las reglas de Firestore se publican desde `apps/mobile` con
+  `firebase deploy --only firestore:rules` antes de la instalación limpia
+  (no hay reglas de Storage, D-13).

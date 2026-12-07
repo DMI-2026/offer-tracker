@@ -30,7 +30,7 @@ Como persona con una sesión iniciada, quiero pedir un aviso cuando el precio ba
 
 - Módulo del SOW: Historial y alertas · fase 2 · Prioridad: alta.
 - Criterio 1: al guardar la alerta, la app confirma con el monto y el producto en menos de 1 s.
-- Criterio 2: cuando una oferta del día cuyo título contiene la búsqueda llega al monto o menos, llega una notificación push al dispositivo en la siguiente revisión de la API (cada 30 minutos), si los avisos están activos (D-13).
+- Criterio 2: cuando una oferta del día cuyo título contiene la búsqueda llega al monto o menos, llega una notificación push al dispositivo en la siguiente revisión de la API (cada 30 minutos), si los avisos están activos (D-14).
 
 ### H-04 · Favoritos
 Como persona registrada, quiero guardar productos favoritos para ver sus precios actuales sin buscarlos otra vez.

@@ -39,7 +39,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
       icono: Icons.privacy_tip_rounded,
       titulo: 'Tus datos, bajo tu control',
       texto:
-          'Solicitamos permisos solo cuando los necesitas. Tu foto y tu ubicación se asocian únicamente a tu reporte.',
+          'Solicitamos permisos solo cuando los necesitas. Tu foto se queda en tu teléfono y tu ubicación se asocia únicamente a tu reporte.',
     ),
   ];
 
