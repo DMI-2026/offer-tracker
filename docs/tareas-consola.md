@@ -15,7 +15,7 @@ Actualizado tras ejecutar las tareas en la consola y con Firebase CLI:
 | Ajuste | Estado actual | Meta |
 | --- | --- | --- |
 | Reglas de Firestore | ✅ Publicadas desde `apps/mobile/firestore.rules` en `dev` (incluye C-21 / `ranuraDeAlerta`). Storage sin bucket creado (omitido para no activar plan Blaze) | La de `apps/mobile/firestore.rules` en `dev` |
-| Idioma de las plantillas | ⚠️ Bloqueado en proyecto (`en`; los correos ya salen en español porque el código lo pide) | Español |
+| Idioma de las plantillas | ✅ `es` (leído con la cuenta de servicio el 2026-12-06; además el código pide `es` en cada correo) | Español |
 | URL de acción | ⚠️ Bloqueado en proyecto (`https://offer-tracker-10c.firebaseapp.com/__/auth/action`) | `https://dmi-2026.github.io/offer-tracker/accion.html` |
 | Remitente y asunto | ⚠️ Bloqueado en proyecto (por defecto `offer-tracker-10c`) | `Cazaofertas` |
 | Dominios autorizados | ✅ `localhost`, `offer-tracker-10c.firebaseapp.com`, `offer-tracker-10c.web.app`, `dmi-2026.github.io` | Además `dmi-2026.github.io` |
@@ -90,6 +90,12 @@ bucket o pasar al plan Blaze, **no lo hagas**: sáltate este paso.
 
 ## Tarea 3 · Correos en español con la página de Cazaofertas
 
+> **Estado: bloqueada por Firebase y aceptada así (D-12).** Firebase no
+> permite editar las plantillas de este proyecto ni por API ni por consola.
+> Los correos siguen en español con el texto y la página genéricos de
+> Firebase, que ya aplica la política de contraseñas de la tarea 4. Repite
+> estos pasos solo si algún día desaparece el aviso de bloqueo.
+
 **Qué hace:** el enlace de «¿Olvidaste tu contraseña?» y de «Verifica tu
 correo» abre `accion.html` (diseño de Cazaofertas, pide la contraseña dos
 veces y aplica la regla de 10 caracteres) en vez de la página genérica.
@@ -110,10 +116,10 @@ veces y aplica la regla de 10 caracteres) en vez de la página genérica.
    el HTML de «Verificación de correo». Guardar.
 
 **Si la consola no deja guardar** (mensaje de que no se permite actualizar la
-plantilla): no insistas, toma captura y avisa. Alternativa pendiente de
-decisión: que la API mande sus propios correos con un proveedor (Brevo,
-Resend o Gmail con contraseña de aplicación) y un enlace directo a
-`accion.html`; requiere crear esa cuenta y guardar su llave en el servidor.
+plantilla): no insistas, toma captura y avisa. La alternativa de que la API
+mande sus propios correos con un proveedor (Brevo, Resend o Gmail) se descartó
+en D-12: pide otra cuenta, otra llave en el servidor y más código para ganar
+solo el diseño.
 
 **Comprobar:** en https://dmi-2026.github.io/offer-tracker/ → Ingresa →
 «¿Olvidaste tu contraseña?» con tu correo. El correo debe venir de

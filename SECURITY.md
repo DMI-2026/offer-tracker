@@ -170,10 +170,12 @@ Los pasos de consola de Firebase (reglas, dominio, correos y política de
 contraseñas), con el estado al 2026-12-06 y cómo comprobar y volver atrás
 cada uno, están en [`docs/tareas-consola.md`](docs/tareas-consola.md).
 
-1. **Firebase Console → Password policy:** mínimo 10, mayúscula, minúscula, número y símbolo. Hoy
-   Firebase acepta 6 si se llama directo a su API; la web y el backend lo
-   bloquean, pero la política del proyecto es la última barrera.
-2. **Authentication → Authorized domains:** agregar el dominio de la web.
+1. **Firebase Console → Password policy:** hecho el 2026-12-06. Modo
+   *Exigir*, 10–64 caracteres, mayúscula, minúscula, número y símbolo; ya no
+   se puede saltar llamando directo a Firebase.
+2. **Authentication → Authorized domains:** hecho el 2026-12-06
+   (`dmi-2026.github.io`). Las reglas de Firestore con C-21 también quedaron
+   publicadas ese día.
 3. **App Check (#39).** La app ya lo activa (`lib/core/app_check.dart`): Play
    Integrity en Android y DeviceCheck en iOS para release; el proveedor de
    depuración en debug. Falta en la consola, en este orden:
@@ -192,10 +194,10 @@ cada uno, están en [`docs/tareas-consola.md`](docs/tareas-consola.md).
    sesión.
    Además, restricciones de API key (dominio web, paquete Android y SHA-1)
    para evitar abuso de cuota/costo.
-4. **Plantillas de correo y URL de acción:** idioma español, remitente
-   «Cazaofertas» y *Customize action URL* hacia `accion.html`, que aplica la
-   política de contraseñas de la app al restablecerla. Pasos y textos en
-   `docs/correos-firebase.md`.
+4. **Plantillas de correo y URL de acción:** bloqueadas por Firebase en este
+   proyecto (API y consola) y aceptadas así (D-12). Los correos salen en
+   español con la página genérica de Firebase, que respeta la política del
+   punto 1. Si se desbloquean, los pasos están en `docs/correos-firebase.md`.
 5. **Despliegue API (D-11):** Docker en la VM de Oracle detrás de Caddy, sin
    puertos publicados, con la cuenta de servicio `cazaofertas-api` (solo
    *Firebase Authentication Admin* y *Cloud Datastore User*) como archivo de
@@ -211,7 +213,6 @@ Lo que todavía no está resuelto, para que no se dé por cerrado:
 
 | Riesgo | Qué pasa | Qué lo resuelve | Quién |
 | --- | --- | --- | --- |
-| Firebase acepta contraseñas de 6 caracteres | La web, la app y la API piden 10 con mayúscula, número y símbolo, pero quien llame directo a Firebase con la API key pública, o use la página de restablecimiento de Firebase, puede poner menos | *Password policy* con *Require enforcement* en la consola (punto 1 de arriba) | Quien tenga acceso a la consola |
 | Origen compartido en GitHub Pages | Mitigado: sin «Mantener sesión iniciada» la sesión no queda en `localStorage`. Con la casilla marcada, una página publicada en otro repositorio de la organización podría leerla. Hoy solo `offer-tracker` tiene Pages | Publicar la web en un origen propio (fase 4B) | Equipo, al decidir el hosting |
 | La web depende de un solo servidor | Desde D-11 el inicio de sesión de la web pasa por la API de Oracle; si la VM se cae, nadie entra a la web (las búsquedas sí caen al JSON local). La cuenta gratuita de Oracle puede recuperar VM ociosas | Vigilar `/api/salud`; volver a `CAZA_API_URL = ''` es el plan B | Equipo |
 | Las alertas no se evalúan | Se guardan, pero ningún proceso compara precios ni avisa (A-06) | Disparador en la nube con FCM | Pendiente (fase 4C) |

@@ -17,7 +17,8 @@ consola.
     muestra el correo y pide la contraseña nueva dos veces. Aplica la misma
     regla que el registro (10–64 caracteres, mayúscula, minúscula, número y
     símbolo, y sin el correo) **antes** de mandarla a Firebase. La página de
-    Firebase acepta 6 caracteres mientras la *Password policy* no esté activa.
+    Firebase aplica la *Password policy* del proyecto (activa desde el
+    2026-12-06), pero no pide la contraseña dos veces ni explica la regla.
   - **Verificar correo** (`mode=verifyEmail`), **recuperar correo**
     (`mode=recoverEmail`) y **cambio de correo** (`mode=verifyAndChangeEmail`).
   - Si el enlace venció o ya se usó, lo explica y dice dónde pedir otro.
@@ -42,7 +43,12 @@ español (el código pide `es`) con el texto y la página genéricos de Firebase
 pero respaldados por la *Password policy* ya activada en consola (10–64
 caracteres, mayúscula, minúscula, número y símbolo).
 
-1. **Idioma de la plantilla:** *Template language* → Español.
+**Decisión D-12:** se acepta así. No se monta un proveedor de correo propio
+solo por el diseño. `accion.html` se queda publicada y probada para cuando
+Firebase quite el bloqueo; entonces bastan los pasos de abajo.
+
+1. **Idioma de la plantilla:** *Template language* → Español (ya quedó en
+   `es` el 2026-12-06).
 2. **Nombre del remitente:** `Cazaofertas`. El remitente sigue siendo
    `noreply@offer-tracker-10c.firebaseapp.com`; un dominio propio requiere DNS.
 3. **URL de acción personalizada:** en cualquier plantilla, *Customize action

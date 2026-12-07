@@ -12,8 +12,13 @@ y el proyecto usa versionado semántico.
   que `POST /api/alertas` (borrar no), y el ID debe ser `{uid}_0` a
   `{uid}_49`, lo que limita a 50 alertas por usuario desde la app (C-21). La
   app usa la primera ranura libre, explica el bloqueo si falta verificar el
-  correo y avisa al llegar al máximo. Las reglas se publican a mano en la
-  consola (pendiente de acceso).
+  correo y avisa al llegar al máximo. Publicadas el 2026-12-06.
+
+- Firebase Auth exige la *Password policy* (10–64, mayúscula, minúscula,
+  número y símbolo) desde el 2026-12-06, también al llamar directo a Firebase
+  o en su página de restablecimiento, y `dmi-2026.github.io` quedó como
+  dominio autorizado. Las plantillas de correo siguen siendo las genéricas en
+  español porque Firebase bloquea editarlas en el proyecto (D-12).
 
 - Web: la sesión ya no se guarda en `localStorage` por defecto. Sin la nueva
   casilla «Mantener sesión iniciada» (desmarcada) vive en `sessionStorage` y
