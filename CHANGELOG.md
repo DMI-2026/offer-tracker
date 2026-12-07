@@ -51,6 +51,10 @@ y el proyecto usa versionado semántico.
 
 ### Agregado
 
+- Monitoreo de la API: `.github/workflows/salud-api.yml` revisa
+  `https://cazaofertas.duckdns.org/api/salud` cada 15 minutos y GitHub avisa
+  por correo si falla tres veces seguidas (`docs/despliegue-oracle.md`).
+
 - `docs/tareas-consola.md`: guía para quien tenga acceso a la consola de
   Firebase (reglas, dominio autorizado, correos con `accion.html` y política
   de contraseñas), con el estado real al 2026-12-06, cómo comprobar y cómo
@@ -87,6 +91,11 @@ y el proyecto usa versionado semántico.
 
 ### Corregido
 
+- API (#103): quien se registraba desde la web tenía cuenta en Firebase Auth
+  pero no perfil `usuarios/{uid}` en Firestore (solo la app lo creaba). Ahora
+  el registro lo crea con `{correo, nombre}` y el login lo crea si falta, sin
+  pisar uno existente (M-08), con `ALERTAS_DB=firestore`. Si Firestore falla,
+  el registro y el login responden igual y el log no lleva correo ni uid.
 - Web: los íconos fijos de `index.html` (buscador, barra lateral, Guardados e
   Ingresa) no se veían desde el refactor `19e1463`, que quitó
   `Iconos.pintar(document)` del arranque. Una prueba exige que el arranque los

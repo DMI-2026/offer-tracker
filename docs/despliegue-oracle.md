@@ -88,6 +88,19 @@ docker compose ps        # cazaofertas-api … (healthy)
 systemctl list-timers cazaofertas-ofertas.timer
 ```
 
+## Monitoreo
+
+`.github/workflows/salud-api.yml` revisa `/api/salud` cada 15 minutos desde
+GitHub Actions, con tres intentos separados por 30 segundos. Si los tres
+fallan, el job queda en rojo y GitHub manda correo a quien hizo el último
+cambio a ese archivo (para cambiar quién recibe el aviso, basta con que esa
+persona haga un commit al archivo). Solo hace un GET público, sin secretos.
+También se puede correr a mano en *Actions → Salud de la API → Run workflow*.
+
+Límites: GitHub puede retrasar los jobs programados varios minutos y los
+desactiva si el repositorio pasa 60 días sin actividad; en ese caso se
+reactiva desde la misma pestaña.
+
 ## Actualizar
 
 ```bash

@@ -1,0 +1,33 @@
+# Vigila la API del servidor de Oracle (D-11). Si /api/salud no responde en
+# tres intentos, el job falla y GitHub manda correo a quien hizo el último
+# cambio a este archivo. Solo hace un GET público: no usa secretos.
+name: Salud de la API
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: salud-api
+  cancel-in-progress: false
+
+jobs:
+  salud:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Revisar https://cazaofertas.duckdns.org/api/salud
+        run: |
+          for intento in 1 2 3; do
+            if curl -fsS --max-time 15 https://cazaofertas.duckdns.org/api/salud | grep -q '"estado":"ok"'; then
+              echo "API en línea (intento $intento)."
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "::error::La API no respondió en 3 intentos. Revisa la VM y el contenedor (docs/despliegue-oracle.md)."
+          exit 1
