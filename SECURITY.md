@@ -214,7 +214,7 @@ Lo que todavía no está resuelto, para que no se dé por cerrado:
 | Riesgo | Qué pasa | Qué lo resuelve | Quién |
 | --- | --- | --- | --- |
 | Origen compartido en GitHub Pages | Mitigado: sin «Mantener sesión iniciada» la sesión no queda en `localStorage`. Con la casilla marcada, una página publicada en otro repositorio de la organización podría leerla. Hoy solo `offer-tracker` tiene Pages | Publicar la web en un origen propio (fase 4B) | Equipo, al decidir el hosting |
-| La web depende de un solo servidor | Desde D-11 el inicio de sesión de la web pasa por la API de Oracle; si la VM se cae, nadie entra a la web (las búsquedas sí caen al JSON local). La cuenta gratuita de Oracle puede recuperar VM ociosas | Vigilar `/api/salud`; volver a `CAZA_API_URL = ''` es el plan B | Equipo |
+| La web depende de un solo servidor | Desde D-11 el inicio de sesión de la web pasa por la API de Oracle; si la VM se cae, nadie entra a la web (las búsquedas sí caen al JSON local). La cuenta gratuita de Oracle puede recuperar VM ociosas | `salud-api.yml` revisa `/api/salud` cada 15 minutos y avisa por correo si falla (`docs/despliegue-oracle.md`); volver a `CAZA_API_URL = ''` es el plan B | Equipo |
 | Las alertas no se evalúan | Se guardan, pero ningún proceso compara precios ni avisa (A-06) | Disparador en la nube con FCM | Pendiente (fase 4C) |
 | Correo y UID de la cuenta editora en el historial de git | Se quitaron de los archivos actuales, pero siguen en commits viejos. El UID solo no da acceso | Contraseña fuerte en esa cuenta; quitarle el rol de editor cuando no se necesite | Dueño de la cuenta |
 
