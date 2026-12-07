@@ -54,14 +54,14 @@ jobs:
 
       - name: Compilar APK release
         working-directory: apps/mobile
-        run: flutter build apk --release
+        run: flutter build apk --release --target-platform android-arm64
 
       - name: Renombrar y verificar
         run: |
           mkdir -p salida
           cp apps/mobile/build/app/outputs/flutter-apk/app-release.apk \
-             salida/cazaofertas-1.0.0.apk
-          sha256sum salida/cazaofertas-1.0.0.apk | tee salida/SHA256.txt
+             salida/cazaofertas-1.0.0-arm64.apk
+          sha256sum salida/cazaofertas-1.0.0-arm64.apk | tee salida/SHA256.txt
 
       - uses: actions/upload-artifact@v4
         with:
@@ -71,15 +71,16 @@ jobs:
       - name: Publicar Release con el APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: apk-v1.0.0
-          name: Cazaofertas 1.0.0 (APK)
+          tag_name: apk-v1.0.1
+          name: Cazaofertas 1.0.0 (APK arm64)
           body: |
-            APK firmado con una llave de pruebas generada en CI.
+            APK arm64 (~25 MB) con la interfaz idéntica a la web, firmado con
+            una llave de pruebas generada en CI.
 
             Instalación: descarga el archivo, ábrelo en el teléfono y permite
             "instalar apps de origen desconocido". Si ya tenías una versión con
             otra firma, desinstala la anterior primero.
           files: |
-            salida/cazaofertas-1.0.0.apk
+            salida/cazaofertas-1.0.0-arm64.apk
             salida/SHA256.txt
           make_latest: true
