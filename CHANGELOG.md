@@ -8,6 +8,11 @@ y el proyecto usa versionado semántico.
 
 ### Seguridad
 
+- Pruebas de reglas: `overrides` sube `tar` a ^8.1.4 dentro de
+  `firebase-tools` y quita la única alerta alta de `npm audit` en
+  `apps/mobile/rules-tests` (solo herramienta de pruebas; quedan 14
+  moderadas sin arreglo seguro, `docs/dependencias.md`).
+
 - Reglas de Firestore: crear o editar alertas exige correo verificado, igual
   que `POST /api/alertas` (borrar no), y el ID debe ser `{uid}_0` a
   `{uid}_49`, lo que limita a 50 alertas por usuario desde la app (C-21). La
