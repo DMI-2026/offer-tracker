@@ -78,7 +78,8 @@ Opción B, sin instalar nada:
 historial; elige la versión anterior y publícala.
 
 **Storage:** no hay nada que hacer. El proyecto no usa Firebase Storage y no
-hay reglas de Storage en el repositorio (D-13): los reportes no llevan foto. No
+hay reglas de Storage en el repositorio (D-13): la foto del reporte se guarda
+solo en el teléfono. No
 crees un bucket ni pases al plan Blaze.
 
 ## Tarea 2 · Dominio autorizado

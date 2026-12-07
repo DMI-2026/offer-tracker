@@ -23,7 +23,7 @@ Cazaofertas te ayuda a decidir mejor antes de comprar. Busca un producto, compar
 precios de varias tiendas y guarda alertas para recibir un aviso cuando baje.
 
 - Busca por producto, marca o categoría y ordena por menor precio.
-- Reporta una oferta real con su precio y la ubicación de la tienda.
+- Reporta una oferta real con foto (se queda en tu teléfono) y ubicación de la tienda.
 - Guarda favoritos y alertas en tu cuenta con acceso restringido.
 - Confirma acciones sensibles con biometría o escanea códigos de barras.
 - Funciona sin conexión: conserva el último resultado y permite reintentar.
@@ -49,13 +49,13 @@ Las capturas están en `docs/evidencias/tienda/`:
 | Pregunta de Google Play | Respuesta |
 | --- | --- |
 | ¿Recopila datos? | Sí |
-| Datos recopilados | Correo electrónico, nombre, ubicación aproximada, preferencias de notificación |
+| Datos recopilados | Correo electrónico, nombre, ubicación aproximada, preferencias de notificación. La foto del reporte no se recopila: se guarda solo en el teléfono (D-13) |
 | Finalidad | Autenticar, asociar reportes al dueño, ordenar tiendas por cercanía y enviar recordatorios |
 | ¿Se comparten con terceros? | No se venden ni comparten para publicidad |
 | Procesamiento en la nube | Sí: Firebase Auth y Firestore (`offer-tracker-10c`) |
 | Cifrado en tránsito | HTTPS en release; tráfico local solo en debug con `adb reverse` |
 | Cifrado en reposo | Tokens administrados por SDK nativo; uid en `flutter_secure_storage`; reglas por identidad |
-| Eliminación del usuario | Los documentos `reportes`, `alertas` y `usuarios/{uid}` se eliminan con el dueño |
+| Eliminación del usuario | Los documentos `reportes`, `alertas` y `usuarios/{uid}` se eliminan con el dueño; la foto local se borra con su reporte o al desinstalar |
 | Política de privacidad | `docs/distribucion/politica-privacidad.md` |
 | Contacto para privacidad | Pendiente de definir |
 

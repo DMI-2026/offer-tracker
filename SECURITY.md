@@ -126,8 +126,9 @@ revisión encuentre controles explícitos, no cabos sueltos.
 - Firestore: cada documento tiene reglas por `uid`; ofertas solo las escribe
   un editor; reportes, alertas y favoritos solo su dueño; `update` valida
   tipos, no solo el precio.
-- El proyecto no usa Firebase Storage: los reportes no llevan foto (D-13) y
-  no hay bucket ni reglas de Storage. Un reporte con `foto_url` se rechaza.
+- El proyecto no usa Firebase Storage: la foto del reporte se guarda solo en
+  el teléfono (D-13) y no hay bucket ni reglas de Storage. Un reporte con
+  `foto_url` se rechaza.
 
 ### Límites en las reglas (C-18)
 
@@ -141,13 +142,30 @@ pruebas están en
 `apps/mobile/rules-tests/firestore.rules.test.js`. Las reglas no pueden contar
 documentos: el tope de reportes por usuario sigue pendiente (#39).
 
-## Cargas de archivos
+## Fotos de reportes (solo en el teléfono, D-13)
 
-- **Sin cargas de archivos:** la app no sube archivos. Los reportes no llevan
-  foto (D-13): el proyecto no tiene bucket de Storage y crearlo exige el plan
-  Blaze. Un reporte creado antes con `foto_url` se sigue leyendo (el campo se
-  ignora) y al editarlo la app borra ese campo, porque las reglas ya no lo
-  aceptan.
+- **No se suben:** la foto opcional del reporte nunca sale del teléfono. No hay
+  Firebase Storage (el proyecto no tiene bucket y crearlo exige el plan Blaze)
+  ni subida a la API: un servidor que acepta archivos suma superficie de
+  ataque. El documento `reportes/{id}` no lleva `foto_url`; un reporte creado
+  antes con ese campo se sigue leyendo (se ignora) y al editarlo la app lo
+  borra, porque las reglas ya no lo aceptan.
+- **Dónde queda:** en el directorio privado de la app
+  (`getApplicationDocumentsDirectory()/fotos_reportes/{uid}/{id}.jpg`), que
+  otras apps no pueden leer. Se borra con su reporte y al desinstalar la app;
+  al cerrar sesión se conserva, pero la app solo busca fotos del `uid` de la
+  sesión, así que nunca muestra las de otra cuenta. «Ver foto» solo aparece
+  si el archivo está en ese teléfono.
+- **Sin path traversal:** la ruta se arma solo con el `uid` y el id del
+  reporte, y ambos deben cumplir `^[A-Za-z0-9_-]{1,128}$`; un id con `/`, `\`
+  o `..` se rechaza (`segmentosFotoLocal` en
+  `apps/mobile/lib/capacidades/servicio_foto.dart`). El nombre o la ruta del
+  archivo elegido nunca se usan.
+- **Validación por contenido, no por extensión (C-15):** antes de guardar, la
+  app lee los primeros bytes y solo acepta **JPEG** (`FF D8 FF`), **PNG**
+  (`89 50 4E 47…`) o **WebP** (`RIFF…WEBP`) de hasta **5 MB**. Un ZIP, HTML,
+  SVG o PDF renombrado a `.jpg` se rechaza con aviso y el reporte no se
+  publica (`apps/mobile/lib/core/validacion_imagen.dart`).
 - **Integridad del feed:** las ofertas de la web pasan por
   `validarItemFeed` (título/tienda strings, precio entero positivo y enlace
   https) y el proxy de imágenes solo acepta `https`. La API también exige

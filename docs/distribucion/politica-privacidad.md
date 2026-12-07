@@ -7,13 +7,13 @@
 | Dato | Para qué | Retención |
 | --- | --- | --- |
 | Correo y nombre | Crear y mantener tu cuenta | Hasta que elimines la cuenta |
+| Foto del producto (opcional) | Adjuntarla a tu reporte de precio. **Se guarda solo en tu teléfono**: nunca se sube a ningún servidor | Hasta que borres el reporte o desinstales la app |
 | Ubicación aproximada | Ordenar tiendas por cercanía al registrar | Hasta que borres el reporte |
 | Precio, tienda y producto | Comparar ofertas y mostrar alertas | Hasta que borres el registro |
 | Preferencia de notificaciones | Programar recordatorios locales | Hasta desactivarla o desinstalar |
 
-No recopilamos fotos, datos de contacto completos, SMS, llamadas ni historial de
-ubicación en segundo plano. La cámara solo se usa para leer el código de barras
-del producto y no se guarda ninguna imagen.
+No recopilamos datos de contacto completos, SMS, llamadas ni historial de
+ubicación en segundo plano. La foto del reporte no sale de tu teléfono.
 
 ## Cómo los protegemos
 
@@ -26,7 +26,7 @@ del producto y no se guarda ninguna imagen.
 ## Tus opciones
 
 Puedes desactivar notificaciones en Ajustes, negar permisos y seguir usando la
-app con alternativas (zona manual, escribir el producto), borrar reportes y
+app con alternativas (zona manual, elegir foto de galería), borrar reportes y
 alertas, y cerrar sesión.
 
 ## Contacto

@@ -15,8 +15,10 @@
 | `flutter_timezone` | ^5.1.1 | Dexterx | Zona horaria de recordatorios. |
 | `permission_handler` | 12.0.1 | Baseflow | Tres estados de permiso. |
 | `geolocator` | ^14.0.1 | Baseflow | P2 en primer plano. |
+| `image_picker` | ^1.2.4 | Flutter | P1 con selector del sistema; la foto se guarda solo en el teléfono (D-13). |
 | `local_auth` | ^3.0.2 | Flutter | O1; API vigente (sin `useErrorDialogs`). |
-| `mobile_scanner` | ^7.5.0 | Alexandre Moura / fluttercommunity | O2 en vivo; único uso de la cámara. |
+| `mobile_scanner` | ^7.5.0 | Alexandre Moura / fluttercommunity | O2 en vivo. |
+| `path_provider` | ^2.1.5 | Flutter | P1: directorio privado de la app para la foto del reporte (D-13). Ya llegaba como transitiva; se declara porque el código la importa. |
 | `share_plus` | ^13.3.1 | Flutter | O10 con `SharePlus.instance`. |
 | `url_launcher` | ^6.3.3 | Flutter | O7 (`wa.me`). |
 | `flutter_secure_storage` | ^11.2.0 | Julian Steenbuck | S1: uid en Keystore/Keychain. |
@@ -53,7 +55,7 @@ pueden retirar los overrides y actualizar.
 
 `flutter pub outdated` reporta versiones más nuevas disponibles; se registran
 como **mejora pendiente**, no como bloqueo: subirlas de major antes de la
-defensa podría romper F1/F2/P2–P3. La decisión C-10 queda registrada en
+defensa podría romper F1/F2/P1–P3. La decisión C-10 queda registrada en
 `docs/06-convenciones.md`.
 
 ## 2. Node (`apps/api`)

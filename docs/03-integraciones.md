@@ -20,7 +20,7 @@
 | 4 | Base de datos en la nube | Cloud Firestore (`offer-tracker-10c`) | Persistir perfiles, ofertas, reportes, alertas y favoritos por `uid` (D-10) | Fases 1 a 3 |
 
 ### Firebase Auth y Firestore
-- Datos que viajan: correo y nombre del perfil (`usuarios/{uid}`); ofertas compartidas (`ofertas/{id}`); reportes con tienda, precio, zona y ubicación aproximada (`reportes/{id}`, sin foto: D-13); alertas (`alertas/{id}`) y favoritos (`favoritos/{id}`).
+- Datos que viajan: correo y nombre del perfil (`usuarios/{uid}`); ofertas compartidas (`ofertas/{id}`); reportes con tienda, precio, zona y ubicación aproximada (`reportes/{id}`; la foto opcional no viaja, se queda en el teléfono: D-13); alertas (`alertas/{id}`) y favoritos (`favoritos/{id}`).
 - Configuración pública: `firebase_options.dart` y `google-services.json` se versionan; ninguna llave de servicio se guarda en el repositorio. En el backend, `POST /api/alertas` guarda en Firestore mediante `src/db/alertasRepositorio.js` con la cuenta de servicio (`FIREBASE_SERVICE_ACCOUNT_FILE` o `FIREBASE_SERVICE_ACCOUNT_JSON`, fuera del repositorio) y el mismo documento que la app (M-07).
 - Si falla: la app traduce los códigos de Firebase a mensajes entendibles, conserva la caché de la última búsqueda y permite reintentar.
 - Permisos: una persona autenticada lee ofertas; solo un UID activo en `editores/{uid}` escribe ofertas; cada usuario administra únicamente sus propios reportes, alertas y favoritos.

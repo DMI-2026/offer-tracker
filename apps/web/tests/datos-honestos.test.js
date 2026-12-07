@@ -59,11 +59,10 @@ test('#46: el catálogo atribuye la fuente con enlace a Promodescuentos', () => 
   assert.match(leer('js/app/ficha.js'), /Fuente: Promodescuentos\./);
 });
 
-test('D-13: la página legal no promete fotos de reportes ni Storage', () => {
+test('D-13: la página legal dice que la foto del reporte se queda en el teléfono', () => {
   const legal = leer('legal.html');
   assert.doesNotMatch(legal, /\bStorage\b/);
-  assert.doesNotMatch(legal, /fotos de reportes/i);
-  assert.match(legal, /reportes no llevan fotos/);
+  assert.match(legal, /foto opcional de un reporte se guarda solo en tu teléfono/);
 });
 
 test('#46: la página legal nombra el proxy de imágenes que recibe la petición', () => {

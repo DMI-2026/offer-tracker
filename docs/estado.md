@@ -51,11 +51,11 @@
 
 | ID | Estado | Detalle |
 | --- | --- | --- |
-| P1 Cámara/galería | ➖ | Retirada por D-13: los reportes no llevan foto porque el proyecto no tiene bucket de Storage (crearlo exige el plan Blaze). La cámara solo la usa O2. |
+| P1 Cámara/galería | 🟡 | `image_picker` con reducción a 1200 px / calidad 70; la foto se valida (tipo real y 5 MB) y se guarda solo en el teléfono (`fotos_reportes/{uid}/{id}.jpg`, D-13), sin Storage; se borra con el reporte. Diálogo en contexto y alternativa de galería. Falta evidencia en teléfono real. |
 | P2 Ubicación | 🟡 | `geolocator` con precisión media, permiso en contexto, detección de GPS apagado y zona manual. Sin `ACCESS_FINE_LOCATION`. Falta evidencia en teléfono real. |
 | P3 Notificaciones | 🟡 | Recordatorio diario y de prueba, permiso en contexto, tres estados e interruptor. Falta evidencia física y push por evento. |
 | O1 Biometría (2) | 🟡 | `local_auth` para confirmar la publicación, con alternativa PIN. Falta evidencia física. |
-| O2 Escáner QR (2) | 🟡 | `mobile_scanner` en vivo que rellena el producto del reporte; es el único uso de la cámara (`CAMERA`). Falta evidencia física. |
+| O2 Escáner QR (2) | 🟡 | `mobile_scanner` en vivo que rellena el producto del reporte. Falta evidencia física. |
 | O7 Contacto (1) | 🟡 | `url_launcher` con `wa.me`, sin permisos de contactos. Falta evidencia. |
 | O10 Compartir (1) | 🟡 | `share_plus` con la hoja del sistema. Falta evidencia. |
 
@@ -72,7 +72,7 @@ controlador → repositorio → servicio).
 | --- | --- | --- |
 | 8 unitarias | ✅ | 61 pruebas Flutter en total (incluye controladores, favoritos, QR, contacto, permisos, reportes, sesión, caché, ficha animada, onboarding, alertas, voz, cercanía y tema). |
 | 4 de widget | ✅ | Búsqueda, Favoritos (4 estados y confirmación), Inicio, Ajustes (permiso denegado y estados), nivelación y Reportes. |
-| 1 de integración | ✅ | `test/integracion/flujo_principal_test.dart`: sesión → nube → ubicación → listado. |
+| 1 de integración | ✅ | `test/integracion/flujo_principal_test.dart`: sesión → nube → foto local/ubicación → listado. |
 | Un solo comando | ✅ | `./scripts/check.sh` (format, analyze, Flutter, API y web). |
 | Reglas en emulador | ✅ | 29 pruebas de Firestore en `apps/mobile/rules-tests/` (no hay reglas de Storage, D-13); corren en CI (job `reglas`) y en local con `npm run test:emulador`. |
 | Debug y release | ✅ | APK y AAB release compilados y firmados; hashes en `docs/distribucion/README.md`. |
@@ -102,7 +102,7 @@ controlador → repositorio → servicio).
 
 ## 8. Lo que todavía bloquea la entrega final
 
-1. **Evidencia en dispositivo físico** de P2, P3, O1 y O2 (tres estados).
+1. **Evidencia en dispositivo físico** de P1, P2, P3, O1 y O2 (tres estados).
 2. **Instalación limpia** y expediente de tienda (H7): procedimiento listo en `docs/distribucion/README.md`.
 3. **S8**: actualizar majors de dependencias cuando se ejecute fuera de Windows con rutas con espacios (auditoría ya documentada).
 4. **Aprobación ajena** de los PR integrados, si el docente la exige como evidencia.
