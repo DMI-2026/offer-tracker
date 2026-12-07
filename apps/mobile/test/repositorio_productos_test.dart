@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:cazaofertas/busqueda/repositorio_productos.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -70,16 +72,68 @@ void main() {
     expect((await buscarCon('promodescuentos')).ejemplo, isFalse);
   });
 
+  group('clasifica los fallos para que la pantalla los distinga', () {
+    Future<TipoFalloBusqueda?> tipoDe(
+      Future<http.Response> Function() responder,
+    ) async {
+      final repo = RepositorioProductosHttp(
+        base,
+        get: (uri, {headers}) => responder(),
+      );
+      try {
+        await repo.buscar('audífonos');
+        return null;
+      } on FalloBusqueda catch (fallo) {
+        return fallo.tipo;
+      }
+    }
+
+    test('sin red, red caída o tiempo agotado → sinRed', () async {
+      expect(
+        await tipoDe(() async => throw const SocketException('sin red')),
+        TipoFalloBusqueda.sinRed,
+      );
+      expect(
+        await tipoDe(() async => throw http.ClientException('cortada')),
+        TipoFalloBusqueda.sinRed,
+      );
+      expect(
+        await tipoDe(() async => throw TimeoutException('lento')),
+        TipoFalloBusqueda.sinRed,
+      );
+    });
+
+    test('503 SIN_DATOS → sinDatos; otro error del servidor → otro', () async {
+      expect(
+        await tipoDe(
+          () async => http.Response(
+            '{"error":"Sin datos.","codigo":"SIN_DATOS"}',
+            503,
+          ),
+        ),
+        TipoFalloBusqueda.sinDatos,
+      );
+      expect(
+        await tipoDe(() async => http.Response('{}', 503)),
+        TipoFalloBusqueda.otro,
+      );
+      expect(
+        await tipoDe(() async => http.Response('no json', 500)),
+        TipoFalloBusqueda.otro,
+      );
+    });
+  });
+
   test('rechaza un error HTTP y una oferta incompleta', () async {
-    for (final respuesta in [
-      http.Response('{}', 503),
-      http.Response('{"ofertas":[{}]}', 200),
+    for (final (respuesta, esperado) in [
+      (http.Response('{}', 503), throwsA(isA<FalloBusqueda>())),
+      (http.Response('{"ofertas":[{}]}', 200), throwsFormatException),
     ]) {
       final repo = RepositorioProductosHttp(
         base,
         get: (uri, {headers}) async => respuesta,
       );
-      await expectLater(repo.buscar('audífonos'), throwsFormatException);
+      await expectLater(repo.buscar('audífonos'), esperado);
     }
   });
 }

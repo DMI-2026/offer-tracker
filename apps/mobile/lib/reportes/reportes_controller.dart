@@ -135,7 +135,7 @@ class ReportesController extends ChangeNotifier {
     }
     final id = _uuid.v4();
     try {
-      // Primero la foto: si no es una imagen válida no se publica el reporte.
+      // Primero la foto: si no es una imagen válida no se guarda el reporte.
       if (foto != null) {
         await _fotos.guardar(uid: _uid, reporteId: id, ruta: foto.ruta);
       }
@@ -255,7 +255,7 @@ class ReportesController extends ChangeNotifier {
 
   String _mensaje(Object error, String accion) {
     if (error is ImagenInvalidaException) return error.mensaje;
-    final falla = error is NubeFailure ? error : nubeFailureDesde('$error');
+    final falla = nubeFailureDeError(error);
     return switch (falla) {
       PermisoNube() => 'No tienes permiso para $accion este reporte.',
       ConexionNube() => 'Sin conexión: no se pudo $accion. Inténtalo de nuevo.',

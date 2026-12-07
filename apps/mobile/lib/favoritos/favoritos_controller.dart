@@ -47,19 +47,36 @@ class FavoritosController extends ChangeNotifier {
     return error ?? '';
   }
 
+  /// [productoAnterior]: clave con la que se guardaba antes el mismo
+  /// favorito (el término buscado, #108). Se sigue reconociendo para no
+  /// duplicar ni «perder» favoritos ya guardados.
   FavoritoGuardado? buscarCoincidencia({
     required String producto,
     required String tienda,
+    String? productoAnterior,
   }) {
-    final buscada = FavoritoGuardado.clave(producto: producto, tienda: tienda);
+    final claves = {
+      FavoritoGuardado.clave(producto: producto, tienda: tienda),
+      if (productoAnterior != null && productoAnterior.trim().isNotEmpty)
+        FavoritoGuardado.clave(producto: productoAnterior, tienda: tienda),
+    };
     for (final favorito in _favoritos) {
-      if (favorito.claveOferta == buscada) return favorito;
+      if (claves.contains(favorito.claveOferta)) return favorito;
     }
     return null;
   }
 
-  bool esFavorito({required String producto, required String tienda}) =>
-      buscarCoincidencia(producto: producto, tienda: tienda) != null;
+  bool esFavorito({
+    required String producto,
+    required String tienda,
+    String? productoAnterior,
+  }) =>
+      buscarCoincidencia(
+        producto: producto,
+        tienda: tienda,
+        productoAnterior: productoAnterior,
+      ) !=
+      null;
 
   Future<void> cargar() async {
     _cargando = true;
@@ -118,8 +135,13 @@ class FavoritosController extends ChangeNotifier {
     required String tienda,
     required int precioCentavos,
     String moneda = 'MXN',
+    String? productoAnterior,
   }) async {
-    final previo = buscarCoincidencia(producto: producto, tienda: tienda);
+    final previo = buscarCoincidencia(
+      producto: producto,
+      tienda: tienda,
+      productoAnterior: productoAnterior,
+    );
     if (previo != null) {
       final quitado = await eliminar(previo.id);
       return quitado ? false : null;
@@ -146,7 +168,7 @@ class FavoritosController extends ChangeNotifier {
   }
 
   String _mensaje(Object error, String accion) {
-    final falla = error is NubeFailure ? error : nubeFailureDesde('$error');
+    final falla = nubeFailureDeError(error);
     return switch (falla) {
       PermisoNube() => 'No tienes permiso para $accion este favorito.',
       ConexionNube() => 'Sin conexión: no se pudo $accion. Revisa tu red.',

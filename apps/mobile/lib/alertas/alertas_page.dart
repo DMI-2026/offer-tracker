@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../core/formato.dart';
+import '../core/registro.dart';
 import '../core/validacion.dart';
 import '../diseno/tema_app.dart';
+import '../reportes/widgets/aviso_verificar_correo.dart';
 import '../notificaciones/dialogo_avisos.dart';
 import '../notificaciones/servicio_avisos_push.dart';
 import 'alerta_guardada.dart';
@@ -20,10 +22,18 @@ class AlertasPage extends StatefulWidget {
     this.controller,
     this.repositorio,
     this.correoVerificado = true,
+    this.correo = '',
+    this.onReenviarVerificacion,
+    this.onComprobarVerificacion,
     this.avisos,
   });
 
   final String uid;
+
+  /// Correo de la sesión, para el aviso de verificación.
+  final String correo;
+  final Future<String> Function()? onReenviarVerificacion;
+  final Future<String> Function()? onComprobarVerificacion;
 
   /// Las reglas exigen correo verificado para crear o editar alertas.
   final bool correoVerificado;
@@ -42,6 +52,7 @@ class AlertasPage extends StatefulWidget {
 class _AlertasPageState extends State<AlertasPage> {
   late final AlertasController _controller;
   late final bool _propio;
+  bool _verificando = false;
 
   @override
   void initState() {
@@ -142,6 +153,24 @@ class _AlertasPageState extends State<AlertasPage> {
     if (mounted) _aviso(ok ? 'Alerta borrada.' : 'No se pudo borrar.');
   }
 
+  /// Envuelve una acción de verificación de correo; `null` si no hay acción.
+  VoidCallback? _accionVerificacion(Future<String> Function()? accion) {
+    if (accion == null) return null;
+    return () async {
+      if (_verificando) return;
+      setState(() => _verificando = true);
+      var mensaje = 'No pudimos completar la operación. Intenta de nuevo.';
+      try {
+        mensaje = await accion();
+      } catch (error) {
+        registrarFallo('Verificación de correo falló', error);
+      } finally {
+        if (mounted) setState(() => _verificando = false);
+      }
+      if (mounted) _aviso(mensaje);
+    };
+  }
+
   void _aviso(String texto) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -152,10 +181,19 @@ class _AlertasPageState extends State<AlertasPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Alertas')),
+      // Sin correo verificado las reglas rechazan crear alertas: el botón se
+      // desactiva y el aviso explica por qué (#108).
       floatingActionButton: FloatingActionButton(
         key: const Key('alerta-nueva'),
-        tooltip: 'Nueva alerta',
-        onPressed: () => _formulario(),
+        tooltip: widget.correoVerificado
+            ? 'Nueva alerta'
+            : 'Verifica tu correo para crear alertas',
+        onPressed: widget.correoVerificado ? () => _formulario() : null,
+        backgroundColor: widget.correoVerificado
+            ? null
+            : Theme.of(context).disabledColor.withValues(alpha: .12),
+        foregroundColor:
+            widget.correoVerificado ? null : Theme.of(context).disabledColor,
         child: const Icon(Icons.add_rounded),
       ),
       body: ListenableBuilder(
@@ -182,7 +220,9 @@ class _AlertasPageState extends State<AlertasPage> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '$activas alertas activas',
+                                  activas == 1
+                                      ? '1 alerta activa'
+                                      : '$activas alertas activas',
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 21,
@@ -214,6 +254,20 @@ class _AlertasPageState extends State<AlertasPage> {
                         ],
                       ),
                     ),
+                    if (!widget.correoVerificado) ...[
+                      const SizedBox(height: 16),
+                      AvisoVerificarCorreo(
+                        correo: widget.correo,
+                        objeto: 'alertas',
+                        verificando: _verificando,
+                        onComprobar: _accionVerificacion(
+                          widget.onComprobarVerificacion,
+                        ),
+                        onReenviar: _accionVerificacion(
+                          widget.onReenviarVerificacion,
+                        ),
+                      ),
+                    ],
                     if (widget.avisos != null)
                       ListenableBuilder(
                         listenable: widget.avisos!,

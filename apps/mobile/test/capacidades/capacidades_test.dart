@@ -43,6 +43,28 @@ void main() {
     );
   });
 
+  test('O7: un número de México a 10 dígitos se envía con la lada 52',
+      () async {
+    final abiertas = <Uri>[];
+    final servicio = ServicioContactoSistema(
+      lanzar: (uri, {mode = LaunchMode.platformDefault}) async {
+        abiertas.add(uri);
+        return true;
+      },
+    );
+
+    await servicio.enviarMensaje(telefono: '55 1234 5678', mensaje: 'Oferta');
+    await servicio.enviarMensaje(telefono: '+52 55 1234 5678', mensaje: 'x');
+    await servicio.enviarMensaje(telefono: '1 202 555 0123', mensaje: 'x');
+
+    expect(abiertas.map((uri) => uri.path).toList(), [
+      '/525512345678',
+      '/525512345678',
+      '/12025550123',
+    ]);
+    expect(abiertas.first.queryParameters['text'], 'Oferta');
+  });
+
   test(
     'la negación permanente no otorga el permiso (alternativa manual)',
     () async {

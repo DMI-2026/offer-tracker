@@ -50,6 +50,16 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('LFPDPPP'), findsOneWidget);
+    // #108: no se promete un correo que no existe.
+    expect(find.textContaining('correo del equipo'), findsNothing);
+  });
+
+  testWidgets(
+      '#108 la tarjeta de perfil no muestra un «editar» que no hace '
+      'nada', (tester) async {
+    await montar(tester, controller: crear());
+
+    expect(find.byIcon(Icons.edit_outlined), findsNothing);
   });
 
   testWidgets('explica antes de pedir el permiso y respeta la negación', (

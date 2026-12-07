@@ -14,6 +14,7 @@ import '../core/validacion.dart';
 import '../diseno/dialogo_confirmacion.dart';
 import '../capacidades/lector_qr_page.dart';
 import '../sesion/usuario_sesion.dart';
+import 'borrador_reporte.dart';
 import 'reporte.dart';
 import 'reportes_controller.dart';
 import 'widgets/aviso_verificar_correo.dart';
@@ -37,6 +38,8 @@ class ReportesPage extends StatefulWidget {
     required this.qr,
     this.onReenviarVerificacion,
     this.onComprobarVerificacion,
+    this.borrador,
+    this.abrirLector,
   });
 
   final ReportesController controller;
@@ -52,8 +55,27 @@ class ReportesPage extends StatefulWidget {
   final Future<String> Function()? onReenviarVerificacion;
   final Future<String> Function()? onComprobarVerificacion;
 
+  /// «Reportar esta oferta»: producto, tienda y precio para prellenar.
+  final BorradorReporte? borrador;
+
+  /// Abre el lector y devuelve el código; por defecto [LectorQrPage]. Las
+  /// pruebas lo sustituyen porque no hay cámara.
+  final Future<String?> Function(BuildContext context)? abrirLector;
+
   @override
   State<ReportesPage> createState() => _ReportesPageState();
+
+  static final RegExp _codigoPrevio = RegExp(r'(\s·\s)?Código: \S+');
+
+  /// Agrega «Código: …» a la descripción (las reglas no tienen un campo para
+  /// el código) sin tocar «Producto»; un código nuevo reemplaza al anterior.
+  static String descripcionConCodigo(String descripcion, String codigo) {
+    final linea = 'Código: $codigo';
+    final previa = descripcion.replaceAll(_codigoPrevio, '').trim();
+    if (previa.isEmpty) return linea;
+    final espacio = LimitesApp.descripcionMax - linea.length - 3;
+    return '${Validadores.recortar(previa, espacio)} · $linea';
+  }
 }
 
 class _ReportesPageState extends State<ReportesPage> {
@@ -66,7 +88,6 @@ class _ReportesPageState extends State<ReportesPage> {
   FotoCapturada? _foto;
   PosicionAproximada? _posicion;
   bool _biometriaDisponible = false;
-  bool _confirmadoSinBiometria = false;
   bool _verificando = false;
 
   static const _zonas = ['Centro', 'Norte', 'Sur', 'Oriente', 'Poniente'];
@@ -81,6 +102,22 @@ class _ReportesPageState extends State<ReportesPage> {
       setState(() => _biometriaDisponible = disponible);
     });
     widget.controller.cargar();
+    _aplicarBorrador(widget.borrador);
+  }
+
+  @override
+  void didUpdateWidget(ReportesPage anterior) {
+    super.didUpdateWidget(anterior);
+    if (!identical(widget.borrador, anterior.borrador)) {
+      _aplicarBorrador(widget.borrador);
+    }
+  }
+
+  void _aplicarBorrador(BorradorReporte? borrador) {
+    if (borrador == null) return;
+    _producto.text = borrador.producto;
+    _tienda.text = borrador.tienda;
+    _precio.text = borrador.precioTexto;
   }
 
   @override
@@ -136,6 +173,8 @@ class _ReportesPageState extends State<ReportesPage> {
   Future<void> _usarUbicacion() async {
     final ok = await pedirPermisoExplicado(
       context,
+      // Si ya está concedido no se repite la explicación (#108).
+      consultar: widget.ubicacion.estado,
       titulo: 'Usar tu ubicación',
       explicacion:
           'Usamos tu ubicación aproximada sólo al registrar un reporte, para saber en qué zona está la tienda. No la guardamos con precisión de metros. Si la niegas, puedes elegir una zona de la lista.',
@@ -160,21 +199,49 @@ class _ReportesPageState extends State<ReportesPage> {
     if (posicion != null && mounted) {
       setState(() {
         _posicion = posicion;
-        _zona.text = 'Cercana a mi ubicación';
+        _zona.text = FormularioReporte.zonaCercana;
       });
     }
   }
 
+  /// O2: explica la cámara antes de abrir el lector (si no está concedida)
+  /// y anota el código en la descripción, sin sobrescribir «Producto».
   Future<void> _escanear() async {
-    final codigo = await Navigator.of(context).push<String>(
+    final ok = await pedirPermisoExplicado(
+      context,
+      titulo: 'Usar la cámara para escanear',
+      explicacion:
+          'Usamos la cámara sólo para leer el código de barras del producto y anotarlo en la descripción. No tomamos ni guardamos fotos. Si la niegas, puedes escribir los datos a mano.',
+      consultar: widget.foto.estadoCamara,
+      solicitar: widget.foto.solicitarCamara,
+      abrirAjustes: widget.foto.abrirAjustes,
+    );
+    if (!ok || !mounted) return;
+    final codigo = await (widget.abrirLector ?? _abrirLector)(context);
+    if (codigo == null || !mounted) return;
+    setState(() {
+      _descripcion.text =
+          ReportesPage.descripcionConCodigo(_descripcion.text, codigo);
+    });
+  }
+
+  Future<String?> _abrirLector(BuildContext context) {
+    // El lector puede detectar varias veces antes de cerrarse: solo el
+    // primer código cierra la pantalla (sin doble `pop`).
+    var entregado = false;
+    return Navigator.of(context).push<String>(
       MaterialPageRoute<String>(
-        builder: (_) => LectorQrPage(
+        builder: (lector) => LectorQrPage(
           servicio: widget.qr,
-          alDetectar: (valor) => Navigator.of(context).pop(valor),
+          abrirAjustes: widget.foto.abrirAjustes,
+          alDetectar: (valor) {
+            if (entregado) return;
+            entregado = true;
+            Navigator.of(lector).pop(valor);
+          },
         ),
       ),
     );
-    if (codigo != null && mounted) setState(() => _producto.text = codigo);
   }
 
   // ---------------------------------------------------------------------
@@ -185,7 +252,7 @@ class _ReportesPageState extends State<ReportesPage> {
   /// explica aquí en lugar de mostrar un "sin permiso" genérico.
   bool _exigirCorreoVerificado() {
     if (_correoVerificado) return true;
-    _aviso('Verifica tu correo para publicar o editar reportes.');
+    _aviso('Verifica tu correo para guardar o editar reportes.');
     return false;
   }
 
@@ -240,13 +307,24 @@ class _ReportesPageState extends State<ReportesPage> {
     }
     if (_biometriaDisponible) {
       if (!await _autorizar(
-        'Confirma que quieres publicar este reporte de precio.',
+        'Confirma que quieres guardar este reporte de precio.',
       )) {
         return;
       }
-    } else if (!_confirmadoSinBiometria) {
-      _aviso('Confirma que los datos del reporte son correctos.');
-      return;
+    } else {
+      // O1 sin biometría (o sin huellas registradas): diálogo de respaldo.
+      final resumen = '${Validadores.limpiar(_producto.text)} · '
+          '${Validadores.limpiar(_tienda.text)} · '
+          '${FormatoPrecio.pesos(centavos)} MXN';
+      final acepto = await confirmar(
+        context,
+        titulo: '¿Guardar este reporte?',
+        mensaje: '$resumen\n\nRevisa que los datos sean correctos. Solo tú '
+            'podrás ver este reporte.',
+        cancelar: 'Revisar',
+        aceptar: 'Guardar',
+      );
+      if (!acepto || !mounted) return;
     }
     final creado = await widget.controller.crear(
       producto: _producto.text,
@@ -269,7 +347,7 @@ class _ReportesPageState extends State<ReportesPage> {
     setState(() {
       _foto = null;
       _posicion = null;
-      _confirmadoSinBiometria = false;
+      _zona.text = _zonas.first;
     });
     HapticFeedback.mediumImpact();
     await showDialog<void>(
@@ -377,6 +455,11 @@ class _ReportesPageState extends State<ReportesPage> {
                         'Cuenta: ${widget.usuario.correo}',
                         style: tema.textTheme.bodySmall,
                       ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Tus reportes son privados: solo tú puedes verlos.',
+                        style: tema.textTheme.bodySmall,
+                      ),
                       const SizedBox(height: 8),
                       if (!_correoVerificado) ...[
                         AvisoVerificarCorreo(
@@ -397,19 +480,24 @@ class _ReportesPageState extends State<ReportesPage> {
                         precio: _precio,
                         descripcion: _descripcion,
                         zonas: _zonas,
+                        zona: _zona.text,
                         posicion: _posicion,
                         foto: _foto,
                         biometriaDisponible: _biometriaDisponible,
-                        confirmado: _confirmadoSinBiometria,
                         cargando: controller.cargando,
                         error: controller.error,
                         onEscanear: _escanear,
                         onUbicacion: _usarUbicacion,
-                        onZona: (zona) => setState(() => _zona.text = zona),
+                        onZona: (zona) => setState(() {
+                          _zona.text = zona;
+                          // Una zona elegida a mano reemplaza la ubicación,
+                          // para no guardar datos que se contradicen.
+                          if (zona != FormularioReporte.zonaCercana) {
+                            _posicion = null;
+                          }
+                        }),
                         onCamara: _tomarFoto,
                         onGaleria: _elegirFoto,
-                        onConfirmado: (valor) =>
-                            setState(() => _confirmadoSinBiometria = valor),
                         onGuardar: controller.cargando || !_correoVerificado
                             ? null
                             : _guardar,

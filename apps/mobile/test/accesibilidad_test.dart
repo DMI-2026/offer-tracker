@@ -101,7 +101,7 @@ void main() {
     await _montar(tester);
     await _cumpleGuias(tester);
     _esBoton(tester, find.byKey(const Key('categoria-audio')));
-    for (final clave in ['inicio-bajada-card', 'inicio-consejo-alertas']) {
+    for (final clave in ['inicio-consejo-alertas']) {
       await tester.scrollUntilVisible(find.byKey(Key(clave)), 200,
           scrollable: find.byType(Scrollable).first);
       _esBoton(tester, find.byKey(Key(clave)));
@@ -208,7 +208,11 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: crearTemaApp(brightness: brillo),
-          home: DetalleOfertaPage(oferta: ofertas.first, ofertas: ofertas),
+          home: DetalleOfertaPage(
+            oferta: ofertas.first,
+            ofertas: ofertas,
+            onReportar: () {},
+          ),
         ),
       );
       await tester.pumpAndSettle();

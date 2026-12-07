@@ -1,6 +1,7 @@
 import 'package:cazaofertas/alertas/alerta_guardada.dart';
 import 'package:cazaofertas/alertas/repositorio_alertas.dart';
 import 'package:cazaofertas/busqueda/repositorio_productos.dart';
+import 'package:cazaofertas/capacidades/servicios_capacidades.dart';
 import 'package:cazaofertas/diseno/preferencias_tema.dart';
 import 'package:cazaofertas/main.dart';
 import 'package:cazaofertas/onboarding/preferencias_onboarding.dart';
@@ -9,6 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../ayudas/fakes_firebase.dart';
+import '../capacidades/fakes_capacidades.dart';
+import '../reportes/fakes_reportes.dart';
 
 /// #52: la navegación de AppShell (pestañas y saltos desde Inicio).
 class _Repositorio implements RepositorioProductos {
@@ -19,6 +22,14 @@ class _Repositorio implements RepositorioProductos {
     consultas.add(consulta);
     return [Oferta('Tienda A', 45025, 'MXN', DateTime(2026, 11, 11, 13, 30))];
   }
+}
+
+class _RepositorioConNombre implements RepositorioProductos {
+  @override
+  Future<List<Oferta>> buscar(String consulta) async => [
+        Oferta('Amazon', 49950, 'MXN', DateTime(2026, 11, 11), '',
+            'Audífonos Sony WH-CH520'),
+      ];
 }
 
 class _Alertas implements RepositorioAlertas {
@@ -126,6 +137,67 @@ void main() {
     );
     expect(repositorio.consultas, contains('control'));
     expect(find.text('Tienda A'), findsOneWidget);
+  });
+
+  testWidgets(
+      '#108 «Reportar esta oferta» abre Reportes con producto, tienda y '
+      'precio', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      CazaofertasApp(
+        repositorio: _RepositorioConNombre(),
+        authRepository: AuthRepositoryFake(
+          inicial: const UsuarioSesion(
+            id: 'uid-prueba',
+            correo: 'jose@utez.edu.mx',
+            nombre: 'José',
+            correoVerificado: true,
+          ),
+        ),
+        repositorioOfertasNube: OfertasNubeFake(),
+        repositorioAlertas: _Alertas(),
+        repositorioReportes: RepositorioReportesFalso(),
+        capacidades: ServiciosCapacidades(
+          foto: FotoFalsa(),
+          fotosLocales: AlmacenFotosFalso(),
+          ubicacion: UbicacionFalsa(),
+          biometria: BiometriaFalsa(hayBiometria: false),
+          qr: QrFalso(),
+          compartir: CompartirFalso(),
+          contacto: ContactoFalso(),
+        ),
+        preferenciasTema: PreferenciasTemaMemoria(),
+        preferenciasOnboarding: PreferenciasOnboardingMemoria(visto: true),
+      ),
+    );
+    await esperar(tester);
+
+    await tester.tap(find.text('Audio'));
+    await esperar(tester);
+    await tester.tap(find.text('Amazon'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('detalle-reportar')),
+      200,
+    );
+    await tester.tap(find.byKey(const Key('detalle-reportar')));
+    await tester.pumpAndSettle();
+
+    expect(seleccionada(tester), 5);
+    String campo(String clave) =>
+        tester.widget<TextField>(find.byKey(Key(clave))).controller!.text;
+    expect(campo('reporte-producto'), 'Audífonos Sony WH-CH520');
+    expect(campo('reporte-tienda'), 'Amazon');
+    expect(campo('reporte-precio'), '499.50');
+
+    // Al volver por la barra, el formulario ya no se rellena solo.
+    await tester.tap(find.text('Inicio').last);
+    await esperar(tester);
+    await tester.tap(find.text('Reportes').last);
+    await tester.pumpAndSettle();
+    expect(campo('reporte-producto'), isEmpty);
   });
 
   testWidgets('«Mis alertas» en Inicio abre la pestaña Alertas',

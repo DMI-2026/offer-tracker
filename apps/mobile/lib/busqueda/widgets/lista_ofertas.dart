@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../repositorio_productos.dart';
-import '../servicio_cercania.dart';
 import '../../diseno/tema_app.dart';
 import '../../favoritos/favoritos_controller.dart';
 import 'tarjeta_oferta.dart';
@@ -12,19 +11,20 @@ class ListaOfertas extends StatelessWidget {
     required this.consulta,
     required this.ofertas,
     this.alActualizar,
-    this.cercania,
     this.favoritos,
   });
   final String consulta;
   final List<Oferta> ofertas;
   final Future<void> Function()? alActualizar;
-  final ServicioCercania? cercania;
   final FavoritosController? favoritos;
 
   @override
   Widget build(BuildContext context) {
-    final minimoPrecio =
-        ofertas.map((o) => o.precioCentavos).reduce((a, b) => a < b ? a : b);
+    // Una sola etiqueta «MÁS BARATA», en la oferta de menor precio (la
+    // primera si hay empate) y solo si hay con qué compararla.
+    final masBarata = ofertas.length < 2
+        ? null
+        : ofertas.reduce((a, b) => b.precioCentavos < a.precioCentavos ? b : a);
     final hayEjemplo = ofertas.any((o) => o.ejemplo);
 
     final lista = ListView.builder(
@@ -52,7 +52,7 @@ class ListaOfertas extends StatelessWidget {
                     borderRadius: BorderRadius.circular(99),
                   ),
                   child: Text(
-                    '${ofertas.length} tiendas',
+                    '${ofertas.length} ${ofertas.length == 1 ? 'oferta' : 'ofertas'}',
                     style: const TextStyle(
                       color: ColoresApp.verdeOscuro,
                       fontSize: 11,
@@ -87,8 +87,7 @@ class ListaOfertas extends StatelessWidget {
             consulta: consulta,
             oferta: oferta,
             ofertas: ofertas,
-            mejor: oferta.precioCentavos == minimoPrecio,
-            cercania: cercania,
+            mejor: identical(oferta, masBarata),
             favoritos: favoritos,
           ),
         );

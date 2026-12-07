@@ -129,7 +129,7 @@ class AuthController extends ChangeNotifier {
         _usuario = actual.conCorreoVerificado(true);
         notifyListeners();
       }
-      return 'Correo verificado. Ya puedes publicar reportes.';
+      return 'Correo verificado. Ya puedes guardar reportes y alertas.';
     } on AuthFailure catch (falla) {
       return _mensaje(falla);
     } catch (_) {

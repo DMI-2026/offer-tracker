@@ -1,4 +1,5 @@
 import 'package:cazaofertas/capacidades/estado_permiso.dart';
+import 'package:cazaofertas/reportes/borrador_reporte.dart';
 import 'package:cazaofertas/reportes/reporte.dart';
 import 'package:cazaofertas/reportes/reportes_controller.dart';
 import 'package:cazaofertas/reportes/reportes_page.dart';
@@ -26,6 +27,10 @@ void main() {
     Future<String> Function()? onReenviar,
     Future<String> Function()? onComprobar,
     ContactoFalso? contacto,
+    UbicacionFalsa? ubicacion,
+    BiometriaFalsa? biometria,
+    BorradorReporte? borrador,
+    Future<String?> Function(BuildContext)? abrirLector,
   }) {
     return MaterialApp(
       home: ReportesPage(
@@ -34,14 +39,231 @@ void main() {
         onReenviarVerificacion: onReenviar,
         onComprobarVerificacion: onComprobar,
         foto: foto,
-        ubicacion: UbicacionFalsa(),
-        biometria: BiometriaFalsa(hayBiometria: false),
+        ubicacion: ubicacion ?? UbicacionFalsa(),
+        biometria: biometria ?? BiometriaFalsa(hayBiometria: false),
         compartir: CompartirFalso(),
         contacto: contacto ?? ContactoFalso(),
         qr: QrFalso(),
+        borrador: borrador,
+        abrirLector: abrirLector,
       ),
     );
   }
+
+  ReportesController nuevoController({RepositorioReportesFalso? repositorio}) {
+    final controller = ReportesController(
+      repositorio: repositorio ?? RepositorioReportesFalso(),
+      fotos: AlmacenFotosFalso(),
+      uid: usuario.id,
+    );
+    addTearDown(controller.dispose);
+    return controller;
+  }
+
+  String texto(WidgetTester tester, String clave) =>
+      tester.widget<TextField>(find.byKey(Key(clave))).controller!.text;
+
+  group('#108 O1 sin biometría se confirma con un diálogo', () {
+    Future<RepositorioReportesFalso> llenarYGuardar(
+      WidgetTester tester, {
+      BiometriaFalsa? biometria,
+    }) async {
+      final repositorio = RepositorioReportesFalso();
+      await tester.pumpWidget(
+        montar(
+          controller: nuevoController(repositorio: repositorio),
+          foto: FotoFalsa(),
+          biometria: biometria,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('reporte-producto')), 'Café');
+      await tester.enterText(
+          find.byKey(const Key('reporte-tienda')), 'Soriana');
+      await tester.enterText(find.byKey(const Key('reporte-precio')), '159');
+      await tester.ensureVisible(find.byKey(const Key('reporte-guardar')));
+      await tester.tap(find.byKey(const Key('reporte-guardar')));
+      await tester.pumpAndSettle();
+      return repositorio;
+    }
+
+    testWidgets('pregunta antes de guardar y «Revisar» no guarda nada',
+        (tester) async {
+      final repositorio = await llenarYGuardar(tester);
+
+      expect(find.text('¿Guardar este reporte?'), findsOneWidget);
+      expect(find.textContaining('Café · Soriana'), findsOneWidget);
+      await tester.tap(find.text('Revisar'));
+      await tester.pumpAndSettle();
+
+      expect(repositorio.llamadasCrear, 0);
+    });
+
+    testWidgets('al aceptar el diálogo se guarda el reporte', (tester) async {
+      final repositorio = await llenarYGuardar(tester);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Guardar'));
+      await tester.pumpAndSettle();
+
+      expect(repositorio.llamadasCrear, 1);
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('con biometría se usa la huella y no el diálogo',
+        (tester) async {
+      final biometria = BiometriaFalsa(hayBiometria: true);
+      final repositorio = await llenarYGuardar(tester, biometria: biometria);
+
+      expect(find.text('¿Guardar este reporte?'), findsNothing);
+      expect(biometria.llamadas, 1);
+      expect(repositorio.llamadasCrear, 1);
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+    });
+  });
+
+  group('#108 O2 escáner', () {
+    testWidgets(
+        'explica la cámara antes de abrir el lector y el código va a la '
+        'descripción, no a «Producto»', (tester) async {
+      var lectores = 0;
+      await tester.pumpWidget(
+        montar(
+          controller: nuevoController(),
+          foto: FotoFalsa(estado: EstadoPermiso.denegado),
+          abrirLector: (_) async {
+            lectores++;
+            return '7501055363057';
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('reporte-producto')), 'Café');
+
+      await tester.tap(find.byKey(const Key('reporte-escanear')));
+      await tester.pumpAndSettle();
+      expect(find.text('Usar la cámara para escanear'), findsOneWidget);
+      await tester.tap(find.text('Ahora no'));
+      await tester.pumpAndSettle();
+      expect(lectores, 0);
+
+      // Con el permiso concedido ya no se explica de nuevo.
+      await tester.pumpWidget(
+        montar(
+          controller: nuevoController(),
+          foto: FotoFalsa(),
+          abrirLector: (_) async {
+            lectores++;
+            return '7501055363057';
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('reporte-producto')), 'Café');
+      await tester.tap(find.byKey(const Key('reporte-escanear')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Usar la cámara para escanear'), findsNothing);
+      expect(lectores, 1);
+      expect(texto(tester, 'reporte-producto'), 'Café');
+      expect(texto(tester, 'reporte-descripcion'), 'Código: 7501055363057');
+    });
+
+    test('un segundo código reemplaza al anterior en la descripción', () {
+      expect(
+        ReportesPage.descripcionConCodigo('Caja dañada', 'ABC-123'),
+        'Caja dañada · Código: ABC-123',
+      );
+      expect(
+        ReportesPage.descripcionConCodigo(
+          'Caja dañada · Código: ABC-123',
+          '750',
+        ),
+        'Caja dañada · Código: 750',
+      );
+    });
+  });
+
+  testWidgets(
+      '#108 con el permiso concedido la ubicación no repite la explicación y '
+      'la zona dice «Cercana a mi ubicación»', (tester) async {
+    final ubicacion = UbicacionFalsa();
+    await tester.pumpWidget(
+      montar(
+        controller: nuevoController(),
+        foto: FotoFalsa(),
+        ubicacion: ubicacion,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byKey(const Key('reporte-ubicacion')));
+    await tester.tap(find.byKey(const Key('reporte-ubicacion')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Usar tu ubicación'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('reporte-zona')),
+        matching: find.text('Cercana a mi ubicación'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('sin permiso de ubicación sí se explica antes de pedirlo',
+      (tester) async {
+    await tester.pumpWidget(
+      montar(
+        controller: nuevoController(),
+        foto: FotoFalsa(),
+        ubicacion: UbicacionFalsa(estadoPermiso: EstadoPermiso.denegado),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byKey(const Key('reporte-ubicacion')));
+    await tester.tap(find.byKey(const Key('reporte-ubicacion')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Usar tu ubicación'), findsOneWidget);
+  });
+
+  testWidgets('#108 «Reportar esta oferta» llega con producto, tienda y precio',
+      (tester) async {
+    await tester.pumpWidget(
+      montar(
+        controller: nuevoController(),
+        foto: FotoFalsa(),
+        borrador: const BorradorReporte(
+          producto: 'Audífonos Sony WH-CH520',
+          tienda: 'Amazon',
+          precioCentavos: 49950,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(texto(tester, 'reporte-producto'), 'Audífonos Sony WH-CH520');
+    expect(texto(tester, 'reporte-tienda'), 'Amazon');
+    expect(texto(tester, 'reporte-precio'), '499.50');
+  });
+
+  testWidgets(
+      '#108 los reportes son privados y no se muestran códigos de '
+      'rúbrica', (tester) async {
+    await tester.pumpWidget(
+      montar(controller: nuevoController(), foto: FotoFalsa()),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('solo tú puedes verlos'), findsOneWidget);
+    expect(find.textContaining('publicar'), findsNothing);
+    expect(find.byTooltip('Escanear código'), findsOneWidget);
+    expect(find.textContaining('(O1)'), findsNothing);
+    expect(find.textContaining('(O2)'), findsNothing);
+  });
 
   testWidgets('muestra el formulario y los botones de capacidad', (
     tester,
@@ -63,7 +285,11 @@ void main() {
     expect(find.byKey(const Key('reporte-galeria')), findsOneWidget);
     expect(find.byKey(const Key('reporte-ubicacion')), findsOneWidget);
     expect(find.byKey(const Key('reporte-escanear')), findsOneWidget);
-    expect(find.byKey(const Key('reporte-confirmo')), findsOneWidget);
+    // Sin biometría la confirmación es un diálogo al guardar (#108).
+    expect(
+      find.text('Te pediremos confirmar los datos antes de guardar.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets(
@@ -92,11 +318,11 @@ void main() {
     await tester.tap(find.byKey(const Key('reporte-galeria')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('reporte-vista-previa')), findsOneWidget);
-    await tester.ensureVisible(find.byKey(const Key('reporte-confirmo')));
-    await tester.tap(find.byKey(const Key('reporte-confirmo')));
-    await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('reporte-guardar')));
     await tester.tap(find.byKey(const Key('reporte-guardar')));
+    await tester.pumpAndSettle();
+    // Sin biometría se confirma en un diálogo (#108).
+    await tester.tap(find.widgetWithText(FilledButton, 'Guardar'));
     await tester.pumpAndSettle();
     expect(find.text('Reporte guardado en la nube.'), findsOneWidget);
     // La confirmación animada se cierra sola.
@@ -179,7 +405,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('aviso-verificar-correo')), findsOneWidget);
-      expect(find.text('Verifica tu correo para publicar'), findsOneWidget);
+      expect(find.text('Verifica tu correo para guardar'), findsOneWidget);
       expect(
         find.textContaining('Te enviamos un enlace a usuario@example.com.'),
         findsOneWidget,

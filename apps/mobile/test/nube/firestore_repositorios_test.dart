@@ -182,6 +182,30 @@ void main() {
         throwsA(isA<ConexionNube>()),
       );
     });
+
+    test('#108 esEditor: solo con editores/{uid} y activo == true', () async {
+      final db = FakeFirebaseFirestore();
+      await db.collection('editores').doc('editor').set({'activo': true});
+      await db.collection('editores').doc('pausado').set({'activo': false});
+      final repo = FirestoreOfertasRepository(firestore: db);
+
+      expect(await repo.esEditor('editor'), isTrue);
+      expect(await repo.esEditor('pausado'), isFalse);
+      expect(await repo.esEditor('otro'), isFalse);
+    });
+
+    test('#108 esEditor: si Firestore falla, no se ofrece el formulario',
+        () async {
+      final db = FakeFirebaseFirestore();
+      whenCalling(Invocation.method(#get, null))
+          .on(db.collection('editores').doc('uid-1'))
+          .thenThrow(_fallo('permission-denied'));
+
+      expect(
+        await FirestoreOfertasRepository(firestore: db).esEditor('uid-1'),
+        isFalse,
+      );
+    });
   });
 
   group('FirestoreReportesRepository', () {

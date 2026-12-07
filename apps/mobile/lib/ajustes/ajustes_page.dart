@@ -190,8 +190,8 @@ class _AjustesPageState extends State<AjustesPage> {
             'teléfono. Si activas los avisos de precio, guardamos en tu '
             'cuenta el token de notificaciones de este teléfono solo para '
             'enviártelos; se borra al cerrar sesión o al desactivarlos.\n\n'
-            'Puedes solicitar acceso, corrección o eliminación de tus datos en '
-            'el correo del equipo. Aviso simplificado de la LFPDPPP.',
+            'Puedes borrar tus reportes, alertas y favoritos desde la app en '
+            'cualquier momento. Aviso simplificado de la LFPDPPP.',
           ),
         ),
         actions: [
@@ -390,7 +390,6 @@ class _PerfilCard extends StatelessWidget {
               ],
             ),
           ),
-          Icon(Icons.edit_outlined, color: Colors.white70),
         ],
       ),
     );

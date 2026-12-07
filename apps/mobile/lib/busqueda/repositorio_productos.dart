@@ -1,6 +1,32 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:http/http.dart' as http;
+
+import '../core/validacion.dart';
+
+/// Por qué falló una búsqueda, para que la pantalla no diga «revisa tu
+/// conexión» cuando el problema es del servidor.
+enum TipoFalloBusqueda {
+  /// Sin red, conexión cortada o tiempo agotado.
+  sinRed,
+
+  /// La API respondió 503 `SIN_DATOS`: todavía no tiene precios que mostrar.
+  sinDatos,
+
+  /// Cualquier otro error del servidor.
+  otro,
+}
+
+class FalloBusqueda implements Exception {
+  const FalloBusqueda(this.tipo);
+
+  final TipoFalloBusqueda tipo;
+
+  @override
+  String toString() => 'FalloBusqueda(${tipo.name})';
+}
 
 class Oferta {
   const Oferta(
@@ -28,6 +54,16 @@ class Oferta {
 
   Oferta comoEjemplo() =>
       Oferta(tienda, precioCentavos, moneda, actualizadoEn, img, nombre, true);
+
+  /// Nombre del producto para guardarlo (favorito o reporte); si la API no lo
+  /// mandó, el término que buscó el usuario.
+  String productoO(String termino) {
+    final nombre = this.nombre.trim();
+    return Validadores.recortar(
+      nombre.isEmpty ? termino : nombre,
+      LimitesApp.productoMax,
+    );
+  }
 
   factory Oferta.desdeJson(Object? json) {
     if (json
@@ -76,9 +112,22 @@ class RepositorioProductosHttp implements RepositorioProductos {
     final uri = base
         .resolve('api/productos')
         .replace(queryParameters: {'q': consulta.trim()});
-    final respuesta = await get(uri).timeout(const Duration(seconds: 8));
+    final http.Response respuesta;
+    try {
+      respuesta = await get(uri).timeout(const Duration(seconds: 8));
+    } on SocketException {
+      throw const FalloBusqueda(TipoFalloBusqueda.sinRed);
+    } on http.ClientException {
+      throw const FalloBusqueda(TipoFalloBusqueda.sinRed);
+    } on TimeoutException {
+      throw const FalloBusqueda(TipoFalloBusqueda.sinRed);
+    }
     if (respuesta.statusCode != 200) {
-      throw const FormatException('Búsqueda no disponible');
+      throw FalloBusqueda(
+        respuesta.statusCode == 503 && _codigoDe(respuesta) == 'SIN_DATOS'
+            ? TipoFalloBusqueda.sinDatos
+            : TipoFalloBusqueda.otro,
+      );
     }
     final datos = jsonDecode(utf8.decode(respuesta.bodyBytes));
     if (datos case {'ofertas': final List<dynamic> ofertas}) {
@@ -90,5 +139,17 @@ class RepositorioProductosHttp implements RepositorioProductos {
         ..sort((a, b) => a.precioCentavos.compareTo(b.precioCentavos));
     }
     throw const FormatException('Respuesta inválida');
+  }
+
+  /// `codigo` del cuerpo de error de la API, o null si no es JSON.
+  static String? _codigoDe(http.Response respuesta) {
+    try {
+      final datos = jsonDecode(utf8.decode(respuesta.bodyBytes));
+      return datos is Map && datos['codigo'] is String
+          ? datos['codigo'] as String
+          : null;
+    } on FormatException {
+      return null;
+    }
   }
 }

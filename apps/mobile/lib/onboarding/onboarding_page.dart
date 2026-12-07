@@ -31,9 +31,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
     ),
     (
       icono: Icons.add_location_alt_rounded,
-      titulo: 'Reporta precios reales',
+      titulo: 'Guarda los precios que ves',
       texto:
-          'Toma una foto, marca la tienda y guarda el reporte. Puedes confirmar con biometría o escanear su código.',
+          'Anota el precio y la tienda, y agrega una foto si quieres. Tus reportes son privados: solo tú los ves. Puedes escanear el código del producto.',
     ),
     (
       icono: Icons.privacy_tip_rounded,

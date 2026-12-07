@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../alertas/repositorio_alertas.dart';
 import '../busqueda/repositorio_productos.dart';
-import '../busqueda/servicio_cercania.dart';
 import '../busqueda/servicio_conectividad.dart';
 import '../busqueda/servicio_voz.dart';
 import '../capacidades/servicios_capacidades.dart';
@@ -26,7 +25,6 @@ class PuertaSesion extends StatefulWidget {
     this.repositorioAlertas,
     this.conectividad,
     this.servicioVoz,
-    this.cercania,
     this.brillo,
     this.onCambiarTema,
     this.notificaciones,
@@ -42,7 +40,6 @@ class PuertaSesion extends StatefulWidget {
   final RepositorioAlertas? repositorioAlertas;
   final ServicioConectividad? conectividad;
   final ServicioVoz? servicioVoz;
-  final ServicioCercania? cercania;
   final Brightness? brillo;
   final Future<void> Function(Brightness)? onCambiarTema;
   final ServicioNotificaciones? notificaciones;
@@ -94,7 +91,6 @@ class _PuertaSesionState extends State<PuertaSesion> {
           repositorio: widget.repositorioProductos,
           conectividad: widget.conectividad,
           servicioVoz: widget.servicioVoz,
-          cercania: widget.cercania,
           brillo: widget.brillo,
           onCambiarTema: widget.onCambiarTema,
           repositorioOfertasNube: widget.repositorioOfertasNube,

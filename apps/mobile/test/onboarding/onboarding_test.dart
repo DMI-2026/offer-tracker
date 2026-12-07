@@ -26,6 +26,9 @@ void main() {
     await tester.tap(find.byKey(const Key('onboarding-siguiente')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('onboarding-titulo-1')), findsOneWidget);
+    // #108: los reportes son privados; no se «publican».
+    expect(find.text('Reporta precios reales'), findsNothing);
+    expect(find.textContaining('solo tú los ves'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('onboarding-siguiente')));
     await tester.pumpAndSettle();

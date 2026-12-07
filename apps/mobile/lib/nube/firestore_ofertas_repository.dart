@@ -6,11 +6,12 @@ import 'repositorio_ofertas_nube.dart';
 
 class FirestoreOfertasRepository implements RepositorioOfertasNube {
   FirestoreOfertasRepository({FirebaseFirestore? firestore})
-      : _ofertas = (firestore ?? FirebaseFirestore.instance).collection(
-          'ofertas',
-        );
+      : _firestore = firestore ?? FirebaseFirestore.instance;
 
-  final CollectionReference<Map<String, dynamic>> _ofertas;
+  final FirebaseFirestore _firestore;
+
+  CollectionReference<Map<String, dynamic>> get _ofertas =>
+      _firestore.collection('ofertas');
 
   Future<T> _intentar<T>(Future<T> Function() accion) async {
     try {
@@ -35,6 +36,19 @@ class FirestoreOfertasRepository implements RepositorioOfertasNube {
           coleccion: 'ofertas',
         );
       });
+
+  /// Las reglas permiten al dueño leer su propio `editores/{uid}`. Ante
+  /// cualquier fallo se responde `false`: es mejor ocultar el formulario que
+  /// mostrar uno que siempre falla.
+  @override
+  Future<bool> esEditor(String uid) async {
+    try {
+      final doc = await _firestore.collection('editores').doc(uid).get();
+      return doc.exists && doc.data()?['activo'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
 
   @override
   Future<OfertaNube> crear(OfertaNube oferta) => _intentar(() async {

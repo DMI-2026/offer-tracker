@@ -7,7 +7,7 @@ class SugerenciasBusqueda extends StatelessWidget {
 
   final ValueChanged<String> onSeleccionar;
 
-  static const _populares = [
+  static const _sugerencias = [
     'Audífonos',
     'Smartwatch',
     'Monitor 24”',
@@ -57,14 +57,14 @@ class SugerenciasBusqueda extends StatelessWidget {
         ),
         const SizedBox(height: 26),
         Text(
-          'Búsquedas populares',
+          'Sugerencias',
           style: Theme.of(context).textTheme.titleLarge,
         ),
         const SizedBox(height: 12),
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: _populares
+          children: _sugerencias
               .map(
                 (termino) => ActionChip(
                   label: Text(termino),

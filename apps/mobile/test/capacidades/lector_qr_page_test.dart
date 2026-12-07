@@ -60,4 +60,62 @@ void main() {
 
     expect(entregados, isEmpty);
   });
+
+  group('#108 si la cámara falla lo explica en español', () {
+    Future<int> mostrarError(
+      WidgetTester tester,
+      MobileScannerErrorCode codigo,
+    ) async {
+      var ajustes = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: LectorQrPage(
+            servicio: ServicioQrDispositivo(),
+            alDetectar: (_) {},
+            abrirAjustes: () async => ajustes++,
+          ),
+        ),
+      );
+      final lector = tester.widget<MobileScanner>(find.byType(MobileScanner));
+      expect(lector.errorBuilder, isNotNull);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => lector.errorBuilder!(
+                context,
+                MobileScannerException(errorCode: codigo),
+              ),
+            ),
+          ),
+        ),
+      );
+      if (find.text('Abrir ajustes').evaluate().isNotEmpty) {
+        await tester.tap(find.text('Abrir ajustes'));
+        await tester.pump();
+      }
+      return ajustes;
+    }
+
+    testWidgets('permiso negado: explica y ofrece «Abrir ajustes»',
+        (tester) async {
+      final ajustes = await mostrarError(
+        tester,
+        MobileScannerErrorCode.permissionDenied,
+      );
+
+      expect(
+          find.textContaining('permiso para usar la cámara'), findsOneWidget);
+      expect(find.textContaining('escribe el producto'), findsOneWidget);
+      expect(ajustes, 1);
+    });
+
+    testWidgets('otro error: mensaje en español, sin detalles técnicos',
+        (tester) async {
+      await mostrarError(tester, MobileScannerErrorCode.genericError);
+
+      expect(find.textContaining('No pudimos abrir la cámara'), findsOneWidget);
+      expect(find.textContaining('genericError'), findsNothing);
+    });
+  });
 }

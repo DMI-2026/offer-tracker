@@ -32,6 +32,38 @@ void main() {
     expect(find.textContaining('datos de ejemplo'), findsNothing);
   });
 
+  testWidgets(
+      '#108 cuenta ofertas (no tiendas) y marca «MÁS BARATA» solo en una, '
+      'la de menor precio', (tester) async {
+    await mostrar(tester, [
+      // Ordenadas de mayor a menor, con un empate en el mínimo.
+      Oferta('Liverpool', 99900, 'MXN', DateTime(2026, 11, 28)),
+      Oferta('Amazon', 45000, 'MXN', DateTime(2026, 11, 28)),
+      Oferta('Amazon', 45000, 'MXN', DateTime(2026, 11, 28)),
+    ]);
+
+    expect(find.text('3 ofertas'), findsOneWidget);
+    expect(find.textContaining('tiendas'), findsNothing);
+    expect(find.text('MÁS BARATA'), findsOneWidget);
+    final tarjetaConEtiqueta = find.ancestor(
+      of: find.text('MÁS BARATA'),
+      matching: find.byType(Card),
+    );
+    expect(
+      find.descendant(of: tarjetaConEtiqueta, matching: find.text('Amazon')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('con una sola oferta no hay con qué compararla', (tester) async {
+    await mostrar(tester, [
+      Oferta('Amazon', 45000, 'MXN', DateTime(2026, 11, 28)),
+    ]);
+
+    expect(find.text('1 oferta'), findsOneWidget);
+    expect(find.text('MÁS BARATA'), findsNothing);
+  });
+
   testWidgets('si la API respondió con el catálogo de ejemplo, lo avisa',
       (tester) async {
     await mostrar(tester, [
