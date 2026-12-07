@@ -1,6 +1,6 @@
 # Estado del proyecto y requisitos (docs/estado.md)
 
-> Documento de control para H4–H7. Última revisión: 2026-11-28.
+> Documento de control para H4–H7. Última revisión: 2026-12-07.
 > Fuente: `proyecto-integrador_enunciado.pdf`, secciones 2 a 8.
 > Leyenda: ✅ cumple · 🟡 parcial /requiere evidencia · ❌ falta.
 
@@ -18,7 +18,7 @@
 | Estado y brechas | `docs/estado.md` | ✅ |
 | Permisos, inventario y evidencia | `docs/permisos.md` | 🟡 código listo, capturas en dispositivo pendientes |
 | Reporte de pruebas | `docs/pruebas.md` | ✅ |
-| Reporte de QA | `docs/qa.md`, `docs/reporte-qa.md` | ✅ |
+| Reporte de QA | `docs/reporte-qa.md` (corrida de la v1); recorrido vigente de la web en `apps/web/docs/smoke.md` (`docs/qa.md` es la lista histórica) | ✅ |
 | Distribución | `docs/distribucion/README.md` | 🟡 procedimiento listo, builds pendientes |
 | Bitácora de IA | `docs/ia/bitacora.md` | ✅ |
 
@@ -30,7 +30,7 @@
 | F2 | ✅ | Entidades con CRUD en la nube: `ofertas/{id}`, `reportes/{id}` y `favoritos/{id}` (pertenecientes al usuario). Reglas con dueño y primitivas de alta/consulta/edición/baja probadas. |
 | F3 | ✅ | Servicio de proveedor de precios en Express con URL y credencial por entorno, timeout de 5 s, validación de respuesta y respaldo al catálogo de ejemplo con aviso solo fuera de producción (en producción, sin `ofertas.json` válido responde 503 `SIN_DATOS`). `apps/api/.env.example` documenta las variables sin secretos. |
 | F4 | ✅ | Login, Inicio, Buscar, Favoritos, Alertas, Cuenta, Ajustes, Reportes y lector QR, con navegación inferior y `Navigator.push`. |
-| F5 | 🟡 | Validación en cliente (formularios, controladores) y reglas equivalentes en Firestore. El backend valida montos pero no todavía todos los campos. |
+| F5 | ✅ | Validación en cliente (formularios, controladores) y reglas equivalentes en Firestore (C-18). La API usa la misma validación compartida (`apps/web/js/dominio/validacion.js`, C-12): recorta la búsqueda a 80 caracteres y valida alertas, registro e inicio de sesión, con 400 `VALIDACION` sin detalles internos. |
 | F6 | ✅ | Todas las pantallas remotas (`Buscar`, `Favoritos`, `Alertas`, `Cuenta y nube` y `Reportes`) muestran explícitamente carga, datos, vacío y error con opción de reintento. |
 | F7 | ✅ | `connectivity_plus` detecta la pérdida de red; el repositorio con caché conserva el último resultado, muestra aviso «Sin conexión» y permite reintentar sin cerrar la app. |
 
@@ -44,8 +44,8 @@
 | S4 | ✅ | Reglas de Firestore por identidad, con `editores/{uid}` y dueño de reporte; Express verifica `verifyIdToken` y filtra alertas por `req.usuario.uid`, con pruebas de 401 y aislamiento entre usuarios. |
 | S5 | 🟡 | Los mensajes al usuario son legibles y no muestran códigos técnicos; falta revisar logs de release. |
 | S6 | 🟡 | Inventario completo en `docs/permisos.md` y aviso de privacidad en Ajustes. Falta evidencia física de los tres estados. |
-| S7 | 🟡 | Validación de entradas en cliente y de respuestas (`Oferta.desdeJson`), reglas en la nube. Backend parcial. |
-| S8 | 🟡 | Auditoría documentada en `docs/dependencias.md`: publishers verificados, sin descontinuadas, `npm audit` en 0; dos overrides justificados por compatibilidad con rutas de Windows con espacios. Actualización de majors queda como mejora pendiente. |
+| S7 | ✅ | Validación de entradas en cliente y de respuestas (`Oferta.desdeJson`), reglas en la nube con límites (C-18) y la API con la validación compartida (C-12). |
+| S8 | 🟡 | Auditoría documentada en `docs/dependencias.md`: publishers verificados en pub.dev, sin descontinuadas, `npm audit` en 0 en la API (en `rules-tests`, 14 moderadas de `firebase-tools`, solo herramienta de desarrollo, C-20); dos overrides justificados por compatibilidad con rutas de Windows con espacios. Actualización de majors queda como mejora pendiente. |
 
 ## 4. Capacidades del dispositivo
 
@@ -70,11 +70,11 @@ controlador → repositorio → servicio).
 
 | Requisito | Estado | Detalle |
 | --- | --- | --- |
-| 8 unitarias | ✅ | 61 pruebas Flutter en total (incluye controladores, favoritos, QR, contacto, permisos, reportes, sesión, caché, ficha animada, onboarding, alertas, voz y tema). |
+| 8 unitarias | ✅ | 293 pruebas Flutter en total al 2026-12-07 (incluye controladores, favoritos, QR, contacto, permisos, reportes, sesión, caché, ficha, onboarding, alertas, avisos push, voz y tema). Totales de todas las suites en `docs/pruebas.md`. |
 | 4 de widget | ✅ | Búsqueda, Favoritos (4 estados y confirmación), Inicio, Ajustes (permiso denegado y estados), nivelación y Reportes. |
 | 1 de integración | ✅ | `test/integracion/flujo_principal_test.dart`: sesión → nube → foto local/ubicación → listado. |
-| Un solo comando | ✅ | `./scripts/check.sh` (format, analyze, Flutter, API y web). |
-| Reglas en emulador | ✅ | 29 pruebas de Firestore en `apps/mobile/rules-tests/` (no hay reglas de Storage, D-13); corren en CI (job `reglas`) y en local con `npm run test:emulador`. |
+| Un solo comando | ✅ | `./scripts/check.sh` (format, analyze, Flutter, API, feed y web). |
+| Reglas en emulador | ✅ | 33 pruebas de Firestore (ver `docs/pruebas.md`) en `apps/mobile/rules-tests/` (no hay reglas de Storage, D-13); corren en CI (job `reglas`) y en local con `npm run test:emulador`. |
 | Debug y release | ✅ | APK y AAB release compilados y firmados; hashes en `docs/distribucion/README.md`. |
 
 ## 6. Liberación y repositorio
