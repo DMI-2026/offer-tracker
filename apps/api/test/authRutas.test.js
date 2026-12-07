@@ -61,6 +61,8 @@ before(async () => {
       fetchFn: fetchFalso(),
       apiKey: 'api-key-prueba',
       revocar: async () => { revocados += 1; },
+      // Sin perfil de Firestore: no depende de ALERTAS_DB del ambiente (#52, #103).
+      guardarPerfil: null,
     },
   });
   await new Promise((resolve) => {
@@ -180,7 +182,7 @@ describe('API auth sin configuración', () => {
     const app = crearApp({
       limites: { global: 1000, auth: 1000, alertas: 1000 },
       verificarToken: async () => { throw new Error('no'); },
-      auth: { fetchFn: fetchFalso(), apiKey: '' },
+      auth: { fetchFn: fetchFalso(), apiKey: '', guardarPerfil: null },
     });
     const servidorSinConfig = await new Promise((resolve) => {
       const s = app.listen(0, () => resolve(s));
@@ -214,7 +216,7 @@ async function conApi(fetchFn, { apiKey = 'api-key-prueba', verificarToken } = {
         if (token !== 'token-ok') throw new Error('no');
         return { uid: 'uid-1', correo: 'a@b.com', correoVerificado: false };
       }),
-    auth: { fetchFn, apiKey, revocar: async () => {} },
+    auth: { fetchFn, apiKey, revocar: async () => {}, guardarPerfil: null },
   });
   const s = await new Promise((resolve) => {
     const srv = app.listen(0, () => resolve(srv));
