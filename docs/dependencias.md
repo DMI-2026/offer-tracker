@@ -78,21 +78,24 @@ defensa podría romper F1/F2/P1–P3. La decisión C-10 queda registrada en
 Nada de esto llega a la app, a la web ni a la API: solo corre en la máquina
 de quien prueba y en el job `reglas` de CI.
 
-`npm audit` (2026-12-05): de 23 alertas de Dependabot quedan **15 (14
-moderadas, 1 alta)**, todas dentro del árbol de `firebase-tools` (`tar`,
-`glob`, `minimatch`, `uuid`, `@opentelemetry/core`).
+`npm audit` (2026-12-07): quedan **14 moderadas y ninguna alta**, todas
+dentro del árbol de `firebase-tools` (`glob`, `minimatch`, `uuid`,
+`@opentelemetry/core` y quienes las arrastran).
 
-- `npm audit fix` quitó la crítica de `websocket-driver` y otras de
-  `archiver`/`gaxios`.
-- `firebase-tools` pasó de 15.37.0 a 15.38.1 (la última).
+- `npm audit fix` (2026-12-05) quitó la crítica de `websocket-driver` y otras
+  de `archiver`/`gaxios`.
+- `firebase-tools` está en 15.38.1, la última publicada.
 - `overrides` sube `@grpc/grpc-js` de `@firebase/firestore` de 1.9.16 a
-  ^1.14.7 (misma major; la 1.9 tenía una alta). Las 35 pruebas de reglas
-  pasan en el emulador con el cambio.
+  ^1.14.7 (misma major; la 1.9 tenía una alta).
+- `overrides` sube `tar` de 7.5.24 a ^8.1.4 (2026-12-07): era la única alta
+  (GHSA-p96f-8xj2-g85p). Es cambio de major, pero las 29 pruebas de reglas
+  pasan en el emulador y en el job `reglas` de CI con el cambio.
 - Lo que queda solo se arregla con majors que `firebase-tools` no declara
-  (`tar` 8, `glob` 13, `minimatch` 11) o bajando a `firebase-tools` 13 y
-  `firebase` 9, que es lo que propone `npm audit fix --force` y rompería el
-  emulador. Se acepta como riesgo de herramienta de desarrollo (C-20) y se
-  revisa cuando salga una versión nueva de `firebase-tools`.
+  (`glob` 13, `minimatch` 11) o bajando a `firebase-tools` 13 y `firebase` 9,
+  que es lo que propone `npm audit fix --force` y rompería el emulador. Se
+  acepta como riesgo de herramienta de desarrollo (C-20): no llega a la app,
+  la web ni la API. Se revisa cuando salga una versión nueva de
+  `firebase-tools`.
 
 ## 3. Cómo verificar
 

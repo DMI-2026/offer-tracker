@@ -8,6 +8,11 @@ y el proyecto usa versionado semántico.
 
 ### Seguridad
 
+- Pruebas de reglas: `overrides` sube `tar` a ^8.1.4 dentro de
+  `firebase-tools` y quita la única alerta alta de `npm audit` en
+  `apps/mobile/rules-tests` (solo herramienta de pruebas; quedan 14
+  moderadas sin arreglo seguro, `docs/dependencias.md`).
+
 - API: los errores internos ya no llegan al cliente. `POST /api/alertas` con
   `productoId` numérico o `moneda` arreglo respondía
   `400 {"error":"productoId.trim is not a function"}`; ahora la validación
