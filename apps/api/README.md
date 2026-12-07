@@ -2,33 +2,92 @@
 
 Backend del proyecto: **Node.js + Express** (D-03 del SOW).
 
-Por qué: el equipo ya conoce JavaScript, es liviano para correr en el plan gratuito de Render y deja separar la lógica de negocio (comparación de precios y alertas) en un solo lugar, en vez de que la app hable directo con cada tienda.
+Por qué: el equipo ya conoce JavaScript, es liviano (corre en un contenedor
+Docker de 256 MB en la VM de Oracle, D-11) y deja separar la lógica de negocio
+(comparación de precios y alertas) en un solo lugar, en vez de que la app hable
+directo con cada tienda.
 
 Cómo se arranca:
 
     cd apps/api
     npm ci
-    npm start        # servidor en http://localhost:3000
+    cp .env.example .env   # valores de desarrollo; arranca tal cual
+    npm start              # servidor en http://localhost:3000
 
-Para desarrollo con reinicio automático se usa `npm run dev`.
+Para desarrollo con reinicio automático se usa `npm run dev`; las pruebas, con
+`npm test` (`node --test`).
 
-Endpoints previstos (fase 1):
+## Rutas
 
-- `GET /api/productos?q=` — busca un producto y devuelve las ofertas por tienda.
-- `GET /api/productos/:id/historial` — precios históricos para la gráfica.
-- `POST /api/alertas` — registra una alerta de bajada de precio.
+| Método y ruta | Sesión | Qué hace |
+|---|---|---|
+| `GET /api/salud` | No | `{estado: "ok", servicio: "cazaofertas-api"}`; lo usa el `HEALTHCHECK` del contenedor. |
+| `GET /api/productos?q=` | No | Ofertas que coinciden con `q` (máx. 10 con `promodescuentos`), de menor a mayor precio: `{consulta, total, ofertas, fuente, aviso?}`. `fuente` es `promodescuentos` (ofertas reales de `OFERTAS_JSON`), `proveedor`/`proveedor-cache` (modo `generico`) o `catalogo-simulado` (ejemplo, siempre con `aviso`, solo fuera de producción). En producción, sin `ofertas.json` válido responde **503 `SIN_DATOS`**. |
+| `GET /api/productos/:id/historial` | No | Historial real de precios por día, leído de `HISTORIAL_JSON`: `{productoId, fuente, historial: [{fecha: "AAAA-MM-DD", precioCentavos}], actualizadoEn?}`. `:id` es la clave de Promodescuentos (`1216073`) o el id de oferta de `/api/productos` (`r7-1216073`). Sin archivo o sin serie: `historial: []` y `fuente: "sin-historial"`; con datos, `fuente: "historial-real"`. Nunca se inventan puntos. |
+| `GET /api/alertas` | Token | Alertas del usuario del token (nunca las de otro): `{total, alertas}`. |
+| `POST /api/alertas` | Token y correo verificado | Crea una alerta `{productoId, montoObjetivoCentavos, moneda?: "MXN"}` en la primera ranura libre `{uid}_0`…`{uid}_49` (C-21). 201 con la alerta; 400 `VALIDACION`; 403 `CORREO_NO_VERIFICADO`; 409 `LIMITE_ALERTAS` con las 50 ocupadas; 503 `ALERTAS_NO_DISPONIBLE` si Firestore falla (no guarda nada). |
+| `POST /api/auth/registro` | No | Crea la cuenta (`nombre`, `correo`, `contrasena`) y envía el correo de verificación (`verificacionEnviada`); con `ALERTAS_DB=firestore` crea el perfil `usuarios/{uid}` (M-08). |
+| `POST /api/auth/login` | No | Inicia sesión (`correo`, `contrasena`); misma respuesta si la cuenta no existe o la contraseña está mal. Crea el perfil si falta, sin pisar uno existente (M-08). |
+| `POST /api/auth/recuperar` | No | Envía el enlace para cambiar la contraseña; misma respuesta exista o no el correo. |
+| `GET /api/auth/yo` | Token | `{uid, correo, correoVerificado}` (lee el perfil actual en Firebase). |
+| `POST /api/auth/verificar` | Token | Reenvía el correo de verificación. |
+| `POST /api/auth/cerrar` | Token | Revoca los tokens de refresco del usuario. |
+
+«Token» es `Authorization: Bearer <ID token de Firebase>`. Sin token, 401; si
+Firebase no responde al verificarlo, 503 (no 401), para que el cliente no
+cierre la sesión por una caída de red. Cualquier otra ruta responde 404 en JSON.
+
+Errores: `{error, codigo}`. Solo los errores de dominio públicos (`AppError`)
+llevan su mensaje y su código; cualquier otro error responde un mensaje
+genérico por estado (`Solicitud inválida.`, `Error interno.`…) con código
+`ERROR`, sin detalles internos.
 
 ## Seguridad y límites
 
-- CORS solo para los orígenes de `CORS_ORIGINS` (y los locales por defecto).
-- Rate limit en memoria por IP: global, productos y alertas (`RATE_LIMIT_*`).
+- **CORS** solo para `https://dmi-2026.github.io` (la web en GitHub Pages), los
+  orígenes de `CORS_ORIGINS` y, fuera de producción, `http://localhost:8092`,
+  `http://127.0.0.1:8092`, `http://localhost:8095` y `http://127.0.0.1:8095`.
+- Rate limit en memoria por IP y por minuto: global, productos, alertas y auth
+  (`RATE_LIMIT_*`).
 - Cuerpo JSON máximo 16 KB; timeouts de cabeceras y request.
-- `/api/alertas` exige token de Firebase verificado (y revisa revocación).
-- Los errores internos no devuelven rutas ni detalles al cliente.
-- En producción (`NODE_ENV=production`) es **obligatorio** declarar `TRUST_PROXY`: `1` detrás de un proxy (Render/Heroku) para que el límite use la IP real, `0` si la API está expuesta directo. Sin él, la API no arranca. En producción tampoco se aceptan los orígenes `localhost` en CORS.
-- Crear alertas exige correo verificado (403 `CORREO_NO_VERIFICADO`); consultarlas no.
-- Si Firebase no responde al verificar un token, la API devuelve 503 (no 401), para que el cliente no cierre la sesión por una caída de red.
-- Las alertas se guardan en Firestore con `ALERTAS_DB=firestore` (usa la misma cuenta de servicio: `FIREBASE_SERVICE_ACCOUNT_FILE`, un archivo de solo lectura, o `FIREBASE_SERVICE_ACCOUNT_JSON`; no las dos); sin esa variable quedan en memoria o en `ALERTAS_JSON`, solo para desarrollo. Tope de 50 por usuario; solo MXN (M-07). Si Firestore falla, responde 503 y no guarda nada.
+- En producción (`NODE_ENV=production`) es **obligatorio** declarar
+  `TRUST_PROXY`: `1` detrás de un proxy inverso (Caddy en el servidor de
+  Oracle) para que el límite use la IP real, `0` si la API está expuesta
+  directo. Sin él, la API no arranca. En producción tampoco se aceptan los
+  orígenes `localhost` en CORS ni se sirve el catálogo de ejemplo.
+- Las alertas se guardan en Firestore con `ALERTAS_DB=firestore` (cuenta de
+  servicio: `FIREBASE_SERVICE_ACCOUNT_FILE`, un archivo de solo lectura, o
+  `FIREBASE_SERVICE_ACCOUNT_JSON`; no las dos), con el mismo documento e ID de
+  ranura que la app; la escritura usa `create()`, así que nunca pisa una
+  ranura que la app ocupó. Sin `ALERTAS_DB` quedan en memoria o en
+  `ALERTAS_JSON`, solo para desarrollo. Tope de 50 por usuario y 5000 en
+  total; solo MXN (M-07).
+
+## Variables
+
+`.env.example` lista todas las que lee `src/` con valores de desarrollo (una
+prueba lo exige); en el servidor se definen en `despliegue/docker-compose.yml`
+y `despliegue/.env.example`.
+
+| Variable | Para qué | Desarrollo | Servidor |
+|---|---|---|---|
+| `NODE_ENV` | `production` activa las reglas de producción | `development` | `production` |
+| `PORT` | Puerto HTTP | `3000` | `3000` |
+| `TRUST_PROXY` | `1` detrás de proxy, `0` directo | vacía | `1` |
+| `CORS_ORIGINS` | Orígenes extra, separados por coma | vacía | opcional |
+| `RATE_LIMIT_GLOBAL`, `_PRODUCTOS`, `_ALERTAS`, `_AUTH` | Peticiones por minuto | 120 / 60 / 30 / 12 | igual |
+| `PRECIOS_PROVEEDOR` | `promodescuentos` o `generico` | `promodescuentos` | `promodescuentos` |
+| `OFERTAS_JSON` | Ofertas reales (`scripts/actualizar-ofertas.mjs`) | vacía = `apps/web/datos/ofertas.json` | `/datos/ofertas.json` |
+| `HISTORIAL_JSON` | Historial real por día | vacía = `apps/web/datos/historial.json` | `/datos/historial.json` |
+| `PRECIOS_API_URL`, `PRECIOS_API_KEY`, `PRECIOS_TIMEOUT_MS`, `PRECIOS_CACHE_TTL_MS` | Solo modo `generico` (desarrollo o un proveedor futuro) | vacías, 5000, 300000 | no se usan |
+| `FIREBASE_SERVICE_ACCOUNT_FILE` / `_JSON` | Cuenta de servicio (una de las dos) | vacías | `FILE=/run/secrets/firebase` |
+| `FIREBASE_WEB_API_KEY` | Puente `/api/auth/*` | vacía | la del proyecto |
+| `ALERTAS_DB` | `firestore` o vacía (modo local) | vacía | `firestore` |
+| `ALERTAS_JSON` | Solo modo local: archivo de alertas | vacía = memoria | no se usa |
+
+`OFERTAS_JSON` e `HISTORIAL_JSON` se vuelven a leer solo cuando cambia la fecha
+de modificación del archivo. `API_BASE_URL` no es de la API: es el
+`--dart-define` de la app Flutter (ver `apps/mobile/README.md`).
 
 ### Puente de autenticación (opcional)
 
@@ -50,4 +109,5 @@ correo ni uid. Sin esa variable no se intenta conectar.
 ### Despliegue
 
 `Dockerfile` y `despliegue/` (Compose, sitio de Caddy y actualización de
-ofertas) para el servidor de Oracle; guía en `docs/despliegue-oracle.md` (D-11).
+`ofertas.json` e `historial.json`) para el servidor de Oracle; guía en
+`docs/despliegue-oracle.md` (D-11).

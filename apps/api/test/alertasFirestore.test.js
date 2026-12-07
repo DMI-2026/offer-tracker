@@ -170,7 +170,8 @@ describe('alertas en Firestore (#67)', () => {
     }
     await conServidor(crearFirestoreFalso({ iniciales }), async (url) => {
       const res = await crear(url, { productoId: 'Uno más', montoObjetivoCentavos: 1000 });
-      assert.equal(res.status, 429);
+      // C-21: lleno es un conflicto con el estado del usuario, no un rate limit.
+      assert.equal(res.status, 409);
       assert.equal((await res.json()).codigo, 'LIMITE_ALERTAS');
     });
   });

@@ -1,6 +1,7 @@
 // apps/api/test/apiIntegracion.test.js
 const { test, describe, before, after } = require('node:test');
 const assert = require('node:assert/strict');
+const path = require('node:path');
 const { crearApp } = require('../src/app');
 const productosServicio = require('../src/servicios/productosServicio');
 const { crearServicioAlertas } = require('../src/servicios/alertasServicio');
@@ -17,10 +18,15 @@ const ALERTA_AJENA = {
   creadoEn: '2026-12-01T10:00:00.000Z',
 };
 
+// Historial real de prueba (mismo formato que apps/web/datos/historial.json).
+const HISTORIAL = path.join(__dirname, 'ayudas', 'historial.json');
+
 // Verificador falso: S4 se prueba sin Firebase real.
 const app = crearApp({
-  // Prueba determinista: sin proveedor externo, usa el catálogo simulado.
-  opcionesProveedor: { formato: 'generico', url: '' },
+  // Prueba determinista: sin proveedor externo, usa el catálogo simulado
+  // (fuera de producción).
+  opcionesProveedor: { formato: 'generico', url: '', produccion: false },
+  rutaHistorial: HISTORIAL,
   // Límites, repositorio y proveedor explícitos: el resultado no depende de
   // RATE_LIMIT_*, ALERTAS_DB ni ALERTAS_JSON del ambiente (#52).
   limites: { global: 1000, productos: 1000, alertas: 1000, auth: 1000 },
@@ -76,12 +82,16 @@ describe('API Integración HTTP', () => {
   });
 
   test('GET /api/productos/:id/historial devuelve el historial', async () => {
-    const res = await fetch(`${urlBase}/api/productos/prod-001/historial`);
+    const res = await fetch(`${urlBase}/api/productos/1216073/historial`);
     assert.equal(res.status, 200);
 
     const datos = await res.json();
-    assert.equal(datos.productoId, 'prod-001');
-    assert.deepEqual(datos.historial, productosServicio.obtenerHistorial('prod-001'));
+    assert.equal(datos.productoId, '1216073');
+    assert.equal(datos.fuente, 'historial-real');
+    assert.deepEqual(
+      datos.historial,
+      (await productosServicio.obtenerHistorial('1216073', { ruta: HISTORIAL })).historial,
+    );
     assert.ok(datos.historial.length > 0);
   });
 

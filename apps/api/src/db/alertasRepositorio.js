@@ -1,6 +1,7 @@
 // apps/api/src/db/alertasRepositorio.js
 // Capa de persistencia de alertas (D-10, A-04, M-07). Dos modos con la misma
-// interfaz asíncrona (guardar, listarPorUsuario, contarPorUsuario, contarTotal):
+// interfaz asíncrona (crear, guardar, listarPorUsuario, contarPorUsuario,
+// contarTotal). `crear` nunca pisa un documento existente (ranuras C-21):
 // - firestore: colección `alertas` del proyecto, con el mismo documento que
 //   escribe la app (uid, termino, objetivo_centavos, activa, creado). Es la
 //   fuente de verdad: no hay caché local que pueda divergir.
@@ -11,6 +12,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const COLECCION_POR_DEFECTO = 'alertas';
+
+// firebase-admin informa «el documento ya existe» con el código gRPC 6.
+function esYaExiste(error) {
+  return Boolean(
+    error && (error.code === 6 || error.code === 'already-exists' || error.code === 'ALREADY_EXISTS'),
+  );
+}
 
 /** Alerta de la API → documento de Firestore (el formato de la app). */
 function aDocumentoFirestore(alerta) {
@@ -56,6 +64,16 @@ function crearRepositorioFirestore({ db, coleccion, registrarError }) {
 
   return {
     modo: 'firestore',
+    /** Crea el documento solo si el ID está libre; false si ya existe. */
+    async crear(alerta) {
+      try {
+        await alertas().doc(alerta.id).create(aDocumentoFirestore(alerta));
+        return true;
+      } catch (error) {
+        if (esYaExiste(error)) return false;
+        throw error;
+      }
+    },
     async guardar(alerta) {
       await alertas().doc(alerta.id).set(aDocumentoFirestore(alerta));
       return alerta;
@@ -103,14 +121,23 @@ function crearRepositorioLocal({ rutaArchivo, iniciales }) {
     : leerArchivoInicial(rutaArchivo);
   const delUsuario = (uid) => registros.filter((a) => a.usuarioId === uid);
 
+  function guardar(alerta) {
+    // Si el archivo no se puede escribir, la alerta no queda a medias en
+    // memoria: el error sube y la API no responde 201.
+    if (rutaArchivo) escribirArchivoAtomico(rutaArchivo, [...registros, alerta]);
+    registros.push(alerta);
+    return alerta;
+  }
+
   return {
     modo: rutaArchivo ? 'archivo' : 'memoria',
+    async crear(alerta) {
+      if (registros.some((a) => a.id === alerta.id)) return false;
+      guardar(alerta);
+      return true;
+    },
     async guardar(alerta) {
-      // Si el archivo no se puede escribir, la alerta no queda a medias en
-      // memoria: el error sube y la API no responde 201.
-      if (rutaArchivo) escribirArchivoAtomico(rutaArchivo, [...registros, alerta]);
-      registros.push(alerta);
-      return alerta;
+      return guardar(alerta);
     },
     async listarPorUsuario(uid) {
       return delUsuario(uid);

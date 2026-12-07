@@ -1,5 +1,4 @@
 // apps/api/src/servicios/alertasServicio.js
-const crypto = require('crypto');
 const { AppError } = require('../dominio/errors');
 const {
   validarProducto,
@@ -8,6 +7,9 @@ const {
 } = require('../dominio/validacion');
 const { crearRepositorioAlertas } = require('../db/alertasRepositorio');
 
+// C-21: el ID de una alerta es su ranura `{uid}_0` a `{uid}_49`, igual que en
+// la app y en firestore.rules (ranuraDeAlerta). Así el tope de 50 es el mismo
+// para la API y para la app sin un contador aparte.
 const MAX_POR_USUARIO = 50;
 const MAX_TOTAL = 5000;
 const MONEDA = 'MXN';
@@ -20,6 +22,18 @@ function noDisponible() {
   });
 }
 
+function limiteAlcanzado() {
+  return new AppError(`Máximo ${MAX_POR_USUARIO} alertas por usuario. Borra una para crear otra.`, {
+    estado: 409,
+    codigo: 'LIMITE_ALERTAS',
+  });
+}
+
+/** IDs de ranura de un usuario, en orden: `{uid}_0` … `{uid}_49` (C-21). */
+function ranurasDe(uid) {
+  return Array.from({ length: MAX_POR_USUARIO }, (_, i) => `${uid}_${i}`);
+}
+
 function validarEntrada({ usuarioId, productoId, montoObjetivoCentavos, moneda }) {
   if (
     typeof usuarioId !== 'string' ||
@@ -28,9 +42,12 @@ function validarEntrada({ usuarioId, productoId, montoObjetivoCentavos, moneda }
   ) {
     throw new AppError('usuarioId es obligatorio');
   }
-  const productoInvalido = validarProducto(productoId);
+  // Solo texto: un número o un arreglo pasarían la validación compartida (que
+  // convierte a texto) y romperían después en .trim(). Lo que no es texto se
+  // valida como vacío para dar el mismo mensaje público.
+  const productoInvalido = validarProducto(typeof productoId === 'string' ? productoId : '');
   if (productoInvalido) throw new AppError(productoInvalido);
-  const monedaInvalida = validarMoneda(moneda);
+  const monedaInvalida = validarMoneda(typeof moneda === 'string' ? moneda : '');
   if (monedaInvalida) throw new AppError(monedaInvalida);
   // M-07: el documento de alertas (app y reglas) no guarda moneda; todo es MXN.
   if (moneda.trim().toUpperCase() !== MONEDA) {
@@ -50,8 +67,10 @@ function crearServicioAlertas({
   }
 
   /**
-   * Registra una alerta de bajada de precio (H-03). Responde cuando el
-   * repositorio confirmó la escritura; si falla, lanza 503 y no se guarda nada.
+   * Registra una alerta de bajada de precio (H-03) en la primera ranura libre
+   * `{uid}_N` (C-21). Responde cuando el repositorio confirmó la escritura; si
+   * falla, lanza 503 y no se guarda nada. Con las 50 ranuras ocupadas lanza
+   * 409 LIMITE_ALERTAS.
    *
    * @param {object} params
    * @param {string} params.usuarioId - ID del usuario autenticado
@@ -71,10 +90,12 @@ function crearServicioAlertas({
 
     let total;
     let delUsuario;
+    let existentes;
     try {
-      [total, delUsuario] = await Promise.all([
+      [total, delUsuario, existentes] = await Promise.all([
         repositorio.contarTotal(),
         repositorio.contarPorUsuario(uid),
+        repositorio.listarPorUsuario(uid),
       ]);
     } catch (error) {
       registrarFallo('contar', error);
@@ -86,15 +107,10 @@ function crearServicioAlertas({
         codigo: 'SERVICIO_LLENO',
       });
     }
-    if (delUsuario >= MAX_POR_USUARIO) {
-      throw new AppError(`Máximo ${MAX_POR_USUARIO} alertas por usuario.`, {
-        estado: 429,
-        codigo: 'LIMITE_ALERTAS',
-      });
-    }
+    if (delUsuario >= MAX_POR_USUARIO) throw limiteAlcanzado();
 
-    const nuevaAlerta = {
-      id: crypto.randomUUID(),
+    const ocupadas = new Set(existentes.map((alerta) => alerta.id));
+    const datos = {
       usuarioId: uid,
       productoId: productoId.trim(),
       montoObjetivoCentavos,
@@ -103,13 +119,21 @@ function crearServicioAlertas({
       creadoEn: new Date().toISOString(),
     };
 
-    try {
-      await repositorio.guardar(nuevaAlerta);
-    } catch (error) {
-      registrarFallo('guardar', error);
-      throw noDisponible();
+    // `crear` no pisa un documento existente: si la app ocupó la ranura entre
+    // la lectura y la escritura, se prueba la siguiente libre.
+    for (const id of ranurasDe(uid)) {
+      if (ocupadas.has(id)) continue;
+      const nuevaAlerta = { id, ...datos };
+      let creada;
+      try {
+        creada = await repositorio.crear(nuevaAlerta);
+      } catch (error) {
+        registrarFallo('guardar', error);
+        throw noDisponible();
+      }
+      if (creada) return nuevaAlerta;
     }
-    return nuevaAlerta;
+    throw limiteAlcanzado();
   }
 
   /**

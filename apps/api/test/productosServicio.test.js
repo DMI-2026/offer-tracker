@@ -56,19 +56,8 @@ describe('productosServicio', () => {
     });
   });
 
-  describe('obtenerHistorial', () => {
-    test('devuelve el historial para un producto existente', () => {
-      const historial = productosServicio.obtenerHistorial('prod-001');
-      assert.ok(Array.isArray(historial));
-      assert.ok(historial.length > 0);
-      assert.match(historial[0].fecha, /^[0-9]{4}-[0-9]{2}-[0-9]{2}/);
-      assert.ok(Number.isInteger(historial[0].precioCentavos));
-    });
-
-    test('devuelve lista vacía para un producto inexistente (H-02 Criterio 2)', () => {
-      const historial = productosServicio.obtenerHistorial('no-existe');
-      assert.deepEqual(historial, []);
-    });
-  });
+  // obtenerHistorial ya no inventa una serie para prod-001: lee historial.json
+  // real. Sus pruebas (incluida H-02 criterio 2, producto inexistente → [])
+  // están en test/historial.test.js.
 });
 

@@ -76,14 +76,19 @@ revisión encuentre controles explícitos, no cabos sueltos.
 - Cuerpo JSON máximo 16 KB; timeouts de cabeceras y request.
 - Cabeceras `nosniff`, `DENY` de frames, `Referrer-Policy`,
   `Permissions-Policy`, CSP de API y HSTS tras proxy HTTPS.
-- Errores internos sin rutas ni detalles; 404 y 400 en JSON.
+- Errores internos sin rutas ni detalles; 404 y 400 en JSON. Solo un
+  `AppError` público lleva su mensaje y su código al cliente; cualquier otro
+  error (por ejemplo un `TypeError` por un campo que no es texto) responde un
+  mensaje genérico según el estado (`Solicitud inválida.`, `Error interno.`…)
+  con código `ERROR` (`respuestaDeError` en `src/seguridad.js`).
 - Tope de alertas por usuario y global; crear alertas exige correo verificado
   (403), así unas cuantas cuentas desechables no llenan el tope global.
   La app crea alertas directo en Firestore con las mismas dos barreras en
   las reglas (C-21): crear o editar exige `email_verified` (borrar no) y el
   ID debe ser una ranura `{uid}_0` a `{uid}_49`, porque las reglas no pueden
-  contar documentos. Las alertas que crea la API no pasan por las reglas y
-  cuentan contra el tope de la API.
+  contar documentos. La API no pasa por las reglas, pero usa las mismas
+  ranuras (primera libre, sin pisar una ocupada) y responde 409
+  `LIMITE_ALERTAS` con las 50 llenas.
 - Perfil (`usuarios/{uid}`, M-08): el registro y el login de la API lo crean
   si falta con firebase-admin, que no pasa por las reglas, así que la API
   aplica las mismas: solo `correo` (validado, ≤254) y `nombre` (≤60, sin
@@ -92,7 +97,7 @@ revisión encuentre controles explícitos, no cabos sueltos.
   correo ni uid.
 - Si Firebase falla por red al verificar un token responde 503, no 401.
 - Caché del JSON de ofertas.
-- En producción detrás de Render/Heroku: `TRUST_PROXY=1` para que el rate
+- En producción detrás de Caddy (servidor de Oracle, D-11): `TRUST_PROXY=1` para que el rate
   limit use la IP real.
 - Solo salen al cliente códigos de una lista blanca (`CODIGOS_PUBLICOS` en
   `authRutas.js`); cualquier otro código de Firebase o interno (por ejemplo

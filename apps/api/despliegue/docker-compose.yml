@@ -4,7 +4,8 @@
 #   la API solo se alcanza por la red `web`, donde está Caddy (HTTPS).
 # - La llave de Firebase es un archivo de solo lectura (secretos/firebase.json,
 #   permisos 400). Nunca va en variables ni en la imagen.
-# - `./datos/ofertas.json` lo actualiza actualizar-ofertas.sh cada 30 min.
+# - `./datos/ofertas.json` y `./datos/historial.json` los actualiza
+#   actualizar-ofertas.sh cada 30 min (sin ofertas.json la API responde 503).
 #
 # Uso, desde esta carpeta:  docker compose up -d --build --wait
 name: cazaofertas
@@ -29,6 +30,7 @@ services:
       ALERTAS_DB: firestore
       PRECIOS_PROVEEDOR: promodescuentos
       OFERTAS_JSON: /datos/ofertas.json
+      HISTORIAL_JSON: /datos/historial.json
       CORS_ORIGINS: ${CORS_ORIGINS:-}
       RATE_LIMIT_GLOBAL: ${RATE_LIMIT_GLOBAL:-120}
       RATE_LIMIT_PRODUCTOS: ${RATE_LIMIT_PRODUCTOS:-60}
