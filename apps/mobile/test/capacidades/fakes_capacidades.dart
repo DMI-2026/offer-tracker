@@ -1,78 +1,9 @@
-import 'dart:typed_data';
-
 import 'package:cazaofertas/capacidades/estado_permiso.dart';
 import 'package:cazaofertas/capacidades/servicio_biometria.dart';
 import 'package:cazaofertas/capacidades/servicio_compartir.dart';
 import 'package:cazaofertas/capacidades/servicio_contacto.dart';
-import 'package:cazaofertas/capacidades/servicio_foto.dart';
 import 'package:cazaofertas/capacidades/servicio_qr.dart';
 import 'package:cazaofertas/capacidades/servicio_ubicacion.dart';
-
-class FotoFalsa implements ServicioFoto {
-  FotoFalsa({this.estado = EstadoPermiso.concedido, this.devolverFoto = true});
-
-  EstadoPermiso estado;
-  bool devolverFoto;
-  int solicitudes = 0;
-  int ajustesAbiertos = 0;
-  @override
-  String? ultimoError;
-
-  static const foto = FotoCapturada(ruta: 'foto.jpg', nombre: 'foto.jpg');
-
-  @override
-  Future<FotoCapturada?> tomarFoto() async =>
-      devolverFoto && estado == EstadoPermiso.concedido ? foto : null;
-
-  @override
-  Future<FotoCapturada?> elegirDeGaleria() async => devolverFoto ? foto : null;
-
-  @override
-  Future<EstadoPermiso> estadoCamara() async => estado;
-
-  @override
-  Future<EstadoPermiso> solicitarCamara() async {
-    solicitudes++;
-    return estado;
-  }
-
-  @override
-  Future<void> abrirAjustes() async {
-    ajustesAbiertos++;
-  }
-}
-
-class AlmacenFotosFalso implements ServicioAlmacenamientoFotos {
-  final List<String> subidas = [];
-  final List<String> borradas = [];
-  final List<String> descargadas = [];
-  Uint8List bytes = Uint8List.fromList([0xFF, 0xD8, 0xFF]);
-  bool fallarDescarga = false;
-
-  @override
-  Future<void> subir({
-    required String uid,
-    required String reporteId,
-    required String ruta,
-  }) async {
-    subidas.add('$uid/$reporteId');
-  }
-
-  @override
-  Future<void> borrar({required String uid, required String reporteId}) async {
-    borradas.add('$uid/$reporteId');
-  }
-
-  @override
-  Future<Uint8List> descargar({
-    required String uid,
-    required String reporteId,
-  }) async {
-    descargadas.add('$uid/$reporteId');
-    if (fallarDescarga) throw Exception('sin red');
-    return bytes;
-  }
-}
 
 class UbicacionFalsa implements ServicioUbicacion {
   UbicacionFalsa({

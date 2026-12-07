@@ -33,13 +33,13 @@ class _OnboardingPageState extends State<OnboardingPage> {
       icono: Icons.add_location_alt_rounded,
       titulo: 'Reporta precios reales',
       texto:
-          'Toma una foto, marca la tienda y guarda el reporte. Puedes confirmar con biometría o escanear su código.',
+          'Escribe el producto y el precio, marca la tienda y guarda el reporte. Puedes escanear su código y confirmar con biometría.',
     ),
     (
       icono: Icons.privacy_tip_rounded,
       titulo: 'Tus datos, bajo tu control',
       texto:
-          'Solicitamos permisos solo cuando los necesitas. Tu foto y tu ubicación se asocian únicamente a tu reporte.',
+          'Solicitamos permisos solo cuando los necesitas. Tu ubicación aproximada se asocia únicamente a tu reporte.',
     ),
   ];
 

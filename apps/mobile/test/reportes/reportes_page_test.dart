@@ -2,7 +2,9 @@ import 'package:cazaofertas/capacidades/estado_permiso.dart';
 import 'package:cazaofertas/reportes/reporte.dart';
 import 'package:cazaofertas/reportes/reportes_controller.dart';
 import 'package:cazaofertas/reportes/reportes_page.dart';
+import 'package:cazaofertas/reportes/repositorio_reportes.dart';
 import 'package:cazaofertas/sesion/usuario_sesion.dart';
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -19,8 +21,8 @@ void main() {
 
   Widget montar({
     required ReportesController controller,
-    required FotoFalsa foto,
     UsuarioSesion sesion = usuario,
+    UbicacionFalsa? ubicacion,
     Future<String> Function()? onReenviar,
     Future<String> Function()? onComprobar,
     ContactoFalso? contacto,
@@ -31,8 +33,7 @@ void main() {
         usuario: sesion,
         onReenviarVerificacion: onReenviar,
         onComprobarVerificacion: onComprobar,
-        foto: foto,
-        ubicacion: UbicacionFalsa(),
+        ubicacion: ubicacion ?? UbicacionFalsa(),
         biometria: BiometriaFalsa(hayBiometria: false),
         compartir: CompartirFalso(),
         contacto: contacto ?? ContactoFalso(),
@@ -46,22 +47,58 @@ void main() {
   ) async {
     final controller = ReportesController(
       repositorio: RepositorioReportesFalso(),
-      fotos: AlmacenFotosFalso(),
       uid: usuario.id,
     );
     addTearDown(controller.dispose);
 
-    await tester.pumpWidget(montar(controller: controller, foto: FotoFalsa()));
+    await tester.pumpWidget(montar(controller: controller));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('reporte-producto')), findsOneWidget);
     expect(find.byKey(const Key('reporte-tienda')), findsOneWidget);
     expect(find.byKey(const Key('reporte-precio')), findsOneWidget);
-    expect(find.byKey(const Key('reporte-camara')), findsOneWidget);
-    expect(find.byKey(const Key('reporte-galeria')), findsOneWidget);
     expect(find.byKey(const Key('reporte-ubicacion')), findsOneWidget);
     expect(find.byKey(const Key('reporte-escanear')), findsOneWidget);
     expect(find.byKey(const Key('reporte-confirmo')), findsOneWidget);
+  });
+
+  testWidgets(
+      'D-13: el formulario no ofrece foto y guardar no envía foto_url a '
+      'Firestore', (tester) async {
+    final db = FakeFirebaseFirestore();
+    final controller = ReportesController(
+      repositorio: FirestoreReportesRepository(firestore: db),
+      uid: usuario.id,
+    );
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(montar(controller: controller));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tomar foto'), findsNothing);
+    expect(find.text('Elegir de galería'), findsNothing);
+
+    await tester.enterText(
+        find.byKey(const Key('reporte-producto')), 'Café de grano');
+    await tester.enterText(find.byKey(const Key('reporte-tienda')), 'Soriana');
+    await tester.enterText(find.byKey(const Key('reporte-precio')), '159');
+    await tester.ensureVisible(find.byKey(const Key('reporte-confirmo')));
+    await tester.tap(find.byKey(const Key('reporte-confirmo')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('reporte-guardar')));
+    await tester.tap(find.byKey(const Key('reporte-guardar')));
+    await tester.pumpAndSettle();
+    expect(find.text('Reporte guardado en la nube.'), findsOneWidget);
+    // La confirmación animada se cierra sola.
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+
+    final guardados = await db.collection('reportes').get();
+    expect(guardados.docs, hasLength(1));
+    final datos = guardados.docs.single.data();
+    expect(datos['producto'], 'Café de grano');
+    expect(datos['precio_centavos'], 15900);
+    expect(datos.containsKey('foto_url'), isFalse);
   });
 
   testWidgets('permiso bloqueado explica cómo activarlo y ofrece alternativa', (
@@ -69,26 +106,26 @@ void main() {
   ) async {
     final controller = ReportesController(
       repositorio: RepositorioReportesFalso(),
-      fotos: AlmacenFotosFalso(),
       uid: usuario.id,
     );
     addTearDown(controller.dispose);
-    final foto = FotoFalsa(
-      estado: EstadoPermiso.denegadoPermanentemente,
-      devolverFoto: false,
+    final ubicacion = UbicacionFalsa(
+      estadoPermiso: EstadoPermiso.denegadoPermanentemente,
     );
 
-    await tester.pumpWidget(montar(controller: controller, foto: foto));
+    await tester.pumpWidget(
+      montar(controller: controller, ubicacion: ubicacion),
+    );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('reporte-camara')));
+    await tester.tap(find.byKey(const Key('reporte-ubicacion')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Usar la cámara'), findsOneWidget);
+    expect(find.text('Usar tu ubicación'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Continuar'));
     await tester.pumpAndSettle();
     expect(find.text('Permiso bloqueado'), findsOneWidget);
     expect(find.text('Abrir ajustes'), findsOneWidget);
-    expect(find.byKey(const Key('reporte-galeria')), findsOneWidget);
+    expect(find.byKey(const Key('reporte-zona')), findsOneWidget);
   });
 
   group('#39 correo sin verificar', () {
@@ -99,13 +136,12 @@ void main() {
     ) async {
       final controller = ReportesController(
         repositorio: RepositorioReportesFalso(),
-        fotos: AlmacenFotosFalso(),
         uid: usuario.id,
       );
       addTearDown(controller.dispose);
 
       await tester.pumpWidget(
-        montar(controller: controller, foto: FotoFalsa()),
+        montar(controller: controller),
       );
       await tester.pumpAndSettle();
 
@@ -121,13 +157,12 @@ void main() {
     ) async {
       final controller = ReportesController(
         repositorio: RepositorioReportesFalso(),
-        fotos: AlmacenFotosFalso(),
         uid: usuario.id,
       );
       addTearDown(controller.dispose);
 
       await tester.pumpWidget(
-        montar(controller: controller, foto: FotoFalsa(), sesion: sinVerificar),
+        montar(controller: controller, sesion: sinVerificar),
       );
       await tester.pumpAndSettle();
 
@@ -148,7 +183,6 @@ void main() {
     ) async {
       final controller = ReportesController(
         repositorio: RepositorioReportesFalso(),
-        fotos: AlmacenFotosFalso(),
         uid: usuario.id,
       );
       addTearDown(controller.dispose);
@@ -158,7 +192,6 @@ void main() {
       await tester.pumpWidget(
         montar(
           controller: controller,
-          foto: FotoFalsa(),
           sesion: sinVerificar,
           onReenviar: () async {
             reenvios++;
@@ -194,7 +227,6 @@ void main() {
         'deja los botones usables', (tester) async {
       final controller = ReportesController(
         repositorio: RepositorioReportesFalso(),
-        fotos: AlmacenFotosFalso(),
         uid: usuario.id,
       );
       addTearDown(controller.dispose);
@@ -203,7 +235,6 @@ void main() {
       await tester.pumpWidget(
         montar(
           controller: controller,
-          foto: FotoFalsa(),
           sesion: sinVerificar,
           onComprobar: () async {
             intentos++;
@@ -249,12 +280,11 @@ void main() {
       final repositorio = RepositorioReportesFalso(iniciales: [reporte]);
       final controller = ReportesController(
         repositorio: repositorio,
-        fotos: AlmacenFotosFalso(),
         uid: usuario.id,
       );
       addTearDown(controller.dispose);
       await tester.pumpWidget(
-        montar(controller: controller, foto: FotoFalsa(), contacto: contacto),
+        montar(controller: controller, contacto: contacto),
       );
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
@@ -336,105 +366,6 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(contacto.urls.single.path, '/5512345678');
-    });
-  });
-
-  group('#49 ver foto', () {
-    Future<AlmacenFotosFalso> abrirMenu(
-      WidgetTester tester, {
-      required String fotoUrl,
-    }) async {
-      final fotos = AlmacenFotosFalso();
-      final controller = ReportesController(
-        repositorio: RepositorioReportesFalso(
-          iniciales: [
-            Reporte(
-              id: 'r1',
-              uid: 'uid-1',
-              producto: 'Café de grano',
-              tienda: 'Soriana',
-              precioCentavos: 15900,
-              descripcion: '',
-              zona: 'Centro',
-              creado: '2026-12-05T10:00:00.000Z',
-              fotoUrl: fotoUrl,
-            ),
-          ],
-        ),
-        fotos: fotos,
-        uid: usuario.id,
-      );
-      addTearDown(controller.dispose);
-      await tester
-          .pumpWidget(montar(controller: controller, foto: FotoFalsa()));
-      await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.byKey(const Key('reporte-r1')),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(find.byKey(const Key('acciones-r1')));
-      await tester.pumpAndSettle();
-      return fotos;
-    }
-
-    testWidgets('con foto, «Ver foto» la descarga con la sesión y la muestra', (
-      tester,
-    ) async {
-      final fotos = await abrirMenu(tester, fotoUrl: 'fotos/uid-1/r1.jpg');
-
-      await tester.tap(find.text('Ver foto'));
-      await tester.pumpAndSettle();
-
-      expect(fotos.descargadas, ['uid-1/r1']);
-      final imagen =
-          tester.widget<Image>(find.byKey(const Key('foto-reporte')));
-      expect((imagen.image as MemoryImage).bytes, fotos.bytes);
-    });
-
-    testWidgets('sin foto no se ofrece «Ver foto»', (tester) async {
-      await abrirMenu(tester, fotoUrl: '');
-      expect(find.text('Ver foto'), findsNothing);
-      expect(find.text('Editar'), findsOneWidget);
-    });
-
-    testWidgets('si la descarga falla lo explica sin romper', (tester) async {
-      final fotos = AlmacenFotosFalso()..fallarDescarga = true;
-      final controller = ReportesController(
-        repositorio: RepositorioReportesFalso(
-          iniciales: const [
-            Reporte(
-              id: 'r1',
-              uid: 'uid-1',
-              producto: 'Café de grano',
-              tienda: 'Soriana',
-              precioCentavos: 15900,
-              descripcion: '',
-              zona: 'Centro',
-              creado: '2026-12-05T10:00:00.000Z',
-              fotoUrl: 'fotos/uid-1/r1.jpg',
-            ),
-          ],
-        ),
-        fotos: fotos,
-        uid: usuario.id,
-      );
-      addTearDown(controller.dispose);
-      await tester
-          .pumpWidget(montar(controller: controller, foto: FotoFalsa()));
-      await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.byKey(const Key('reporte-r1')),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(find.byKey(const Key('acciones-r1')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Ver foto'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('No se pudo cargar la foto.'), findsOneWidget);
-      expect(tester.takeException(), isNull);
     });
   });
 }

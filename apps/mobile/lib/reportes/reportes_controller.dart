@@ -1,11 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
-import '../capacidades/servicio_foto.dart';
 import '../capacidades/servicio_ubicacion.dart';
-import '../core/registro.dart';
 import '../core/validacion.dart';
-import '../core/validacion_imagen.dart';
 import '../nube/repositorio_ofertas_nube.dart';
 import 'repositorio_reportes.dart';
 import 'reporte.dart';
@@ -15,14 +12,11 @@ import 'reporte.dart';
 class ReportesController extends ChangeNotifier {
   ReportesController({
     required RepositorioReportes repositorio,
-    required ServicioAlmacenamientoFotos fotos,
     required String uid,
   })  : _repositorio = repositorio,
-        _fotos = fotos,
         _uid = uid;
 
   final RepositorioReportes _repositorio;
-  final ServicioAlmacenamientoFotos _fotos;
   final String _uid;
   final Uuid _uuid = const Uuid();
 
@@ -95,7 +89,6 @@ class ReportesController extends ChangeNotifier {
     required int precioCentavos,
     required String descripcion,
     required String zona,
-    FotoCapturada? foto,
     PosicionAproximada? posicion,
   }) async {
     final invalido = _validarReporte(
@@ -112,11 +105,6 @@ class ReportesController extends ChangeNotifier {
     }
     final id = _uuid.v4();
     try {
-      var fotoUrl = '';
-      if (foto != null) {
-        await _fotos.subir(uid: _uid, reporteId: id, ruta: foto.ruta);
-        fotoUrl = rutaFotoReporte(_uid, id);
-      }
       final reporte = Reporte(
         id: id,
         uid: _uid,
@@ -132,7 +120,6 @@ class ReportesController extends ChangeNotifier {
         longitud: posicion == null
             ? null
             : double.parse(posicion.longitud.toStringAsFixed(3)),
-        fotoUrl: fotoUrl,
       );
       await _repositorio.crear(reporte);
       await cargar();
@@ -151,7 +138,6 @@ class ReportesController extends ChangeNotifier {
     required int precioCentavos,
     required String descripcion,
     required String zona,
-    FotoCapturada? foto,
   }) async {
     final invalido = _validarReporte(
       producto: producto,
@@ -166,14 +152,6 @@ class ReportesController extends ChangeNotifier {
       return false;
     }
     try {
-      // Un reporte anterior a #49 puede traer un enlace con token: se
-      // sustituye por la ruta en Storage al guardarlo.
-      var fotoUrl =
-          reporte.fotoUrl.isEmpty ? '' : rutaFotoReporte(_uid, reporte.id);
-      if (foto != null) {
-        await _fotos.subir(uid: _uid, reporteId: reporte.id, ruta: foto.ruta);
-        fotoUrl = rutaFotoReporte(_uid, reporte.id);
-      }
       await _repositorio.actualizar(
         reporte.copiarCon(
           producto: producto.trim(),
@@ -181,7 +159,6 @@ class ReportesController extends ChangeNotifier {
           precioCentavos: precioCentavos,
           descripcion: descripcion.trim(),
           zona: zona.trim(),
-          fotoUrl: fotoUrl,
         ),
       );
       await cargar();
@@ -193,30 +170,8 @@ class ReportesController extends ChangeNotifier {
     }
   }
 
-  /// Bytes de la foto del reporte, leídos con la sesión del dueño (#49).
-  /// Devuelve null si no se pudo descargar; el fallo se registra sin datos.
-  Future<Uint8List?> descargarFoto(Reporte reporte) async {
-    try {
-      return await _fotos.descargar(uid: _uid, reporteId: reporte.id);
-    } catch (error) {
-      registrarFallo('No se pudo descargar la foto', error);
-      return null;
-    }
-  }
-
   Future<bool> borrar(Reporte reporte) async {
     try {
-      // Primero la foto; si falla, se registra y el documento se borra igual.
-      if (reporte.fotoUrl.isNotEmpty) {
-        try {
-          await _fotos.borrar(uid: _uid, reporteId: reporte.id);
-        } catch (error) {
-          debugPrint(
-            'No se pudo borrar la foto del reporte: '
-            '${_mensaje(error, "borrar la foto")}',
-          );
-        }
-      }
       await _repositorio.borrar(reporte.id);
       await cargar();
       return true;
@@ -233,7 +188,6 @@ class ReportesController extends ChangeNotifier {
   }
 
   String _mensaje(Object error, String accion) {
-    if (error is ImagenInvalidaException) return error.mensaje;
     final falla = error is NubeFailure ? error : nubeFailureDesde('$error');
     return switch (falla) {
       PermisoNube() => 'No tienes permiso para $accion este reporte.',

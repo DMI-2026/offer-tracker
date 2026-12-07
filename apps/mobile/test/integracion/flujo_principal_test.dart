@@ -4,13 +4,12 @@ import 'package:cazaofertas/sesion/auth_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../ayudas/fakes_firebase.dart';
-import '../capacidades/fakes_capacidades.dart';
 import '../reportes/fakes_reportes.dart';
 
 /// Prueba de integración del flujo principal con dobles: sesión → nube →
 /// capacidad del dispositivo → listado. No depende de Firebase ni de red.
 void main() {
-  test('iniciar sesión y publicar un reporte con foto y ubicación', () async {
+  test('iniciar sesión y publicar un reporte con ubicación', () async {
     final authRepo = AuthRepositoryFake();
     addTearDown(authRepo.cerrar);
     final auth = AuthController(authRepo);
@@ -25,10 +24,8 @@ void main() {
     expect(usuario, isNotNull);
 
     final repositorio = RepositorioReportesFalso();
-    final fotos = AlmacenFotosFalso();
     final reportes = ReportesController(
       repositorio: repositorio,
-      fotos: fotos,
       uid: usuario!.id,
     );
     addTearDown(reportes.dispose);
@@ -39,7 +36,6 @@ void main() {
       precioCentavos: 49900,
       descripcion: 'Precio visto en tienda',
       zona: 'Centro',
-      foto: FotoFalsa.foto,
       posicion: const PosicionAproximada(latitud: 19.7, longitud: -101.2),
     );
 
@@ -47,6 +43,6 @@ void main() {
     expect(authRepo.llamadasInicio, 1);
     expect(reportes.reportes, hasLength(1));
     expect(reportes.reportes.single.uid, usuario.id);
-    expect(fotos.subidas.single, startsWith(usuario.id));
+    expect(reportes.reportes.single.latitud, 19.7);
   });
 }

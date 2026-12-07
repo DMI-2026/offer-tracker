@@ -11,8 +11,8 @@ class UsuarioSesion {
   final String correo;
   final String nombre;
 
-  /// #39: las reglas exigen correo verificado para crear o editar reportes y
-  /// subir fotos. La UI lo usa para explicar por qué todavía no se puede.
+  /// #39: las reglas exigen correo verificado para crear o editar reportes.
+  /// La UI lo usa para explicar por qué todavía no se puede.
   final bool correoVerificado;
 
   /// Solo al registrar: si el correo de verificación salió. La UI lo usa

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../reporte.dart';
 
-enum AccionReporte { verFoto, editar, borrar, compartir, whatsapp }
+enum AccionReporte { editar, borrar, compartir, whatsapp }
 
 /// Un reporte de la lista «Mis reportes» con su menú de acciones.
 class TarjetaReporte extends StatelessWidget {
@@ -22,19 +22,12 @@ class TarjetaReporte extends StatelessWidget {
     return Card(
       child: ListTile(
         title: Text(resumen),
-        subtitle: Text(
-          '${reporte.zona}${reporte.fotoUrl.isEmpty ? '' : ' · con foto'}',
-        ),
+        subtitle: Text(reporte.zona),
         trailing: PopupMenuButton<AccionReporte>(
           key: Key('acciones-${reporte.id}'),
           tooltip: 'Acciones del reporte',
           onSelected: onAccion,
           itemBuilder: (context) => [
-            if (reporte.fotoUrl.isNotEmpty)
-              const PopupMenuItem(
-                value: AccionReporte.verFoto,
-                child: Text('Ver foto'),
-              ),
             const PopupMenuItem(
               value: AccionReporte.editar,
               child: Text('Editar'),

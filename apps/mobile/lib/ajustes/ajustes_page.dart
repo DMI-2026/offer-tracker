@@ -147,7 +147,7 @@ class _AjustesPageState extends State<AjustesPage> {
           child: Text(
             'Cazaofertas usa tu correo y nombre para la cuenta; tus búsquedas '
             'para comparar precios; tus alertas y favoritos para tu cuenta; y '
-            'solo si usas esas funciones, una foto o tu ubicación.\n\n'
+            'solo si usas esa función, tu ubicación aproximada.\n\n'
             'No usamos los datos para publicidad ni los compartimos con '
             'terceros. Se conservan mientras exista tu cuenta y se eliminan al '
             'borrarla. La preferencia de recordatorios se guarda solo en tu '

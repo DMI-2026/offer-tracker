@@ -10,7 +10,6 @@ class Reporte {
     required this.creado,
     this.latitud,
     this.longitud,
-    this.fotoUrl = '',
   });
 
   final String id;
@@ -23,7 +22,6 @@ class Reporte {
   final String creado;
   final double? latitud;
   final double? longitud;
-  final String fotoUrl;
 
   Map<String, Object?> aMapa() => {
         'uid': uid,
@@ -34,10 +32,10 @@ class Reporte {
         'zona': zona,
         'latitud': latitud,
         'longitud': longitud,
-        'foto_url': fotoUrl,
         'creado': creado,
       };
 
+  /// D-13: un documento viejo puede traer `foto_url`; se ignora al leerlo.
   factory Reporte.desdeMapa(String id, Map<String, Object?> mapa) {
     return Reporte(
       id: id,
@@ -50,7 +48,6 @@ class Reporte {
       creado: mapa['creado'] as String? ?? '',
       latitud: (mapa['latitud'] as num?)?.toDouble(),
       longitud: (mapa['longitud'] as num?)?.toDouble(),
-      fotoUrl: mapa['foto_url'] as String? ?? '',
     );
   }
 
@@ -62,7 +59,6 @@ class Reporte {
     String? zona,
     double? latitud,
     double? longitud,
-    String? fotoUrl,
   }) {
     return Reporte(
       id: id,
@@ -75,7 +71,6 @@ class Reporte {
       creado: creado,
       latitud: latitud ?? this.latitud,
       longitud: longitud ?? this.longitud,
-      fotoUrl: fotoUrl ?? this.fotoUrl,
     );
   }
 }
