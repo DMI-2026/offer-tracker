@@ -13,6 +13,7 @@ const {
   validarContrasena,
   validarNombre,
 } = require('../dominio/validacion');
+const { guardarPerfilDesdeEntorno } = require('../db/perfilesRepositorio');
 
 const IDENTITY = 'https://identitytoolkit.googleapis.com/v1/';
 
@@ -43,6 +44,9 @@ const CODIGOS_LOGIN_FALLIDO = new Set([
 // el enlace salió.
 const CODIGOS_RECUPERAR_NEUTROS = new Set(['EMAIL_NOT_FOUND', 'USER_DISABLED']);
 
+// Lo más que el registro o el login esperan a Firestore para el perfil.
+const ESPERA_PERFIL_MS = 5000;
+
 // Tope del login: el de Firebase. El de 64 solo aplica a contraseñas nuevas.
 const MAX_CONTRASENA_LOGIN = 4096;
 
@@ -68,9 +72,39 @@ function crearAuthRutas({
   fetchFn = globalThis.fetch,
   apiKey = process.env.FIREBASE_WEB_API_KEY || '',
   revocar = revocarTokens,
+  // (uid, {correo, nombre}) => Promise: crea usuarios/{uid} si falta. null
+  // (sin ALERTAS_DB=firestore) significa que no hay perfil que guardar.
+  guardarPerfil = guardarPerfilDesdeEntorno(),
+  registrarError = console.error,
+  esperaPerfilMs = ESPERA_PERFIL_MS,
 } = {}) {
   const router = Router();
   const requerirToken = middlewareVerificarToken({ verificarToken });
+
+  /**
+   * Completa el perfil de Firestore (#103, M-08). La cuenta ya existe en
+   * Firebase Auth, así que un fallo aquí no tumba el registro ni el login:
+   * se registra solo el código del error (nunca el correo ni el uid) y la
+   * respuesta sigue igual. La app vuelve a escribir el perfil al editarlo.
+   */
+  async function completarPerfil(uid, perfil) {
+    if (typeof guardarPerfil !== 'function') return;
+    let temporizador;
+    const limite = new Promise((_resolve, rechazar) => {
+      temporizador = setTimeout(() => {
+        const error = new Error('Tiempo de espera agotado.');
+        error.code = 'TIEMPO_AGOTADO';
+        rechazar(error);
+      }, esperaPerfilMs);
+    });
+    try {
+      await Promise.race([Promise.resolve().then(() => guardarPerfil(uid, perfil)), limite]);
+    } catch (error) {
+      registrarError(`[api] perfil no guardado: ${(error && (error.codigo || error.code)) || 'ERROR'}`);
+    } finally {
+      clearTimeout(temporizador);
+    }
+  }
 
   async function identity(ruta, cuerpo) {
     if (!apiKey) {
@@ -163,6 +197,7 @@ function crearAuthRutas({
           verificacionEnviada = false;
           console.error(`[api] verificación de correo no enviada: ${error && error.codigo}`);
         }
+        await completarPerfil(creado.localId, { correo: creado.email || correo, nombre });
         res.status(201).json({
           idToken: creado.idToken,
           refreshToken: creado.refreshToken,
@@ -195,13 +230,16 @@ function crearAuthRutas({
           returnSecureToken: true,
         });
         const usuario = await perfil(sesion.idToken);
+        const displayName = (usuario && usuario.displayName) || sesion.displayName || '';
+        // Cuentas creadas por la web antes de #103: el perfil se crea si falta.
+        await completarPerfil(sesion.localId, { correo: sesion.email || correo, nombre: displayName });
         res.json({
           idToken: sesion.idToken,
           refreshToken: sesion.refreshToken,
           expiresIn: sesion.expiresIn,
           localId: sesion.localId,
           email: sesion.email || correo,
-          displayName: (usuario && usuario.displayName) || sesion.displayName || '',
+          displayName,
           emailVerified: !!(usuario ? usuario.emailVerified : sesion.emailVerified),
         });
       } catch (error) {

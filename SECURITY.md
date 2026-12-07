@@ -78,6 +78,12 @@ revisión encuentre controles explícitos, no cabos sueltos.
   ID debe ser una ranura `{uid}_0` a `{uid}_49`, porque las reglas no pueden
   contar documentos. Las alertas que crea la API no pasan por las reglas y
   cuentan contra el tope de la API.
+- Perfil (`usuarios/{uid}`, M-08): el registro y el login de la API lo crean
+  si falta con firebase-admin, que no pasa por las reglas, así que la API
+  aplica las mismas: solo `correo` (validado, ≤254) y `nombre` (≤60, sin
+  caracteres de control), el uid de Firebase y `create`, que nunca pisa un
+  perfil existente. Si falla, el log solo lleva el código del error, sin
+  correo ni uid.
 - Si Firebase falla por red al verificar un token responde 503, no 401.
 - Caché del JSON de ofertas.
 - En producción detrás de Render/Heroku: `TRUST_PROXY=1` para que el rate

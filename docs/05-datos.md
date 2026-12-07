@@ -11,6 +11,7 @@
 | M-05 | El rol editor existe como documento `editores/{uid}` con `activo == true` | Campo editable dentro del perfil | Una persona no puede asignarse permisos a sí misma |
 | M-06 | `reportes`, `alertas` y `favoritos` guardan el `uid` inmutable del dueño y permiten CRUD completo solo a ese `uid` | Registros compartidos sin dueño o sin opción de baja | Cumple mínimo privilegio (S4) y permite al usuario eliminar sus propios datos y fotos (D-10) |
 | M-07 | La API guarda las alertas en `alertas/{id}` con el mismo documento que la app (`uid`, `termino`, `objetivo_centavos`, `activa`, `creado`) y solo en MXN | Agregar a ese documento los campos de la API (`usuarioId`, `moneda`, `estado`…) | Las reglas usan `hasOnly`: con campos extra la app ya no podría pausar ni editar la alerta. El documento no guarda moneda, así que la API rechaza otra distinta de MXN (#67) |
+| M-08 | La API crea `usuarios/{uid}` con el mismo documento que la app (`correo` 3–254, `nombre` ≤60, sin otras claves) al registrarse desde la web y, si falta, al iniciar sesión; usa `create` y nunca pisa un perfil existente. Si Firestore falla, el registro o el login responden igual y solo se registra el código del error (2026-12-07, #103) | Que el registro falle (o borre la cuenta, como la app) si el perfil no se guarda; o escribir con `set` en cada login | La cuenta ya existe en Firebase Auth: con un error la persona reintentaría y chocaría con `EMAIL_EXISTS`. El siguiente login completa el perfil, también el de las cuentas web creadas antes. `set` borraría el nombre que la persona cambió en la app |
 
 ## ERD conceptual
 
@@ -31,7 +32,7 @@ erDiagram
 
 | Entidad | Dónde vive (v1) | Qué representa | Quién la crea | Quién la lee |
 | --- | --- | --- | --- | --- |
-| USUARIO | Firebase Auth + `usuarios/{uid}` | Persona con sesión iniciada (correo y nombre) | Firebase Auth y la app al registrarse | Su propio dueño y la API vía token |
+| USUARIO | Firebase Auth + `usuarios/{uid}` | Persona con sesión iniciada (correo y nombre) | Firebase Auth; el perfil, la app al registrarse o la API al registrarse o iniciar sesión desde la web si falta (M-08) | Su propio dueño y la API vía token |
 | EDITOR | `editores/{uid}` (Firestore) | Permiso activo de escritura sobre ofertas compartidas | La consola de Firebase | Las reglas de Firestore |
 | OFERTA | `ofertas/{id}` y `ofertas.json` | Precio publicado de un producto en una tienda | `ofertas/{id}`: una cuenta editora; `ofertas.json`: el cron del feed RSS (no escribe en Firestore) | Toda cuenta con sesión / búsqueda |
 | PRODUCTO / TIENDA | Catálogo y `ofertas.json` | Artículo normalizado y comercio que publica el precio | El cron al procesar el feed o catálogo | La búsqueda y la ficha |
