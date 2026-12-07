@@ -145,7 +145,7 @@ void main() {
     expect(enviado, isTrue);
     expect(notificaciones.programados, 1);
     expect(notificaciones.ultimaDemora, const Duration(seconds: 5));
-    expect(notificaciones.ultimoTitulo, 'Cazaofertas');
+    expect(notificaciones.ultimoTitulo, 'Recordatorio de Cazaofertas');
   });
 
   test('no programa el recordatorio de prueba si está desactivado', () async {

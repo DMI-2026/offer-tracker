@@ -173,5 +173,24 @@ service cloud.firestore {
         && datosDeFavorito(request.resource.data);
       allow delete: if tieneSesion() && resource.data.uid == request.auth.uid;
     }
+
+    // C-22: token de FCM del teléfono del usuario para los avisos de precio.
+    // Solo su dueño lo lee, escribe o borra (la app lo borra al cerrar sesión);
+    // la API lo lee con Admin SDK y lo borra si FCM lo invalida.
+    match /dispositivos/{uid} {
+      allow read, delete: if tieneSesion() && request.auth.uid == uid;
+      allow create, update: if tieneSesion()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['token', 'plataforma', 'actualizado'])
+        && texto(request.resource.data.token, 20, 4096)
+        && request.resource.data.plataforma in ['android', 'ios']
+        && fechaIso(request.resource.data.actualizado);
+    }
+
+    // C-22: último aviso enviado por alerta (antirepetición). Solo la API, con
+    // Admin SDK, lo lee y escribe; ninguna cuenta tiene acceso.
+    match /avisos/{id} {
+      allow read, write: if false;
+    }
   }
 }

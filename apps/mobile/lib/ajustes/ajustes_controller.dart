@@ -86,9 +86,8 @@ class AjustesController extends ChangeNotifier {
       await preferencias.guardarRecordatorioActivo(true);
       try {
         await notificaciones.programarRecordatorioDiario(
-          titulo: 'Revisa tus ofertas',
-          cuerpo:
-              'Entra a Cazaofertas y revisa si algún precio que sigues bajó.',
+          titulo: 'Recordatorio de Cazaofertas',
+          cuerpo: 'Recordatorio diario: entra y revisa las ofertas del día.',
           hora: 9,
           minuto: 0,
         );
@@ -112,9 +111,9 @@ class AjustesController extends ChangeNotifier {
     }
     try {
       await notificaciones.programarRecordatorio(
-        titulo: 'Cazaofertas',
-        cuerpo:
-            'Así te avisaremos cuando el precio de un producto baje. Este es un recordatorio de prueba.',
+        titulo: 'Recordatorio de Cazaofertas',
+        cuerpo: 'Así se ve el recordatorio diario. Este es un recordatorio de '
+            'prueba; los avisos de precio de tus alertas llegan aparte.',
         demora: const Duration(seconds: 5),
       );
       return true;

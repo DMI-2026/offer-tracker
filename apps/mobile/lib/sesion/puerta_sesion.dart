@@ -8,6 +8,7 @@ import '../busqueda/servicio_voz.dart';
 import '../capacidades/servicios_capacidades.dart';
 import '../favoritos/repositorio_favoritos.dart';
 import '../navegacion/app_shell.dart';
+import '../notificaciones/servicio_avisos_push.dart';
 import '../notificaciones/servicio_notificaciones.dart';
 import '../nube/repositorio_ofertas_nube.dart';
 import '../reportes/repositorio_reportes.dart';
@@ -31,6 +32,7 @@ class PuertaSesion extends StatefulWidget {
     this.notificaciones,
     this.repositorioReportes,
     this.capacidades,
+    this.avisos,
   });
 
   final AuthRepository authRepository;
@@ -46,6 +48,7 @@ class PuertaSesion extends StatefulWidget {
   final ServicioNotificaciones? notificaciones;
   final RepositorioReportes? repositorioReportes;
   final ServiciosCapacidades? capacidades;
+  final ServicioAvisosPush? avisos;
 
   @override
   State<PuertaSesion> createState() => _PuertaSesionState();
@@ -58,6 +61,13 @@ class _PuertaSesionState extends State<PuertaSesion> {
   void initState() {
     super.initState();
     _controller = AuthController(widget.authRepository);
+  }
+
+  /// Borra el token del teléfono mientras la sesión aún puede borrar
+  /// `dispositivos/{uid}`; luego cierra la sesión.
+  Future<void> _cerrarSesion() async {
+    await widget.avisos?.cerrarSesion();
+    await _controller.cerrarSesion();
   }
 
   @override
@@ -91,12 +101,13 @@ class _PuertaSesionState extends State<PuertaSesion> {
           repositorioFavoritos: widget.repositorioFavoritos,
           repositorioAlertas: widget.repositorioAlertas,
           usuario: usuario,
-          onCerrarSesion: _controller.cerrarSesion,
+          onCerrarSesion: _cerrarSesion,
           onReenviarVerificacion: _controller.reenviarVerificacion,
           onComprobarVerificacion: _controller.comprobarVerificacion,
           notificaciones: widget.notificaciones,
           repositorioReportes: widget.repositorioReportes,
           capacidades: widget.capacidades,
+          avisos: widget.avisos,
         );
       },
     );

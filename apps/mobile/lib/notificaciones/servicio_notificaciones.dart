@@ -23,26 +23,59 @@ abstract interface class ServicioNotificaciones {
   Future<void> cancelarRecordatorios();
 }
 
-/// Implementación con notificaciones locales del sistema (P3).
-class ServicioNotificacionesLocal implements ServicioNotificaciones {
+/// Muestra en pantalla un aviso de precio que llegó por push (FCM) mientras
+/// la app está abierta; en segundo plano lo muestra el sistema.
+abstract interface class MostradorAvisos {
+  /// Crea el canal Android `avisos_precio` que usa el servidor.
+  Future<void> prepararCanalAvisos();
+
+  Future<void> mostrarAvisoPrecio({
+    required String titulo,
+    required String cuerpo,
+  });
+}
+
+/// Implementación con notificaciones locales del sistema (P3): el
+/// recordatorio diario local y los avisos de precio en primer plano.
+class ServicioNotificacionesLocal
+    implements ServicioNotificaciones, MostradorAvisos {
   ServicioNotificacionesLocal({FlutterLocalNotificationsPlugin? plugin})
       : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
   static const int _idDiario = 1000;
   static const int _idPrueba = 1001;
+  static const int _idAvisoBase = 2000;
   static const String _canalId = 'recordatorios_precio';
   static const String _canalNombre = 'Recordatorios de precio';
+
+  /// Debe coincidir con `CANAL_ANDROID` de apps/api/src/servicios/avisosServicio.js.
+  static const String canalAvisosId = 'avisos_precio';
+  static const String _canalAvisosNombre = 'Avisos de precio';
+  static const String _canalAvisosDescripcion =
+      'Cuando una oferta del día llega al precio objetivo de una de tus alertas';
   static const NotificationDetails _detalles = NotificationDetails(
     android: AndroidNotificationDetails(
       _canalId,
       _canalNombre,
       channelDescription:
-          'Avisos de bajada de precio y recordatorios de Cazaofertas',
+          'Recordatorio diario local para revisar tus ofertas (no es un aviso de precio)',
       importance: Importance.high,
       priority: Priority.high,
     ),
     iOS: DarwinNotificationDetails(),
   );
+  static const NotificationDetails _detallesAvisos = NotificationDetails(
+    android: AndroidNotificationDetails(
+      canalAvisosId,
+      _canalAvisosNombre,
+      channelDescription: _canalAvisosDescripcion,
+      importance: Importance.high,
+      priority: Priority.high,
+    ),
+    iOS: DarwinNotificationDetails(),
+  );
+
+  int _avisosMostrados = 0;
 
   final FlutterLocalNotificationsPlugin _plugin;
   bool _inicializado = false;
@@ -122,5 +155,37 @@ class ServicioNotificacionesLocal implements ServicioNotificaciones {
     await inicializar();
     await _plugin.cancel(id: _idDiario);
     await _plugin.cancel(id: _idPrueba);
+  }
+
+  @override
+  Future<void> prepararCanalAvisos() async {
+    await inicializar();
+    await _plugin
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>()
+        ?.createNotificationChannel(
+          const AndroidNotificationChannel(
+            canalAvisosId,
+            _canalAvisosNombre,
+            description: _canalAvisosDescripcion,
+            importance: Importance.high,
+          ),
+        );
+  }
+
+  @override
+  Future<void> mostrarAvisoPrecio({
+    required String titulo,
+    required String cuerpo,
+  }) async {
+    await prepararCanalAvisos();
+    // Hasta 50 avisos distintos a la vez; el 51.º reemplaza al primero.
+    final id = _idAvisoBase + (_avisosMostrados++ % 50);
+    await _plugin.show(
+      id: id,
+      title: titulo,
+      body: cuerpo,
+      notificationDetails: _detallesAvisos,
+    );
   }
 }
