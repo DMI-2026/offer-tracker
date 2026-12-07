@@ -1,6 +1,9 @@
 # Reporte de pruebas (docs/pruebas.md)
 
-Última ejecución: 2026-12-06 · rama `fix/web-iconos`.
+Última ejecución: 2026-12-07 · rama `docs/111-docs-al-dia` (desde `dev` con
+la foto local, los avisos FCM, la web solo con `ofertas.json` y la API con
+historial real). Este documento es la única fuente de los totales; los demás
+remiten aquí.
 Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 
 ## Comandos y resultado
@@ -8,13 +11,16 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | Comando | Dónde | Resultado |
 | --- | --- | --- |
 | `flutter analyze` | `apps/mobile` | `No issues found!` (0 avisos) con `strict-casts`, `strict-inference` y `strict-raw-types` (C-17) |
-| `flutter test` | `apps/mobile` | 202 pruebas, 202 en verde |
-| `npm run test:emulador` (levanta el emulador de Firestore y corre las pruebas; requiere Java 21) | `apps/mobile/rules-tests` | 29 pruebas de reglas de Firestore (no hay reglas de Storage desde D-13). También corre en CI, job `reglas` |
-| `node --test test/*.test.js` | `apps/api` | 102 pruebas, 102 en verde; `check.sh` las repite con un ambiente hostil (`PRECIOS_PROVEEDOR`, `ALERTAS_DB`, `RATE_LIMIT_*`, `NODE_ENV=production`…) y siguen en verde (#52) |
-| `node --test` | `apps/web` | 186 pruebas, 186 en verde |
+| `flutter test` | `apps/mobile` | 293 pruebas, 293 en verde |
+| `npm run test:emulador` (levanta el emulador de Firestore y corre las pruebas; requiere Java 21) | `apps/mobile/rules-tests` | 33 pruebas de reglas de Firestore, 33 en verde (no hay reglas de Storage desde D-13). También corre en CI, job `reglas` |
+| `node --test test/*.test.js` | `apps/api` | 180 pruebas, 180 en verde; `check.sh` las repite con un ambiente hostil (`PRECIOS_PROVEEDOR`, `ALERTAS_DB`, `AVISOS_*`, `RATE_LIMIT_*`, `NODE_ENV=production`…) y siguen en verde (#52) |
+| `node --test scripts/actualizar-ofertas.test.mjs` | raíz | 15 pruebas, 15 en verde (normalizador del feed e historial) |
+| `node --test` | `apps/web` | 226 pruebas, 226 en verde |
 | `npm run check` | `apps/web` | `node --check` de todos los scripts de `js/` y `sw.js` (una prueba exige que la lista esté completa) |
-| `flutter build apk --debug` | `apps/mobile` | APK generado |
-| `./scripts/check.sh` | raíz | `OK`: format, analyze, Flutter, API y web |
+| `flutter build apk --debug` | `apps/mobile` | APK generado (no se repitió el 2026-12-07; los hashes de release están en `docs/distribucion/README.md`) |
+| `./scripts/check.sh` | raíz | `OK`: format, analyze, Flutter, API (dos veces), feed y web |
+
+Total automatizado: 293 + 33 + 180 + 15 + 226 = **747 pruebas**.
 
 ## Pruebas automatizadas de esta entrega
 
@@ -59,7 +65,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `apps/web/tests/tiendas.test.js` | Un solo mapeo de tiendas para feed y API: claves estables sin acentos ni símbolos, cada tienda desconocida con su propia clave e ícono aparte (#54). |
 | `test/core/formato_test.dart`, `test/alertas/alertas_page_test.dart` y pruebas nuevas de favoritos y reportes | Los precios se escriben en pesos (con punto o coma decimal); editar sin tocar el precio lo conserva; los diálogos de alertas y favoritos no usan controladores liberados. #108: «1 alerta activa» en singular; sin correo verificado, Alertas muestra el aviso con reenviar y comprobar y desactiva «+». |
 | `test/ayudas/fakes_firebase.dart` | Dobles de `AuthRepository` y `RepositorioOfertasNube` (con cuentas editoras y conteo de lecturas, #108) para no depender de la red. |
-| `rules-tests/firestore.rules.test.js` | Cuenta normal: lee pero no escribe. Editor: escribe ofertas válidas. Nadie borra. Perfil limitado a `correo` y `nombre`. El dueño hace CRUD de su reporte; otra cuenta no puede leerlo, editarlo ni borrarlo. Sin correo verificado no se crean ni editan reportes (#39). Nadie cambia el `uid` de reportes, alertas o favoritos, ni escribe en `editores` o en perfiles ajenos (#49). Una alerta creada por la API con su mapeo real se puede pausar y borrar desde la app; con campos extra ya no (#67). Límites de C-18: textos fuera de rango, precio sobre el máximo, coordenadas fuera de rango, `creado` sin formato ISO se rechazan, y los valores en el límite pasan. D-13: un reporte con `foto_url` (aunque esté vacía) se rechaza al crear y al editar; uno viejo con `foto_url` se lee y solo se edita quitando ese campo. |
+| `rules-tests/firestore.rules.test.js` | Cuenta normal: lee pero no escribe. Editor: escribe ofertas válidas. Nadie borra. Perfil limitado a `correo` y `nombre`. El dueño hace CRUD de su reporte; otra cuenta no puede leerlo, editarlo ni borrarlo. Sin correo verificado no se crean ni editan reportes (#39). Nadie cambia el `uid` de reportes, alertas o favoritos, ni escribe en `editores` o en perfiles ajenos (#49). Una alerta creada por la API con su mapeo real se puede pausar y borrar desde la app; con campos extra ya no (#67). Límites de C-18: textos fuera de rango, precio sobre el máximo, coordenadas fuera de rango, `creado` sin formato ISO se rechazan, y los valores en el límite pasan. D-13: un reporte con `foto_url` (aunque esté vacía) se rechaza al crear y al editar; uno viejo con `foto_url` se lee y solo se edita quitando ese campo. Alertas sin correo verificado y ranuras `{uid}_0` a `{uid}_49` (C-21). C-22: el dueño crea, lee, actualiza y borra su `dispositivos/{uid}`, otra cuenta no; claves extra, token fuera de 20–4096 o plataforma desconocida se rechazan; `avisos` no lo lee ni escribe ninguna cuenta. 33 pruebas. |
 | `test/capacidades/capacidades_test.dart` | Estados del permiso, normalización y validación del QR, URL `wa.me` sin permisos (a 10 dígitos se antepone 52, #108) y negación permanente con alternativa. |
 | `test/capacidades/almacenamiento_fotos_local_test.dart` | D-13, con un directorio temporal: guardar copia la foto a `fotos_reportes/{uid}/{id}.jpg`; borrar elimina el archivo; la foto de una cuenta no aparece con otro `uid`; un archivo que no es imagen se rechaza; ids con `..`, `/`, `\`, `:` o vacíos lanzan `ArgumentError` y no se escribe nada fuera del directorio. |
 | `test/reportes/reportes_controller_test.dart` | Validación del formulario; crear guarda la foto en el teléfono, con ubicación y sin `foto_url`; sin foto no guarda nada; si Firestore rechaza el reporte la foto local no queda huérfana; borrar quita el reporte y su foto local; «tiene foto» solo con la foto en este teléfono y del `uid` de la sesión; leer la foto devuelve null si falla; editar un reporte viejo no vuelve a escribir `foto_url` (D-13). |

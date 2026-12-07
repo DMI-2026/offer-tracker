@@ -6,7 +6,7 @@ Marca cada punto antes de abrir el PR final hacia `dev`.
 2. [ ] `./scripts/check.sh` termina en `OK`.
 3. [ ] `cd apps/web && node --test` pasa en verde.
 4. [ ] `cd apps/api && node --test` pasa en verde y `cd apps/mobile && flutter test` también.
-5. [ ] `apps/web/index.html` carga los scripts en orden `iconos.js`, `datos.js`, `app.js`.
+5. [ ] `apps/web/index.html` carga un solo `<script type="module" src="js/main.mjs">`, que importa los módulos en orden (C-13); no hay otras etiquetas `<script>`.
 6. [ ] Todos los botones que solo muestran un icono tienen `aria-label` descriptivo.
 7. [ ] El enlace «Saltar al contenido» aparece al tabular y lleva a `#app`.
 8. [ ] `lang="es"`, `title` y `meta description` describen la app.

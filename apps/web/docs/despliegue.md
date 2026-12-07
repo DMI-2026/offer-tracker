@@ -56,7 +56,8 @@ npx serve apps/web -l 8095
 1. La consola del navegador no muestra errores.
 2. DevTools → Application → Service Workers: `sw.js` aparece como *activated*.
 3. DevTools → Application → Manifest: nombre, colores e iconos 192 y 512.
-4. Buscar «audífonos» devuelve ofertas ordenadas por precio.
+4. La portada muestra las ofertas de `datos/ofertas.json` y escribir una
+   palabra de alguna de ellas en el buscador filtra las tarjetas.
 
 ## Service worker y HTTPS
 
@@ -74,8 +75,9 @@ Antes de subir cambios:
 bash scripts/check.sh
 ```
 
-Ese comando corre `flutter analyze`, las pruebas de Flutter y las del backend.
-Las pruebas de la app web se ejecutan aparte:
+Ese comando corre `dart format`, `flutter analyze` y las pruebas de Flutter, de
+la API, del script de ofertas y de la web (`node --check` de los `.js` y
+`node --test` en `apps/web`). Para correr solo las de la web:
 
 ```bash
 cd apps/web && node --test
@@ -83,8 +85,12 @@ cd apps/web && node --test
 
 ## Login real (Firebase)
 
-La web usa Firebase Auth por REST (sin SDK externo). Para que funcione en
-producción, en la consola de Firebase:
+La web no usa el SDK de Firebase. La publicada tiene `CAZA_API_URL`
+(`https://cazaofertas.duckdns.org`, D-11), así que registro, inicio de sesión,
+recuperación, verificación y cierre pasan por `/api/auth/*` de la API, que
+habla con Firebase Auth; solo la renovación del token va directo a
+`securetoken.googleapis.com`. Con `CAZA_API_URL = ''` la web llama a Firebase
+Auth por REST. Para que funcione en producción, en la consola de Firebase:
 
 1. Authentication → Sign-in method → **Email/Password** habilitado.
 2. Authentication → Settings → **Authorized domains**: agrega el dominio donde

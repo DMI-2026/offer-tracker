@@ -28,7 +28,12 @@ publicación original.
 
 - `index.html`: pantalla y puntos de montaje.
 - `legal.html`: aviso legal y privacidad.
+- `accion.html`: página para los enlaces de correo de Firebase (lista por si
+  se desbloquean las plantillas, D-12).
 - `css/`: fuentes, base, componentes, responsive y ajustes.
+- `js/main.mjs`: único `<script>` de `index.html`; importa los módulos en
+  orden (C-13).
+- `js/dominio/`: validación compartida con la API (C-12) y tiendas.
 - `js/`: dominio puro (`util`, `estado`, `filtros`, `cuentas`), servicios
   (`auth`, `ofertas`, `api`, `notificaciones`, `pwa`) y UI (`app/`).
 - `js/app/contexto.js`: estado y helpers compartidos.
@@ -60,5 +65,7 @@ node --test
 
 - `docs/04-arquitectura.md`: capas y flujos.
 - `docs/despliegue.md`: publicación y configuración de Firebase.
-- `docs/03-integraciones.md`: ofertas, tipografías y legal.
+- `docs/03-integraciones.md`: imágenes, proxy, API, tipografías y legal.
+- `docs/api.md`: formato de `ofertas.json`, `historial.json` y de la API.
+- `docs/smoke.md`: recorrido manual antes de aprobar un PR.
 - `../../SECURITY.md`: controles y configuración externa.

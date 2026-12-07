@@ -60,7 +60,7 @@ Firebase quite el bloqueo; entonces bastan los pasos de abajo.
 
    Aplica a todos los correos. Revisa que `dmi-2026.github.io` esté en
    *Authentication → Settings → Authorized domains*. Si la web cambia de
-   hosting (fase 4B), actualiza esta URL.
+   hosting (pendiente de decidir), actualiza esta URL.
 4. **Restablecer contraseña:** asunto y mensaje de abajo.
 5. **Verificación de correo:** asunto y mensaje de abajo. Si la consola no deja
    editar el mensaje de esta plantilla, basta con el idioma español.
@@ -103,7 +103,7 @@ Mensaje:
 <div style="font-family:Arial,Helvetica,sans-serif;max-width:480px;margin:0 auto;color:#1C1B18">
   <p style="font-size:22px;font-weight:800;margin:0 0 20px">Caza<span style="background:#FFD84D;border-radius:6px;padding:0 6px">ofertas</span></p>
   <p style="font-size:16px;margin:0 0 12px">Hola:</p>
-  <p style="font-size:15px;line-height:1.5;margin:0 0 20px">Confirma que <strong>%EMAIL%</strong> es tu correo para poder publicar reportes y guardar alertas:</p>
+  <p style="font-size:15px;line-height:1.5;margin:0 0 20px">Confirma que <strong>%EMAIL%</strong> es tu correo para poder guardar reportes y alertas:</p>
   <p style="margin:0 0 24px"><a href="%LINK%" style="display:inline-block;background:#FFD84D;color:#1C1B18;font-weight:700;text-decoration:none;padding:14px 24px;border-radius:999px">Confirmar correo</a></p>
   <p style="font-size:13px;line-height:1.5;color:#6E6A60;margin:0">Si no creaste una cuenta en Cazaofertas, ignora este correo.</p>
 </div>

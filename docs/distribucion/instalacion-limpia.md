@@ -38,7 +38,7 @@ adb -s emulator-5558 shell monkey -p mx.edu.utez.cazaofertas \
 
 ## Notas
 
-- El APK de **release firmado** y el AAB están documentados en `docs/distribucion/README.md` con sus hashes. La instalación limpia de esta ficha usa debug porque el release exige una API HTTPS pública y aún no hay una URL de producción.
+- El APK de **release firmado** y el AAB están documentados en `docs/distribucion/README.md` con sus hashes. La instalación limpia de esta ficha usó debug porque entonces el release exigía una API HTTPS pública que aún no existía. Desde D-11 (2026-12-06) la API está en `https://cazaofertas.duckdns.org` y el APK de release la usa por defecto sin `--dart-define` (`lib/core/api_url.dart`); falta repetir esta ficha con el release.
 - La evidencia definitiva en **dispositivo físico** de los tres estados de permisos queda pendiente según H6; el emulador sirve para desarrollar, no como evidencia final.
 
 ## Comandos para reproducir

@@ -1,7 +1,8 @@
 # Arquitectura de la app web (apps/web/docs/04-arquitectura.md)
 
 App de una sola página (`index.html`) sin paso de compilación. Cada archivo
-tiene una responsabilidad y los módulos de la interfaz se cargan en orden.
+tiene una responsabilidad; `index.html` carga un único módulo ES,
+`js/main.mjs`, que importa los demás en orden (C-13).
 
 ## Estructura
 
@@ -16,6 +17,10 @@ apps/web/
     responsive.css    media queries
     ajustes.css       temas visuales y utilidades finales
   js/
+    main.mjs          punto de entrada: importa los módulos en orden (C-13)
+    dominio/
+      validacion.js   límites y validaciones compartidos con la API (C-12)
+      tiendas.js      claves e íconos de tiendas para feed y API
     config.js         configuración pública (Firebase/API)
     datos.js          tiendas conocidas y catálogo de ejemplo (solo pruebas)
     util.js           formato y normalización
@@ -28,7 +33,8 @@ apps/web/
     navegacion.js     cierre con Escape
     ofertas.js        lectura del JSON de ofertas
     api.js            cliente de /api/productos (la portada no lo usa)
-    auth.js           Firebase Auth / backend
+    auth.js           sesión por /api/auth/* (o Firebase Auth directo)
+    accion.js         página accion.html (enlaces de correo de Firebase)
     notificaciones.js avisos del navegador (por el service worker)
     pwa.js            registro del service worker y aviso de versión nueva
     app/
@@ -39,6 +45,7 @@ apps/web/
       acceso.js       modal de login/registro
     app.js            arranque y cableado de eventos
   sw.js               caché, modo sin conexión y clic en los avisos
+  datos/              ofertas.json e historial.json (los genera el cron)
 ```
 
 ## Capas
@@ -54,7 +61,8 @@ apps/web/
    cablea eventos y arranca.
 5. **Apoyo visual.** `componentes`, `producto`, `navegacion`, `iconos`.
 6. **Persistencia.** `localStorage` para guardados y alertas de la web;
-   Firebase Auth para la cuenta. El backend Express es opcional.
+   Firebase Auth para la cuenta, a través de la API (`/api/auth/*`) en la
+   web publicada; sin `CAZA_API_URL`, directo.
 7. **Caché.** `sw.js` precarga el shell, usa network-first para código/datos y
    deja copia para abrir sin red. Al tocar un aviso de precio enfoca la
    pestaña de la web o abre su alcance (`notificationclick`). Con una versión
@@ -102,6 +110,7 @@ desaparece del feed, deja de acumular.
 ## Cómo escala
 
 - El render pagina de 12 en 12; para catálogos grandes se cambia `PAGINA`.
-- La API puede sustituir el JSON local sin tocar las vistas.
+- `js/api.js` ya convierte `/api/productos` al formato de las vistas, pero
+  desde D-14 la portada solo lee el JSON publicado con la web.
 - El CSS está separado por capas para cambiar un componente sin romper otro.
 - Las integraciones externas se pueden desactivar; la app sigue usable.

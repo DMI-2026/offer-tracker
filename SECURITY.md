@@ -46,11 +46,16 @@ revisión encuentre controles explícitos, no cabos sueltos.
 
 ## Web
 
-- **CSP** por meta etiqueta: solo scripts propios, fuentes locales y
-  conexiones a Firebase Auth (`identitytoolkit` y `securetoken`). También
-  permite `http://localhost:3300` para la API en desarrollo; en la web
-  publicada `CAZA_API_URL` está vacío y la API no está desplegada, así que la
-  web habla directo con Firebase Auth.
+- **CSP** por meta etiqueta: solo scripts propios, fuentes locales,
+  imágenes de `images.weserv.nl`, `images.unsplash.com` y
+  `static.promodescuentos.com`, y conexiones a la API
+  (`https://cazaofertas.duckdns.org`) y a Firebase Auth (`identitytoolkit` y
+  `securetoken`). También permite `http://localhost:3300` para una API local
+  en desarrollo. La web publicada usa la API desde D-11
+  (`CAZA_API_URL=https://cazaofertas.duckdns.org`): registro, inicio de
+  sesión, recuperación, verificación y cierre pasan por `/api/auth/*`; solo la
+  renovación del token va directo a `securetoken`. Las ofertas se leen de
+  `datos/ofertas.json`, no de la API (D-14).
 - Sin scripts de terceros (GSAP y Google Fonts se sustituyeron por Web
   Animations API y fuentes locales).
 - Todo texto que viene del feed se escapa antes de insertarse en el DOM.
@@ -106,7 +111,10 @@ revisión encuentre controles explícitos, no cabos sueltos.
   término ni token. Si FCM responde que el token ya no sirve
   (`registration-token-not-registered`, `invalid-registration-token`,
   `invalid-argument`), la API borra `dispositivos/{uid}`.
-- Caché del JSON de ofertas.
+- `ofertas.json` e `historial.json` se leen de archivos de solo lectura
+  (`/datos`) y se vuelven a leer solo cuando cambia su fecha de
+  modificación; un archivo dañado da 503 `SIN_DATOS` (búsqueda) o un
+  historial vacío, nunca datos inventados.
 - En producción detrás de Caddy (servidor de Oracle, D-11): `TRUST_PROXY=1` para que el rate
   limit use la IP real.
 - Solo salen al cliente códigos de una lista blanca (`CODIGOS_PUBLICOS` en
@@ -193,7 +201,7 @@ documentos: el tope de reportes por usuario sigue pendiente (#39).
   app lee los primeros bytes y solo acepta **JPEG** (`FF D8 FF`), **PNG**
   (`89 50 4E 47…`) o **WebP** (`RIFF…WEBP`) de hasta **5 MB**. Un ZIP, HTML,
   SVG o PDF renombrado a `.jpg` se rechaza con aviso y el reporte no se
-  publica (`apps/mobile/lib/core/validacion_imagen.dart`).
+  guarda (`apps/mobile/lib/core/validacion_imagen.dart`).
 - **Integridad del feed:** las ofertas de la web pasan por
   `validarItemFeed` (título/tienda strings, precio entero positivo y enlace
   https) y el proxy de imágenes solo acepta `https`. La API también exige
@@ -247,25 +255,35 @@ Lo que todavía no está resuelto, para que no se dé por cerrado:
 
 | Riesgo | Qué pasa | Qué lo resuelve | Quién |
 | --- | --- | --- | --- |
-| Origen compartido en GitHub Pages | Mitigado: sin «Mantener sesión iniciada» la sesión no queda en `localStorage`. Con la casilla marcada, una página publicada en otro repositorio de la organización podría leerla. Hoy solo `offer-tracker` tiene Pages | Publicar la web en un origen propio (fase 4B) | Equipo, al decidir el hosting |
-| La web depende de un solo servidor | Desde D-11 el inicio de sesión de la web pasa por la API de Oracle; si la VM se cae, nadie entra a la web (las búsquedas sí caen al JSON local). La cuenta gratuita de Oracle puede recuperar VM ociosas | `salud-api.yml` revisa `/api/salud` cada 15 minutos y avisa por correo si falla (`docs/despliegue-oracle.md`); volver a `CAZA_API_URL = ''` es el plan B | Equipo |
+| Origen compartido en GitHub Pages | Mitigado: sin «Mantener sesión iniciada» la sesión no queda en `localStorage`. Con la casilla marcada, una página publicada en otro repositorio de la organización podría leerla. Hoy solo `offer-tracker` tiene Pages | Publicar la web en un origen propio (hosting pendiente de decidir) | Equipo, al decidir el hosting |
+| La web y la app dependen de un solo servidor | Desde D-11 el inicio de sesión de la web pasa por la API de Oracle; si la VM se cae, nadie inicia sesión en la web (las ofertas de la portada sí se ven: salen de `datos/ofertas.json`, D-14). La búsqueda de la app y los avisos push también se detienen. La cuenta gratuita de Oracle puede recuperar VM ociosas | `salud-api.yml` revisa `/api/salud` cada 15 minutos y avisa por correo si falla (`docs/despliegue-oracle.md`); volver a `CAZA_API_URL = ''` es el plan B | Equipo |
 | Correo y UID de la cuenta editora en el historial de git | Se quitaron de los archivos actuales, pero siguen en commits viejos. El UID solo no da acceso | Contraseña fuerte en esa cuenta; quitarle el rol de editor cuando no se necesite | Dueño de la cuenta |
 
 ## Pruebas
 
-- Web: 60 pruebas (`node --test`), incluidas regresiones de los dos
-  `ReferenceError` de arranque, del caché del service worker y de la
-  integridad del feed.
-- API: 44 pruebas, incluidas cabeceras, CORS, rate limit, puente de auth,
-  paridad de la validación compartida y URLs de ofertas.
-- Móvil: 89 pruebas Flutter y 29 pruebas de reglas de Firestore en
-  `apps/mobile` (estas últimas requieren el emulador).
+Los totales por suite y qué cubre cada archivo están en
+[`docs/pruebas.md`](docs/pruebas.md) (al 2026-12-07: web 226, API 180, feed
+15, Flutter 293 y reglas de Firestore 33, estas últimas con el emulador).
+Las de seguridad incluyen:
+
+- Web: regresiones de los dos `ReferenceError` de arranque, del caché del
+  service worker, de la integridad del feed y de la sesión en
+  `sessionStorage`/`localStorage`.
+- API: cabeceras, CORS, rate limit, puente de auth, errores sin detalles
+  internos, paridad de la validación compartida, URLs de ofertas, despliegue
+  (sin puertos, llave como archivo) y avisos push con FCM falso.
+- Móvil: validación de imágenes por contenido, ruta local de la foto sin path
+  traversal y reglas de Firestore (dueño, límites de C-18, ranuras de C-21 y
+  `dispositivos`/`avisos` de C-22).
 
 ## Legal de contenido
 
 - La fuente de descuentos es el RSS público de Promodescuentos. Su `robots.txt`
   permite ese endpoint, pero sus términos prohíben reproducir contenido sin
   autorización.
-- La app muestra atribución, enlace a la publicación original y enlaza las
-  miniaturas desde el CDN de la fuente (no las aloja). Para producción se
-  recomienda autorización o API oficial.
+- La web y la app muestran atribución y enlace a la publicación original. Las
+  miniaturas no se alojan: se piden a través del proxy público
+  `images.weserv.nl`, que las descarga del CDN de la fuente
+  (`scripts/actualizar-ofertas.mjs` guarda la URL original; `js/ofertas.js`
+  en la web y `proveedorPreciosServicio.js` en la API arman la del proxy).
+  Para producción se recomienda autorización o API oficial.
