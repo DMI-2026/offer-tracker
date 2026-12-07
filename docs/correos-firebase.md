@@ -33,11 +33,14 @@ quien lo tenga, con el estado actual, está en
 [`docs/tareas-consola.md`](tareas-consola.md) (tarea 3).
 
 El 2026-12-06 se intentó aplicar el idioma, la URL de acción, el remitente y
-el asunto con la API de administración (`admin/v2/projects/…/config`) y la
-cuenta de servicio de la API: Firebase respondió
-`EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED` a todo y no cambió nada. Mientras no se
-configure, los correos llegan en español (el código pide `es`) pero con el
-texto y la página genéricos de Firebase.
+el asunto tanto con la API de administración (`admin/v2/projects/…/config`,
+donde Firebase respondió `EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED`) como desde la
+consola de Firebase, que también muestra el bloqueo a nivel de proyecto (*«Por
+el momento, no se pueden actualizar las plantillas de correo electrónico de
+este proyecto»*). Mientras ese candado siga activo, los correos llegan en
+español (el código pide `es`) con el texto y la página genéricos de Firebase,
+pero respaldados por la *Password policy* ya activada en consola (10–64
+caracteres, mayúscula, minúscula, número y símbolo).
 
 1. **Idioma de la plantilla:** *Template language* → Español.
 2. **Nombre del remitente:** `Cazaofertas`. El remitente sigue siendo
