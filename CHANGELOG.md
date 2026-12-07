@@ -226,6 +226,19 @@ y el proyecto usa versionado semántico.
   las listas de reportes, favoritos, alertas y ofertas se construyen de forma
   perezosa (`SliverList.builder`).
 
+### Quitado
+
+- Móvil: la foto de los reportes («Tomar foto», «Elegir de galería» y «Ver
+  foto») y Firebase Storage (D-13). El proyecto `offer-tracker-10c` no tiene
+  bucket y crearlo exige el plan Blaze, así que un reporte con foto fallaba
+  por completo. Se quitan `image_picker`, `firebase_storage`, `storage.rules`,
+  sus pruebas de reglas, la validación de imágenes (C-15 retirada) y
+  `NSPhotoLibraryUsageDescription`; `NSCameraUsageDescription` ahora habla
+  del lector de códigos, que es el único uso de la cámara (O2). Las reglas de
+  Firestore ya no aceptan `foto_url` en reportes; un reporte viejo se sigue
+  leyendo y al editarlo la app borra ese campo. Hay que volver a publicar
+  las reglas (`firebase deploy --only firestore:rules`).
+
 ## [1.3.0] - 2026-12-04
 
 ### Seguridad

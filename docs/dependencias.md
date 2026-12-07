@@ -11,14 +11,12 @@
 | `firebase_core` | ^4.2.0 | Google | Inicialización de Firebase; vigente dentro del rango. |
 | `firebase_auth` | ^6.1.1 | Google | F1; se mantuvo por compatibilidad con `firebase_core` 4.x. |
 | `cloud_firestore` | ^6.0.3 | Google | F2 y reglas por identidad. |
-| `firebase_storage` | ^13.6.1 | Google | P1: fotos por dueño. |
 | `flutter_local_notifications` | 22.3.3 | Dexterx | P3; fijada porque 23.x cambia la API de programación. |
 | `flutter_timezone` | ^5.1.1 | Dexterx | Zona horaria de recordatorios. |
 | `permission_handler` | 12.0.1 | Baseflow | Tres estados de permiso. |
 | `geolocator` | ^14.0.1 | Baseflow | P2 en primer plano. |
-| `image_picker` | ^1.2.4 | Flutter | P1 con selector del sistema. |
 | `local_auth` | ^3.0.2 | Flutter | O1; API vigente (sin `useErrorDialogs`). |
-| `mobile_scanner` | ^7.5.0 | Alexandre Moura / fluttercommunity | O2 en vivo. |
+| `mobile_scanner` | ^7.5.0 | Alexandre Moura / fluttercommunity | O2 en vivo; único uso de la cámara. |
 | `share_plus` | ^13.3.1 | Flutter | O10 con `SharePlus.instance`. |
 | `url_launcher` | ^6.3.3 | Flutter | O7 (`wa.me`). |
 | `flutter_secure_storage` | ^11.2.0 | Julian Steenbuck | S1: uid en Keystore/Keychain. |
@@ -55,7 +53,7 @@ pueden retirar los overrides y actualizar.
 
 `flutter pub outdated` reporta versiones más nuevas disponibles; se registran
 como **mejora pendiente**, no como bloqueo: subirlas de major antes de la
-defensa podría romper F1/F2/P1–P3. La decisión C-10 queda registrada en
+defensa podría romper F1/F2/P2–P3. La decisión C-10 queda registrada en
 `docs/06-convenciones.md`.
 
 ## 2. Node (`apps/api`)
@@ -73,7 +71,7 @@ defensa podría romper F1/F2/P1–P3. La decisión C-10 queda registrada en
 | --- | --- | --- | --- |
 | `@firebase/rules-unit-testing` | ^6.0.0 | Google | Contextos con y sin sesión contra el emulador. |
 | `firebase` | ^13.0.0 | Google | Cliente que usa `rules-unit-testing` (peer). |
-| `firebase-tools` | 15.38.1 (exacta) | Google | `emulators:exec` para Firestore y Storage. |
+| `firebase-tools` | 15.38.1 (exacta) | Google | `emulators:exec` para Firestore. |
 
 Nada de esto llega a la app, a la web ni a la API: solo corre en la máquina
 de quien prueba y en el job `reglas` de CI.

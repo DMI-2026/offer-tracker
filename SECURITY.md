@@ -18,9 +18,9 @@ revisión encuentre controles explícitos, no cabos sueltos.
   policy* de Firebase Console, que debe estar activa y exigida.
 - Verificación de correo al registrar; el perfil muestra el estado y permite
   reenviarla.
-- Móvil (#39, C-16): las reglas de Firestore y Storage exigen
-  `request.auth.token.email_verified == true` para crear o editar reportes y
-  subir fotos. La pantalla de Reportes explica el bloqueo y ofrece "Reenviar
+- Móvil (#39, C-16): las reglas de Firestore exigen
+  `request.auth.token.email_verified == true` para crear o editar reportes.
+  La pantalla de Reportes explica el bloqueo y ofrece "Reenviar
   correo" y "Ya lo verifiqué"; este último recarga el usuario y fuerza un ID
   token nuevo, porque el anterior sigue trayendo `email_verified == false`.
 - Tokens de Firebase verificados en Express con `verifyIdToken(..., true)`
@@ -120,45 +120,28 @@ revisión encuentre controles explícitos, no cabos sueltos.
 - Firestore: cada documento tiene reglas por `uid`; ofertas solo las escribe
   un editor; reportes, alertas y favoritos solo su dueño; `update` valida
   tipos, no solo el precio.
-- Storage: fotos por `uid`, máximo 5 MB y solo JPEG/PNG/WebP (sin SVG).
-- Las descargas de Storage usan tokens de Firebase; no se comparten en el
-  documento público.
+- El proyecto no usa Firebase Storage: los reportes no llevan foto (D-13) y
+  no hay bucket ni reglas de Storage. Un reporte con `foto_url` se rechaza.
 
 ### Límites en las reglas (C-18)
 
 Las reglas de Firestore validan tipos **y** los mismos límites que la app y la
 API: longitudes de texto (producto 2–120, tienda 2–80, descripción ≤500, zona
 1–80, nombre ≤60), precio ≤ 10 000 000 000 centavos, latitud ±90 y longitud
-±180, `creado` en ISO 8601 y `foto_url` vacía o igual a `fotos/{uid}/{id}.jpg`.
-Antes (C-14) solo validaban tipos y un cliente modificado podía escribir textos
-de cualquier tamaño o un `foto_url` arbitrario. Las pruebas están en
+±180 y `creado` en ISO 8601; con `keys().hasOnly` un campo de más (como el
+`foto_url` que ya no existe, D-13) se rechaza. Antes (C-14) solo validaban
+tipos y un cliente modificado podía escribir textos de cualquier tamaño. Las
+pruebas están en
 `apps/mobile/rules-tests/firestore.rules.test.js`. Las reglas no pueden contar
 documentos: el tope de reportes por usuario sigue pendiente (#39).
 
-## Cargas de archivos (fotos de reportes)
+## Cargas de archivos
 
-- **Validación por contenido, no por extensión:** antes de subir, la app lee
-  los primeros bytes y solo acepta **JPEG** (`FF D8 FF`), **PNG**
-  (`89 50 4E 47…`) o **WebP** (`RIFF…WEBP`). Un ZIP, HTML, SVG o PDF
-  renombrado a `.jpg` se rechaza con aviso y el reporte sigue sin foto
-  (`apps/mobile/lib/core/validacion_imagen.dart`).
-- **Tamaño:** se rechaza en el cliente si supera **5 MB** (mismo tope que la
-  regla de Storage) y en `AlmacenamientoFotosFirebase.subir` se vuelve a
-  validar (defensa en profundidad) antes de `putFile`.
-- **Content type verdadero:** se envía `SettableMetadata(contentType: <tipo
-  detectado>)`; sin esto, el SDK lo infiere del nombre de la referencia
-  (`id.jpg` → `image/jpeg`) y el claim sería siempre "imagen".
-- **Límite de las reglas de Storage:** `request.resource.contentType` es un
-  metadato declarado por el cliente; las reglas no leen bytes. Un archivo
-  arbitrario con `contentType: image/jpeg` pasa las reglas actuales. Está
-  documentado con una prueba en `rules-tests/storage.rules.test.js`; la firma
-  real se exige en el cliente.
-- **`foto_url` (#49, resuelto):** se guarda la ruta `fotos/{uid}/{id}.jpg`, no
-  la URL de descarga con token, y la app muestra la foto con `getData()`, que
-  pasa por `storage.rules` (solo el dueño). Al editar un reporte anterior se
-  sustituye su URL por la ruta. Las fotos subidas antes conservan su token en
-  Storage: quien ya tuviera esa URL podría verla hasta que se reemplace la foto
-  o se revoque el token en la consola de Firebase.
+- **Sin cargas de archivos:** la app no sube archivos. Los reportes no llevan
+  foto (D-13): el proyecto no tiene bucket de Storage y crearlo exige el plan
+  Blaze. Un reporte creado antes con `foto_url` se sigue leyendo (el campo se
+  ignora) y al editarlo la app borra ese campo, porque las reglas ya no lo
+  aceptan.
 - **Integridad del feed:** las ofertas de la web pasan por
   `validarItemFeed` (título/tienda strings, precio entero positivo y enlace
   https) y el proxy de imágenes solo acepta `https`. La API también exige
@@ -185,9 +168,8 @@ cada uno, están en [`docs/tareas-consola.md`](docs/tareas-consola.md).
    2. *Administrar tokens de depuración*: agregar el token que imprime el
       logcat (`Enter this debug secret into the allow list…`) de cada equipo
       de desarrollo.
-   3. Revisar las métricas de Firestore y Storage hasta que casi todas las
-      peticiones lleguen verificadas; luego encender *Aplicar* (enforcement)
-      en ambos. Antes de eso App Check solo mide: una petición sin token
+   3. Revisar las métricas de Firestore hasta que casi todas las
+      peticiones lleguen verificadas; luego encender *Aplicar* (enforcement). Antes de eso App Check solo mide: una petición sin token
       sigue pasando.
    La API no lo exige: la web usa `/api/productos` y `/api/auth` sin App
    Check y exigirlo la rompería; la API ya tiene límites de tasa y token de
@@ -225,8 +207,8 @@ Lo que todavía no está resuelto, para que no se dé por cerrado:
   integridad del feed.
 - API: 44 pruebas, incluidas cabeceras, CORS, rate limit, puente de auth,
   paridad de la validación compartida y URLs de ofertas.
-- Móvil: 89 pruebas Flutter y 25 pruebas de reglas (17 de Firestore + 8 de
-  Storage) en `apps/mobile` (estas últimas requieren el emulador).
+- Móvil: 89 pruebas Flutter y 29 pruebas de reglas de Firestore en
+  `apps/mobile` (estas últimas requieren el emulador).
 
 ## Legal de contenido
 

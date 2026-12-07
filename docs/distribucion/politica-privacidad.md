@@ -1,32 +1,32 @@
 # Política de privacidad simplificada · Cazaofertas
 
-Última actualización: 2026-11-28. Equipo 5 · UTEZ.
+Última actualización: 2026-12-07. Equipo 5 · UTEZ.
 
 ## Qué datos recopilamos
 
 | Dato | Para qué | Retención |
 | --- | --- | --- |
 | Correo y nombre | Crear y mantener tu cuenta | Hasta que elimines la cuenta |
-| Foto del producto | Adjuntarla al reporte de precio | Hasta que borres el reporte |
 | Ubicación aproximada | Ordenar tiendas por cercanía al registrar | Hasta que borres el reporte |
 | Precio, tienda y producto | Comparar ofertas y mostrar alertas | Hasta que borres el registro |
 | Preferencia de notificaciones | Programar recordatorios locales | Hasta desactivarla o desinstalar |
 
-No recopilamos datos de contacto completos, SMS, llamadas ni historial de
-ubicación en segundo plano.
+No recopilamos fotos, datos de contacto completos, SMS, llamadas ni historial de
+ubicación en segundo plano. La cámara solo se usa para leer el código de barras
+del producto y no se guarda ninguna imagen.
 
 ## Cómo los protegemos
 
 - El tráfico va por HTTPS en la versión publicada.
 - Los tokens de sesión los administra el SDK nativo de Firebase; el identificador
   de sesión se guarda con `flutter_secure_storage`.
-- Las reglas de Firestore y Storage permiten leer y escribir solo al dueño.
+- Las reglas de Firestore permiten leer y escribir solo al dueño.
 - No hay llaves de servicio ni credenciales dentro de la app ni del repositorio.
 
 ## Tus opciones
 
 Puedes desactivar notificaciones en Ajustes, negar permisos y seguir usando la
-app con alternativas (zona manual, elegir foto de galería), borrar reportes y
+app con alternativas (zona manual, escribir el producto), borrar reportes y
 alertas, y cerrar sesión.
 
 ## Contacto
