@@ -8,8 +8,9 @@
 
 **Cazaofertas**: comparador de precios entre tiendas. El usuario busca un producto,
 compara ofertas, guarda favoritos, crea alertas de bajada de precio y reporta una
-oferta real con foto y ubicación de la tienda. Los datos personales (cuenta, foto,
-ubicación y alertas) justifican autenticación, nube y permisos restringidos.
+oferta real con foto y ubicación de la tienda. Los datos personales (cuenta,
+ubicación y alertas; la foto se queda en el teléfono) justifican autenticación,
+nube y permisos restringidos.
 
 Entregables: app Flutter (`apps/mobile`), API Express (`apps/api`), web de
 demostración (`apps/web`) y evidencia en `docs/`.

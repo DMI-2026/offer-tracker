@@ -34,7 +34,7 @@ class AvisoVerificarCorreo extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               'Te enviamos un enlace a $correo. Mientras no lo abras no puedes '
-              'crear ni editar reportes ni subir fotos: así evitamos cuentas '
+              'crear ni editar reportes: así evitamos cuentas '
               'falsas. Puedes seguir consultando y borrando lo que ya '
               'publicaste.',
             ),

@@ -12,6 +12,9 @@ import 'reporte.dart';
 
 /// Vista → controlador → repositorio → servicio. Las capacidades del dispositivo
 /// llegan por constructor para poder sustituirlas por falsas en las pruebas.
+///
+/// D-13: el reporte va a Firestore sin foto; la foto opcional se guarda solo
+/// en este teléfono con [ServicioAlmacenamientoFotos].
 class ReportesController extends ChangeNotifier {
   ReportesController({
     required RepositorioReportes repositorio,
@@ -27,6 +30,7 @@ class ReportesController extends ChangeNotifier {
   final Uuid _uuid = const Uuid();
 
   List<Reporte> _reportes = const [];
+  Set<String> _conFoto = const {};
   bool _cargando = false;
   String? _error;
   bool _disposed = false;
@@ -34,6 +38,10 @@ class ReportesController extends ChangeNotifier {
   List<Reporte> get reportes => _reportes;
   bool get cargando => _cargando;
   String? get error => _error;
+
+  /// La foto del reporte está en este teléfono. Solo se buscan fotos del
+  /// `uid` de la sesión, así que nunca se muestran las de otra cuenta.
+  bool tieneFoto(Reporte reporte) => _conFoto.contains(reporte.id);
 
   @override
   void dispose() {
@@ -81,12 +89,27 @@ class ReportesController extends ChangeNotifier {
     _notificar();
     try {
       _reportes = await _repositorio.listar(_uid);
+      _conFoto = await _buscarFotos(_reportes);
     } catch (error) {
       _error = _mensaje(error, 'cargar');
     } finally {
       _cargando = false;
       _notificar();
     }
+  }
+
+  Future<Set<String>> _buscarFotos(List<Reporte> reportes) async {
+    final ids = <String>{};
+    for (final reporte in reportes) {
+      try {
+        if (await _fotos.existe(uid: _uid, reporteId: reporte.id)) {
+          ids.add(reporte.id);
+        }
+      } catch (error) {
+        registrarFallo('No se pudo revisar la foto local', error);
+      }
+    }
+    return ids;
   }
 
   Future<bool> crear({
@@ -112,10 +135,9 @@ class ReportesController extends ChangeNotifier {
     }
     final id = _uuid.v4();
     try {
-      var fotoUrl = '';
+      // Primero la foto: si no es una imagen válida no se publica el reporte.
       if (foto != null) {
-        await _fotos.subir(uid: _uid, reporteId: id, ruta: foto.ruta);
-        fotoUrl = rutaFotoReporte(_uid, id);
+        await _fotos.guardar(uid: _uid, reporteId: id, ruta: foto.ruta);
       }
       final reporte = Reporte(
         id: id,
@@ -132,9 +154,14 @@ class ReportesController extends ChangeNotifier {
         longitud: posicion == null
             ? null
             : double.parse(posicion.longitud.toStringAsFixed(3)),
-        fotoUrl: fotoUrl,
       );
-      await _repositorio.crear(reporte);
+      try {
+        await _repositorio.crear(reporte);
+      } catch (_) {
+        // Sin reporte en la nube, la foto local quedaría huérfana.
+        if (foto != null) await _borrarFoto(id);
+        rethrow;
+      }
       await cargar();
       return true;
     } catch (error) {
@@ -166,13 +193,8 @@ class ReportesController extends ChangeNotifier {
       return false;
     }
     try {
-      // Un reporte anterior a #49 puede traer un enlace con token: se
-      // sustituye por la ruta en Storage al guardarlo.
-      var fotoUrl =
-          reporte.fotoUrl.isEmpty ? '' : rutaFotoReporte(_uid, reporte.id);
       if (foto != null) {
-        await _fotos.subir(uid: _uid, reporteId: reporte.id, ruta: foto.ruta);
-        fotoUrl = rutaFotoReporte(_uid, reporte.id);
+        await _fotos.guardar(uid: _uid, reporteId: reporte.id, ruta: foto.ruta);
       }
       await _repositorio.actualizar(
         reporte.copiarCon(
@@ -181,7 +203,6 @@ class ReportesController extends ChangeNotifier {
           precioCentavos: precioCentavos,
           descripcion: descripcion.trim(),
           zona: zona.trim(),
-          fotoUrl: fotoUrl,
         ),
       );
       await cargar();
@@ -193,37 +214,37 @@ class ReportesController extends ChangeNotifier {
     }
   }
 
-  /// Bytes de la foto del reporte, leídos con la sesión del dueño (#49).
-  /// Devuelve null si no se pudo descargar; el fallo se registra sin datos.
-  Future<Uint8List?> descargarFoto(Reporte reporte) async {
+  /// Bytes de la foto guardada en este teléfono, o null si no está o no se
+  /// pudo leer (el fallo se registra sin datos).
+  Future<Uint8List?> leerFoto(Reporte reporte) async {
     try {
-      return await _fotos.descargar(uid: _uid, reporteId: reporte.id);
+      return await _fotos.leer(uid: _uid, reporteId: reporte.id);
     } catch (error) {
-      registrarFallo('No se pudo descargar la foto', error);
+      registrarFallo('No se pudo leer la foto', error);
       return null;
     }
   }
 
   Future<bool> borrar(Reporte reporte) async {
     try {
-      // Primero la foto; si falla, se registra y el documento se borra igual.
-      if (reporte.fotoUrl.isNotEmpty) {
-        try {
-          await _fotos.borrar(uid: _uid, reporteId: reporte.id);
-        } catch (error) {
-          debugPrint(
-            'No se pudo borrar la foto del reporte: '
-            '${_mensaje(error, "borrar la foto")}',
-          );
-        }
-      }
       await _repositorio.borrar(reporte.id);
+      // La foto local se borra con su reporte; si falla, se registra y el
+      // borrado del reporte sigue siendo un éxito.
+      await _borrarFoto(reporte.id);
       await cargar();
       return true;
     } catch (error) {
       _error = _mensaje(error, 'borrar');
       _notificar();
       return false;
+    }
+  }
+
+  Future<void> _borrarFoto(String reporteId) async {
+    try {
+      await _fotos.borrar(uid: _uid, reporteId: reporteId);
+    } catch (error) {
+      registrarFallo('No se pudo borrar la foto local', error);
     }
   }
 

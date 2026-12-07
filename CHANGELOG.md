@@ -234,6 +234,18 @@ y el proyecto usa versionado semántico.
   `capacidades/`; `nivelacion_t3` sale de `lib/` a `test/nivelacion_t3/`;
   las listas de reportes, favoritos, alertas y ofertas se construyen de forma
   perezosa (`SliverList.builder`).
+- Móvil: la foto del reporte ya no se sube; se guarda solo en el teléfono
+  (D-13). El proyecto `offer-tracker-10c` no tiene bucket de Storage y
+  crearlo exige el plan Blaze, así que un reporte con foto fallaba por
+  completo. «Tomar foto» y «Elegir de galería» siguen (P1): la foto validada
+  y reducida se copia a `fotos_reportes/{uid}/{id}.jpg` en el directorio
+  privado de la app (ruta armada solo con ids validados), se borra con el
+  reporte y «Ver foto» solo aparece si el archivo está en ese teléfono. Se
+  quitan `firebase_storage`, `storage.rules` y sus pruebas, y el emulador de
+  Storage; se agrega `path_provider` como dependencia directa. Las reglas de
+  Firestore ya no aceptan `foto_url` en reportes; un reporte viejo se sigue
+  leyendo y al editarlo la app borra ese campo. Hay que volver a publicar las
+  reglas (`firebase deploy --only firestore:rules`).
 
 ## [1.3.0] - 2026-12-04
 

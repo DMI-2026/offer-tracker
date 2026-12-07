@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 
 import 'registro.dart';
 
-/// Activa App Check (#39) para que Firestore y Storage puedan exigir que las
+/// Activa App Check (#39) para que Firestore pueda exigir que las
 /// peticiones vengan de esta app y no de un cliente con la configuración
 /// pública. En release usa Play Integrity (Android) y DeviceCheck (iOS); en
 /// depuración, el proveedor de depuración, cuyo token se registra en la
