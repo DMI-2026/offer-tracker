@@ -11,12 +11,12 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **P1** Cámara | `CAMERA` (ejecución) | `NSCameraUsageDescription` | US-09: fotografiar el producto de un reporte | Al tocar «Tomar foto» en Reportar oferta, tras el diálogo «Usar la cámara» | Se continúa sin foto o se elige de galería | Imagen reducida a 1200 px / calidad 70; se guarda **solo en el teléfono**, en el directorio privado de la app (`fotos_reportes/{uid}/{id}.jpg`, D-13); nunca se sube; se borra con el reporte o al desinstalar | Capturas pendientes en dispositivo físico |
 | **P1** Galería | Sin permiso de almacenamiento (selector del sistema) | `NSPhotoLibraryUsageDescription` | US-09: elegir una foto ya guardada | Al tocar «Elegir de galería» | Se continúa sin foto | Misma finalidad, almacenamiento local y retención que la cámara | Capturas pendientes |
-| **P2** Ubicación en primer foreground | `ACCESS_COARSE_LOCATION` (ejecución) | `NSLocationWhenInUseUsageDescription` | US-10: ubicar la tienda del reporte | Al tocar «Usar mi ubicación», tras el diálogo «Usar tu ubicación» | Se elige una zona manual (Centro, Norte, Sur, Oriente, Poniente) | Coordenadas redondeadas a 3 decimales (~110 m, `ReportesController`), nunca con precisión de metros; las reglas exigen que estén en rango (C-18); se eliminan con el reporte | Capturas pendientes en dispositivo físico |
-| **P3** Notificaciones locales | `POST_NOTIFICATIONS` (ejecución, Android 13+) | Autorización en ejecución | US-11: aviso cuando baje un precio | Al activar el interruptor en Ajustes | Interruptor apagado, recordatorio dentro de la app, se puede reintentar | Preferencia local del recordatorio, no se sube a la nube, se borra al desinstalar | Pendiente en dispositivo físico |
-| **O1** Biometría | `USE_BIOMETRIC` (instalación) | `NSFaceIDUsageDescription` | Confirmar guardar, editar o borrar un reporte | Al confirmar la acción, si el dispositivo la soporta | Sin biometría basta el diálogo de confirmación de la propia pantalla; no hay PIN | No se guarda ningún dato biométrico | Capturas pendientes |
-| **O2** Escáner QR/código | `CAMERA` (ejecución) | `NSCameraUsageDescription` | US-12: buscar un producto escaneando su código | Al tocar el botón de escanear en el formulario | Se escribe el producto manualmente | Solo el valor del código se copia al campo; no se sube | Capturas pendientes |
-| **Voz** Búsqueda por voz | `RECORD_AUDIO` (ejecución) | `NSMicrophoneUsageDescription`, `NSSpeechRecognitionUsageDescription` | Buscar un producto dictando | Al tocar el micrófono | Se escribe el producto | El audio lo procesa el servicio de voz; no se almacena en la app | Pendiente |
-| **O7** Contacto / WhatsApp | Sin permisos (`url_launcher` con `wa.me`) | Sin clave | US-13: enviar una oferta a un contacto | Al elegir «Enviar por WhatsApp» y escribir el número | Se usa «Compartir» del sistema | Teléfono escrito por el usuario; no se almacena | Capturas pendientes |
+| **P2** Ubicación en primer foreground | `ACCESS_COARSE_LOCATION` (ejecución) | `NSLocationWhenInUseUsageDescription` | US-10: ubicar la tienda del reporte (único uso: la cercanía de tiendas se quitó, D-14) | Al tocar «Usar mi ubicación», tras el diálogo «Usar tu ubicación» si el permiso aún no está concedido; la zona pasa a «Cercana a mi ubicación» | Se elige una zona manual (Centro, Norte, Sur, Oriente, Poniente); elegirla descarta la ubicación | Coordenadas redondeadas a 3 decimales (~110 m, `ReportesController`), nunca con precisión de metros; las reglas exigen que estén en rango (C-18); se eliminan con el reporte | Capturas pendientes en dispositivo físico |
+| **P3** Notificaciones locales | `POST_NOTIFICATIONS` (ejecución, Android 13+) y `RECEIVE_BOOT_COMPLETED` (instalación, para reprogramar tras reiniciar) | Autorización en ejecución | US-11: aviso cuando baje un precio | Al activar el interruptor en Ajustes | Interruptor apagado, recordatorio dentro de la app, se puede reintentar | Preferencia local del recordatorio, no se sube a la nube, se borra al desinstalar | Pendiente en dispositivo físico |
+| **O1** Biometría | `USE_BIOMETRIC` (instalación) | `NSFaceIDUsageDescription` | Confirmar guardar, editar o borrar un reporte | Al confirmar la acción, si el dispositivo la soporta **y** tiene una huella o rostro registrado (`getAvailableBiometrics`); `MainActivity` es `FlutterFragmentActivity`, que exige `local_auth` | Respaldo: al guardar, diálogo «¿Guardar este reporte?» con el resumen; editar y borrar ya tienen su diálogo; no hay PIN | No se guarda ningún dato biométrico | Capturas pendientes |
+| **O2** Escáner QR/código | `CAMERA` (ejecución) | `NSCameraUsageDescription` | US-12: anotar el código del producto en un reporte | Al tocar «Escanear código» en el formulario, tras el diálogo «Usar la cámara para escanear» si el permiso no está concedido; si la cámara falla, mensaje en español con «Abrir ajustes» | Se escriben los datos a mano | El código se anota en la descripción del reporte («Código: …»), no en «Producto» | Capturas pendientes |
+| **Voz** Búsqueda por voz | `RECORD_AUDIO` (ejecución) y la consulta `android.speech.RecognitionService` en `<queries>` (Android 11+) | `NSMicrophoneUsageDescription`, `NSSpeechRecognitionUsageDescription` | Buscar un producto dictando (`es-MX`) | Al tocar el micrófono; mientras escucha dice «Escuchando…» | Se escribe el producto; sin servicio de voz: «La búsqueda por voz no está disponible en este teléfono» | El audio lo procesa el servicio de voz; no se almacena en la app | Pendiente |
+| **O7** Contacto / WhatsApp | Sin permisos (`url_launcher` con `wa.me`) | Sin clave | US-13: enviar una oferta a un contacto | Al elegir «Enviar por WhatsApp» y escribir el número (a 10 dígitos se le antepone la lada 52) | Se usa «Compartir» del sistema | Teléfono escrito por el usuario; no se almacena | Capturas pendientes |
 | **O10** Compartir | Sin permisos | Sin clave | US-13: compartir la comparación | Al elegir «Compartir» en un reporte | No aplica | Texto generado por la app; no se guarda | Capturas pendientes |
 
 `ACCESS_FINE_LOCATION`, `ACCESS_BACKGROUND_LOCATION`, permisos de almacenamiento,
@@ -39,8 +39,11 @@ distintas y ninguna de 3 puntos (no requiere aprobación extraordinaria).
   la niegas, puedes elegir una zona de la lista.»
 - Notificaciones: «Activar notificaciones» (Ajustes), con explicación del
   recordatorio diario a las 9:00.
-- Código: «Apunta la cámara al código de barras del producto. El lector se cierra
-  solo cuando encuentra un código válido.»
+- Código: antes de abrir el lector, «Usamos la cámara sólo para leer el
+  código de barras del producto y anotarlo en la descripción. No tomamos ni
+  guardamos fotos. Si la niegas, puedes escribir los datos a mano.» Ya en el
+  lector: «Apunta la cámara al código de barras del producto. El lector se
+  cierra solo cuando encuentra un código válido.»
 
 ## 3. Tres estados y degradación
 
@@ -64,7 +67,7 @@ En la app, los estados se modelan con `enum EstadoPermiso` en
 | Coordenada redondeada a 3 decimales / zona | Ubicar la tienda del reporte | Hasta que se borre el reporte | Sí, dentro del documento `reportes/{id}` |
 | Precio, tienda, producto y descripción | Comparar ofertas | Hasta que se borre el reporte | Sí, `reportes/{id}` |
 | Preferencia de recordatorio | Programar la notificación local | Hasta desinstalar o desactivar | No |
-| Código de barras leído | Rellenar el campo producto | Solo durante la sesión de captura | No |
+| Código de barras leído | Anotarlo en la descripción del reporte | Hasta que se borre el reporte | Sí, como texto de la descripción en `reportes/{id}` |
 
 El aviso de privacidad simplificado está en Ajustes; la política pública se
 documenta en `docs/distribucion/README.md`.
@@ -81,7 +84,9 @@ flutter build apk --release
 ```
 
 - Permisos declarados por la app: `CAMERA`, `POST_NOTIFICATIONS`,
-  `ACCESS_COARSE_LOCATION`, `USE_BIOMETRIC`, `RECORD_AUDIO`, según los plugins
+  `ACCESS_COARSE_LOCATION`, `USE_BIOMETRIC`, `RECORD_AUDIO` y
+  `RECEIVE_BOOT_COMPLETED` (con los receptores `ScheduledNotificationReceiver`
+  y `ScheduledNotificationBootReceiver`, #108), según los plugins
   vigentes (`image_picker`, `mobile_scanner`, `permission_handler`, `geolocator`,
   `flutter_local_notifications`, `local_auth`, `speech_to_text`).
 - Reglas de nube versionadas: `firestore.rules` (no hay reglas de Storage,
@@ -98,6 +103,7 @@ flutter build apk --release
 | `ACCESS_COARSE_LOCATION` | Manifest de la app | Ejecución | P2 |
 | `USE_BIOMETRIC` | Manifest de la app | Normal | O1 |
 | `RECORD_AUDIO` | Manifest de la app | Ejecución | Búsqueda por voz |
+| `RECEIVE_BOOT_COMPLETED` | Manifest de la app (agregado el 2026-12-07, #108; falta repetir `aapt2` con un release nuevo) | Normal | P3: reprogramar el recordatorio tras reiniciar |
 | `ACCESS_NETWORK_STATE` | `connectivity_plus` (también Firebase Auth) | Normal | Aviso sin conexión |
 | `VIBRATE` | `flutter_local_notifications` | Normal | Vibración del aviso |
 | `USE_FINGERPRINT` | `androidx.biometric` 1.1.0 | Normal | Equivalente antiguo de `USE_BIOMETRIC` para Android < 9 |

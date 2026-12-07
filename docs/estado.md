@@ -52,11 +52,11 @@
 | ID | Estado | Detalle |
 | --- | --- | --- |
 | P1 Cámara/galería | 🟡 | `image_picker` con reducción a 1200 px / calidad 70; la foto se valida (tipo real y 5 MB) y se guarda solo en el teléfono (`fotos_reportes/{uid}/{id}.jpg`, D-13), sin Storage; se borra con el reporte. Diálogo en contexto y alternativa de galería. Falta evidencia en teléfono real. |
-| P2 Ubicación | 🟡 | `geolocator` con precisión media, permiso en contexto, detección de GPS apagado y zona manual. Sin `ACCESS_FINE_LOCATION`. Falta evidencia en teléfono real. |
-| P3 Notificaciones | 🟡 | Recordatorio diario y de prueba, permiso en contexto, tres estados e interruptor. Falta evidencia física y push por evento. |
-| O1 Biometría (2) | 🟡 | `local_auth` para confirmar la publicación, con alternativa PIN. Falta evidencia física. |
-| O2 Escáner QR (2) | 🟡 | `mobile_scanner` en vivo que rellena el producto del reporte. Falta evidencia física. |
-| O7 Contacto (1) | 🟡 | `url_launcher` con `wa.me`, sin permisos de contactos. Falta evidencia. |
+| P2 Ubicación | 🟡 | `geolocator` con precisión media, permiso en contexto (la explicación solo si no está concedido), detección de GPS apagado y zona manual; con ubicación la zona dice «Cercana a mi ubicación». Solo se usa en Reportes (la cercanía se quitó, D-14). Sin `ACCESS_FINE_LOCATION`. Falta evidencia en teléfono real. |
+| P3 Notificaciones | 🟡 | Recordatorio diario y de prueba, permiso en contexto, tres estados e interruptor. El manifest declara los receptores de `flutter_local_notifications` y `RECEIVE_BOOT_COMPLETED` (sin ellos el recordatorio nunca llegaba, #108). Falta evidencia física y push por evento. |
+| O1 Biometría (2) | 🟡 | `local_auth` (con `FlutterFragmentActivity`) para confirmar guardar, editar o borrar un reporte; solo cuenta como disponible con una huella o rostro registrado. Sin biometría, diálogo de confirmación. Falta evidencia física. |
+| O2 Escáner QR (2) | 🟡 | `mobile_scanner` en vivo; antes de abrirlo se explica y pide la cámara, si falla se explica en español con «Abrir ajustes», y el código se anota en la descripción del reporte. Falta evidencia física. |
+| O7 Contacto (1) | 🟡 | `url_launcher` con `wa.me`, sin permisos de contactos; a un número de 10 dígitos se le antepone la lada 52. Falta evidencia. |
 | O10 Compartir (1) | 🟡 | `share_plus` con la hoja del sistema. Falta evidencia. |
 
 **Optativas: 6 de 6 puntos**, cuatro capacidades distintas, ninguna de 3 puntos.
@@ -70,7 +70,7 @@ controlador → repositorio → servicio).
 
 | Requisito | Estado | Detalle |
 | --- | --- | --- |
-| 8 unitarias | ✅ | 61 pruebas Flutter en total (incluye controladores, favoritos, QR, contacto, permisos, reportes, sesión, caché, ficha animada, onboarding, alertas, voz, cercanía y tema). |
+| 8 unitarias | ✅ | 61 pruebas Flutter en total (incluye controladores, favoritos, QR, contacto, permisos, reportes, sesión, caché, ficha animada, onboarding, alertas, voz y tema). |
 | 4 de widget | ✅ | Búsqueda, Favoritos (4 estados y confirmación), Inicio, Ajustes (permiso denegado y estados), nivelación y Reportes. |
 | 1 de integración | ✅ | `test/integracion/flujo_principal_test.dart`: sesión → nube → foto local/ubicación → listado. |
 | Un solo comando | ✅ | `./scripts/check.sh` (format, analyze, Flutter, API y web). |
@@ -96,8 +96,8 @@ controlador → repositorio → servicio).
 | Modo oscuro | ✅ | `PreferenciasTema` + `crearTemaApp(brightness)` + interruptor en Cuenta. |
 | Onboarding de 3 pantallas | ✅ | `lib/onboarding/`, se muestra solo la primera vez. |
 | Búsquedas guardadas / alertas editables | ✅ | Entidad `alertas/{id}` con CRUD por uid y reglas; `AlertasPage` con alta, edición, pausa y baja. |
-| Voz → búsqueda | ✅ | `speech_to_text` detrás de `ServicioVoz`, botón de micrófono en Buscar. |
-| Orden por cercanía | 🟡 | `ServicioCercania` usa P2 y coordenadas de ejemplo; botón en la ficha con la aclaración «las ubicaciones de las tiendas son de ejemplo». Falta un catálogo de sucursales reales. |
+| Voz → búsqueda | ✅ | `speech_to_text` detrás de `ServicioVoz`, en `es-MX`, con la consulta `RecognitionService` en el manifest; botón de micrófono en Buscar con estados «Escuchando…» y «no disponible en este teléfono». |
+| Orden por cercanía | ❌ Quitado | Usaba coordenadas inventadas; se quitó (D-14). |
 | Push real por bajada (FCM) | 🟡 | Documentado en `docs/03-integraciones.md`; requiere credenciales y disparador en la nube. |
 
 ## 8. Lo que todavía bloquea la entrega final

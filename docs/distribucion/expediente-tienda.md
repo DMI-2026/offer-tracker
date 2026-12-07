@@ -50,7 +50,7 @@ Las capturas están en `docs/evidencias/tienda/`:
 | --- | --- |
 | ¿Recopila datos? | Sí |
 | Datos recopilados | Correo electrónico, nombre, ubicación aproximada, preferencias de notificación. La foto del reporte no se recopila: se guarda solo en el teléfono (D-13) |
-| Finalidad | Autenticar, asociar reportes al dueño, ordenar tiendas por cercanía y enviar recordatorios |
+| Finalidad | Autenticar, asociar reportes al dueño, ubicar la zona de la tienda de un reporte y enviar recordatorios |
 | ¿Se comparten con terceros? | No se venden ni comparten para publicidad |
 | Procesamiento en la nube | Sí: Firebase Auth y Firestore (`offer-tracker-10c`) |
 | Cifrado en tránsito | HTTPS en release; tráfico local solo en debug con `adb reverse` |

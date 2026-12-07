@@ -91,6 +91,54 @@ y el proyecto usa versionado semántico.
 
 ### Corregido
 
+- App móvil (#108), arreglos de lo que no funcionaba o engañaba:
+  - O1: la biometría siempre fallaba. `MainActivity` hereda de
+    `FlutterFragmentActivity` (lo exige `local_auth`) y solo se considera
+    disponible con una huella o rostro registrado (`getAvailableBiometrics`);
+    sin biometría, guardar un reporte pide confirmar en un diálogo (antes,
+    una casilla).
+  - P3: los recordatorios programados nunca llegaban. El manifest declara
+    `ScheduledNotificationReceiver`, `ScheduledNotificationBootReceiver` y
+    `RECEIVE_BOOT_COMPLETED`, como pide `flutter_local_notifications` 22.
+  - Voz: el micrófono de Buscar no hacía nada en Android 11+. Se agrega la
+    consulta `android.speech.RecognitionService`, el idioma es `es-MX` y la
+    pantalla muestra «Escuchando…» o «La búsqueda por voz no está disponible
+    en este teléfono».
+  - «Reportar esta oferta» no hacía nada: ahora abre Reportes con producto,
+    tienda y precio prellenados.
+  - Cuenta: el formulario «Oferta en Firestore» y la lista del catálogo solo
+    se muestran a cuentas de `editores/{uid}` (para las demás siempre
+    fallaba), con textos de usuario.
+  - Inicio ya no muestra datos inventados («Bajaron de precio», la tarjeta
+    fija «Audífonos Bluetooth») ni «Ver todo», que abría Buscar vacía.
+  - Comparación: «N ofertas» (no «tiendas»), «MÁS BARATA» en una sola oferta
+    (la de menor precio) y la ficha muestra el producto de cada fila,
+    resalta la más barata (no la que se tocó) y se titula «Otras ofertas
+    para «término»». «Historial de precios» se oculta si no hay datos.
+  - Favoritos guarda el nombre del producto de la oferta (o el término si no
+    trae nombre); los guardados antes con el término se siguen reconociendo.
+  - Escáner: explica y pide la cámara antes de abrirse (no repite la
+    explicación si ya está concedida), si falla lo dice en español con
+    «Abrir ajustes», y el código va a la descripción («Código: …») en lugar
+    de sobrescribir «Producto».
+  - WhatsApp: un número de 10 dígitos se envía con la lada 52.
+  - Los reportes son privados: los textos dicen «guardar» (no «publicar») y
+    aclaran que solo los ve quien los hizo.
+  - Los errores de Firestore en reportes, alertas y favoritos usan
+    `FirebaseException.code` (antes nunca coincidía y todo era genérico).
+  - Alertas sin correo verificado muestra el aviso para verificarlo y
+    desactiva «+» (antes decía «No se pudo guardar.»); «1 alerta activa» en
+    singular.
+  - Ajustes: el aviso de privacidad ya no menciona un «correo del equipo» y
+    la tarjeta de perfil no tiene un ícono de editar que no hacía nada.
+  - Sin códigos de rúbrica en pantalla («(O1)», «(O2)»).
+  - Reportes: al usar la ubicación la zona dice «Cercana a mi ubicación»; el
+    diálogo explicativo solo aparece si el permiso no está concedido, y
+    elegir una zona a mano descarta la ubicación.
+  - Buscar: «Ordenar» en lugar de «Filtros», «Sugerencias» en lugar de
+    «Búsquedas populares», y cada fallo de la API tiene su mensaje (sin red,
+    servidor sin datos `503 SIN_DATOS` u otro error).
+
 - API (#103): quien se registraba desde la web tenía cuenta en Firebase Auth
   pero no perfil `usuarios/{uid}` en Firestore (solo la app lo creaba). Ahora
   el registro lo crea con `{correo, nombre}` y el login lo crea si falta, sin
@@ -246,6 +294,12 @@ y el proyecto usa versionado semántico.
   Firestore ya no aceptan `foto_url` en reportes; un reporte viejo se sigue
   leyendo y al editarlo la app borra ese campo. Hay que volver a publicar las
   reglas (`firebase deploy --only firestore:rules`).
+
+### Quitado
+
+- App móvil (#108, D-14): «Ordenar por cercanía» en la ficha y
+  `ServicioCercania`. Usaba coordenadas inventadas de tiendas en Morelia; la
+  ubicación (P2) se sigue usando solo en Reportes.
 
 ## [1.3.0] - 2026-12-04
 
