@@ -10,11 +10,15 @@ class TarjetaReporte extends StatelessWidget {
     super.key,
     required this.reporte,
     required this.resumen,
+    required this.tieneFoto,
     required this.onAccion,
   });
 
   final Reporte reporte;
   final String resumen;
+
+  /// La foto está en este teléfono (D-13); si no, no se ofrece «Ver foto».
+  final bool tieneFoto;
   final ValueChanged<AccionReporte> onAccion;
 
   @override
@@ -23,14 +27,14 @@ class TarjetaReporte extends StatelessWidget {
       child: ListTile(
         title: Text(resumen),
         subtitle: Text(
-          '${reporte.zona}${reporte.fotoUrl.isEmpty ? '' : ' · con foto'}',
+          '${reporte.zona}${tieneFoto ? ' · con foto' : ''}',
         ),
         trailing: PopupMenuButton<AccionReporte>(
           key: Key('acciones-${reporte.id}'),
           tooltip: 'Acciones del reporte',
           onSelected: onAccion,
           itemBuilder: (context) => [
-            if (reporte.fotoUrl.isNotEmpty)
+            if (tieneFoto)
               const PopupMenuItem(
                 value: AccionReporte.verFoto,
                 child: Text('Ver foto'),

@@ -2,12 +2,12 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
-/// Muestra la foto de un reporte descargada con la sesión del dueño (#49).
-/// [descarga] devuelve null si no se pudo obtener.
+/// Muestra la foto de un reporte guardada en este teléfono (D-13).
+/// [lectura] devuelve null si no se pudo leer.
 Future<void> mostrarFotoReporte(
   BuildContext context, {
   required String titulo,
-  required Future<Uint8List?> descarga,
+  required Future<Uint8List?> lectura,
 }) {
   return showDialog<void>(
     context: context,
@@ -16,7 +16,7 @@ Future<void> mostrarFotoReporte(
       content: SizedBox(
         width: 320,
         child: FutureBuilder<Uint8List?>(
-          future: descarga,
+          future: lectura,
           builder: (context, estado) {
             if (estado.connectionState != ConnectionState.done) {
               return const SizedBox(

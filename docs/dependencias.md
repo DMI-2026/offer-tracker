@@ -11,14 +11,14 @@
 | `firebase_core` | ^4.2.0 | Google | Inicialización de Firebase; vigente dentro del rango. |
 | `firebase_auth` | ^6.1.1 | Google | F1; se mantuvo por compatibilidad con `firebase_core` 4.x. |
 | `cloud_firestore` | ^6.0.3 | Google | F2 y reglas por identidad. |
-| `firebase_storage` | ^13.6.1 | Google | P1: fotos por dueño. |
 | `flutter_local_notifications` | 22.3.3 | Dexterx | P3; fijada porque 23.x cambia la API de programación. |
 | `flutter_timezone` | ^5.1.1 | Dexterx | Zona horaria de recordatorios. |
 | `permission_handler` | 12.0.1 | Baseflow | Tres estados de permiso. |
 | `geolocator` | ^14.0.1 | Baseflow | P2 en primer plano. |
-| `image_picker` | ^1.2.4 | Flutter | P1 con selector del sistema. |
+| `image_picker` | ^1.2.4 | Flutter | P1 con selector del sistema; la foto se guarda solo en el teléfono (D-13). |
 | `local_auth` | ^3.0.2 | Flutter | O1; API vigente (sin `useErrorDialogs`). |
 | `mobile_scanner` | ^7.5.0 | Alexandre Moura / fluttercommunity | O2 en vivo. |
+| `path_provider` | ^2.1.5 | Flutter | P1: directorio privado de la app para la foto del reporte (D-13). Ya llegaba como transitiva; se declara porque el código la importa. |
 | `share_plus` | ^13.3.1 | Flutter | O10 con `SharePlus.instance`. |
 | `url_launcher` | ^6.3.3 | Flutter | O7 (`wa.me`). |
 | `flutter_secure_storage` | ^11.2.0 | Julian Steenbuck | S1: uid en Keystore/Keychain. |
@@ -73,26 +73,29 @@ defensa podría romper F1/F2/P1–P3. La decisión C-10 queda registrada en
 | --- | --- | --- | --- |
 | `@firebase/rules-unit-testing` | ^6.0.0 | Google | Contextos con y sin sesión contra el emulador. |
 | `firebase` | ^13.0.0 | Google | Cliente que usa `rules-unit-testing` (peer). |
-| `firebase-tools` | 15.38.1 (exacta) | Google | `emulators:exec` para Firestore y Storage. |
+| `firebase-tools` | 15.38.1 (exacta) | Google | `emulators:exec` para Firestore. |
 
 Nada de esto llega a la app, a la web ni a la API: solo corre en la máquina
 de quien prueba y en el job `reglas` de CI.
 
-`npm audit` (2026-12-05): de 23 alertas de Dependabot quedan **15 (14
-moderadas, 1 alta)**, todas dentro del árbol de `firebase-tools` (`tar`,
-`glob`, `minimatch`, `uuid`, `@opentelemetry/core`).
+`npm audit` (2026-12-07): quedan **14 moderadas y ninguna alta**, todas
+dentro del árbol de `firebase-tools` (`glob`, `minimatch`, `uuid`,
+`@opentelemetry/core` y quienes las arrastran).
 
-- `npm audit fix` quitó la crítica de `websocket-driver` y otras de
-  `archiver`/`gaxios`.
-- `firebase-tools` pasó de 15.37.0 a 15.38.1 (la última).
+- `npm audit fix` (2026-12-05) quitó la crítica de `websocket-driver` y otras
+  de `archiver`/`gaxios`.
+- `firebase-tools` está en 15.38.1, la última publicada.
 - `overrides` sube `@grpc/grpc-js` de `@firebase/firestore` de 1.9.16 a
-  ^1.14.7 (misma major; la 1.9 tenía una alta). Las 35 pruebas de reglas
-  pasan en el emulador con el cambio.
+  ^1.14.7 (misma major; la 1.9 tenía una alta).
+- `overrides` sube `tar` de 7.5.24 a ^8.1.4 (2026-12-07): era la única alta
+  (GHSA-p96f-8xj2-g85p). Es cambio de major, pero las 29 pruebas de reglas
+  pasan en el emulador y en el job `reglas` de CI con el cambio.
 - Lo que queda solo se arregla con majors que `firebase-tools` no declara
-  (`tar` 8, `glob` 13, `minimatch` 11) o bajando a `firebase-tools` 13 y
-  `firebase` 9, que es lo que propone `npm audit fix --force` y rompería el
-  emulador. Se acepta como riesgo de herramienta de desarrollo (C-20) y se
-  revisa cuando salga una versión nueva de `firebase-tools`.
+  (`glob` 13, `minimatch` 11) o bajando a `firebase-tools` 13 y `firebase` 9,
+  que es lo que propone `npm audit fix --force` y rompería el emulador. Se
+  acepta como riesgo de herramienta de desarrollo (C-20): no llega a la app,
+  la web ni la API. Se revisa cuando salga una versión nueva de
+  `firebase-tools`.
 
 ## 3. Cómo verificar
 

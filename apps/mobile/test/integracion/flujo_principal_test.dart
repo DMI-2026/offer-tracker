@@ -47,6 +47,6 @@ void main() {
     expect(authRepo.llamadasInicio, 1);
     expect(reportes.reportes, hasLength(1));
     expect(reportes.reportes.single.uid, usuario.id);
-    expect(fotos.subidas.single, startsWith(usuario.id));
+    expect(fotos.guardadas.single, startsWith(usuario.id));
   });
 }

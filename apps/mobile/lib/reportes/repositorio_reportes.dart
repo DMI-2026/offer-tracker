@@ -36,9 +36,13 @@ class FirestoreReportesRepository implements RepositorioReportes {
   Future<void> crear(Reporte reporte) =>
       _reportes.doc(reporte.id).set(reporte.aMapa());
 
+  /// D-13: un reporte creado antes de quitar las fotos trae `foto_url`; se
+  /// borra al editarlo porque las reglas ya no aceptan ese campo.
   @override
-  Future<void> actualizar(Reporte reporte) =>
-      _reportes.doc(reporte.id).update(reporte.aMapa());
+  Future<void> actualizar(Reporte reporte) => _reportes.doc(reporte.id).update({
+        ...reporte.aMapa(),
+        'foto_url': FieldValue.delete(),
+      });
 
   @override
   Future<void> borrar(String id) => _reportes.doc(id).delete();

@@ -26,7 +26,7 @@ jobs:
       - name: ./scripts/check.sh
         run: ./scripts/check.sh
 
-  # Reglas de Firestore y Storage en el emulador (#49). Va aparte porque
+  # Reglas de Firestore en el emulador (#49). Va aparte porque
   # necesita Java y el emulador, que el hook local no exige.
   reglas:
     runs-on: ubuntu-latest

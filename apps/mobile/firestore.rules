@@ -34,11 +34,6 @@ service cloud.firestore {
       return valor == null || (valor is number && valor >= -limite && valor <= limite);
     }
 
-    // #49: foto_url guarda la ruta de la foto en Storage, nunca un enlace.
-    function rutaFoto(valor, id) {
-      return valor == '' || valor == 'fotos/' + request.auth.uid + '/' + id + '.jpg';
-    }
-
     function esEditor() {
       return tieneSesion()
         && exists(/databases/$(database)/documents/editores/$(request.auth.uid))
@@ -76,6 +71,7 @@ service cloud.firestore {
 
     // F2: segunda entidad del dominio, perteneciente al usuario autenticado.
     // Alta, consulta, edición y baja; nadie puede cambiar el dueño.
+    // D-13: los reportes no llevan foto; un `foto_url` se rechaza.
     function datosDeReporte(datos) {
       return texto(datos.producto, 2, 120)
         && texto(datos.tienda, 2, 80)
@@ -93,21 +89,17 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly([
           'uid', 'producto', 'tienda', 'precio_centavos', 'descripcion',
-          'zona', 'latitud', 'longitud', 'foto_url', 'creado'
+          'zona', 'latitud', 'longitud', 'creado'
         ])
-        && datosDeReporte(request.resource.data)
-        && rutaFoto(request.resource.data.foto_url, id);
+        && datosDeReporte(request.resource.data);
       allow update: if correoVerificado()
         && resource.data.uid == request.auth.uid
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.keys().hasOnly([
           'uid', 'producto', 'tienda', 'precio_centavos', 'descripcion',
-          'zona', 'latitud', 'longitud', 'foto_url', 'creado'
+          'zona', 'latitud', 'longitud', 'creado'
         ])
-        && datosDeReporte(request.resource.data)
-        // Un reporte anterior a #49 puede conservar su enlace sin cambiarlo.
-        && (rutaFoto(request.resource.data.foto_url, id)
-            || request.resource.data.foto_url == resource.data.foto_url);
+        && datosDeReporte(request.resource.data);
       allow delete: if tieneSesion() && resource.data.uid == request.auth.uid;
     }
 

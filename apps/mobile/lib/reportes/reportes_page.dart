@@ -112,7 +112,7 @@ class _ReportesPageState extends State<ReportesPage> {
       context,
       titulo: 'Usar la cámara',
       explicacion:
-          'Usamos la cámara sólo para tomar la foto del producto que estás reportando. La reducimos antes de subirla y sólo la ves tú. Si la niegas, puedes elegir una foto de la galería.',
+          'Usamos la cámara sólo para tomar la foto del producto que estás reportando. La reducimos y se queda en tu teléfono: no se sube a ningún servidor. Si la niegas, puedes elegir una foto de la galería.',
       solicitar: widget.foto.solicitarCamara,
       abrirAjustes: widget.foto.abrirAjustes,
     );
@@ -286,7 +286,7 @@ class _ReportesPageState extends State<ReportesPage> {
         await mostrarFotoReporte(
           context,
           titulo: reporte.producto,
-          descarga: widget.controller.descargarFoto(reporte),
+          lectura: widget.controller.leerFoto(reporte),
         );
       case AccionReporte.editar:
         await _editar(reporte);
@@ -441,6 +441,7 @@ class _ReportesPageState extends State<ReportesPage> {
                         key: Key('reporte-${reporte.id}'),
                         reporte: reporte,
                         resumen: _resumen(reporte),
+                        tieneFoto: controller.tieneFoto(reporte),
                         onAccion: (accion) => _alElegir(reporte, accion),
                       );
                     },

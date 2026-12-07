@@ -174,8 +174,12 @@ class FormularioReporte extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                   child: Image.file(
                     File(foto.ruta),
+                    key: const Key('reporte-vista-previa'),
                     height: 120,
                     fit: BoxFit.cover,
+                    semanticLabel: 'Vista previa de la foto del reporte',
+                    errorBuilder: (context, error, stack) =>
+                        const Text('No se pudo mostrar la vista previa.'),
                   ),
                 ),
               ),
