@@ -35,14 +35,14 @@ erDiagram
 | EDITOR | `editores/{uid}` (Firestore) | Permiso activo de escritura sobre ofertas compartidas | La consola de Firebase | Las reglas de Firestore |
 | OFERTA | `ofertas/{id}` y `ofertas.json` | Precio publicado de un producto en una tienda | `ofertas/{id}`: una cuenta editora; `ofertas.json`: el cron del feed RSS (no escribe en Firestore) | Toda cuenta con sesión / búsqueda |
 | PRODUCTO / TIENDA | Catálogo y `ofertas.json` | Artículo normalizado y comercio que publica el precio | El cron al procesar el feed o catálogo | La búsqueda y la ficha |
-| PRECIO | `historial.json` | Precio registrado en una fecha determinada (M-02) | El cron, un punto por día | La gráfica de la web; la app todavía no lo lee y ya no inventa una serie |
+| PRECIO | `historial.json` | Precio registrado en una fecha determinada (M-02) | El cron, un punto por día | La gráfica de la web y `GET /api/productos/:id/historial` (`HISTORIAL_JSON`; sin serie, lista vacía); la app todavía no lo lee y ya no inventa una serie |
 | REPORTE | `reportes/{id}` + `fotos/{uid}/{id}` | Oferta capturada en tienda con foto opcional y zona/ubicación | El usuario autenticado en la app | Solo el `uid` dueño |
 | ALERTA | `alertas/{id}` (Firestore; la API escribe el mismo documento, M-07) | Monto objetivo en centavos de un usuario para un producto | La app o `POST /api/alertas` | Solo el `uid` dueño. Ningún proceso las evalúa todavía (A-06) |
 | FAVORITO | `favoritos/{id}` (Firestore / `localStorage` web) | Producto y tienda guardados para seguimiento rápido | La app cuando el usuario toca guardar | Solo el `uid` dueño |
 
 ## Reglas transversales
 
-- Identificadores: UID de Firebase Auth para usuarios y UUID v4 para alertas, favoritos y reportes.
+- Identificadores: UID de Firebase Auth para usuarios y UUID v4 para favoritos y reportes. Las alertas usan la ranura `{uid}_0` a `{uid}_49` (C-21): la app y `POST /api/alertas` toman la primera libre, y la API la crea con `create()` para no pisar una ocupada (409 `LIMITE_ALERTAS` con las 50 llenas).
 - Fechas en UTC con formato ISO 8601; la app las muestra en hora local.
 - Dinero: entero en centavos con moneda explícita (`MXN` por defecto) (M-01).
 - Borrado: `ofertas` y `usuarios` no se borran desde el cliente (M-04); en cambio, cada usuario puede eliminar sus propios `reportes` (junto con su foto en Storage), `alertas` y `favoritos` (M-06).
