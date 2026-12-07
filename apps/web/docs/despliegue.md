@@ -96,4 +96,4 @@ producción, en la consola de Firebase:
    editarlas; se usan las genéricas en español (D-12, `docs/correos-firebase.md`).
 
 La API key de Firebase en `js/config.js` es pública (así funciona Firebase);
-los permisos reales están en Auth, Firestore y Storage.
+los permisos reales están en Auth y Firestore (el proyecto no usa Storage, D-13).

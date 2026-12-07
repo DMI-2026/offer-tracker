@@ -26,8 +26,8 @@ Para desarrollo con reinicio automático se usa `npm run dev`; las pruebas, con
 | `GET /api/productos/:id/historial` | No | Historial real de precios por día, leído de `HISTORIAL_JSON`: `{productoId, fuente, historial: [{fecha: "AAAA-MM-DD", precioCentavos}], actualizadoEn?}`. `:id` es la clave de Promodescuentos (`1216073`) o el id de oferta de `/api/productos` (`r7-1216073`). Sin archivo o sin serie: `historial: []` y `fuente: "sin-historial"`; con datos, `fuente: "historial-real"`. Nunca se inventan puntos. |
 | `GET /api/alertas` | Token | Alertas del usuario del token (nunca las de otro): `{total, alertas}`. |
 | `POST /api/alertas` | Token y correo verificado | Crea una alerta `{productoId, montoObjetivoCentavos, moneda?: "MXN"}` en la primera ranura libre `{uid}_0`…`{uid}_49` (C-21). 201 con la alerta; 400 `VALIDACION`; 403 `CORREO_NO_VERIFICADO`; 409 `LIMITE_ALERTAS` con las 50 ocupadas; 503 `ALERTAS_NO_DISPONIBLE` si Firestore falla (no guarda nada). |
-| `POST /api/auth/registro` | No | Crea la cuenta (`nombre`, `correo`, `contrasena`) y envía el correo de verificación (`verificacionEnviada`). |
-| `POST /api/auth/login` | No | Inicia sesión (`correo`, `contrasena`); misma respuesta si la cuenta no existe o la contraseña está mal. |
+| `POST /api/auth/registro` | No | Crea la cuenta (`nombre`, `correo`, `contrasena`) y envía el correo de verificación (`verificacionEnviada`); con `ALERTAS_DB=firestore` crea el perfil `usuarios/{uid}` (M-08). |
+| `POST /api/auth/login` | No | Inicia sesión (`correo`, `contrasena`); misma respuesta si la cuenta no existe o la contraseña está mal. Crea el perfil si falta, sin pisar uno existente (M-08). |
 | `POST /api/auth/recuperar` | No | Envía el enlace para cambiar la contraseña; misma respuesta exista o no el correo. |
 | `GET /api/auth/yo` | Token | `{uid, correo, correoVerificado}` (lee el perfil actual en Firebase). |
 | `POST /api/auth/verificar` | Token | Reenvía el correo de verificación. |
@@ -96,6 +96,15 @@ Si la web configura `window.CAZA_API_URL`, usa `/api/auth/registro`, `/login`,
 contraseña y nombre, aplica rate limit y habla con Firebase Identity Toolkit
 con `FIREBASE_WEB_API_KEY`; Firebase sigue guardando el hash y aplicando sus
 límites. Sin esa variable, la web usa Firebase directo.
+
+Con `ALERTAS_DB=firestore`, el registro crea el perfil `usuarios/{uid}`
+(`{correo, nombre}`, el mismo documento que escribe la app) y el login lo crea
+si falta, así también se completan las cuentas web anteriores; nunca pisa un
+perfil existente (M-08). El nombre del login sale del `displayName` de
+Firebase (vacío si no hay); el nombre se recorta a 60 y un correo inválido no
+se escribe. Si Firestore falla o tarda más de 5 s, la respuesta de
+`/api/auth/*` no cambia (201/200) y el log solo lleva el código del error, sin
+correo ni uid. Sin esa variable no se intenta conectar.
 
 ### Despliegue
 

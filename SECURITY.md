@@ -18,9 +18,9 @@ revisión encuentre controles explícitos, no cabos sueltos.
   policy* de Firebase Console, que debe estar activa y exigida.
 - Verificación de correo al registrar; el perfil muestra el estado y permite
   reenviarla.
-- Móvil (#39, C-16): las reglas de Firestore y Storage exigen
-  `request.auth.token.email_verified == true` para crear o editar reportes y
-  subir fotos. La pantalla de Reportes explica el bloqueo y ofrece "Reenviar
+- Móvil (#39, C-16): las reglas de Firestore exigen
+  `request.auth.token.email_verified == true` para crear o editar reportes.
+  La pantalla de Reportes explica el bloqueo y ofrece "Reenviar
   correo" y "Ya lo verifiqué"; este último recarga el usuario y fuerza un ID
   token nuevo, porque el anterior sigue trayendo `email_verified == false`.
 - Tokens de Firebase verificados en Express con `verifyIdToken(..., true)`
@@ -83,6 +83,12 @@ revisión encuentre controles explícitos, no cabos sueltos.
   contar documentos. La API no pasa por las reglas, pero usa las mismas
   ranuras (primera libre, sin pisar una ocupada) y responde 409
   `LIMITE_ALERTAS` con las 50 llenas.
+- Perfil (`usuarios/{uid}`, M-08): el registro y el login de la API lo crean
+  si falta con firebase-admin, que no pasa por las reglas, así que la API
+  aplica las mismas: solo `correo` (validado, ≤254) y `nombre` (≤60, sin
+  caracteres de control), el uid de Firebase y `create`, que nunca pisa un
+  perfil existente. Si falla, el log solo lleva el código del error, sin
+  correo ni uid.
 - Si Firebase falla por red al verificar un token responde 503, no 401.
 - Caché del JSON de ofertas.
 - En producción detrás de Caddy (servidor de Oracle, D-11): `TRUST_PROXY=1` para que el rate
@@ -125,45 +131,46 @@ revisión encuentre controles explícitos, no cabos sueltos.
 - Firestore: cada documento tiene reglas por `uid`; ofertas solo las escribe
   un editor; reportes, alertas y favoritos solo su dueño; `update` valida
   tipos, no solo el precio.
-- Storage: fotos por `uid`, máximo 5 MB y solo JPEG/PNG/WebP (sin SVG).
-- Las descargas de Storage usan tokens de Firebase; no se comparten en el
-  documento público.
+- El proyecto no usa Firebase Storage: la foto del reporte se guarda solo en
+  el teléfono (D-13) y no hay bucket ni reglas de Storage. Un reporte con
+  `foto_url` se rechaza.
 
 ### Límites en las reglas (C-18)
 
 Las reglas de Firestore validan tipos **y** los mismos límites que la app y la
 API: longitudes de texto (producto 2–120, tienda 2–80, descripción ≤500, zona
 1–80, nombre ≤60), precio ≤ 10 000 000 000 centavos, latitud ±90 y longitud
-±180, `creado` en ISO 8601 y `foto_url` vacía o igual a `fotos/{uid}/{id}.jpg`.
-Antes (C-14) solo validaban tipos y un cliente modificado podía escribir textos
-de cualquier tamaño o un `foto_url` arbitrario. Las pruebas están en
+±180 y `creado` en ISO 8601; con `keys().hasOnly` un campo de más (como el
+`foto_url` que ya no existe, D-13) se rechaza. Antes (C-14) solo validaban
+tipos y un cliente modificado podía escribir textos de cualquier tamaño. Las
+pruebas están en
 `apps/mobile/rules-tests/firestore.rules.test.js`. Las reglas no pueden contar
 documentos: el tope de reportes por usuario sigue pendiente (#39).
 
-## Cargas de archivos (fotos de reportes)
+## Fotos de reportes (solo en el teléfono, D-13)
 
-- **Validación por contenido, no por extensión:** antes de subir, la app lee
-  los primeros bytes y solo acepta **JPEG** (`FF D8 FF`), **PNG**
-  (`89 50 4E 47…`) o **WebP** (`RIFF…WEBP`). Un ZIP, HTML, SVG o PDF
-  renombrado a `.jpg` se rechaza con aviso y el reporte sigue sin foto
-  (`apps/mobile/lib/core/validacion_imagen.dart`).
-- **Tamaño:** se rechaza en el cliente si supera **5 MB** (mismo tope que la
-  regla de Storage) y en `AlmacenamientoFotosFirebase.subir` se vuelve a
-  validar (defensa en profundidad) antes de `putFile`.
-- **Content type verdadero:** se envía `SettableMetadata(contentType: <tipo
-  detectado>)`; sin esto, el SDK lo infiere del nombre de la referencia
-  (`id.jpg` → `image/jpeg`) y el claim sería siempre "imagen".
-- **Límite de las reglas de Storage:** `request.resource.contentType` es un
-  metadato declarado por el cliente; las reglas no leen bytes. Un archivo
-  arbitrario con `contentType: image/jpeg` pasa las reglas actuales. Está
-  documentado con una prueba en `rules-tests/storage.rules.test.js`; la firma
-  real se exige en el cliente.
-- **`foto_url` (#49, resuelto):** se guarda la ruta `fotos/{uid}/{id}.jpg`, no
-  la URL de descarga con token, y la app muestra la foto con `getData()`, que
-  pasa por `storage.rules` (solo el dueño). Al editar un reporte anterior se
-  sustituye su URL por la ruta. Las fotos subidas antes conservan su token en
-  Storage: quien ya tuviera esa URL podría verla hasta que se reemplace la foto
-  o se revoque el token en la consola de Firebase.
+- **No se suben:** la foto opcional del reporte nunca sale del teléfono. No hay
+  Firebase Storage (el proyecto no tiene bucket y crearlo exige el plan Blaze)
+  ni subida a la API: un servidor que acepta archivos suma superficie de
+  ataque. El documento `reportes/{id}` no lleva `foto_url`; un reporte creado
+  antes con ese campo se sigue leyendo (se ignora) y al editarlo la app lo
+  borra, porque las reglas ya no lo aceptan.
+- **Dónde queda:** en el directorio privado de la app
+  (`getApplicationDocumentsDirectory()/fotos_reportes/{uid}/{id}.jpg`), que
+  otras apps no pueden leer. Se borra con su reporte y al desinstalar la app;
+  al cerrar sesión se conserva, pero la app solo busca fotos del `uid` de la
+  sesión, así que nunca muestra las de otra cuenta. «Ver foto» solo aparece
+  si el archivo está en ese teléfono.
+- **Sin path traversal:** la ruta se arma solo con el `uid` y el id del
+  reporte, y ambos deben cumplir `^[A-Za-z0-9_-]{1,128}$`; un id con `/`, `\`
+  o `..` se rechaza (`segmentosFotoLocal` en
+  `apps/mobile/lib/capacidades/servicio_foto.dart`). El nombre o la ruta del
+  archivo elegido nunca se usan.
+- **Validación por contenido, no por extensión (C-15):** antes de guardar, la
+  app lee los primeros bytes y solo acepta **JPEG** (`FF D8 FF`), **PNG**
+  (`89 50 4E 47…`) o **WebP** (`RIFF…WEBP`) de hasta **5 MB**. Un ZIP, HTML,
+  SVG o PDF renombrado a `.jpg` se rechaza con aviso y el reporte no se
+  publica (`apps/mobile/lib/core/validacion_imagen.dart`).
 - **Integridad del feed:** las ofertas de la web pasan por
   `validarItemFeed` (título/tienda strings, precio entero positivo y enlace
   https) y el proxy de imágenes solo acepta `https`. La API también exige
@@ -190,9 +197,8 @@ cada uno, están en [`docs/tareas-consola.md`](docs/tareas-consola.md).
    2. *Administrar tokens de depuración*: agregar el token que imprime el
       logcat (`Enter this debug secret into the allow list…`) de cada equipo
       de desarrollo.
-   3. Revisar las métricas de Firestore y Storage hasta que casi todas las
-      peticiones lleguen verificadas; luego encender *Aplicar* (enforcement)
-      en ambos. Antes de eso App Check solo mide: una petición sin token
+   3. Revisar las métricas de Firestore hasta que casi todas las
+      peticiones lleguen verificadas; luego encender *Aplicar* (enforcement). Antes de eso App Check solo mide: una petición sin token
       sigue pasando.
    La API no lo exige: la web usa `/api/productos` y `/api/auth` sin App
    Check y exigirlo la rompería; la API ya tiene límites de tasa y token de
@@ -219,7 +225,7 @@ Lo que todavía no está resuelto, para que no se dé por cerrado:
 | Riesgo | Qué pasa | Qué lo resuelve | Quién |
 | --- | --- | --- | --- |
 | Origen compartido en GitHub Pages | Mitigado: sin «Mantener sesión iniciada» la sesión no queda en `localStorage`. Con la casilla marcada, una página publicada en otro repositorio de la organización podría leerla. Hoy solo `offer-tracker` tiene Pages | Publicar la web en un origen propio (fase 4B) | Equipo, al decidir el hosting |
-| La web depende de un solo servidor | Desde D-11 el inicio de sesión de la web pasa por la API de Oracle; si la VM se cae, nadie entra a la web (las búsquedas sí caen al JSON local). La cuenta gratuita de Oracle puede recuperar VM ociosas | Vigilar `/api/salud`; volver a `CAZA_API_URL = ''` es el plan B | Equipo |
+| La web depende de un solo servidor | Desde D-11 el inicio de sesión de la web pasa por la API de Oracle; si la VM se cae, nadie entra a la web (las búsquedas sí caen al JSON local). La cuenta gratuita de Oracle puede recuperar VM ociosas | `salud-api.yml` revisa `/api/salud` cada 15 minutos y avisa por correo si falla (`docs/despliegue-oracle.md`); volver a `CAZA_API_URL = ''` es el plan B | Equipo |
 | Las alertas no se evalúan | Se guardan, pero ningún proceso compara precios ni avisa (A-06) | Disparador en la nube con FCM | Pendiente (fase 4C) |
 | Correo y UID de la cuenta editora en el historial de git | Se quitaron de los archivos actuales, pero siguen en commits viejos. El UID solo no da acceso | Contraseña fuerte en esa cuenta; quitarle el rol de editor cuando no se necesite | Dueño de la cuenta |
 
@@ -230,8 +236,8 @@ Lo que todavía no está resuelto, para que no se dé por cerrado:
   integridad del feed.
 - API: 44 pruebas, incluidas cabeceras, CORS, rate limit, puente de auth,
   paridad de la validación compartida y URLs de ofertas.
-- Móvil: 89 pruebas Flutter y 25 pruebas de reglas (17 de Firestore + 8 de
-  Storage) en `apps/mobile` (estas últimas requieren el emulador).
+- Móvil: 89 pruebas Flutter y 29 pruebas de reglas de Firestore en
+  `apps/mobile` (estas últimas requieren el emulador).
 
 ## Legal de contenido
 

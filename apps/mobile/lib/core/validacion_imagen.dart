@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'validacion.dart';
 
-/// Tipos de imagen que la app acepta antes de subirlas a Storage.
+/// Tipos de imagen que la app acepta para la foto de un reporte.
 enum TipoImagen {
   jpeg,
   png,
@@ -17,8 +17,7 @@ enum TipoImagen {
 
 /// Elige el tipo real por los bytes de cabecera, nunca por la extensión.
 ///
-/// Un archivo llamado `.jpg` puede ser un ZIP, HTML o un ejecutable; esto es
-/// justo lo que las reglas de Storage no pueden comprobar por sí solas.
+/// Un archivo llamado `.jpg` puede ser un ZIP, HTML o un ejecutable.
 TipoImagen? detectarTipoImagen(List<int> bytes) {
   if (bytes.length >= 3 &&
       bytes[0] == 0xFF &&
@@ -57,7 +56,7 @@ class ResultadoImagen {
 
 const _cabeceraBytes = 12;
 
-/// Valida tamaño y firma real de un archivo antes de mandarlo a la nube.
+/// Valida tamaño y firma real de un archivo antes de guardarlo en el teléfono.
 Future<ResultadoImagen> validarArchivoImagen(
   String ruta, {
   int maxBytes = LimitesApp.imagenMaxBytes,

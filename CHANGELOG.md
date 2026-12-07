@@ -58,6 +58,10 @@ y el proyecto usa versionado semántico.
 
 ### Agregado
 
+- Monitoreo de la API: `.github/workflows/salud-api.yml` revisa
+  `https://cazaofertas.duckdns.org/api/salud` cada 15 minutos y GitHub avisa
+  por correo si falla tres veces seguidas (`docs/despliegue-oracle.md`).
+
 - `docs/tareas-consola.md`: guía para quien tenga acceso a la consola de
   Firebase (reglas, dominio autorizado, correos con `accion.html` y política
   de contraseñas), con el estado real al 2026-12-06, cómo comprobar y cómo
@@ -94,6 +98,11 @@ y el proyecto usa versionado semántico.
 
 ### Corregido
 
+- API (#103): quien se registraba desde la web tenía cuenta en Firebase Auth
+  pero no perfil `usuarios/{uid}` en Firestore (solo la app lo creaba). Ahora
+  el registro lo crea con `{correo, nombre}` y el login lo crea si falta, sin
+  pisar uno existente (M-08), con `ALERTAS_DB=firestore`. Si Firestore falla,
+  el registro y el login responden igual y el log no lleva correo ni uid.
 - API: `GET /api/productos/:id/historial` lee el historial real
   (`historial.json`, por `HISTORIAL_JSON`, recargado por mtime) en vez de una
   serie inventada para `prod-001`; sin archivo o sin serie responde `[]` con
@@ -259,6 +268,18 @@ y el proyecto usa versionado semántico.
   `capacidades/`; `nivelacion_t3` sale de `lib/` a `test/nivelacion_t3/`;
   las listas de reportes, favoritos, alertas y ofertas se construyen de forma
   perezosa (`SliverList.builder`).
+- Móvil: la foto del reporte ya no se sube; se guarda solo en el teléfono
+  (D-13). El proyecto `offer-tracker-10c` no tiene bucket de Storage y
+  crearlo exige el plan Blaze, así que un reporte con foto fallaba por
+  completo. «Tomar foto» y «Elegir de galería» siguen (P1): la foto validada
+  y reducida se copia a `fotos_reportes/{uid}/{id}.jpg` en el directorio
+  privado de la app (ruta armada solo con ids validados), se borra con el
+  reporte y «Ver foto» solo aparece si el archivo está en ese teléfono. Se
+  quitan `firebase_storage`, `storage.rules` y sus pruebas, y el emulador de
+  Storage; se agrega `path_provider` como dependencia directa. Las reglas de
+  Firestore ya no aceptan `foto_url` en reportes; un reporte viejo se sigue
+  leyendo y al editarlo la app borra ese campo. Hay que volver a publicar las
+  reglas (`firebase deploy --only firestore:rules`).
 
 ## [1.3.0] - 2026-12-04
 

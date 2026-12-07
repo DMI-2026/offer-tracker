@@ -42,8 +42,20 @@ void main() {
     );
   });
 
+  const reporteR1 = Reporte(
+    id: 'r1',
+    uid: uid,
+    producto: 'Audífonos',
+    tienda: 'Tienda',
+    precioCentavos: 49900,
+    descripcion: '',
+    zona: 'Centro',
+    creado: '2026-11-27T10:00:00',
+  );
+
   test(
-    'crear sube la foto reducida, guarda la zona y recarga la lista',
+    'D-13: crear guarda la foto en el teléfono, no pone foto_url y recarga '
+    'la lista',
     () async {
       final repositorio = RepositorioReportesFalso();
       final fotos = AlmacenFotosFalso();
@@ -66,19 +78,20 @@ void main() {
 
       expect(ok, isTrue);
       expect(controller.reportes, hasLength(1));
-      expect(controller.reportes.first.uid, uid);
-      // #49: se guarda la ruta en Storage, nunca un enlace con token.
-      final creado = controller.reportes.first;
-      expect(creado.fotoUrl, 'fotos/uid-1/${creado.id}.jpg');
-      expect(fotos.subidas, hasLength(1));
-      expect(controller.reportes.first.latitud, 19.7);
+      final creado = controller.reportes.single;
+      expect(creado.uid, uid);
+      expect(creado.latitud, 19.7);
+      expect(fotos.guardadas, ['uid-1/${creado.id}']);
+      expect(controller.tieneFoto(creado), isTrue);
+      expect(repositorio.reportes.single.aMapa(), isNot(contains('foto_url')));
     },
   );
 
-  test('permission-denied se traduce a un mensaje de permiso', () async {
+  test('sin foto no se guarda nada en el teléfono', () async {
+    final fotos = AlmacenFotosFalso();
     final controller = ReportesController(
-      repositorio: RepositorioReportesFalso(errorAlCrear: const PermisoNube()),
-      fotos: AlmacenFotosFalso(),
+      repositorio: RepositorioReportesFalso(),
+      fotos: fotos,
       uid: uid,
     );
     addTearDown(controller.dispose);
@@ -91,25 +104,39 @@ void main() {
       zona: 'Centro',
     );
 
-    expect(ok, isFalse);
-    expect(controller.error, contains('No tienes permiso'));
-    expect(controller.reportes, isEmpty);
+    expect(ok, isTrue);
+    expect(fotos.guardadas, isEmpty);
+    expect(controller.tieneFoto(controller.reportes.single), isFalse);
   });
 
-  test('borrar quita el reporte y su foto de la nube', () async {
-    const reporte = Reporte(
-      id: 'r1',
+  test('si Firestore rechaza el reporte, la foto local no queda huérfana',
+      () async {
+    final fotos = AlmacenFotosFalso();
+    final controller = ReportesController(
+      repositorio: RepositorioReportesFalso(errorAlCrear: const PermisoNube()),
+      fotos: fotos,
       uid: uid,
+    );
+    addTearDown(controller.dispose);
+
+    final ok = await controller.crear(
       producto: 'Audífonos',
       tienda: 'Tienda',
       precioCentavos: 49900,
       descripcion: '',
       zona: 'Centro',
-      creado: '2026-11-27T10:00:00',
-      fotoUrl: 'https://storage.example/uid-1/r1.jpg',
+      foto: FotoFalsa.foto,
     );
-    final repositorio = RepositorioReportesFalso(iniciales: [reporte]);
-    final fotos = AlmacenFotosFalso();
+
+    expect(ok, isFalse);
+    expect(controller.error, contains('No tienes permiso'));
+    expect(controller.reportes, isEmpty);
+    expect(fotos.existentes, isEmpty);
+  });
+
+  test('borrar quita el reporte de la nube y su foto del teléfono', () async {
+    final repositorio = RepositorioReportesFalso(iniciales: [reporteR1]);
+    final fotos = AlmacenFotosFalso()..existentes.add('uid-1/r1');
     final controller = ReportesController(
       repositorio: repositorio,
       fotos: fotos,
@@ -118,77 +145,87 @@ void main() {
     addTearDown(controller.dispose);
     await controller.cargar();
 
-    final ok = await controller.borrar(reporte);
+    final ok = await controller.borrar(reporteR1);
 
     expect(ok, isTrue);
     expect(repositorio.llamadasBorrar, 1);
     expect(fotos.borradas, ['uid-1/r1']);
+    expect(fotos.existentes, isEmpty);
     expect(controller.reportes, isEmpty);
   });
 
-  group('#49 foto autenticada', () {
-    const conEnlaceViejo = Reporte(
-      id: 'r1',
+  test('tieneFoto solo es verdadero si la foto está en este teléfono',
+      () async {
+    const r2 = Reporte(
+      id: 'r2',
       uid: uid,
-      producto: 'Audífonos',
-      tienda: 'Tienda',
-      precioCentavos: 49900,
+      producto: 'Café',
+      tienda: 'Soriana',
+      precioCentavos: 15900,
       descripcion: '',
       zona: 'Centro',
-      creado: '2026-11-27T10:00:00',
-      fotoUrl:
-          'https://firebasestorage.googleapis.com/v0/b/x/o/fotos%2Fuid-1%2Fr1.jpg?alt=media&token=abc',
+      creado: '2026-11-28T10:00:00',
+    );
+    // r2 tiene foto, pero de otra cuenta en este mismo teléfono.
+    final fotos = AlmacenFotosFalso()
+      ..existentes.addAll(['uid-1/r1', 'uid-2/r2']);
+    final controller = ReportesController(
+      repositorio: RepositorioReportesFalso(iniciales: [reporteR1, r2]),
+      fotos: fotos,
+      uid: uid,
+    );
+    addTearDown(controller.dispose);
+    await controller.cargar();
+
+    expect(controller.tieneFoto(reporteR1), isTrue);
+    expect(controller.tieneFoto(r2), isFalse);
+  });
+
+  test('leerFoto devuelve los bytes locales y null si falla', () async {
+    final fotos = AlmacenFotosFalso()..existentes.add('uid-1/r1');
+    final controller = ReportesController(
+      repositorio: RepositorioReportesFalso(iniciales: [reporteR1]),
+      fotos: fotos,
+      uid: uid,
+    );
+    addTearDown(controller.dispose);
+
+    expect(await controller.leerFoto(reporteR1), fotos.bytes);
+    fotos.fallarLectura = true;
+    expect(await controller.leerFoto(reporteR1), isNull);
+  });
+
+  test('D-13: editar un reporte no vuelve a escribir foto_url', () async {
+    final viejo = Reporte.desdeMapa('r1', {
+      'uid': uid,
+      'producto': 'Audífonos',
+      'tienda': 'Tienda',
+      'precio_centavos': 49900,
+      'descripcion': '',
+      'zona': 'Centro',
+      'creado': '2026-11-27T10:00:00',
+      'foto_url': '',
+    });
+    final repositorio = RepositorioReportesFalso(iniciales: [viejo]);
+    final controller = ReportesController(
+      repositorio: repositorio,
+      fotos: AlmacenFotosFalso(),
+      uid: uid,
+    );
+    addTearDown(controller.dispose);
+    await controller.cargar();
+
+    final ok = await controller.actualizar(
+      reporte: viejo,
+      producto: 'Audífonos',
+      tienda: 'Tienda',
+      precioCentavos: 45000,
+      descripcion: '',
+      zona: 'Centro',
     );
 
-    test('editar un reporte con enlace viejo guarda la ruta en su lugar',
-        () async {
-      final repositorio = RepositorioReportesFalso(iniciales: [conEnlaceViejo]);
-      final controller = ReportesController(
-        repositorio: repositorio,
-        fotos: AlmacenFotosFalso(),
-        uid: uid,
-      );
-      addTearDown(controller.dispose);
-      await controller.cargar();
-
-      final ok = await controller.actualizar(
-        reporte: conEnlaceViejo,
-        producto: 'Audífonos',
-        tienda: 'Tienda',
-        precioCentavos: 45000,
-        descripcion: '',
-        zona: 'Centro',
-      );
-
-      expect(ok, isTrue);
-      expect(repositorio.reportes.single.fotoUrl, 'fotos/uid-1/r1.jpg');
-    });
-
-    test('descargarFoto lee los bytes con la sesión del dueño', () async {
-      final fotos = AlmacenFotosFalso();
-      final controller = ReportesController(
-        repositorio: RepositorioReportesFalso(iniciales: [conEnlaceViejo]),
-        fotos: fotos,
-        uid: uid,
-      );
-      addTearDown(controller.dispose);
-
-      final bytes = await controller.descargarFoto(conEnlaceViejo);
-
-      expect(bytes, fotos.bytes);
-      expect(fotos.descargadas, ['uid-1/r1']);
-    });
-
-    test('si la descarga falla devuelve null sin romper la pantalla', () async {
-      final fotos = AlmacenFotosFalso()..fallarDescarga = true;
-      final controller = ReportesController(
-        repositorio: RepositorioReportesFalso(iniciales: [conEnlaceViejo]),
-        fotos: fotos,
-        uid: uid,
-      );
-      addTearDown(controller.dispose);
-
-      expect(await controller.descargarFoto(conEnlaceViejo), isNull);
-    });
+    expect(ok, isTrue);
+    expect(repositorio.reportes.single.precioCentavos, 45000);
+    expect(repositorio.reportes.single.aMapa(), isNot(contains('foto_url')));
   });
 }
