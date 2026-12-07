@@ -8,7 +8,7 @@
 
 | Aspecto | Detalle |
 | --- | --- |
-| Origen | **Ofertas reales** del RSS público de Promodescuentos; el catálogo de 6 productos sigue siendo de ejemplo. |
+| Origen | **Ofertas reales** del RSS público de Promodescuentos. El catálogo de ejemplo de `js/datos.js` ya no se muestra en la web (#109, D-13); solo lo usan las pruebas. |
 | Formato | Entero en centavos (`precio`, `envio`) con moneda MXN. `129900` = $1,299.00. |
 | Vigencia | `hace` sale de la fecha de cada oferta en el feed (si la fecha es inválida queda vacía). `actualizadoEn` lo pone el script cuando las ofertas cambian; si son las mismas, no se reescribe el archivo (#45). Los precios pueden cambiar sin aviso. |
 | Uso | Demostración informativa. Verifica el precio final en la publicación original. |

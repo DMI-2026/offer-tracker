@@ -91,6 +91,45 @@ y el proyecto usa versionado semántico.
 
 ### Corregido
 
+- Web (#109): el scroll infinito repetía ofertas (12 tarjetas iguales con un
+  solo resultado); ahora pinta cada oferta una vez, oculta el indicador al
+  terminar y el contador usa plural correcto («1 oferta»).
+- Web (#109): las alertas nunca detectaban una baja real porque el id de la
+  oferta (`rN-clave`) cambiaba en cada actualización y se usaba el precio
+  congelado. El id ahora es estable (`po-{clave}` en `ofertas.json`,
+  `real-{clave}` en la web, M-09), los guardados viejos se migran solos y las
+  alertas solo se comparan con las ofertas de hoy.
+- Web (#109): los avisos de precio usan `registration.showNotification` del
+  service worker (`new Notification` lanzaba TypeError en Chrome Android) y
+  `sw.js` enfoca o abre la web al tocarlos.
+- Web (#109): quitar un guardado ya no borra la copia que usa una alerta; una
+  alerta cuya oferta ya no está se sigue viendo y se puede borrar. Quitar
+  desde Guardados vacía el corazón de la portada.
+- Web (#109): al cargar ya no aparece el catálogo de ejemplo (8 productos
+  inventados) como si fueran ofertas: se muestra «Cargando ofertas…» y, si
+  falla, el error con «Reintentar» (D-13). Los guardados del catálogo de
+  ejemplo se descartan.
+- Web (#109): búsqueda sin resultados dice «Sin resultados en las ofertas de
+  hoy para «…»» con «Limpiar búsqueda» (antes «Limpiar filtros» sin filtros);
+  «Compartir» incluye el enlace https de la oferta.
+- Web (#109): textos honestos. Las alertas de la web se guardan en este
+  navegador y se revisan solo con la página abierta («Crear alerta» en vez de
+  «Avisarme»); el historial de un día ya no promete la línea «mañana»; la
+  cuenta explica que es la misma de la app y que guardados y alertas de la
+  web no se suben (sin «Tu cuenta es real» ni la caja «Productos»). Título,
+  hero y `manifest.json` dicen «Las mejores ofertas del día en México» en vez
+  de «Compara precios entre tiendas».
+- Web (#109): cada despliegue recargaba la página sola mientras se escribía;
+  ahora aparece «Hay una versión nueva» con «Actualizar».
+- Web (#109): `[hidden]` ya no lo anula `.btn{display:inline-flex}` (el botón
+  «Activar avisos» se veía con permiso denegado).
+- Web (#109): el 429 del limitador de la API muestra «Demasiados intentos.
+  Espera un minuto e inténtalo de nuevo.» y `SIN_CONEXION` «No pudimos
+  conectar con el servidor. Revisa tu conexión.» (antes, un error genérico).
+- Web (#109): un solo término «Guardados», «Iniciar sesión» en el encabezado y
+  el acceso, plurales («1 guardado», «1 alerta»), sin «v1.0» fijo,
+  `legal.html` dice «encabezado» y ya no remite a un contacto inexistente.
+
 - API (#103): quien se registraba desde la web tenía cuenta en Firebase Auth
   pero no perfil `usuarios/{uid}` en Firestore (solo la app lo creaba). Ahora
   el registro lo crea con `{correo, nombre}` y el login lo crea si falta, sin

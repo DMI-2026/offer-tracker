@@ -58,7 +58,13 @@ revisión encuentre controles explícitos, no cabos sueltos.
 - El registro falso/local se eliminó; los guardados y alertas locales se
   declaran como tales.
 - Service worker: network-first para código y datos, caché de respaldo para
-  abrir sin conexión, y limpieza de versiones viejas.
+  abrir sin conexión, y limpieza de versiones viejas. Una versión nueva se
+  avisa con «Hay una versión nueva» y solo recarga al tocar «Actualizar» (#109).
+- Avisos de precio de la web: se muestran con
+  `registration.showNotification` (respaldo `new Notification`), solo con
+  permiso del navegador y solo mientras la página está abierta. Al tocarlos,
+  `sw.js` (`notificationclick`) enfoca la pestaña de la web o abre el alcance
+  del propio service worker; nunca abre una URL que venga en el aviso.
 
 ## API Express
 
