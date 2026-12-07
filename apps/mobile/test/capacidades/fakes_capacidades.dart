@@ -1,9 +1,87 @@
+import 'dart:typed_data';
+
 import 'package:cazaofertas/capacidades/estado_permiso.dart';
 import 'package:cazaofertas/capacidades/servicio_biometria.dart';
 import 'package:cazaofertas/capacidades/servicio_compartir.dart';
 import 'package:cazaofertas/capacidades/servicio_contacto.dart';
+import 'package:cazaofertas/capacidades/servicio_foto.dart';
 import 'package:cazaofertas/capacidades/servicio_qr.dart';
 import 'package:cazaofertas/capacidades/servicio_ubicacion.dart';
+
+class FotoFalsa implements ServicioFoto {
+  FotoFalsa({this.estado = EstadoPermiso.concedido, this.devolverFoto = true});
+
+  EstadoPermiso estado;
+  bool devolverFoto;
+  int solicitudes = 0;
+  int ajustesAbiertos = 0;
+  @override
+  String? ultimoError;
+
+  static const foto = FotoCapturada(ruta: 'foto.jpg', nombre: 'foto.jpg');
+
+  @override
+  Future<FotoCapturada?> tomarFoto() async =>
+      devolverFoto && estado == EstadoPermiso.concedido ? foto : null;
+
+  @override
+  Future<FotoCapturada?> elegirDeGaleria() async => devolverFoto ? foto : null;
+
+  @override
+  Future<EstadoPermiso> estadoCamara() async => estado;
+
+  @override
+  Future<EstadoPermiso> solicitarCamara() async {
+    solicitudes++;
+    return estado;
+  }
+
+  @override
+  Future<void> abrirAjustes() async {
+    ajustesAbiertos++;
+  }
+}
+
+/// Doble del almacenamiento local de fotos (D-13): recuerda qué fotos hay
+/// «en el teléfono» con claves `uid/reporteId`.
+class AlmacenFotosFalso implements ServicioAlmacenamientoFotos {
+  final Set<String> existentes = {};
+  final List<String> guardadas = [];
+  final List<String> borradas = [];
+  final List<String> leidas = [];
+  Uint8List bytes = Uint8List.fromList([0xFF, 0xD8, 0xFF]);
+  bool fallarLectura = false;
+
+  @override
+  Future<void> guardar({
+    required String uid,
+    required String reporteId,
+    required String ruta,
+  }) async {
+    guardadas.add('$uid/$reporteId');
+    existentes.add('$uid/$reporteId');
+  }
+
+  @override
+  Future<void> borrar({required String uid, required String reporteId}) async {
+    borradas.add('$uid/$reporteId');
+    existentes.remove('$uid/$reporteId');
+  }
+
+  @override
+  Future<bool> existe({required String uid, required String reporteId}) async =>
+      existentes.contains('$uid/$reporteId');
+
+  @override
+  Future<Uint8List?> leer({
+    required String uid,
+    required String reporteId,
+  }) async {
+    leidas.add('$uid/$reporteId');
+    if (fallarLectura) throw Exception('disco');
+    return existentes.contains('$uid/$reporteId') ? bytes : null;
+  }
+}
 
 class UbicacionFalsa implements ServicioUbicacion {
   UbicacionFalsa({

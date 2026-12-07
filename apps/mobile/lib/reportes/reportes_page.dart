@@ -5,6 +5,7 @@ import '../capacidades/flujo_permiso.dart';
 import '../capacidades/servicio_biometria.dart';
 import '../capacidades/servicio_compartir.dart';
 import '../capacidades/servicio_contacto.dart';
+import '../capacidades/servicio_foto.dart';
 import '../capacidades/servicio_qr.dart';
 import '../capacidades/servicio_ubicacion.dart';
 import '../core/formato.dart';
@@ -18,6 +19,7 @@ import 'reportes_controller.dart';
 import 'widgets/aviso_verificar_correo.dart';
 import 'widgets/confirmacion_animada.dart';
 import 'widgets/dialogo_editar_reporte.dart';
+import 'widgets/dialogo_foto_reporte.dart';
 import 'widgets/dialogo_telefono.dart';
 import 'widgets/formulario_reporte.dart';
 import 'widgets/tarjeta_reporte.dart';
@@ -27,6 +29,7 @@ class ReportesPage extends StatefulWidget {
     super.key,
     required this.controller,
     required this.usuario,
+    required this.foto,
     required this.ubicacion,
     required this.biometria,
     required this.compartir,
@@ -38,6 +41,7 @@ class ReportesPage extends StatefulWidget {
 
   final ReportesController controller;
   final UsuarioSesion usuario;
+  final ServicioFoto foto;
   final ServicioUbicacion ubicacion;
   final ServicioBiometria biometria;
   final ServicioCompartir compartir;
@@ -59,6 +63,7 @@ class _ReportesPageState extends State<ReportesPage> {
   final _descripcion = TextEditingController();
   final _zona = TextEditingController(text: 'Centro');
 
+  FotoCapturada? _foto;
   PosicionAproximada? _posicion;
   bool _biometriaDisponible = false;
   bool _confirmadoSinBiometria = false;
@@ -99,8 +104,34 @@ class _ReportesPageState extends State<ReportesPage> {
   }
 
   // ---------------------------------------------------------------------
-  // Capacidades del dispositivo (ubicación, QR)
+  // Capacidades del dispositivo (foto, ubicación, QR)
   // ---------------------------------------------------------------------
+
+  Future<void> _tomarFoto() async {
+    final ok = await pedirPermisoExplicado(
+      context,
+      titulo: 'Usar la cámara',
+      explicacion:
+          'Usamos la cámara sólo para tomar la foto del producto que estás reportando. La reducimos y se queda en tu teléfono: no se sube a ningún servidor. Si la niegas, puedes elegir una foto de la galería.',
+      solicitar: widget.foto.solicitarCamara,
+      abrirAjustes: widget.foto.abrirAjustes,
+    );
+    if (!ok) return;
+    _mostrarFoto(await widget.foto.tomarFoto());
+  }
+
+  Future<void> _elegirFoto() async {
+    _mostrarFoto(await widget.foto.elegirDeGaleria());
+  }
+
+  void _mostrarFoto(FotoCapturada? foto) {
+    if (!mounted) return;
+    if (foto != null) {
+      setState(() => _foto = foto);
+    } else if (widget.foto.ultimoError case final String error) {
+      _aviso(error);
+    }
+  }
 
   Future<void> _usarUbicacion() async {
     final ok = await pedirPermisoExplicado(
@@ -223,6 +254,7 @@ class _ReportesPageState extends State<ReportesPage> {
       precioCentavos: centavos,
       descripcion: _descripcion.text,
       zona: _zona.text,
+      foto: _foto,
       posicion: _posicion,
     );
     if (!mounted) return;
@@ -235,6 +267,7 @@ class _ReportesPageState extends State<ReportesPage> {
     _precio.clear();
     _descripcion.clear();
     setState(() {
+      _foto = null;
       _posicion = null;
       _confirmadoSinBiometria = false;
     });
@@ -249,6 +282,12 @@ class _ReportesPageState extends State<ReportesPage> {
 
   Future<void> _alElegir(Reporte reporte, AccionReporte accion) async {
     switch (accion) {
+      case AccionReporte.verFoto:
+        await mostrarFotoReporte(
+          context,
+          titulo: reporte.producto,
+          lectura: widget.controller.leerFoto(reporte),
+        );
       case AccionReporte.editar:
         await _editar(reporte);
       case AccionReporte.borrar:
@@ -359,6 +398,7 @@ class _ReportesPageState extends State<ReportesPage> {
                         descripcion: _descripcion,
                         zonas: _zonas,
                         posicion: _posicion,
+                        foto: _foto,
                         biometriaDisponible: _biometriaDisponible,
                         confirmado: _confirmadoSinBiometria,
                         cargando: controller.cargando,
@@ -366,6 +406,8 @@ class _ReportesPageState extends State<ReportesPage> {
                         onEscanear: _escanear,
                         onUbicacion: _usarUbicacion,
                         onZona: (zona) => setState(() => _zona.text = zona),
+                        onCamara: _tomarFoto,
+                        onGaleria: _elegirFoto,
                         onConfirmado: (valor) =>
                             setState(() => _confirmadoSinBiometria = valor),
                         onGuardar: controller.cargando || !_correoVerificado
@@ -399,6 +441,7 @@ class _ReportesPageState extends State<ReportesPage> {
                         key: Key('reporte-${reporte.id}'),
                         reporte: reporte,
                         resumen: _resumen(reporte),
+                        tieneFoto: controller.tieneFoto(reporte),
                         onAccion: (accion) => _alElegir(reporte, accion),
                       );
                     },

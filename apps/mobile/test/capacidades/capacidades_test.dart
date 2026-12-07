@@ -46,14 +46,13 @@ void main() {
   test(
     'la negación permanente no otorga el permiso (alternativa manual)',
     () async {
-      final ubicacion = UbicacionFalsa(
-        estadoPermiso: EstadoPermiso.denegadoPermanentemente,
-      );
+      final foto = FotoFalsa(estado: EstadoPermiso.denegadoPermanentemente);
       expect(
-        await ubicacion.solicitar(),
+        await foto.solicitarCamara(),
         EstadoPermiso.denegadoPermanentemente,
       );
-      expect((await ubicacion.estado()).puedePedir, isFalse);
+      expect(await foto.tomarFoto(), isNull);
+      expect(await foto.elegirDeGaleria(), isNotNull);
     },
   );
 }

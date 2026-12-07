@@ -1,26 +1,36 @@
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
+import '../capacidades/servicio_foto.dart';
 import '../capacidades/servicio_ubicacion.dart';
+import '../core/registro.dart';
 import '../core/validacion.dart';
+import '../core/validacion_imagen.dart';
 import '../nube/repositorio_ofertas_nube.dart';
 import 'repositorio_reportes.dart';
 import 'reporte.dart';
 
 /// Vista → controlador → repositorio → servicio. Las capacidades del dispositivo
 /// llegan por constructor para poder sustituirlas por falsas en las pruebas.
+///
+/// D-13: el reporte va a Firestore sin foto; la foto opcional se guarda solo
+/// en este teléfono con [ServicioAlmacenamientoFotos].
 class ReportesController extends ChangeNotifier {
   ReportesController({
     required RepositorioReportes repositorio,
+    required ServicioAlmacenamientoFotos fotos,
     required String uid,
   })  : _repositorio = repositorio,
+        _fotos = fotos,
         _uid = uid;
 
   final RepositorioReportes _repositorio;
+  final ServicioAlmacenamientoFotos _fotos;
   final String _uid;
   final Uuid _uuid = const Uuid();
 
   List<Reporte> _reportes = const [];
+  Set<String> _conFoto = const {};
   bool _cargando = false;
   String? _error;
   bool _disposed = false;
@@ -28,6 +38,10 @@ class ReportesController extends ChangeNotifier {
   List<Reporte> get reportes => _reportes;
   bool get cargando => _cargando;
   String? get error => _error;
+
+  /// La foto del reporte está en este teléfono. Solo se buscan fotos del
+  /// `uid` de la sesión, así que nunca se muestran las de otra cuenta.
+  bool tieneFoto(Reporte reporte) => _conFoto.contains(reporte.id);
 
   @override
   void dispose() {
@@ -75,6 +89,7 @@ class ReportesController extends ChangeNotifier {
     _notificar();
     try {
       _reportes = await _repositorio.listar(_uid);
+      _conFoto = await _buscarFotos(_reportes);
     } catch (error) {
       _error = _mensaje(error, 'cargar');
     } finally {
@@ -83,12 +98,27 @@ class ReportesController extends ChangeNotifier {
     }
   }
 
+  Future<Set<String>> _buscarFotos(List<Reporte> reportes) async {
+    final ids = <String>{};
+    for (final reporte in reportes) {
+      try {
+        if (await _fotos.existe(uid: _uid, reporteId: reporte.id)) {
+          ids.add(reporte.id);
+        }
+      } catch (error) {
+        registrarFallo('No se pudo revisar la foto local', error);
+      }
+    }
+    return ids;
+  }
+
   Future<bool> crear({
     required String producto,
     required String tienda,
     required int precioCentavos,
     required String descripcion,
     required String zona,
+    FotoCapturada? foto,
     PosicionAproximada? posicion,
   }) async {
     final invalido = _validarReporte(
@@ -105,6 +135,10 @@ class ReportesController extends ChangeNotifier {
     }
     final id = _uuid.v4();
     try {
+      // Primero la foto: si no es una imagen válida no se publica el reporte.
+      if (foto != null) {
+        await _fotos.guardar(uid: _uid, reporteId: id, ruta: foto.ruta);
+      }
       final reporte = Reporte(
         id: id,
         uid: _uid,
@@ -121,7 +155,13 @@ class ReportesController extends ChangeNotifier {
             ? null
             : double.parse(posicion.longitud.toStringAsFixed(3)),
       );
-      await _repositorio.crear(reporte);
+      try {
+        await _repositorio.crear(reporte);
+      } catch (_) {
+        // Sin reporte en la nube, la foto local quedaría huérfana.
+        if (foto != null) await _borrarFoto(id);
+        rethrow;
+      }
       await cargar();
       return true;
     } catch (error) {
@@ -138,6 +178,7 @@ class ReportesController extends ChangeNotifier {
     required int precioCentavos,
     required String descripcion,
     required String zona,
+    FotoCapturada? foto,
   }) async {
     final invalido = _validarReporte(
       producto: producto,
@@ -152,6 +193,9 @@ class ReportesController extends ChangeNotifier {
       return false;
     }
     try {
+      if (foto != null) {
+        await _fotos.guardar(uid: _uid, reporteId: reporte.id, ruta: foto.ruta);
+      }
       await _repositorio.actualizar(
         reporte.copiarCon(
           producto: producto.trim(),
@@ -170,9 +214,23 @@ class ReportesController extends ChangeNotifier {
     }
   }
 
+  /// Bytes de la foto guardada en este teléfono, o null si no está o no se
+  /// pudo leer (el fallo se registra sin datos).
+  Future<Uint8List?> leerFoto(Reporte reporte) async {
+    try {
+      return await _fotos.leer(uid: _uid, reporteId: reporte.id);
+    } catch (error) {
+      registrarFallo('No se pudo leer la foto', error);
+      return null;
+    }
+  }
+
   Future<bool> borrar(Reporte reporte) async {
     try {
       await _repositorio.borrar(reporte.id);
+      // La foto local se borra con su reporte; si falla, se registra y el
+      // borrado del reporte sigue siendo un éxito.
+      await _borrarFoto(reporte.id);
       await cargar();
       return true;
     } catch (error) {
@@ -182,12 +240,21 @@ class ReportesController extends ChangeNotifier {
     }
   }
 
+  Future<void> _borrarFoto(String reporteId) async {
+    try {
+      await _fotos.borrar(uid: _uid, reporteId: reporteId);
+    } catch (error) {
+      registrarFallo('No se pudo borrar la foto local', error);
+    }
+  }
+
   void limpiarError() {
     _error = null;
     _notificar();
   }
 
   String _mensaje(Object error, String accion) {
+    if (error is ImagenInvalidaException) return error.mensaje;
     final falla = error is NubeFailure ? error : nubeFailureDesde('$error');
     return switch (falla) {
       PermisoNube() => 'No tienes permiso para $accion este reporte.',

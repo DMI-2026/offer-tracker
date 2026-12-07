@@ -5,7 +5,7 @@ import 'estado_permiso.dart';
 
 /// Explica para qué se usa un permiso antes de pedirlo al sistema y, si quedó
 /// bloqueado, ofrece abrir Ajustes. Devuelve `true` solo si quedó concedido;
-/// en cualquier otro caso la pantalla ofrece su alternativa (elegir una zona).
+/// en cualquier otro caso la pantalla ofrece su alternativa (galería, zona).
 Future<bool> pedirPermisoExplicado(
   BuildContext context, {
   required String titulo,

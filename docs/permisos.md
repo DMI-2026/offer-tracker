@@ -1,6 +1,6 @@
 # Permisos y privacidad (docs/permisos.md)
 
-> Inventario de capacidades del dispositivo para H6. Última revisión: 2026-12-07.
+> Inventario de capacidades del dispositivo para H6.Última revisión: 2026-12-05.
 > Regla general: cada permiso se pide **en contexto**, justo antes de la acción,
 > con un diálogo que explica qué se usa, para qué y qué pasa si se niega.
 > Si se niega, la app sigue siendo usable con una alternativa.
@@ -9,40 +9,41 @@
 
 | Capacidad | Permiso Android (tipo) | Clave iOS | Historia de usuario | Momento de la solicitud | Si se niega | Dato, finalidad y retención | Evidencia (3 estados) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| **P1** Cámara | `CAMERA` (ejecución) | `NSCameraUsageDescription` | US-09: fotografiar el producto de un reporte | Al tocar «Tomar foto» en Reportar oferta, tras el diálogo «Usar la cámara» | Se continúa sin foto o se elige de galería | Imagen reducida a 1200 px / calidad 70; se sube a `fotos/{uid}/{id}`; se elimina al borrar el reporte | Capturas pendientes en dispositivo físico |
+| **P1** Galería | Sin permiso de almacenamiento (selector del sistema) | `NSPhotoLibraryUsageDescription` | US-09: elegir una foto ya guardada | Al tocar «Elegir de galería» | Se continúa sin foto | Misma finalidad y retención que la cámara | Capturas pendientes |
 | **P2** Ubicación en primer foreground | `ACCESS_COARSE_LOCATION` (ejecución) | `NSLocationWhenInUseUsageDescription` | US-10: ubicar la tienda del reporte | Al tocar «Usar mi ubicación», tras el diálogo «Usar tu ubicación» | Se elige una zona manual (Centro, Norte, Sur, Oriente, Poniente) | Coordenadas redondeadas a 3 decimales (~110 m, `ReportesController`), nunca con precisión de metros; las reglas exigen que estén en rango (C-18); se eliminan con el reporte | Capturas pendientes en dispositivo físico |
 | **P3** Notificaciones locales | `POST_NOTIFICATIONS` (ejecución, Android 13+) | Autorización en ejecución | US-11: aviso cuando baje un precio | Al activar el interruptor en Ajustes | Interruptor apagado, recordatorio dentro de la app, se puede reintentar | Preferencia local del recordatorio, no se sube a la nube, se borra al desinstalar | Pendiente en dispositivo físico |
 | **O1** Biometría | `USE_BIOMETRIC` (instalación) | `NSFaceIDUsageDescription` | Confirmar guardar, editar o borrar un reporte | Al confirmar la acción, si el dispositivo la soporta | Sin biometría basta el diálogo de confirmación de la propia pantalla; no hay PIN | No se guarda ningún dato biométrico | Capturas pendientes |
-| **O2** Escáner QR/código | `CAMERA` (ejecución) | `NSCameraUsageDescription` (texto del lector de códigos) | US-12: buscar un producto escaneando su código | Al tocar el botón de escanear en el formulario; el lector pide la cámara | Se escribe el producto manualmente | Solo el valor del código se copia al campo; no se sube | Capturas pendientes |
+| **O2** Escáner QR/código | `CAMERA` (ejecución) | `NSCameraUsageDescription` | US-12: buscar un producto escaneando su código | Al tocar el botón de escanear en el formulario | Se escribe el producto manualmente | Solo el valor del código se copia al campo; no se sube | Capturas pendientes |
 | **Voz** Búsqueda por voz | `RECORD_AUDIO` (ejecución) | `NSMicrophoneUsageDescription`, `NSSpeechRecognitionUsageDescription` | Buscar un producto dictando | Al tocar el micrófono | Se escribe el producto | El audio lo procesa el servicio de voz; no se almacena en la app | Pendiente |
 | **O7** Contacto / WhatsApp | Sin permisos (`url_launcher` con `wa.me`) | Sin clave | US-13: enviar una oferta a un contacto | Al elegir «Enviar por WhatsApp» y escribir el número | Se usa «Compartir» del sistema | Teléfono escrito por el usuario; no se almacena | Capturas pendientes |
 | **O10** Compartir | Sin permisos | Sin clave | US-13: compartir la comparación | Al elegir «Compartir» en un reporte | No aplica | Texto generado por la app; no se guarda | Capturas pendientes |
 
 `ACCESS_FINE_LOCATION`, `ACCESS_BACKGROUND_LOCATION`, permisos de almacenamiento,
 `READ_CONTACTS`, `CALL_PHONE`, `READ_SMS` y `QUERY_ALL_PACKAGES` **no se usan**.
-La foto del reporte (antes P1: cámara y galería) se retiró con D-13: los
-reportes no llevan foto y no se usa `NSPhotoLibraryUsageDescription`. La cámara
-(`CAMERA`) se pide solo para escanear códigos (O2). Las optativas elegidas
+O2 reutiliza la cámara de P1 y no suma un permiso nuevo. Las optativas elegidas
 suman **O1 (2) + O2 (2) + O7 (1) + O10 (1) = 6 puntos**, con cuatro capacidades
 distintas y ninguna de 3 puntos (no requiere aprobación extraordinaria).
 
 ## 2. Textos de propósito (en español, en la pantalla previa)
 
+- Cámara: «Usamos la cámara sólo para tomar la foto del producto que estás
+  reportando. La reducimos antes de subirla y sólo la ves tú. Si la niegas,
+  puedes elegir una foto de la galería.»
 - Ubicación: «Usamos tu ubicación aproximada sólo al registrar un reporte, para
   saber en qué zona está la tienda. No la guardamos con precisión de metros. Si
   la niegas, puedes elegir una zona de la lista.»
 - Notificaciones: «Activar notificaciones» (Ajustes), con explicación del
   recordatorio diario a las 9:00.
 - Código: «Apunta la cámara al código de barras del producto. El lector se cierra
-  solo cuando encuentra un código válido.» En iOS, `NSCameraUsageDescription`:
-  «Usamos la cámara solo para leer el código de barras del producto; no tomamos
-  ni guardamos fotos.»
+  solo cuando encuentra un código válido.»
 
 ## 3. Tres estados y degradación
 
 | Estado | Comportamiento esperado | Cómo se verifica |
 | --- | --- | --- |
-| Concedido | Se ejecuta la acción (ubicación / escaneo / notificación). | `EstadoPermiso.concedido` y captura de la acción. |
-| Denegado | Aparece el diálogo de explicación; la app ofrece zona manual, escribir el producto o recordatorio dentro de la app. | Prueba de widget `reportes_page_test.dart`. |
+| Concedido | Se ejecuta la acción (foto / ubicación / notificación). | `EstadoPermiso.concedido` y captura de la acción. |
+| Denegado | Aparece el diálogo de explicación; la app ofrece galería, zona manual o recordatorio dentro de la app. | Prueba de widget `reportes_page_test.dart`. |
 | Denegado permanentemente | Diálogo «Permiso bloqueado» con botón «Abrir ajustes»; la alternativa sigue disponible. | Prueba de widget + captura en dispositivo. |
 | Servicio del sistema apagado | Aviso «Ubicación desactivada» con «Abrir ajustes» y opción de elegir zona. | Captura en dispositivo con el GPS apagado. |
 
@@ -55,6 +56,7 @@ En la app, los estados se modelan con `enum EstadoPermiso` en
 | Dato | Finalidad | Retención | ¿Se sube a la nube? |
 | --- | --- | --- | --- |
 | Correo y nombre | Identificar la cuenta y el perfil | Mientras exista la cuenta | Sí, `usuarios/{uid}` (solo esos dos campos) |
+| Foto del producto | Documentar el reporte de precio | Hasta que se borre el reporte | Sí, `fotos/{uid}/{id}` con acceso solo al dueño. En `foto_url` se guarda la ruta, no un enlace con token, y la app la descarga con la sesión (`getData()`), así que pasa por `storage.rules` (#49). |
 | Coordenada redondeada a 3 decimales / zona | Ubicar la tienda del reporte | Hasta que se borre el reporte | Sí, dentro del documento `reportes/{id}` |
 | Precio, tienda, producto y descripción | Comparar ofertas | Hasta que se borre el reporte | Sí, `reportes/{id}` |
 | Preferencia de recordatorio | Programar la notificación local | Hasta desinstalar o desactivar | No |
@@ -76,10 +78,10 @@ flutter build apk --release
 
 - Permisos declarados por la app: `CAMERA`, `POST_NOTIFICATIONS`,
   `ACCESS_COARSE_LOCATION`, `USE_BIOMETRIC`, `RECORD_AUDIO`, según los plugins
-  vigentes (`mobile_scanner`, `permission_handler`, `geolocator`,
+  vigentes (`image_picker`, `mobile_scanner`, `permission_handler`, `geolocator`,
   `flutter_local_notifications`, `local_auth`, `speech_to_text`).
-- Reglas de nube versionadas: `firestore.rules` (no hay reglas de Storage,
-  D-13); publicar con `firebase deploy --only firestore:rules`.
+- Reglas de nube versionadas: `firestore.rules` y `storage.rules`; publicar con
+  `firebase deploy --only firestore:rules,storage`.
 - Resultado de la revisión del manifiesto fusionado (2026-12-05, APK release
   firmado con un keystore temporal que no se sube; `versionName` 1.0.0,
   `minSdk` 24, `targetSdk` 36), con `aapt2 dump permissions`:
@@ -88,7 +90,7 @@ flutter build apk --release
 | --- | --- | --- | --- |
 | `INTERNET` | Manifest de la app (también Firebase Auth) | Normal | Firebase y feed |
 | `POST_NOTIFICATIONS` | Manifest de la app | Ejecución | P3 |
-| `CAMERA` | Manifest de la app | Ejecución | O2 (lector de códigos) |
+| `CAMERA` | Manifest de la app | Ejecución | P1 y O2 |
 | `ACCESS_COARSE_LOCATION` | Manifest de la app | Ejecución | P2 |
 | `USE_BIOMETRIC` | Manifest de la app | Normal | O1 |
 | `RECORD_AUDIO` | Manifest de la app | Ejecución | Búsqueda por voz |
@@ -109,13 +111,14 @@ flutter build apk --release
 ## 6. Evidencia pendiente (H6)
 
 Para cerrar H6 faltan las capturas en **dispositivo físico** de los tres estados
-de P2, P3, O1 y O2 (la revisión del manifiesto fusionado ya está en la
+de P1, P2, P3, O1 y O2 (la revisión del manifiesto fusionado ya está en la
 sección 5). El emulador
 sirve para desarrollar, pero no como evidencia (FAQ del enunciado). Guardar las
 capturas en `docs/evidencias/permisos/` y completar esta tabla:
 
 | Capacidad | Concedido | Denegado | Denegado permanentemente | Servicio apagado |
 | --- | --- | --- | --- | --- |
+| P1 Cámara | Pendiente | Pendiente | Pendiente | N/A |
 | P2 Ubicación | Pendiente | Pendiente | Pendiente | Pendiente |
 | P3 Notificaciones | Pendiente | Pendiente | Pendiente | Pendiente |
 | O1 Biometría | Pendiente | Diálogo de confirmación | N/A | N/A |

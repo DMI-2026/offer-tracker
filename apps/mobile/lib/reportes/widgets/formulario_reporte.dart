@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../capacidades/servicio_foto.dart';
 import '../../capacidades/servicio_ubicacion.dart';
 import '../../core/formato.dart';
 import '../../core/validacion.dart';
@@ -16,6 +19,7 @@ class FormularioReporte extends StatelessWidget {
     required this.descripcion,
     required this.zonas,
     required this.posicion,
+    required this.foto,
     required this.biometriaDisponible,
     required this.confirmado,
     required this.cargando,
@@ -23,6 +27,8 @@ class FormularioReporte extends StatelessWidget {
     required this.onEscanear,
     required this.onUbicacion,
     required this.onZona,
+    required this.onCamara,
+    required this.onGaleria,
     required this.onConfirmado,
     required this.onGuardar,
   });
@@ -33,6 +39,7 @@ class FormularioReporte extends StatelessWidget {
   final TextEditingController descripcion;
   final List<String> zonas;
   final PosicionAproximada? posicion;
+  final FotoCapturada? foto;
   final bool biometriaDisponible;
   final bool confirmado;
   final bool cargando;
@@ -40,6 +47,8 @@ class FormularioReporte extends StatelessWidget {
   final VoidCallback onEscanear;
   final VoidCallback onUbicacion;
   final ValueChanged<String> onZona;
+  final VoidCallback onCamara;
+  final VoidCallback onGaleria;
   final ValueChanged<bool> onConfirmado;
 
   /// `null` desactiva el botón (cargando o correo sin verificar).
@@ -49,6 +58,7 @@ class FormularioReporte extends StatelessWidget {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     final posicion = this.posicion;
+    final foto = this.foto;
     final error = this.error;
     return Card(
       child: Padding(
@@ -139,6 +149,38 @@ class FormularioReporte extends StatelessWidget {
                 child: Text(
                   'Ubicación aproximada: ${posicion.latitud.toStringAsFixed(3)}, ${posicion.longitud.toStringAsFixed(3)}',
                   style: tema.textTheme.bodySmall,
+                ),
+              ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                FilledButton.tonal(
+                  key: const Key('reporte-camara'),
+                  onPressed: onCamara,
+                  child: const Text('Tomar foto'),
+                ),
+                const SizedBox(width: 8),
+                OutlinedButton(
+                  key: const Key('reporte-galeria'),
+                  onPressed: onGaleria,
+                  child: const Text('Elegir de galería'),
+                ),
+              ],
+            ),
+            if (foto != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.file(
+                    File(foto.ruta),
+                    key: const Key('reporte-vista-previa'),
+                    height: 120,
+                    fit: BoxFit.cover,
+                    semanticLabel: 'Vista previa de la foto del reporte',
+                    errorBuilder: (context, error, stack) =>
+                        const Text('No se pudo mostrar la vista previa.'),
+                  ),
                 ),
               ),
             const SizedBox(height: 10),

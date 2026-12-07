@@ -241,6 +241,7 @@ void main() {
             ),
           ],
         ),
+        fotos: AlmacenFotosFalso(),
         uid: 'u1',
       );
       addTearDown(controller.dispose);
@@ -255,6 +256,7 @@ void main() {
               nombre: 'José',
               correoVerificado: true,
             ),
+            foto: FotoFalsa(),
             ubicacion: UbicacionFalsa(),
             biometria: BiometriaFalsa(hayBiometria: false),
             compartir: CompartirFalso(),
