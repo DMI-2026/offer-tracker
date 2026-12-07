@@ -63,6 +63,12 @@ y el proyecto usa versionado semántico.
 
 ### Agregado
 
+- APK de release firmado con una llave propia (fuera del repositorio) y
+  publicado como versión preliminar en GitHub Releases. La guía de consola
+  suma la tarea 5 (registrar la app en App Check con el SHA-256 de esa llave,
+  sin *Aplicar*) y pide volver a publicar las reglas (`docs/tareas-consola.md`,
+  `SECURITY.md` pendiente 3).
+
 - Avisos push de las alertas de precio (FCM, D-05, A-03). La API
   (`src/servicios/avisosServicio.js`, `AVISOS_ALERTAS=1`) revisa cada 30
   minutos las alertas activas contra las ofertas del día y, si una oferta cuyo

@@ -8,6 +8,21 @@ grupo con una captura (sin correos ni contraseñas visibles).
 
 Tiempo total: 30–40 minutos.
 
+## Pendiente al 2026-12-07 (segunda ronda, unos 15 minutos)
+
+Las tareas 2, 3 y 4 ya quedaron el 2026-12-06. Ahora solo falta:
+
+1. **Tarea 1 otra vez:** volver a publicar `firestore.rules` desde `dev`. Desde
+   la ronda anterior cambiaron los reportes (ya no aceptan `foto_url`, D-13) y
+   se agregaron `dispositivos/{uid}` y `avisos/{id}` para los avisos push
+   (D-15, C-22). Sin esto la app nueva no puede guardar reportes ni recibir
+   avisos.
+2. **Tarea 5 (nueva):** registrar la app Android en App Check con el SHA-256
+   de la llave de release. Solo mide; **no** se enciende *Aplicar*.
+
+Antes de publicar, pide al equipo que instale el APK nuevo (sección *Antes de
+empezar*): el APK anterior deja de guardar reportes con las reglas nuevas.
+
 ## Estado al 2026-12-06
 
 Actualizado tras ejecutar las tareas en la consola y con Firebase CLI:
@@ -20,6 +35,7 @@ Actualizado tras ejecutar las tareas en la consola y con Firebase CLI:
 | Remitente y asunto | ⚠️ Bloqueado en proyecto (por defecto `offer-tracker-10c`) | `Cazaofertas` |
 | Dominios autorizados | ✅ `localhost`, `offer-tracker-10c.firebaseapp.com`, `offer-tracker-10c.web.app`, `dmi-2026.github.io` | Además `dmi-2026.github.io` |
 | Política de contraseñas | ✅ Activa en modo **Exigir**: 10–64, mayúscula, minúscula, número y símbolo (sin forzar actualización al acceder) | 10–64, mayúscula, minúscula, número y símbolo |
+| App Check (Android) | ⏳ Sin registrar (tarea 5, 2026-12-07) | App registrada con Play Integrity y el SHA-256 de release; *Aplicar* apagado |
 
 Se intentó cambiar el idioma, la URL de acción, el remitente y el asunto tanto
 por la API de administración (`EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED`) como desde
@@ -38,8 +54,10 @@ de Firebase.
 - [ ] Tu propia cuenta de Cazaofertas debe tener el correo verificado: con las
       reglas nuevas, una cuenta sin verificar no crea alertas ni reportes.
 - [ ] Avisa al equipo: el APK que ya tengan instalado **dejará de crear
-      alertas** al publicar las reglas. Hay que instalar uno compilado desde
-      `dev` (usa ranuras `{uid}_0…_49`). Lo mismo con los reportes desde
+      alertas** al publicar las reglas. Hay que instalar el APK nuevo de
+      https://github.com/DMI-2026/offer-tracker/releases (versión preliminar
+      más reciente, compilada desde `dev`; usa ranuras `{uid}_0…_49`). Como
+      está firmado con otra llave, primero hay que desinstalar la app anterior. Lo mismo con los reportes desde
       D-13: un APK anterior manda `foto_url` y las reglas nuevas lo rechazan.
 
 ## Tarea 1 · Publicar las reglas de Firestore
@@ -164,12 +182,43 @@ esos valores. (La consola, al crear usuarios a mano, puede saltarse la
 política; no sirve como prueba.) **Volver atrás:** cambia el modo a
 *Notificar* o desactívala.
 
+## Tarea 5 · Registrar la app Android en App Check
+
+**Qué hace:** que la consola mida cuántas peticiones a Firestore llegan desde
+la app verificada. **No bloquea nada**: el modo *Aplicar* se queda apagado.
+
+1. Entra a https://console.firebase.google.com/project/offer-tracker-10c/appcheck
+   → pestaña **Apps**.
+2. En la app Android `mx.edu.utez.cazaofertas` elige **Play Integrity** →
+   **Registrar**.
+3. Si pide la huella SHA-256 del certificado, pega la de la llave de release:
+
+   ```
+   B7:A4:3F:93:85:DA:65:1A:5C:6B:82:04:11:71:6B:64:D6:01:12:A1:3D:E8:81:70:22:C6:82:4E:41:BB:3F:03
+   ```
+
+   Si te manda a *Configuración del proyecto → Tus apps → Android →
+   Agregar huella digital*, pégala ahí también (SHA-1, por si la pide:
+   `32:39:AA:A8:61:D8:F4:E5:CE:49:9A:62:F3:7B:D0:94:0C:D2:4D:5F`).
+   Son huellas públicas del certificado, no secretos.
+4. Guarda. Si pide vincular con Google Play o activar facturación, **detente
+   y avisa**: no es necesario para medir.
+
+**Comprobar:** la app aparece como registrada con Play Integrity y, en la
+pestaña **APIs → Cloud Firestore**, el estado sigue en *Sin aplicar*
+(*Unenforced*). Es normal que las peticiones del APK instalado a mano salgan
+como *no verificadas*: Play Integrity solo reconoce apps instaladas desde
+Google Play (`SECURITY.md`, pendiente 3).
+
+**Volver atrás:** en **Apps**, elimina el proveedor de la app.
+
 ## Lo que NO hay que hacer
 
 - No descargues llaves de la cuenta `firebase-adminsdk` ni de ninguna cuenta de
   servicio, ni las subas a git o al chat. La API ya tiene la suya (`cazaofertas-api`).
-- No actives **Aplicar** (*enforce*) en App Check: la web no envía tokens de
-  App Check y se rompería el inicio de sesión.
+- No actives **Aplicar** (*enforce*) en App Check: el APK se instala a mano,
+  Play Integrity no lo reconoce y la app dejaría de leer y escribir en
+  Firestore.
 - No restrinjas la API key por dominio: la web y la app Android usan la misma
   llave y la app dejaría de funcionar.
 - No pases el proyecto al plan Blaze sin acuerdo del equipo.

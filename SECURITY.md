@@ -213,21 +213,20 @@ cada uno, están en [`docs/tareas-consola.md`](docs/tareas-consola.md).
    publicadas ese día.
 3. **App Check (#39).** La app ya lo activa (`lib/core/app_check.dart`): Play
    Integrity en Android y DeviceCheck en iOS para release; el proveedor de
-   depuración en debug. Falta en la consola, en este orden:
-   1. *App Check → Apps*: registrar la app Android con Play Integrity y el
-      SHA-256 de la llave de release (y la de Play App Signing si se publica
-      en la tienda); registrar la app iOS con DeviceCheck.
-   2. *Administrar tokens de depuración*: agregar el token que imprime el
-      logcat (`Enter this debug secret into the allow list…`) de cada equipo
-      de desarrollo.
-   3. Revisar las métricas de Firestore hasta que casi todas las
-      peticiones lleguen verificadas; luego encender *Aplicar* (enforcement). Antes de eso App Check solo mide: una petición sin token
-      sigue pasando.
-   La API no lo exige: la web usa `/api/productos` y `/api/auth` sin App
-   Check y exigirlo la rompería; la API ya tiene límites de tasa y token de
-   sesión.
-   Además, restricciones de API key (dominio web, paquete Android y SHA-1)
-   para evitar abuso de cuota/costo.
+   depuración en debug. Registro en consola: tarea 5 de
+   [`docs/tareas-consola.md`](docs/tareas-consola.md), con el SHA-256 de la
+   llave de release (`B7:A4:3F:93:…:BB:3F:03`, completo en esa guía).
+   **Límite conocido:** mientras el APK se instale a mano (sin Google Play),
+   Play Integrity no reconoce la app y sus peticiones llegan *sin verificar*.
+   Por eso App Check solo mide y **nunca se enciende *Aplicar***: con él
+   encendido, el APK instalado a mano dejaría de leer y escribir en
+   Firestore. Se podrá exigir solo si la app se distribuye por Google Play
+   (con la llave de Play App Signing registrada). La API no lo usa: entra a
+   Firestore con firebase-admin, que no pasa por App Check, y ya tiene
+   límites de tasa y token de sesión.
+   Las restricciones de API key por dominio o paquete tampoco se aplican: la
+   web y la app Android comparten la llave pública (ver *Lo que NO hay que
+   hacer* en la guía de consola).
 4. **Plantillas de correo y URL de acción:** bloqueadas por Firebase en este
    proyecto (API y consola) y aceptadas así (D-12). Los correos salen en
    español con la página genérica de Firebase, que respeta la política del
