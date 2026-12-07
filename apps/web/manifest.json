@@ -1,7 +1,7 @@
 {
-  "name": "Cazaofertas · radar de precios",
+  "name": "Cazaofertas · ofertas del día",
   "short_name": "Cazaofertas",
-  "description": "Compara precios entre tiendas y guarda lo que te interesa.",
+  "description": "Las mejores ofertas del día en México. Guarda las que te interesan.",
   "lang": "es-MX",
   "dir": "ltr",
   "id": "./",

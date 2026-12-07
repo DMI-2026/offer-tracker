@@ -146,3 +146,18 @@ self.addEventListener('fetch', (evento) => {
   // Tipografías, iconos y demás: caché primero.
   evento.respondWith(cachePrimero(peticion));
 });
+
+// Aviso de precio (js/notificaciones.js usa registration.showNotification):
+// al tocarlo se enfoca la pestaña de la web o se abre una nueva. Solo abre el
+// alcance del propio service worker, nunca una URL que venga en el aviso.
+self.addEventListener('notificationclick', (evento) => {
+  evento.notification.close();
+  const inicio = self.registration.scope;
+  evento.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((ventanas) => {
+      const abierta = ventanas.find((ventana) => ventana.url.startsWith(inicio) && 'focus' in ventana);
+      if (abierta) return abierta.focus();
+      return self.clients.openWindow ? self.clients.openWindow(inicio) : undefined;
+    })
+  );
+});

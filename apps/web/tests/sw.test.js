@@ -33,7 +33,7 @@ function claveDe(peticion) {
  * Carga sw.js con dobles. `red(url)` decide qué responde la red; si lanza,
  * simula estar sin conexión.
  */
-function cargarSw({ red = () => respuesta('red'), cachesIniciales = {} } = {}) {
+function cargarSw({ red = () => respuesta('red'), cachesIniciales = {}, ventanas = [] } = {}) {
   const almacen = new Map(Object.entries(cachesIniciales).map(([n, c]) => [n, new Map(Object.entries(c))]));
   const pedidas = [];
   const oyentes = {};
@@ -67,9 +67,17 @@ function cargarSw({ red = () => respuesta('red'), cachesIniciales = {} } = {}) {
     skipWaiting() {
       eventos.push('skipWaiting');
     },
+    registration: { scope: `${ORIGEN}/offer-tracker/` },
     clients: {
       claim() {
         eventos.push('claim');
+      },
+      async matchAll(opciones) {
+        eventos.push(`matchAll:${opciones && opciones.type}`);
+        return ventanas;
+      },
+      async openWindow(url) {
+        eventos.push(`openWindow:${url}`);
       },
     },
   };
@@ -93,9 +101,9 @@ function cargarSw({ red = () => respuesta('red'), cachesIniciales = {} } = {}) {
     pedidas,
     eventos,
     /** Dispara un evento con waitUntil y espera a que termine. */
-    async ciclo(tipo) {
+    async ciclo(tipo, extra = {}) {
       let promesa;
-      oyentes[tipo]({ waitUntil: (p) => (promesa = p) });
+      oyentes[tipo]({ ...extra, waitUntil: (p) => (promesa = p) });
       await promesa;
     },
     /** Dispara fetch; devuelve la respuesta o null si el SW no intervino. */
@@ -273,5 +281,27 @@ describe('#52: service worker', () => {
     await sw.pedir({ url, destination: 'font' });
 
     assert.equal(sw.almacen.get(sw.CACHE).get(url).cuerpo, 'fuente nueva');
+  });
+});
+
+describe('#109: tocar un aviso de precio', () => {
+  const notificacion = (eventos) => ({ notification: { close: () => eventos.push('close') } });
+
+  test('enfoca la pestaña de la web si ya está abierta', async () => {
+    const enfocadas = [];
+    const ventanas = [
+      { url: 'https://otro.example/', focus: async () => enfocadas.push('otro') },
+      { url: `${ORIGEN}/offer-tracker/#alertas`, focus: async () => enfocadas.push('web') },
+    ];
+    const sw = cargarSw({ ventanas });
+    await sw.ciclo('notificationclick', notificacion(sw.eventos));
+    assert.deepEqual(enfocadas, ['web']);
+    assert.deepEqual(sw.eventos, ['close', 'matchAll:window']);
+  });
+
+  test('si no hay pestaña abierta abre la web', async () => {
+    const sw = cargarSw();
+    await sw.ciclo('notificationclick', notificacion(sw.eventos));
+    assert.deepEqual(sw.eventos, ['close', 'matchAll:window', `openWindow:${ORIGEN}/offer-tracker/`]);
   });
 });

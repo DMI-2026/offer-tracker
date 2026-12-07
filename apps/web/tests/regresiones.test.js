@@ -28,6 +28,16 @@ test('el service worker excluye la API y peticiones autenticadas', () => {
   assert.match(fuente, /headers\.has\('authorization'\)/);
 });
 
+test('[hidden] oculta aunque la clase tenga display (#109)', () => {
+  // .btn{display:inline-flex} anulaba el atributo hidden de «Activar avisos».
+  const base = leer('css/base.css');
+  assert.match(base, /\[hidden\]\s*\{\s*display:\s*none\s*!important;?\s*\}/);
+  // El modal de acceso usa hidden + .abierto: al abrir debe quitar hidden.
+  const acceso = leer('js/app/acceso.js');
+  assert.match(acceso, /auth\.hidden = false;/);
+  assert.match(acceso, /auth\.hidden = true;/);
+});
+
 test('el HTML carga un único módulo de entrada', () => {
   const html = leer('index.html');
   assert.match(html, /<script type="module" src="js\/main\.mjs"><\/script>/);

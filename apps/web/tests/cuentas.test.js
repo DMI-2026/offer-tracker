@@ -124,3 +124,32 @@ describe('#52: cuentas, casos que faltaban', () => {
     assert.equal(Cuentas.puedeAgregarAlerta(undefined), true);
   });
 });
+
+describe('cuentas: migración a id estable (#109)', () => {
+  test('real-rN-clave pasa a real-clave sin duplicar ni mutar la entrada', () => {
+    const entrada = {
+      favoritos: ['real-r2-55', 'real-r9-55', 'real-77'],
+      alertas: [{ id: 'a1', productoId: 'real-r2-55', objetivo: 100 }],
+      snapshots: { 'real-r2-55': { id: 'real-r2-55', nombre: 'TV' } },
+    };
+    const copia = JSON.parse(JSON.stringify(entrada));
+    const r = Cuentas.migrarGuardados(entrada);
+    assert.deepEqual(r.favoritos, ['real-55', 'real-77']);
+    assert.deepEqual(r.alertas, [{ id: 'a1', productoId: 'real-55', objetivo: 100 }]);
+    assert.deepEqual(r.snapshots, { 'real-55': { id: 'real-55', nombre: 'TV' } });
+    assert.equal(r.cambio, true);
+    assert.deepEqual(entrada, copia);
+  });
+
+  test('datos ya migrados no cambian; entrada vacía o rota da listas vacías', () => {
+    const r = Cuentas.migrarGuardados({ favoritos: ['real-55'], alertas: [], snapshots: {} });
+    assert.equal(r.cambio, false);
+    assert.deepEqual(Cuentas.migrarGuardados(null).favoritos, []);
+    assert.deepEqual(Cuentas.migrarGuardados({ favoritos: 'x', alertas: [null] }).alertas, []);
+  });
+
+  test('descarta los productos del catálogo de ejemplo', () => {
+    const r = Cuentas.migrarGuardados({ favoritos: ['p01'], alertas: [{ productoId: 'p03' }], snapshots: { p01: {} } });
+    assert.deepEqual([r.favoritos, r.alertas, r.snapshots], [[], [], {}]);
+  });
+});

@@ -30,6 +30,11 @@ describe('obtenerHistorial (historial.json real)', () => {
     assert.equal(resultado.historial.length, 3);
   });
 
+  test('acepta el id estable de oferta (po-<clave>, M-09)', async () => {
+    const resultado = await productosServicio.obtenerHistorial('po-1216073', { ruta: FIXTURE });
+    assert.equal(resultado.historial.length, 3);
+  });
+
   test('descarta puntos mal formados', async () => {
     const resultado = await productosServicio.obtenerHistorial('1216074', { ruta: FIXTURE });
     assert.deepEqual(resultado.historial, [
