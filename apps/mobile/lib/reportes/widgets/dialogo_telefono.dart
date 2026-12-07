@@ -39,6 +39,9 @@ class _DialogoTelefonoState extends State<DialogoTelefono> {
         decoration: const InputDecoration(
           labelText: 'Teléfono a 10 dígitos',
           hintText: '55 1234 5678',
+          helperText: 'Si es de México agregamos la lada 52; de otro país, '
+              'escríbelo con su lada.',
+          helperMaxLines: 2,
         ),
       ),
       actions: [

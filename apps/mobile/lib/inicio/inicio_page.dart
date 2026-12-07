@@ -36,21 +36,15 @@ class InicioPage extends StatelessWidget {
                   const SizedBox(height: 24),
                   _HeroAhorro(irABuscar: irABuscar),
                   const SizedBox(height: 28),
-                  _TituloSeccion(
-                    titulo: 'Explora por categoría',
-                    accion: 'Ver todo',
-                    alTocarAccion: irABuscar,
+                  // Sin «Ver todo» (abría Buscar vacía) ni «Bajaron de
+                  // precio» (era una tarjeta fija inventada), #108.
+                  Text(
+                    'Explora por categoría',
+                    style: Theme.of(context).textTheme.titleLarge,
                   ),
                   const SizedBox(height: 14),
                   _Categorias(onSeleccionar: _buscarTermino),
                   const SizedBox(height: 30),
-                  const _TituloSeccion(
-                    titulo: 'Bajaron de precio',
-                    accion: 'Esta semana',
-                  ),
-                  const SizedBox(height: 14),
-                  _BajadaCard(alTocar: () => _buscarTermino('audífonos')),
-                  const SizedBox(height: 16),
                   _ConsejoCard(alTocar: irAAlertas ?? irABuscar),
                 ],
               ),
@@ -240,53 +234,6 @@ class _Etiqueta extends StatelessWidget {
   }
 }
 
-class _TituloSeccion extends StatelessWidget {
-  const _TituloSeccion({
-    required this.titulo,
-    required this.accion,
-    this.alTocarAccion,
-  });
-
-  final String titulo;
-  final String accion;
-  final VoidCallback? alTocarAccion;
-
-  @override
-  Widget build(BuildContext context) {
-    final textoAccion = Text(
-      accion,
-      style: TextStyle(
-        color: Theme.of(context).colorScheme.primary,
-        fontWeight: FontWeight.w800,
-        fontSize: 12,
-      ),
-    );
-    return Row(
-      children: [
-        Expanded(
-          child: Text(titulo, style: Theme.of(context).textTheme.titleLarge),
-        ),
-        if (alTocarAccion != null)
-          // TextButton da el rol de botón y un área táctil de 48 dp aunque
-          // el texto sea pequeño (#53).
-          TextButton(
-            onPressed: alTocarAccion,
-            style: TextButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              minimumSize: const Size(48, 48),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-            child: textoAccion,
-          )
-        else
-          textoAccion,
-      ],
-    );
-  }
-}
-
 class _Categorias extends StatelessWidget {
   const _Categorias({required this.onSeleccionar});
 
@@ -340,84 +287,6 @@ class _Categorias extends StatelessWidget {
             ),
           );
         },
-      ),
-    );
-  }
-}
-
-class _BajadaCard extends StatelessWidget {
-  const _BajadaCard({required this.alTocar});
-
-  final VoidCallback alTocar;
-
-  @override
-  Widget build(BuildContext context) {
-    final esquema = Theme.of(context).colorScheme;
-    return Card(
-      child: Semantics(
-        button: true,
-        child: InkWell(
-          key: const Key('inicio-bajada-card'),
-          borderRadius: BorderRadius.circular(24),
-          onTap: alTocar,
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Row(
-              children: [
-                Container(
-                  width: 64,
-                  height: 64,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE8E1FF),
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: const Icon(
-                    Icons.headphones_rounded,
-                    size: 32,
-                    color: ColoresApp.tinta,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Audífonos Bluetooth',
-                        style: TextStyle(
-                          color: esquema.onSurface,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Mejor precio encontrado',
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodyMedium
-                            ?.copyWith(fontSize: 12),
-                      ),
-                    ],
-                  ),
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      'Ver ofertas',
-                      style: TextStyle(
-                        color: esquema.primary,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const Icon(Icons.arrow_forward_rounded, size: 18),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }

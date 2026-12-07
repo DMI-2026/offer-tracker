@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 
 import 'busqueda_controller.dart';
 import 'repositorio_productos.dart';
-import 'servicio_cercania.dart';
 import 'servicio_conectividad.dart';
 import 'servicio_voz.dart';
 import '../core/validacion.dart';
@@ -20,7 +19,6 @@ class BusquedaPage extends StatefulWidget {
     required this.repositorio,
     this.conectividad,
     this.servicioVoz,
-    this.cercania,
     this.favoritos,
     this.consultaInicial,
     this.versionConsulta = 0,
@@ -29,7 +27,6 @@ class BusquedaPage extends StatefulWidget {
   final RepositorioProductos repositorio;
   final ServicioConectividad? conectividad;
   final ServicioVoz? servicioVoz;
-  final ServicioCercania? cercania;
   final FavoritosController? favoritos;
   final String? consultaInicial;
   final int versionConsulta;
@@ -41,6 +38,7 @@ class BusquedaPage extends StatefulWidget {
 class _BusquedaPageState extends State<BusquedaPage> {
   final _texto = TextEditingController();
   late final BusquedaController _controller;
+  bool _escuchando = false;
 
   @override
   void initState() {
@@ -91,12 +89,33 @@ class _BusquedaPageState extends State<BusquedaPage> {
 
   Future<void> _escuchar() async {
     final voz = widget.servicioVoz;
-    if (voz == null) return;
-    final texto = await voz.escuchar();
-    if (texto == null || texto.isEmpty || !mounted) return;
+    if (voz == null || _escuchando) return;
+    if (!await voz.disponible()) {
+      _aviso('La búsqueda por voz no está disponible en este teléfono');
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _escuchando = true);
+    String? texto;
+    try {
+      texto = await voz.escuchar();
+    } finally {
+      if (mounted) setState(() => _escuchando = false);
+    }
+    if (!mounted) return;
+    if (texto == null || texto.isEmpty) {
+      _aviso('No te escuchamos. Toca el micrófono e intenta de nuevo.');
+      return;
+    }
     final limpio = Validadores.recortar(texto, LimitesApp.busquedaMax);
     _texto.text = limpio;
     _controller.aplicarSugerencia(limpio);
+  }
+
+  void _aviso(String texto) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(texto)));
   }
 
   void _limpiar() {
@@ -182,9 +201,9 @@ class _BusquedaPageState extends State<BusquedaPage> {
             padding: const EdgeInsets.only(right: 12),
             child: IconButton.filledTonal(
               key: const Key('buscar-ordenar'),
-              tooltip: 'Filtros',
+              tooltip: 'Ordenar',
               onPressed: _mostrarOrden,
-              icon: const Icon(Icons.tune_rounded),
+              icon: const Icon(Icons.sort_rounded),
             ),
           ),
         ],
@@ -222,8 +241,12 @@ class _BusquedaPageState extends State<BusquedaPage> {
                         IconButton(
                           key: const Key('buscar-voz'),
                           tooltip: 'Buscar con la voz',
-                          onPressed: _escuchar,
-                          icon: const Icon(Icons.mic_rounded),
+                          onPressed: _escuchando ? null : _escuchar,
+                          icon: Icon(
+                            _escuchando
+                                ? Icons.graphic_eq_rounded
+                                : Icons.mic_rounded,
+                          ),
                         ),
                       if (_controller.consulta.isNotEmpty)
                         IconButton(
@@ -238,6 +261,22 @@ class _BusquedaPageState extends State<BusquedaPage> {
                 onChanged: _editar,
                 onSubmitted: (_) => _buscar(),
               ),
+              if (_escuchando)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Row(
+                    key: const Key('buscar-voz-estado'),
+                    children: [
+                      Icon(
+                        Icons.mic_rounded,
+                        size: 18,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      const SizedBox(width: 6),
+                      const Text('Escuchando…'),
+                    ],
+                  ),
+                ),
               const SizedBox(height: 18),
               Expanded(
                 child: AnimatedSwitcher(
@@ -288,17 +327,17 @@ class _BusquedaPageState extends State<BusquedaPage> {
                     consulta: _controller.consulta,
                     ofertas: _controller.ordenar(guardadas),
                     alActualizar: _buscar,
-                    cercania: widget.cercania,
                     favoritos: widget.favoritos,
                   ),
                 ),
               ],
             );
           }
+          final (icono, detalle) = _explicarFallo(estado.error);
           return EstadoMensaje(
-            icono: Icons.cloud_off_rounded,
+            icono: icono,
             titulo: 'No pudimos buscar ahora',
-            detalle: 'Revisa tu conexión y vuelve a intentarlo.',
+            detalle: detalle,
             accion: 'Reintentar',
             alTocar: _buscar,
           );
@@ -315,7 +354,6 @@ class _BusquedaPageState extends State<BusquedaPage> {
           consulta: _controller.consulta,
           ofertas: ofertas,
           alActualizar: _buscar,
-          cercania: widget.cercania,
           favoritos: widget.favoritos,
         );
         if (!_controller.modoOffline) return lista;
@@ -327,5 +365,27 @@ class _BusquedaPageState extends State<BusquedaPage> {
         );
       },
     );
+  }
+
+  /// Cada fallo con su mensaje: sin red, servidor sin datos (503 SIN_DATOS)
+  /// u otro error del servidor. Antes todo decía «Revisa tu conexión».
+  static (IconData, String) _explicarFallo(Object? error) {
+    final tipo = error is FalloBusqueda ? error.tipo : TipoFalloBusqueda.otro;
+    return switch (tipo) {
+      TipoFalloBusqueda.sinRed => (
+          Icons.cloud_off_rounded,
+          'Revisa tu conexión y vuelve a intentarlo.',
+        ),
+      TipoFalloBusqueda.sinDatos => (
+          Icons.hourglass_empty_rounded,
+          'El servicio todavía no tiene precios para mostrar. Intenta más '
+              'tarde.',
+        ),
+      TipoFalloBusqueda.otro => (
+          Icons.error_outline_rounded,
+          'El servicio de precios no respondió. Intenta de nuevo en un '
+              'momento.',
+        ),
+    };
   }
 }

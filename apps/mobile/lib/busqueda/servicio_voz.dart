@@ -15,6 +15,9 @@ class ServicioVozDispositivo implements ServicioVoz {
   ServicioVozDispositivo({SpeechToText? speech})
       : _speech = speech ?? SpeechToText();
 
+  /// Español de México: los nombres de productos y tiendas son los de aquí.
+  static const idioma = 'es-MX';
+
   final SpeechToText _speech;
 
   @override
@@ -33,7 +36,7 @@ class ServicioVozDispositivo implements ServicioVoz {
     final completador = Completer<String?>();
     await _speech.listen(
       listenOptions: SpeechListenOptions(
-        localeId: 'es-ES',
+        localeId: idioma,
         listenMode: ListenMode.confirmation,
       ),
       onResult: (resultado) {

@@ -12,8 +12,13 @@ class OfertasNubeController extends ChangeNotifier {
   bool _cargando = false;
   String _error = '';
   bool _disposed = false;
+  bool _esEditor = false;
 
   List<OfertaNube> get ofertas => _ofertas;
+
+  /// Solo los editores (`editores/{uid}` activo) escriben el catálogo; a los
+  /// demás la pantalla no les muestra el formulario ni la lista.
+  bool get esEditor => _esEditor;
   bool get cargando => _cargando;
   String get error => _error;
 
@@ -25,6 +30,17 @@ class OfertasNubeController extends ChangeNotifier {
 
   void _notificar() {
     if (!_disposed) notifyListeners();
+  }
+
+  /// Comprueba si [uid] es editor y, solo entonces, carga el catálogo.
+  Future<void> iniciar(String uid) async {
+    _esEditor = await _repository.esEditor(uid);
+    if (_disposed) return;
+    if (_esEditor) {
+      await cargar();
+    } else {
+      _notificar();
+    }
   }
 
   Future<void> cargar() async {

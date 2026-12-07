@@ -24,7 +24,7 @@ class AlertasController extends ChangeNotifier {
   static const maxAlertas = 50;
 
   static const mensajeSinVerificar = 'Verifica tu correo para guardar '
-      'alertas. Puedes reenviar el enlace desde Reportes.';
+      'alertas. Puedes reenviar el enlace desde esta pantalla.';
 
   List<AlertaGuardada> _alertas = const [];
   bool _cargando = false;
@@ -152,7 +152,7 @@ class AlertasController extends ChangeNotifier {
   }
 
   String _mensaje(Object error, String accion) {
-    final falla = error is NubeFailure ? error : nubeFailureDesde('$error');
+    final falla = nubeFailureDeError(error);
     return switch (falla) {
       PermisoNube() => 'No tienes permiso para $accion esta alerta.',
       ConexionNube() => 'Sin conexión: no se pudo $accion. Revisa tu red.',

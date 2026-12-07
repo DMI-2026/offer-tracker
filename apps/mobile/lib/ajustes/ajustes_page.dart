@@ -153,8 +153,8 @@ class _AjustesPageState extends State<AjustesPage> {
             'terceros. Se conservan mientras exista tu cuenta y se eliminan al '
             'borrarla. La preferencia de recordatorios se guarda solo en tu '
             'teléfono.\n\n'
-            'Puedes solicitar acceso, corrección o eliminación de tus datos en '
-            'el correo del equipo. Aviso simplificado de la LFPDPPP.',
+            'Puedes borrar tus reportes, alertas y favoritos desde la app en '
+            'cualquier momento. Aviso simplificado de la LFPDPPP.',
           ),
         ),
         actions: [
@@ -330,7 +330,6 @@ class _PerfilCard extends StatelessWidget {
               ],
             ),
           ),
-          Icon(Icons.edit_outlined, color: Colors.white70),
         ],
       ),
     );

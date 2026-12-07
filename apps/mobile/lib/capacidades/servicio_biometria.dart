@@ -12,10 +12,15 @@ class ServicioBiometriaDispositivo implements ServicioBiometria {
 
   final LocalAuthentication _auth;
 
+  /// Solo hay biometría si el equipo la soporta y tiene al menos una huella o
+  /// rostro registrado. `canCheckBiometrics` es `true` con el sensor aunque no
+  /// haya nada registrado, y entonces la confirmación siempre fallaba; sin
+  /// biometría la pantalla ofrece su diálogo de confirmación.
   @override
   Future<bool> disponible() async {
     try {
-      return await _auth.isDeviceSupported() && await _auth.canCheckBiometrics;
+      if (!await _auth.isDeviceSupported()) return false;
+      return (await _auth.getAvailableBiometrics()).isNotEmpty;
     } catch (_) {
       return false;
     }

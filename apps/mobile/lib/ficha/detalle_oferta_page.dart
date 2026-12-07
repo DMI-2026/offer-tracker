@@ -3,29 +3,32 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../busqueda/repositorio_productos.dart';
-import '../busqueda/servicio_cercania.dart';
 import '../diseno/tema_app.dart';
 import '../favoritos/favoritos_controller.dart';
 
-/// Ficha de una oferta: transición Hero desde la tarjeta, comparativa de
-/// tiendas e histórico de precios dibujado con animación cuando hay datos
-/// reales (antes se inventaba una serie de 30 días y un «bajó X%»).
+/// Ficha de una oferta: transición Hero desde la tarjeta, las otras ofertas de
+/// la misma búsqueda (cada una con su producto, resaltando la más barata) e
+/// histórico de precios solo cuando hay datos reales.
 class DetalleOfertaPage extends StatefulWidget {
   const DetalleOfertaPage({
     super.key,
     required this.oferta,
     required this.ofertas,
-    this.cercania,
-    this.producto,
+    this.consulta = '',
     this.favoritos,
     this.historial,
+    this.onReportar,
   });
 
   final Oferta oferta;
   final List<Oferta> ofertas;
-  final ServicioCercania? cercania;
-  final String? producto;
+
+  /// Término que buscó el usuario.
+  final String consulta;
   final FavoritosController? favoritos;
+
+  /// Abre Reportes con esta oferta. Sin él no se muestra el botón.
+  final VoidCallback? onReportar;
 
   /// Precios registrados de esta oferta, del más viejo al más nuevo, en
   /// centavos. Sin al menos dos puntos no se dibuja la gráfica.
@@ -39,20 +42,8 @@ class DetalleOfertaPage extends StatefulWidget {
 }
 
 class _DetalleOfertaPageState extends State<DetalleOfertaPage> {
-  late List<Oferta> _ofertas;
-
-  @override
-  void initState() {
-    super.initState();
-    _ofertas = List.of(widget.ofertas);
-  }
-
-  Future<void> _ordenarPorCercania() async {
-    final servicio = widget.cercania;
-    if (servicio == null) return;
-    final ordenadas = await servicio.ordenar(_ofertas);
-    if (mounted) setState(() => _ofertas = ordenadas);
-  }
+  /// Producto con el que se guarda el favorito (#108).
+  String get _producto => widget.oferta.productoO(widget.consulta);
 
   String _pesos(int centavos) =>
       '${(centavos / 100).toStringAsFixed(2)} ${widget.oferta.moneda}';
@@ -62,6 +53,11 @@ class _DetalleOfertaPageState extends State<DetalleOfertaPage> {
     final oferta = widget.oferta;
     final puntos = widget.historial ?? const <int>[];
     final conHistorial = puntos.length >= 2;
+    final ofertas = widget.ofertas;
+    final masBarata = ofertas.isEmpty
+        ? null
+        : ofertas.reduce((a, b) => b.precioCentavos < a.precioCentavos ? b : a);
+    final termino = widget.consulta.trim();
 
     return Scaffold(
       body: CustomScrollView(
@@ -70,13 +66,13 @@ class _DetalleOfertaPageState extends State<DetalleOfertaPage> {
             expandedHeight: 240,
             pinned: true,
             actions: [
-              if (widget.favoritos != null &&
-                  (widget.producto?.trim().isNotEmpty ?? false))
+              if (widget.favoritos != null && _producto.isNotEmpty)
                 ListenableBuilder(
                   listenable: widget.favoritos!,
                   builder: (context, _) {
                     final activo = widget.favoritos!.esFavorito(
-                      producto: widget.producto!,
+                      producto: _producto,
+                      productoAnterior: termino,
                       tienda: oferta.tienda,
                     );
                     return IconButton(
@@ -86,7 +82,8 @@ class _DetalleOfertaPageState extends State<DetalleOfertaPage> {
                           : 'Guardar en favoritos',
                       onPressed: () async {
                         final res = await widget.favoritos!.alternar(
-                          producto: widget.producto!,
+                          producto: _producto,
+                          productoAnterior: termino,
                           tienda: oferta.tienda,
                           precioCentavos: oferta.precioCentavos,
                           moneda: oferta.moneda,
@@ -122,33 +119,38 @@ class _DetalleOfertaPageState extends State<DetalleOfertaPage> {
                       end: Alignment.bottomRight,
                     ),
                   ),
+                  // FittedBox: durante el vuelo del Hero desde la tarjeta (54 dp)
+                  // el contenido no se desborda.
                   child: Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(
-                          Icons.insights,
-                          size: 56,
-                          color: ColoresApp.lima,
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          oferta.tienda,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 24,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        Text(
-                          _pesos(oferta.precioCentavos),
-                          style: const TextStyle(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.insights,
+                            size: 56,
                             color: ColoresApp.lima,
-                            fontSize: 28,
-                            fontWeight: FontWeight.w900,
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 10),
+                          Text(
+                            oferta.tienda,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 24,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          Text(
+                            _pesos(oferta.precioCentavos),
+                            style: const TextStyle(
+                              color: ColoresApp.lima,
+                              fontSize: 28,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -160,13 +162,17 @@ class _DetalleOfertaPageState extends State<DetalleOfertaPage> {
             sliver: SliverList.list(
               children: [
                 Text(
-                  'Comparación entre tiendas',
+                  termino.isEmpty
+                      ? 'Otras ofertas'
+                      : 'Otras ofertas para «$termino»',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 12),
-                ..._ofertas.map((ofertaActual) {
-                  final mejor = ofertaActual == oferta;
+                ...ofertas.map((ofertaActual) {
+                  // Se resalta la de menor precio, no la que se tocó.
+                  final mejor = identical(ofertaActual, masBarata);
                   return Card(
+                    key: mejor ? const Key('detalle-mas-barata') : null,
                     margin: const EdgeInsets.only(bottom: 8),
                     child: ListTile(
                       leading: CircleAvatar(
@@ -181,6 +187,11 @@ class _DetalleOfertaPageState extends State<DetalleOfertaPage> {
                         ),
                       ),
                       title: Text(ofertaActual.tienda),
+                      // Una búsqueda trae productos distintos: cada fila dice
+                      // cuál es para no compararlos como si fueran el mismo.
+                      subtitle: ofertaActual.nombre.isEmpty
+                          ? null
+                          : Text(ofertaActual.nombre),
                       trailing: Text(
                         _pesos(ofertaActual.precioCentavos),
                         style: TextStyle(
@@ -193,39 +204,20 @@ class _DetalleOfertaPageState extends State<DetalleOfertaPage> {
                     ),
                   );
                 }),
-                if (widget.cercania != null) ...[
-                  const SizedBox(height: 6),
-                  OutlinedButton.icon(
-                    key: const Key('detalle-cercania'),
-                    onPressed: _ordenarPorCercania,
-                    icon: const Icon(Icons.near_me_rounded),
-                    label: const Text('Ordenar por cercanía'),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Las ubicaciones de las tiendas son de ejemplo: el orden es '
-                    'ilustrativo.',
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall
-                        ?.copyWith(fontSize: 11.5),
-                  ),
-                ],
-                const SizedBox(height: 20),
-                Text(
-                  'Historial de precios',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  conHistorial
-                      ? 'Mínimo ${_pesos(puntos.reduce(math.min))} y máximo '
-                          '${_pesos(puntos.reduce(math.max))} en '
-                          '${puntos.length} registros.'
-                      : 'Todavía no tenemos historial de precios de esta oferta.',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
+                // Sin historial real la sección no se muestra (#108).
                 if (conHistorial) ...[
+                  const SizedBox(height: 20),
+                  Text(
+                    'Historial de precios',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Mínimo ${_pesos(puntos.reduce(math.min))} y máximo '
+                    '${_pesos(puntos.reduce(math.max))} en '
+                    '${puntos.length} registros.',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
                   const SizedBox(height: 12),
                   Container(
                     key: const Key('detalle-grafico'),
@@ -238,13 +230,18 @@ class _DetalleOfertaPageState extends State<DetalleOfertaPage> {
                     child: _GraficoPrecios(puntos: puntos),
                   ),
                 ],
-                const SizedBox(height: 18),
-                FilledButton.icon(
-                  key: const Key('detalle-reportar'),
-                  onPressed: () => Navigator.of(context).pop(true),
-                  icon: const Icon(Icons.add_location_alt_rounded),
-                  label: const Text('Reportar esta oferta'),
-                ),
+                if (widget.onReportar != null) ...[
+                  const SizedBox(height: 18),
+                  FilledButton.icon(
+                    key: const Key('detalle-reportar'),
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      widget.onReportar!();
+                    },
+                    icon: const Icon(Icons.add_location_alt_rounded),
+                    label: const Text('Reportar esta oferta'),
+                  ),
+                ],
               ],
             ),
           ),

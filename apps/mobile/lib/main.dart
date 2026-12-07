@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'alertas/repositorio_alertas.dart';
 import 'busqueda/repositorio_productos.dart';
 import 'busqueda/repositorio_productos_con_cache.dart';
-import 'busqueda/servicio_cercania.dart';
 import 'busqueda/servicio_conectividad.dart';
 import 'busqueda/servicio_voz.dart';
 import 'capacidades/servicios_capacidades.dart';
@@ -45,7 +44,6 @@ Future<void> main() async {
       repositorio: RepositorioProductosConCache(RepositorioProductosHttp(base)),
       conectividad: ServicioConectividadDispositivo(),
       servicioVoz: ServicioVozDispositivo(),
-      cercania: ServicioCercania(ubicacion: capacidades.ubicacion),
       authRepository: FirebaseAuthRepository(),
       repositorioOfertasNube: FirestoreOfertasRepository(),
       repositorioFavoritos: FirestoreFavoritosRepository(),
@@ -73,13 +71,11 @@ class CazaofertasApp extends StatefulWidget {
     this.capacidades,
     this.conectividad,
     this.servicioVoz,
-    this.cercania,
     this.notificaciones,
   });
   final RepositorioProductos repositorio;
   final ServicioConectividad? conectividad;
   final ServicioVoz? servicioVoz;
-  final ServicioCercania? cercania;
   final AuthRepository authRepository;
   final RepositorioOfertasNube repositorioOfertasNube;
   final RepositorioFavoritos? repositorioFavoritos;
@@ -140,7 +136,6 @@ class _CazaofertasAppState extends State<CazaofertasApp> {
               repositorioProductos: widget.repositorio,
               conectividad: widget.conectividad,
               servicioVoz: widget.servicioVoz,
-              cercania: widget.cercania,
               repositorioOfertasNube: widget.repositorioOfertasNube,
               repositorioFavoritos: widget.repositorioFavoritos,
               repositorioAlertas: widget.repositorioAlertas,

@@ -20,7 +20,63 @@ void main() {
       'ACCESS_COARSE_LOCATION',
       'USE_BIOMETRIC',
       'RECORD_AUDIO',
+      // P3: reprogramar el recordatorio diario después de reiniciar.
+      'RECEIVE_BOOT_COMPLETED',
     });
+  });
+
+  test('P3: declara los receptores de recordatorios programados', () {
+    // Sin estos receptores flutter_local_notifications programa la alarma
+    // pero el aviso nunca se muestra (ni se reprograma tras reiniciar).
+    const paquete = 'com.dexterous.flutterlocalnotifications';
+    expect(
+      manifest,
+      matches(RegExp(
+        '<receiver\\s+android:exported="false"\\s+'
+        'android:name="$paquete\\.ScheduledNotificationReceiver"',
+      )),
+    );
+    final arranque = RegExp(
+      '<receiver\\s+android:exported="false"\\s+'
+      'android:name="$paquete\\.ScheduledNotificationBootReceiver">'
+      '([\\s\\S]*?)</receiver>',
+    ).firstMatch(manifest);
+    expect(arranque, isNotNull);
+    for (final accion in [
+      'android.intent.action.BOOT_COMPLETED',
+      'android.intent.action.MY_PACKAGE_REPLACED',
+      'android.intent.action.QUICKBOOT_POWERON',
+      'com.htc.intent.action.QUICKBOOT_POWERON',
+    ]) {
+      expect(arranque!.group(1), contains('android:name="$accion"'));
+    }
+  });
+
+  test('voz: puede ver el servicio de reconocimiento (Android 11+)', () {
+    final consultas = RegExp(r'<queries>([\s\S]*?)</queries>')
+        .firstMatch(manifest)!
+        .group(1)!;
+    expect(
+      consultas,
+      contains('<action android:name="android.speech.RecognitionService"/>'),
+    );
+    // El del motor de Flutter se conserva.
+    expect(
+      consultas,
+      contains('<action android:name="android.intent.action.PROCESS_TEXT"/>'),
+    );
+  });
+
+  test('O1: MainActivity es FlutterFragmentActivity (lo exige local_auth)', () {
+    final actividad = File(
+      'android/app/src/main/kotlin/mx/edu/utez/cazaofertas/MainActivity.kt',
+    ).readAsStringSync();
+    expect(
+        actividad, contains('class MainActivity : FlutterFragmentActivity()'));
+    expect(
+      actividad,
+      isNot(contains('io.flutter.embedding.android.FlutterActivity\n')),
+    );
   });
 
   test('no pide permisos de la lista prohibida', () {

@@ -115,7 +115,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'audífonos');
     await tester.pump(const Duration(milliseconds: 350));
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    pendiente.completeError(Exception('Sin red'));
+    pendiente.completeError(const FalloBusqueda(TipoFalloBusqueda.sinRed));
     await tester.pump();
     expect(find.textContaining('Revisa tu conexión'), findsOneWidget);
     await tester.tap(find.text('Reintentar'));

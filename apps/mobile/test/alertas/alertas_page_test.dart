@@ -44,6 +44,84 @@ void main() {
     return repositorio;
   }
 
+  const activa = AlertaGuardada(
+    id: 'a1',
+    uid: 'u1',
+    termino: 'Audífonos',
+    objetivoCentavos: 99900,
+    activa: true,
+    creado: '2026-12-05T10:00:00.000Z',
+  );
+
+  testWidgets('#108 una alerta activa se dice en singular', (tester) async {
+    await montar(tester, const [activa]);
+
+    expect(find.text('1 alerta activa'), findsOneWidget);
+    expect(find.text('1 alertas activas'), findsNothing);
+  });
+
+  group('#108 correo sin verificar', () {
+    Future<(int, int)> montarSinVerificar(WidgetTester tester) async {
+      var reenvios = 0;
+      var comprobaciones = 0;
+      final controller = AlertasController(
+        repositorio: _RepositorioFalso(),
+        uid: 'u1',
+        correoVerificado: false,
+      );
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: AlertasPage(
+            uid: 'u1',
+            controller: controller,
+            correoVerificado: false,
+            correo: 'usuario@example.com',
+            onReenviarVerificacion: () async {
+              reenvios++;
+              return 'Te enviamos un nuevo enlace.';
+            },
+            onComprobarVerificacion: () async {
+              comprobaciones++;
+              return 'Todavía no vemos tu correo verificado.';
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('verificacion-reenviar')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('verificacion-comprobar')));
+      await tester.pumpAndSettle();
+      return (reenvios, comprobaciones);
+    }
+
+    testWidgets('explica por qué y desactiva el botón +', (tester) async {
+      final (reenvios, comprobaciones) = await montarSinVerificar(tester);
+
+      expect(find.byKey(const Key('aviso-verificar-correo')), findsOneWidget);
+      expect(find.textContaining('crear ni editar alertas'), findsOneWidget);
+      final boton = tester.widget<FloatingActionButton>(
+        find.byKey(const Key('alerta-nueva')),
+      );
+      expect(boton.onPressed, isNull);
+      expect(boton.tooltip, 'Verifica tu correo para crear alertas');
+      expect(reenvios, 1);
+      expect(comprobaciones, 1);
+    });
+
+    testWidgets('con el correo verificado no hay aviso y + funciona',
+        (tester) async {
+      await montar(tester);
+
+      expect(find.byKey(const Key('aviso-verificar-correo')), findsNothing);
+      final boton = tester.widget<FloatingActionButton>(
+        find.byKey(const Key('alerta-nueva')),
+      );
+      expect(boton.onPressed, isNotNull);
+    });
+  });
+
   testWidgets('crear una alerta con precio en pesos y centavos', (
     tester,
   ) async {

@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../repositorio_productos.dart';
-import '../servicio_cercania.dart';
 import '../../diseno/tema_app.dart';
 import '../../favoritos/favoritos_controller.dart';
 import '../../ficha/detalle_oferta_page.dart';
+import '../../navegacion/acciones_navegacion.dart';
+import '../../reportes/borrador_reporte.dart';
 
 class _InicialOferta extends StatelessWidget {
   const _InicialOferta({required this.inicial, required this.mejor});
@@ -42,7 +43,6 @@ class TarjetaOferta extends StatelessWidget {
     required this.oferta,
     required this.ofertas,
     required this.mejor,
-    this.cercania,
     this.favoritos,
   });
 
@@ -50,15 +50,21 @@ class TarjetaOferta extends StatelessWidget {
   final Oferta oferta;
   final List<Oferta> ofertas;
   final bool mejor;
-  final ServicioCercania? cercania;
   final FavoritosController? favoritos;
+
+  /// El favorito guarda el producto de la oferta (antes, el término buscado).
+  String get _producto => oferta.productoO(consulta);
+
+  /// Favoritos guardados antes con el término buscado se siguen reconociendo.
+  String get _productoAnterior => consulta;
 
   Future<void> _alternarFavorito(BuildContext context) async {
     final ctrl = favoritos;
     if (ctrl == null) return;
     HapticFeedback.selectionClick();
     final resultado = await ctrl.alternar(
-      producto: consulta,
+      producto: _producto,
+      productoAnterior: _productoAnterior,
       tienda: oferta.tienda,
       precioCentavos: oferta.precioCentavos,
       moneda: oferta.moneda,
@@ -89,15 +95,26 @@ class TarjetaOferta extends StatelessWidget {
         button: true,
         child: InkWell(
           borderRadius: BorderRadius.circular(24),
-          onTap: () async {
-            await Navigator.of(context).push<bool>(
-              MaterialPageRoute<bool>(
+          onTap: () {
+            // La ficha vive en el Navigator raíz, fuera de AppShell: la acción
+            // de reportar se toma de aquí, donde sí se alcanza.
+            final reportar =
+                AccionesNavegacion.maybeOf(context)?.reportarOferta;
+            Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(
                 builder: (_) => DetalleOfertaPage(
                   oferta: oferta,
                   ofertas: ofertas,
-                  cercania: cercania,
-                  producto: consulta,
+                  consulta: consulta,
                   favoritos: favoritos,
+                  onReportar: reportar == null
+                      ? null
+                      : () => reportar(
+                            BorradorReporte.desdeOferta(
+                              oferta,
+                              termino: consulta,
+                            ),
+                          ),
                 ),
               ),
             );
@@ -207,7 +224,8 @@ class TarjetaOferta extends StatelessWidget {
                             listenable: favoritos!,
                             builder: (context, _) {
                               final activo = favoritos!.esFavorito(
-                                producto: consulta,
+                                producto: _producto,
+                                productoAnterior: _productoAnterior,
                                 tienda: oferta.tienda,
                               );
                               return IconButton(

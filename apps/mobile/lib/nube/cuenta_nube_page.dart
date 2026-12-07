@@ -42,7 +42,8 @@ class _CuentaNubePageState extends State<CuentaNubePage> {
   @override
   void initState() {
     super.initState();
-    _controller = OfertasNubeController(widget.repositorio)..cargar();
+    _controller = OfertasNubeController(widget.repositorio)
+      ..iniciar(widget.usuario.id);
   }
 
   @override
@@ -72,7 +73,7 @@ class _CuentaNubePageState extends State<CuentaNubePage> {
     );
     if (guardada && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Oferta guardada en Firestore.')),
+        const SnackBar(content: Text('Oferta agregada al catálogo.')),
       );
     }
   }
@@ -94,8 +95,10 @@ class _CuentaNubePageState extends State<CuentaNubePage> {
         listenable: _controller,
         builder: (context, _) {
           // Mientras carga se muestra el indicador en lugar de la lista.
-          final visibles =
-              _controller.cargando ? const <OfertaNube>[] : _controller.ofertas;
+          // El catálogo solo se muestra a editores (#108).
+          final visibles = !_controller.esEditor || _controller.cargando
+              ? const <OfertaNube>[]
+              : _controller.ofertas;
           // Lista perezosa: solo se construyen las tarjetas visibles.
           return CustomScrollView(
             slivers: [
@@ -143,119 +146,131 @@ class _CuentaNubePageState extends State<CuentaNubePage> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 22),
-                    Text(
-                      'Oferta en Firestore',
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'La lectura requiere sesión. Las reglas permiten guardar solo a cuentas de la colección editores.',
-                    ),
-                    const SizedBox(height: 14),
-                    TextField(
-                      controller: _producto,
-                      maxLength: LimitesApp.productoMax,
-                      inputFormatters: [
-                        LengthLimitingTextInputFormatter(
-                            LimitesApp.productoMax),
-                      ],
-                      decoration: const InputDecoration(
-                        labelText: 'Producto',
-                        counterText: '',
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    TextField(
-                      controller: _tienda,
-                      maxLength: LimitesApp.tiendaMax,
-                      inputFormatters: [
-                        LengthLimitingTextInputFormatter(LimitesApp.tiendaMax),
-                      ],
-                      decoration: const InputDecoration(
-                        labelText: 'Tienda',
-                        counterText: '',
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    TextField(
-                      key: const Key('nube-precio'),
-                      controller: _precio,
-                      keyboardType: EntradaPrecio.teclado,
-                      inputFormatters: EntradaPrecio.formateadores,
-                      decoration: const InputDecoration(
-                        labelText: EntradaPrecio.etiqueta,
-                        hintText: EntradaPrecio.ejemplo,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    FilledButton.icon(
-                      onPressed: _controller.cargando ? null : _guardar,
-                      icon: const Icon(Icons.cloud_upload_outlined),
-                      label: const Text('Guardar oferta en la nube'),
-                    ),
-                    if (_controller.error.isNotEmpty) ...[
-                      const SizedBox(height: 10),
+                    // #108: solo las cuentas de `editores/{uid}` pueden
+                    // escribir el catálogo; a las demás no se les muestra un
+                    // formulario que siempre falla ni una lista que no
+                    // pueden cambiar (para buscar precios está Buscar).
+                    if (_controller.esEditor) ...[
+                      const SizedBox(height: 22),
                       Text(
-                        _controller.error,
-                        key: const Key('error-nube'),
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                          fontWeight: FontWeight.w700,
+                        'Catálogo de ofertas',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Tu cuenta es editora: las ofertas que agregues aquí las '
+                        'ven todas las cuentas.',
+                      ),
+                      const SizedBox(height: 14),
+                      TextField(
+                        key: const Key('nube-producto'),
+                        controller: _producto,
+                        maxLength: LimitesApp.productoMax,
+                        inputFormatters: [
+                          LengthLimitingTextInputFormatter(
+                              LimitesApp.productoMax),
+                        ],
+                        decoration: const InputDecoration(
+                          labelText: 'Producto',
+                          counterText: '',
                         ),
                       ),
-                    ],
-                    const SizedBox(height: 22),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Ofertas compartidas',
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
+                      const SizedBox(height: 10),
+                      TextField(
+                        key: const Key('nube-tienda'),
+                        controller: _tienda,
+                        maxLength: LimitesApp.tiendaMax,
+                        inputFormatters: [
+                          LengthLimitingTextInputFormatter(
+                              LimitesApp.tiendaMax),
+                        ],
+                        decoration: const InputDecoration(
+                          labelText: 'Tienda',
+                          counterText: '',
                         ),
-                        IconButton(
-                          tooltip: 'Recargar',
-                          onPressed: _controller.cargar,
-                          icon: const Icon(Icons.refresh_rounded),
+                      ),
+                      const SizedBox(height: 10),
+                      TextField(
+                        key: const Key('nube-precio'),
+                        controller: _precio,
+                        keyboardType: EntradaPrecio.teclado,
+                        inputFormatters: EntradaPrecio.formateadores,
+                        decoration: const InputDecoration(
+                          labelText: EntradaPrecio.etiqueta,
+                          hintText: EntradaPrecio.ejemplo,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      FilledButton.icon(
+                        key: const Key('nube-guardar'),
+                        onPressed: _controller.cargando ? null : _guardar,
+                        icon: const Icon(Icons.add_rounded),
+                        label: const Text('Agregar al catálogo'),
+                      ),
+                      if (_controller.error.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        Text(
+                          _controller.error,
+                          key: const Key('error-nube'),
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ],
-                    ),
-                    if (_controller.cargando)
-                      const Center(child: CircularProgressIndicator())
-                    else if (_controller.error.isNotEmpty &&
-                        _controller.ofertas.isEmpty)
-                      Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(18),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                _controller.error,
-                                style: TextStyle(
-                                  color: Theme.of(context).colorScheme.error,
-                                  fontWeight: FontWeight.w700,
+                      const SizedBox(height: 22),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Ofertas del catálogo',
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Recargar',
+                            onPressed: _controller.cargar,
+                            icon: const Icon(Icons.refresh_rounded),
+                          ),
+                        ],
+                      ),
+                      if (_controller.cargando)
+                        const Center(child: CircularProgressIndicator())
+                      else if (_controller.error.isNotEmpty &&
+                          _controller.ofertas.isEmpty)
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(18),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  _controller.error,
+                                  style: TextStyle(
+                                    color: Theme.of(context).colorScheme.error,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 10),
-                              OutlinedButton.icon(
-                                key: const Key('nube-reintentar'),
-                                onPressed: _controller.cargar,
-                                icon: const Icon(Icons.refresh_rounded),
-                                label: const Text('Reintentar'),
-                              ),
-                            ],
+                                const SizedBox(height: 10),
+                                OutlinedButton.icon(
+                                  key: const Key('nube-reintentar'),
+                                  onPressed: _controller.cargar,
+                                  icon: const Icon(Icons.refresh_rounded),
+                                  label: const Text('Reintentar'),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      else if (_controller.ofertas.isEmpty)
+                        const Card(
+                          child: Padding(
+                            padding: EdgeInsets.all(18),
+                            child:
+                                Text('Todavía no hay ofertas en el catálogo.'),
                           ),
                         ),
-                      )
-                    else if (_controller.ofertas.isEmpty)
-                      const Card(
-                        child: Padding(
-                          padding: EdgeInsets.all(18),
-                          child: Text('Todavía no hay ofertas en Firestore.'),
-                        ),
-                      )
+                    ],
                   ],
                 ),
               ),

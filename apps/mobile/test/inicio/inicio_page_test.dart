@@ -31,13 +31,27 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('el botón principal y «Ver todo» abren Buscar', (tester) async {
+  testWidgets('el botón principal abre Buscar', (tester) async {
     await montar(tester);
 
     await tester.tap(find.text('Buscar un producto'));
-    await tester.tap(find.text('Ver todo'));
 
-    expect(destinos, ['buscar', 'buscar']);
+    expect(destinos, ['buscar']);
+  });
+
+  testWidgets(
+      '#108 sin datos inventados: ni «Bajaron de precio», ni tarjeta fija, '
+      'ni «Ver todo» que abría Buscar vacía', (tester) async {
+    await montar(tester);
+
+    expect(find.text('Bajaron de precio'), findsNothing);
+    expect(find.text('Esta semana'), findsNothing);
+    expect(find.text('Audífonos Bluetooth'), findsNothing);
+    expect(find.text('Mejor precio encontrado'), findsNothing);
+    expect(find.byKey(const Key('inicio-bajada-card')), findsNothing);
+    expect(find.text('Ver todo'), findsNothing);
+    // Las categorías siguen llevando a búsquedas reales.
+    expect(find.text('Explora por categoría'), findsOneWidget);
   });
 
   testWidgets('cada categoría busca su término', (tester) async {
@@ -54,14 +68,6 @@ void main() {
       'buscar:monitor',
       'buscar:control',
     ]);
-  });
-
-  testWidgets('la bajada de precio busca audífonos', (tester) async {
-    await montar(tester);
-
-    await tester.tap(find.text('Audífonos Bluetooth'));
-
-    expect(destinos, ['buscar:audífonos']);
   });
 
   testWidgets('«Mis alertas» y el consejo abren Alertas', (tester) async {

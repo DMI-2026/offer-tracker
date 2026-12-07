@@ -18,10 +18,10 @@ class FormularioReporte extends StatelessWidget {
     required this.precio,
     required this.descripcion,
     required this.zonas,
+    required this.zona,
     required this.posicion,
     required this.foto,
     required this.biometriaDisponible,
-    required this.confirmado,
     required this.cargando,
     required this.error,
     required this.onEscanear,
@@ -29,7 +29,6 @@ class FormularioReporte extends StatelessWidget {
     required this.onZona,
     required this.onCamara,
     required this.onGaleria,
-    required this.onConfirmado,
     required this.onGuardar,
   });
 
@@ -38,10 +37,12 @@ class FormularioReporte extends StatelessWidget {
   final TextEditingController precio;
   final TextEditingController descripcion;
   final List<String> zonas;
+
+  /// Zona elegida; con ubicación, [zonaCercana].
+  final String zona;
   final PosicionAproximada? posicion;
   final FotoCapturada? foto;
   final bool biometriaDisponible;
-  final bool confirmado;
   final bool cargando;
   final String? error;
   final VoidCallback onEscanear;
@@ -49,7 +50,9 @@ class FormularioReporte extends StatelessWidget {
   final ValueChanged<String> onZona;
   final VoidCallback onCamara;
   final VoidCallback onGaleria;
-  final ValueChanged<bool> onConfirmado;
+
+  /// Zona que se guarda cuando se usó la ubicación del teléfono.
+  static const zonaCercana = 'Cercana a mi ubicación';
 
   /// `null` desactiva el botón (cargando o correo sin verificar).
   final VoidCallback? onGuardar;
@@ -60,6 +63,10 @@ class FormularioReporte extends StatelessWidget {
     final posicion = this.posicion;
     final foto = this.foto;
     final error = this.error;
+    final opcionesZona = [
+      if (posicion != null) zonaCercana,
+      ...zonas,
+    ];
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -80,7 +87,7 @@ class FormularioReporte extends StatelessWidget {
                 counterText: '',
                 suffixIcon: IconButton(
                   key: const Key('reporte-escanear'),
-                  tooltip: 'Escanear código (O2)',
+                  tooltip: 'Escanear código',
                   icon: const Icon(Icons.qr_code_scanner),
                   onPressed: onEscanear,
                 ),
@@ -109,6 +116,7 @@ class FormularioReporte extends StatelessWidget {
               ),
             ),
             TextField(
+              key: const Key('reporte-descripcion'),
               controller: descripcion,
               maxLength: LimitesApp.descripcionMax,
               inputFormatters: [
@@ -128,16 +136,29 @@ class FormularioReporte extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: DropdownButtonFormField<String>(
-                    key: const Key('reporte-zona'),
-                    initialValue: zonas.first,
-                    items: [
-                      for (final zona in zonas)
-                        DropdownMenuItem(value: zona, child: Text(zona)),
-                    ],
-                    onChanged: (valor) => onZona(valor ?? ''),
-                    decoration: const InputDecoration(
-                      labelText: 'Zona manual',
+                  // La clave por valor recrea el campo cuando la zona cambia
+                  // desde fuera (al usar la ubicación), para que el
+                  // desplegable no contradiga la ubicación (#108).
+                  child: KeyedSubtree(
+                    key: ValueKey('zona-$zona'),
+                    child: DropdownButtonFormField<String>(
+                      key: const Key('reporte-zona'),
+                      initialValue: opcionesZona.contains(zona)
+                          ? zona
+                          : opcionesZona.first,
+                      isExpanded: true,
+                      items: [
+                        for (final opcion in opcionesZona)
+                          DropdownMenuItem(
+                            value: opcion,
+                            child: Text(
+                              opcion,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                      ],
+                      onChanged: (valor) => onZona(valor ?? ''),
+                      decoration: const InputDecoration(labelText: 'Zona'),
                     ),
                   ),
                 ),
@@ -184,17 +205,14 @@ class FormularioReporte extends StatelessWidget {
                 ),
               ),
             const SizedBox(height: 10),
-            if (biometriaDisponible)
-              const Text('Confirmación biométrica al guardar (O1).')
-            else
-              CheckboxListTile(
-                key: const Key('reporte-confirmo'),
-                value: confirmado,
-                onChanged: (valor) => onConfirmado(valor ?? false),
-                title: const Text(
-                  'Confirmo que los datos del reporte son correctos',
-                ),
-              ),
+            // O1: con biometría se usa la huella o el rostro; sin ella, un
+            // diálogo de confirmación al guardar.
+            Text(
+              biometriaDisponible
+                  ? 'Te pediremos tu huella o rostro al guardar.'
+                  : 'Te pediremos confirmar los datos antes de guardar.',
+              style: tema.textTheme.bodySmall,
+            ),
             const SizedBox(height: 8),
             FilledButton(
               key: const Key('reporte-guardar'),

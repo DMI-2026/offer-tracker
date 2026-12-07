@@ -6,13 +6,21 @@ import 'estado_permiso.dart';
 /// Explica para qué se usa un permiso antes de pedirlo al sistema y, si quedó
 /// bloqueado, ofrece abrir Ajustes. Devuelve `true` solo si quedó concedido;
 /// en cualquier otro caso la pantalla ofrece su alternativa (galería, zona).
+///
+/// Con [consultar], si el permiso ya está concedido no se repite la
+/// explicación.
 Future<bool> pedirPermisoExplicado(
   BuildContext context, {
   required String titulo,
   required String explicacion,
   required Future<EstadoPermiso> Function() solicitar,
   required Future<void> Function() abrirAjustes,
+  Future<EstadoPermiso> Function()? consultar,
 }) async {
+  if (consultar != null && await consultar() == EstadoPermiso.concedido) {
+    return true;
+  }
+  if (!context.mounted) return false;
   final acepto = await confirmar(
     context,
     titulo: titulo,

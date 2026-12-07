@@ -18,6 +18,13 @@ class ServicioContactoSistema implements ServicioContacto {
   static String _soloDigitos(String valor) =>
       valor.replaceAll(RegExp(r'\D'), '');
 
+  /// Número para wa.me: solo dígitos y, si son 10 (número de México sin
+  /// lada), se antepone el 52; wa.me exige el código de país.
+  static String numeroWhatsApp(String valor) {
+    final digitos = _soloDigitos(valor);
+    return digitos.length == 10 ? '52$digitos' : digitos;
+  }
+
   @override
   bool esTelefonoValido(String valor) {
     final digitos = _soloDigitos(valor);
@@ -29,9 +36,9 @@ class ServicioContactoSistema implements ServicioContacto {
     required String telefono,
     required String mensaje,
   }) async {
-    final digitos = _soloDigitos(telefono);
-    if (!esTelefonoValido(digitos)) return false;
-    final uri = Uri.https('wa.me', '/$digitos', {'text': mensaje});
+    if (!esTelefonoValido(telefono)) return false;
+    final numero = numeroWhatsApp(telefono);
+    final uri = Uri.https('wa.me', '/$numero', {'text': mensaje});
     try {
       return await lanzar(uri, mode: LaunchMode.externalApplication);
     } catch (_) {

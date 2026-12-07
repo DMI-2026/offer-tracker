@@ -98,14 +98,27 @@ class AuthRepositoryFake implements AuthRepository {
 }
 
 class OfertasNubeFake implements RepositorioOfertasNube {
-  OfertasNubeFake({this.errorAlCrear, List<OfertaNube>? iniciales})
-      : ofertas = List<OfertaNube>.of(iniciales ?? const []);
+  OfertasNubeFake({
+    this.errorAlCrear,
+    List<OfertaNube>? iniciales,
+    this.editores = const {},
+  }) : ofertas = List<OfertaNube>.of(iniciales ?? const []);
 
   final Object? errorAlCrear;
   final List<OfertaNube> ofertas;
 
+  /// uids con documento `editores/{uid}` activo.
+  final Set<String> editores;
+  int lecturas = 0;
+
   @override
-  Future<List<OfertaNube>> listar() async => List.unmodifiable(ofertas);
+  Future<bool> esEditor(String uid) async => editores.contains(uid);
+
+  @override
+  Future<List<OfertaNube>> listar() async {
+    lecturas++;
+    return List.unmodifiable(ofertas);
+  }
 
   @override
   Future<OfertaNube> crear(OfertaNube oferta) async {

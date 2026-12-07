@@ -162,7 +162,11 @@ void main() {
       expect(controller.usuario?.correo, 'nueva@utez.edu.mx');
       expect(controller.usuario?.id, 'uid-1');
       expect(avisos, 1);
-      expect(mensaje, 'Correo verificado. Ya puedes publicar reportes.');
+      // Los reportes son privados: se guardan, no se publican (#108).
+      expect(
+        mensaje,
+        'Correo verificado. Ya puedes guardar reportes y alertas.',
+      );
     });
 
     test('un error de Firebase se traduce sin detalles técnicos', () async {
