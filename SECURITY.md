@@ -209,21 +209,22 @@ documentos: el tope de reportes por usuario sigue pendiente (#39).
 
 ## Pendientes de configuración externa (no son código)
 
-Los pasos de consola de Firebase (reglas, dominio, correos y política de
-contraseñas), con el estado al 2026-12-06 y cómo comprobar y volver atrás
-cada uno, están en [`docs/tareas-consola.md`](docs/tareas-consola.md).
+Los pasos de consola de Firebase (reglas, dominio, correos, política de
+contraseñas y App Check), con el estado al 2026-12-07 y cómo comprobar y volver
+atrás cada uno, están en [`docs/tareas-consola.md`](docs/tareas-consola.md).
 
 1. **Firebase Console → Password policy:** hecho el 2026-12-06. Modo
    *Exigir*, 10–64 caracteres, mayúscula, minúscula, número y símbolo; ya no
    se puede saltar llamando directo a Firebase.
-2. **Authentication → Authorized domains:** hecho el 2026-12-06
-   (`dmi-2026.github.io`). Las reglas de Firestore con C-21 también quedaron
-   publicadas ese día.
-3. **App Check (#39).** La app ya lo activa (`lib/core/app_check.dart`): Play
-   Integrity en Android y DeviceCheck en iOS para release; el proveedor de
-   depuración en debug. Registro en consola: tarea 5 de
-   [`docs/tareas-consola.md`](docs/tareas-consola.md), con el SHA-256 de la
-   llave de release (`B7:A4:3F:93:…:BB:3F:03`, completo en esa guía).
+2. **Authentication → Authorized domains y reglas de Firestore:** dominio
+   `dmi-2026.github.io` agregado el 2026-12-06; reglas republicadas el
+   2026-12-07 con C-21, D-13 (reportes sin `foto_url`) y C-22 (`dispositivos` y
+   `avisos`).
+3. **App Check (#39):** registrado en consola el 2026-12-07 (tarea 5 de
+   [`docs/tareas-consola.md`](docs/tareas-consola.md)) con Play Integrity y el
+   SHA-256 de la llave de release (`B7:A4:3F:93:…:BB:3F:03`). La app ya lo
+   activa (`lib/core/app_check.dart`): Play Integrity en Android y DeviceCheck
+   en iOS para release; el proveedor de depuración en debug.
    **Límite conocido:** mientras el APK se instale a mano (sin Google Play),
    Play Integrity no reconoce la app y sus peticiones llegan *sin verificar*.
    Por eso App Check solo mide y **nunca se enciende *Aplicar***: con él
