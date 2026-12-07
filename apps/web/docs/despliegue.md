@@ -92,7 +92,8 @@ producción, en la consola de Firebase:
 3. Authentication → Settings → **Password policy**: mínimo 10, mayúscula,
    minúscula, número y símbolo (la app también lo valida; la política del
    servidor evita saltarse la validación del navegador).
-4. Authentication → Templates → **Email verification**: revisa el remitente.
+4. Authentication → Templates: en `offer-tracker-10c` Firebase no deja
+   editarlas; se usan las genéricas en español (D-12, `docs/correos-firebase.md`).
 
 La API key de Firebase en `js/config.js` es pública (así funciona Firebase);
 los permisos reales están en Auth, Firestore y Storage.
