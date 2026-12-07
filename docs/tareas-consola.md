@@ -8,34 +8,20 @@ grupo con una captura (sin correos ni contraseñas visibles).
 
 Tiempo total: 30–40 minutos.
 
-## Pendiente al 2026-12-07 (segunda ronda, unos 15 minutos)
+## Estado al 2026-12-07
 
-Las tareas 2, 3 y 4 ya quedaron el 2026-12-06. Ahora solo falta:
-
-1. **Tarea 1 otra vez:** volver a publicar `firestore.rules` desde `dev`. Desde
-   la ronda anterior cambiaron los reportes (ya no aceptan `foto_url`, D-13) y
-   se agregaron `dispositivos/{uid}` y `avisos/{id}` para los avisos push
-   (D-15, C-22). Sin esto la app nueva no puede guardar reportes ni recibir
-   avisos.
-2. **Tarea 5 (nueva):** registrar la app Android en App Check con el SHA-256
-   de la llave de release. Solo mide; **no** se enciende *Aplicar*.
-
-Antes de publicar, pide al equipo que instale el APK nuevo (sección *Antes de
-empezar*): el APK anterior deja de guardar reportes con las reglas nuevas.
-
-## Estado al 2026-12-06
-
-Actualizado tras ejecutar las tareas en la consola y con Firebase CLI:
+Todas las tareas de la primera (2026-12-06) y segunda ronda (2026-12-07) ya
+quedaron aplicadas en `offer-tracker-10c`:
 
 | Ajuste | Estado actual | Meta |
 | --- | --- | --- |
-| Reglas de Firestore | ✅ Publicadas desde `apps/mobile/firestore.rules` en `dev` (incluye C-21 / `ranuraDeAlerta`). Tras D-13 hay que volver a publicarlas: los reportes ya no aceptan `foto_url`. ⚠️ Tras fusionar los avisos push también: `dispositivos` y `avisos` (C-22) | La de `apps/mobile/firestore.rules` en `dev` |
+| Reglas de Firestore | ✅ Publicadas el 2026-12-07 desde `apps/mobile/firestore.rules` en `dev` (incluye C-21 / `ranuraDeAlerta`, reportes sin `foto_url` por D-13 y `dispositivos` + `avisos` por D-15 / C-22) | La de `apps/mobile/firestore.rules` en `dev` |
 | Idioma de las plantillas | ✅ `es` (leído con la cuenta de servicio el 2026-12-06; además el código pide `es` en cada correo) | Español |
-| URL de acción | ⚠️ Bloqueado en proyecto (`https://offer-tracker-10c.firebaseapp.com/__/auth/action`) | `https://dmi-2026.github.io/offer-tracker/accion.html` |
-| Remitente y asunto | ⚠️ Bloqueado en proyecto (por defecto `offer-tracker-10c`) | `Cazaofertas` |
+| URL de acción | ⚠️ Bloqueado en proyecto y aceptado en D-12 (`https://offer-tracker-10c.firebaseapp.com/__/auth/action`) | `https://dmi-2026.github.io/offer-tracker/accion.html` |
+| Remitente y asunto | ⚠️ Bloqueado en proyecto y aceptado en D-12 (por defecto `offer-tracker-10c`) | `Cazaofertas` |
 | Dominios autorizados | ✅ `localhost`, `offer-tracker-10c.firebaseapp.com`, `offer-tracker-10c.web.app`, `dmi-2026.github.io` | Además `dmi-2026.github.io` |
 | Política de contraseñas | ✅ Activa en modo **Exigir**: 10–64, mayúscula, minúscula, número y símbolo (sin forzar actualización al acceder) | 10–64, mayúscula, minúscula, número y símbolo |
-| App Check (Android) | ⏳ Sin registrar (tarea 5, 2026-12-07) | App registrada con Play Integrity y el SHA-256 de release; *Aplicar* apagado |
+| App Check (Android) | ✅ App `mx.edu.utez.cazaofertas` registrada el 2026-12-07 con Play Integrity y el SHA-256 de release; *Aplicar* apagado (*Sin aplicar*) | App registrada con Play Integrity y el SHA-256 de release; *Aplicar* apagado |
 
 Se intentó cambiar el idioma, la URL de acción, el remitente y el asunto tanto
 por la API de administración (`EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED`) como desde
