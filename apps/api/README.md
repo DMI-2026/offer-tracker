@@ -38,6 +38,15 @@ contraseña y nombre, aplica rate limit y habla con Firebase Identity Toolkit
 con `FIREBASE_WEB_API_KEY`; Firebase sigue guardando el hash y aplicando sus
 límites. Sin esa variable, la web usa Firebase directo.
 
+Con `ALERTAS_DB=firestore`, el registro crea el perfil `usuarios/{uid}`
+(`{correo, nombre}`, el mismo documento que escribe la app) y el login lo crea
+si falta, así también se completan las cuentas web anteriores; nunca pisa un
+perfil existente (M-08). El nombre del login sale del `displayName` de
+Firebase (vacío si no hay); el nombre se recorta a 60 y un correo inválido no
+se escribe. Si Firestore falla o tarda más de 5 s, la respuesta de
+`/api/auth/*` no cambia (201/200) y el log solo lleva el código del error, sin
+correo ni uid. Sin esa variable no se intenta conectar.
+
 ### Despliegue
 
 `Dockerfile` y `despliegue/` (Compose, sitio de Caddy y actualización de
