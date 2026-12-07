@@ -12,7 +12,7 @@ Que una persona que quiere comprar un producto encuentre en segundos en qué tie
 | D-02 | App móvil en Flutter (un solo código para Android y web) | App nativa Android con Kotlin | El equipo ya trabajó Flutter en las semanas 4 a 7 y no hay tiempo para aprender dos stacks | 2026-11-11 |
 | D-03 | Backend propio en Node.js + Express | Firebase puro (sin servidor) | La comparación de precios y las alertas necesitan lógica programada y un cron; Firestore solo no alcanza | 2026-11-11 |
 | D-04 | Precios desde la API pública de un agregador de tiendas, con respaldo de scraping manual autorizado | Scraping directo de cada tienda | El scraping directo se bloquea con facilidad y es frágil; preferimos una fuente con contrato | 2026-11-11 |
-| D-05 | Notificaciones push con Firebase Cloud Messaging | Correo electrónico | El aviso sirve solo si llega al momento y al celular | 2026-11-11 |
+| D-05 | Notificaciones push con Firebase Cloud Messaging. Desde 2026-12-07 las envía la API cada 30 minutos (A-03) a la app Android | Correo electrónico | El aviso sirve solo si llega al momento y al celular | 2026-11-11 |
 | D-06 | Autenticación con Firebase Auth (correo y Google) | Usuarios y contraseñas propios | No queremos guardar contraseñas; Auth ya resuelve hash, recuperación y verificación | 2026-11-11 |
 | D-07 | Pagos y compra dentro de la app quedan fuera de la v1 | Carrito con pago integrado | Manejo de dinero y datos de tarjeta: riesgo alto sin tiempo para probarlo | 2026-11-11 |
 | D-08 | Base de datos PostgreSQL en el servicio en la nube (reemplazada en v1 por D-10) | SQLite en el servidor | SQLite no aguanta dos procesos ni respaldos automáticos en la nube | 2026-11-11 |
@@ -20,6 +20,7 @@ Que una persona que quiere comprar un producto encuentre en segundos en qué tie
 | D-10 | Unificar la persistencia en la nube de v1 en Cloud Firestore y Firebase Storage (`offer-tracker-10c`) | Operar PostgreSQL/Supabase separado junto a Firebase | Evita dividir cuentas, reglas y cuotas entre dos proveedores; Firestore y Storage ya cubren perfiles, ofertas, reportes, alertas, favoritos y fotos con reglas por `uid` (actualiza D-08 para v1) | 2026-12-05 |
 | D-11 | La API corre en Docker en una VM de Oracle Cloud (Always Free, ARM64) detrás del Caddy compartido con otro proyecto, en `cazaofertas.duckdns.org`; la web sigue en GitHub Pages | Render/Railway gratis o Cloud Functions (plan Blaze) | El servidor ya existe sin costo y con HTTPS; los planes gratis de PaaS se duermen y Blaze pide tarjeta. Se compensa el servidor compartido con una cuenta de servicio limitada, llave como archivo y contenedor sin puertos ni privilegios (`docs/despliegue-oracle.md`) | 2026-12-06 |
 | D-12 | Los correos de cuenta usan el texto, el remitente y la página genéricos de Firebase (en español) mientras Firebase bloquee editar las plantillas del proyecto | Que la API mande sus propios correos con un proveedor (Brevo, Resend o Gmail) y enlace a `accion.html` | Firebase bloquea las plantillas en este proyecto (API y consola, aviso antiphishing). La *Password policy* ya protege la página genérica; un proveedor pediría otra cuenta, otra llave en el servidor y más código solo por el diseño. `accion.html` queda lista por si se desbloquea (`docs/correos-firebase.md`) | 2026-12-06 |
+| D-13 | El aviso de una alerta llega cuando alguna oferta del día cuyo título contiene todas las palabras de la búsqueda está al precio objetivo o menos; se revisa cada 30 minutos, así que puede tardar hasta unos 60 minutos desde que la oferta aparece en el feed (30 del timer de `ofertas.json` + 30 de la revisión). Un aviso por alerta cada 12 horas como máximo y nunca dos por la misma oferta si no bajó más. Solo en Android (la app no tiene configuración de iOS) y con el permiso de notificaciones concedido. Cambia el criterio 3 (antes «menos de 5 minutos») | Revisar cada minuto o comparar contra un catálogo con historial por producto | El feed solo se actualiza cada 30 minutos: revisar más seguido no adelanta nada y gasta cuota de Firestore. El feed no tiene un identificador de producto, así que la búsqueda por palabras es lo que la app ya usa para buscar | 2026-12-07 |
 
 ## Módulos y fases
 
@@ -52,7 +53,7 @@ Que una persona que quiere comprar un producto encuentre en segundos en qué tie
 
 1. Una búsqueda devuelve al menos 3 ofertas de tiendas distintas en menos de 2 segundos.
 2. Cada oferta muestra tienda, precio, moneda y hora de actualización.
-3. Un usuario con sesión crea una alerta y la recibe en menos de 5 minutos después de que el precio baje.
+3. Un usuario con sesión y avisos activos crea una alerta y recibe el aviso push a más tardar en la siguiente revisión (cada 30 minutos) después de que una oferta del día llegue a su precio objetivo (D-13).
 4. Toda pantalla de la app funciona sin conexión mostrando los últimos datos guardados.
 5. Con 50 usuarios simultáneos la búsqueda sigue respondiendo en menos de 3 segundos.
 

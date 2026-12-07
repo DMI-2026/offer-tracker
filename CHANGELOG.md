@@ -51,6 +51,22 @@ y el proyecto usa versionado semántico.
 
 ### Agregado
 
+- Avisos push de las alertas de precio (FCM, D-05, A-03, #104). La API
+  (`src/servicios/avisosServicio.js`, `AVISOS_ALERTAS=1`) revisa cada 30
+  minutos las alertas activas contra las ofertas del día y, si una oferta cuyo
+  título contiene todas las palabras de la búsqueda está al precio objetivo o
+  menos, manda un aviso al teléfono del dueño; no repite la misma oferta si no
+  bajó más ni avisa más de una vez cada 12 horas por alerta (D-13). Borra los
+  tokens que FCM invalida y sus logs solo llevan conteos. La app
+  (`firebase_messaging`) guarda el token en `dispositivos/{uid}` cuando hay
+  sesión y permiso (pedido con explicación al crear una alerta o desde el
+  nuevo interruptor «Avisos de precio» de Ajustes), lo borra al cerrar sesión
+  o apagar los avisos, muestra los avisos en primer plano en el canal
+  «Avisos de precio» y al tocar uno abre Alertas. Reglas nuevas para
+  `dispositivos` y `avisos` (C-22, M-09) con sus pruebas de emulador. Los
+  textos que prometían avisos ahora dicen cuándo llegan, y el recordatorio
+  diario local dice que es un recordatorio.
+
 - Monitoreo de la API: `.github/workflows/salud-api.yml` revisa
   `https://cazaofertas.duckdns.org/api/salud` cada 15 minutos y GitHub avisa
   por correo si falla tres veces seguidas (`docs/despliegue-oracle.md`).

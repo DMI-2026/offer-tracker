@@ -85,6 +85,16 @@ revisión encuentre controles explícitos, no cabos sueltos.
   perfil existente. Si falla, el log solo lleva el código del error, sin
   correo ni uid.
 - Si Firebase falla por red al verificar un token responde 503, no 401.
+- Avisos push de alertas (A-03, `src/servicios/avisosServicio.js`): con
+  `AVISOS_ALERTAS=1`, cada 30 minutos la API lee como máximo 500 alertas
+  activas y manda como máximo 200 avisos por corrida, para no abusar de la
+  cuota de FCM. El mensaje solo lleva el término de la alerta, la tienda, el
+  precio, el objetivo, el ID de la alerta y el enlace de la oferta si es
+  `https`: nada de correo ni nombre. Los logs solo llevan conteos
+  (`evaluadas`, `enviadas`, `fallidas`) y códigos de error, nunca uid, correo,
+  término ni token. Si FCM responde que el token ya no sirve
+  (`registration-token-not-registered`, `invalid-registration-token`,
+  `invalid-argument`), la API borra `dispositivos/{uid}`.
 - Caché del JSON de ofertas.
 - En producción detrás de Render/Heroku: `TRUST_PROXY=1` para que el rate
   limit use la IP real.
@@ -126,6 +136,13 @@ revisión encuentre controles explícitos, no cabos sueltos.
 - Firestore: cada documento tiene reglas por `uid`; ofertas solo las escribe
   un editor; reportes, alertas y favoritos solo su dueño; `update` valida
   tipos, no solo el precio.
+- Tokens de dispositivo (`dispositivos/{uid}`, C-22): el token de FCM del
+  teléfono solo lo leen y escriben su dueño (reglas con `keys().hasOnly`,
+  token de 20 a 4096 caracteres, plataforma `android` o `ios` y fecha ISO) y
+  la API con Admin SDK para enviar el aviso. Se borra al cerrar sesión o al
+  apagar los avisos en Ajustes (la app también llama `deleteToken()`), y la
+  API lo borra si FCM lo invalida. `avisos/{alertaId}` (último aviso enviado)
+  no lo lee ni escribe ninguna cuenta: solo la API.
 - Storage: fotos por `uid`, máximo 5 MB y solo JPEG/PNG/WebP (sin SVG).
 - Las descargas de Storage usan tokens de Firebase; no se comparten en el
   documento público.
@@ -206,7 +223,8 @@ cada uno, están en [`docs/tareas-consola.md`](docs/tareas-consola.md).
    punto 1. Si se desbloquean, los pasos están en `docs/correos-firebase.md`.
 5. **Despliegue API (D-11):** Docker en la VM de Oracle detrás de Caddy, sin
    puertos publicados, con la cuenta de servicio `cazaofertas-api` (solo
-   *Firebase Authentication Admin* y *Cloud Datastore User*) como archivo de
+   *Firebase Authentication Admin*, *Cloud Datastore User* y *Firebase Cloud
+   Messaging API Admin*, este último para los avisos push) como archivo de
    solo lectura (`FIREBASE_SERVICE_ACCOUNT_FILE`). Pasos, comprobación y
    cambio de llave en `docs/despliegue-oracle.md`.
 6. **Android release:** crear `android/key.properties` y firmar con release;
@@ -221,7 +239,6 @@ Lo que todavía no está resuelto, para que no se dé por cerrado:
 | --- | --- | --- | --- |
 | Origen compartido en GitHub Pages | Mitigado: sin «Mantener sesión iniciada» la sesión no queda en `localStorage`. Con la casilla marcada, una página publicada en otro repositorio de la organización podría leerla. Hoy solo `offer-tracker` tiene Pages | Publicar la web en un origen propio (fase 4B) | Equipo, al decidir el hosting |
 | La web depende de un solo servidor | Desde D-11 el inicio de sesión de la web pasa por la API de Oracle; si la VM se cae, nadie entra a la web (las búsquedas sí caen al JSON local). La cuenta gratuita de Oracle puede recuperar VM ociosas | `salud-api.yml` revisa `/api/salud` cada 15 minutos y avisa por correo si falla (`docs/despliegue-oracle.md`); volver a `CAZA_API_URL = ''` es el plan B | Equipo |
-| Las alertas no se evalúan | Se guardan, pero ningún proceso compara precios ni avisa (A-06) | Disparador en la nube con FCM | Pendiente (fase 4C) |
 | Correo y UID de la cuenta editora en el historial de git | Se quitaron de los archivos actuales, pero siguen en commits viejos. El UID solo no da acceso | Contraseña fuerte en esa cuenta; quitarle el rol de editor cuando no se necesite | Dueño de la cuenta |
 
 ## Pruebas

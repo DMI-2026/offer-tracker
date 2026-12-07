@@ -16,8 +16,12 @@ GitHub Pages / app ──HTTPS──► cazaofertas.duckdns.org ──► Caddy 
                                                   cazaofertas-api:3000 (sin puertos)
                                                              │ cuenta de servicio limitada
                                                              ▼
-                                                  Firebase Auth + Firestore
+                                                  Firebase Auth + Firestore + FCM
 ```
+
+La misma API manda los avisos push de las alertas (A-03): cada 30 minutos
+compara las alertas activas con `/datos/ofertas.json` y envía por Firebase
+Cloud Messaging.
 
 ## Seguridad del contenedor
 
@@ -25,8 +29,10 @@ GitHub Pages / app ──HTTPS──► cazaofertas.duckdns.org ──► Caddy 
   se alcanza por la red `web`, donde está Caddy. Caddy pone HTTPS (Let's
   Encrypt) y limita el cuerpo a 64 KB.
 - **Cuenta de servicio propia, `cazaofertas-api`,** con solo *Firebase
-  Authentication Admin* y *Cloud Datastore User*. No uses la
-  `firebase-adminsdk` del proyecto: es administradora de todo.
+  Authentication Admin*, *Cloud Datastore User* y *Firebase Cloud Messaging
+  API Admin* (este último para los avisos push; ya asignado y comprobado con
+  un envío `validate_only`). No uses la `firebase-adminsdk` del proyecto: es
+  administradora de todo.
 - **La llave es un archivo** (`secretos/firebase.json`, permisos 400) montado
   como secreto de Docker y leído con `FIREBASE_SERVICE_ACCOUNT_FILE`. No va en
   variables (se verían con `docker inspect`), en la imagen ni en git.
@@ -86,7 +92,32 @@ curl -sI -H 'Origin: https://dmi-2026.github.io' https://cazaofertas.duckdns.org
 curl -sI -H 'Origin: https://otro.example' https://cazaofertas.duckdns.org/api/salud | grep -ci access-control   # 0
 docker compose ps        # cazaofertas-api … (healthy)
 systemctl list-timers cazaofertas-ofertas.timer
+docker compose logs api | grep '\[avisos\]'   # «activos cada 30 min»
 ```
+
+## Avisos push de alertas
+
+`docker-compose.yml` ya fija `AVISOS_ALERTAS: "1"` y `ALERTAS_DB: firestore`;
+el intervalo sale de `AVISOS_INTERVALO_MIN` en `.env` (opcional, 30 por
+defecto, de 5 a 1440). Para apagarlos sin reconstruir, cambia la línea a
+`AVISOS_ALERTAS: "0"` y `docker compose up -d`.
+
+Cada corrida deja una línea con conteos, sin datos personales:
+
+```bash
+docker compose logs --since 2h api | grep '\[avisos\]'
+# [avisos] activos cada 30 min                 (al arrancar)
+# [avisos] evaluadas=12 enviadas=1 fallidas=0  (cada corrida)
+# [avisos] error al enviar: messaging/...      (código de un envío fallido)
+# [avisos] corrida fallida: CONFIG             (sin credencial u ofertas.json)
+```
+
+`fallidas` cuenta envíos rechazados; si FCM dice que el token ya no sirve, la
+API borra `dispositivos/{uid}` y no lo vuelve a intentar. Si aparece
+`[avisos] error al enviar: messaging/mismatched-credential` (FCM respondió
+`PERMISSION_DENIED`), revisa que `cazaofertas-api` siga teniendo *Firebase
+Cloud Messaging API Admin*. Las reglas de `dispositivos` deben estar publicadas
+(`docs/tareas-consola.md`), o la app no puede guardar el token.
 
 ## Monitoreo
 

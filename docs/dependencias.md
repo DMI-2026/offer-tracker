@@ -12,6 +12,7 @@
 | `firebase_auth` | ^6.1.1 | Google | F1; se mantuvo por compatibilidad con `firebase_core` 4.x. |
 | `cloud_firestore` | ^6.0.3 | Google | F2 y reglas por identidad. |
 | `firebase_storage` | ^13.6.1 | Google | P1: fotos por dueño. |
+| `firebase_messaging` | ^16.7.1 | Google | Avisos push de alertas (D-05, P3; 2026-12-07): token del teléfono y mensajes de FCM. Es la versión que resuelve con `firebase_core` 4.x; agrega `WAKE_LOCK` y `c2dm.permission.RECEIVE` al manifiesto fusionado (`docs/permisos.md`). |
 | `flutter_local_notifications` | 22.3.3 | Dexterx | P3; fijada porque 23.x cambia la API de programación. |
 | `flutter_timezone` | ^5.1.1 | Dexterx | Zona horaria de recordatorios. |
 | `permission_handler` | 12.0.1 | Baseflow | Tres estados de permiso. |

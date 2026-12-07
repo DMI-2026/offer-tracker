@@ -53,7 +53,7 @@
 | --- | --- | --- |
 | P1 Cámara/galería | 🟡 | `image_picker` con reducción a 1200 px / calidad 70; subida a `fotos/{uid}/{id}` con `storage.rules` de dueño; diálogo en contexto y alternativa de galería. Falta evidencia en teléfono real. |
 | P2 Ubicación | 🟡 | `geolocator` con precisión media, permiso en contexto, detección de GPS apagado y zona manual. Sin `ACCESS_FINE_LOCATION`. Falta evidencia en teléfono real. |
-| P3 Notificaciones | 🟡 | Recordatorio diario y de prueba, permiso en contexto, tres estados e interruptor. Falta evidencia física y push por evento. |
+| P3 Notificaciones | 🟡 | Recordatorio diario y de prueba, permiso en contexto, tres estados e interruptor; avisos push de alertas por FCM (#104). Falta evidencia física. |
 | O1 Biometría (2) | 🟡 | `local_auth` para confirmar la publicación, con alternativa PIN. Falta evidencia física. |
 | O2 Escáner QR (2) | 🟡 | `mobile_scanner` en vivo que rellena el producto del reporte. Falta evidencia física. |
 | O7 Contacto (1) | 🟡 | `url_launcher` con `wa.me`, sin permisos de contactos. Falta evidencia. |
@@ -98,7 +98,7 @@ controlador → repositorio → servicio).
 | Búsquedas guardadas / alertas editables | ✅ | Entidad `alertas/{id}` con CRUD por uid y reglas; `AlertasPage` con alta, edición, pausa y baja. |
 | Voz → búsqueda | ✅ | `speech_to_text` detrás de `ServicioVoz`, botón de micrófono en Buscar. |
 | Orden por cercanía | 🟡 | `ServicioCercania` usa P2 y coordenadas de ejemplo; botón en la ficha con la aclaración «las ubicaciones de las tiendas son de ejemplo». Falta un catálogo de sucursales reales. |
-| Push real por bajada (FCM) | 🟡 | Documentado en `docs/03-integraciones.md`; requiere credenciales y disparador en la nube. |
+| Push real por bajada (FCM) | 🟡 | Implementado (#104): la API evalúa las alertas cada 30 min y avisa por FCM (A-03, D-13); la app registra el token en `dispositivos/{uid}`. Falta desplegar la imagen nueva, publicar las reglas y la evidencia en teléfono real. |
 
 ## 8. Lo que todavía bloquea la entrega final
 
