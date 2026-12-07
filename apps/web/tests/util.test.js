@@ -19,3 +19,10 @@ test('diferencia lleva signo', () => {
   assert.strictEqual(diferencia(2500), '+$25');
   assert.strictEqual(diferencia(-2500), '−$25');
 });
+
+test('plural concuerda con la cantidad (#109)', () => {
+  const { plural } = require('../js/util.js');
+  assert.strictEqual(plural(1, 'alerta'), '1 alerta');
+  assert.strictEqual(plural(0, 'guardado'), '0 guardados');
+  assert.strictEqual(plural(3, 'oferta'), '3 ofertas');
+});

@@ -6,6 +6,8 @@ import '../core/registro.dart';
 import '../core/validacion.dart';
 import '../diseno/tema_app.dart';
 import '../reportes/widgets/aviso_verificar_correo.dart';
+import '../notificaciones/dialogo_avisos.dart';
+import '../notificaciones/servicio_avisos_push.dart';
 import 'alerta_guardada.dart';
 import 'alertas_controller.dart';
 import 'dialogo_alerta.dart';
@@ -23,6 +25,7 @@ class AlertasPage extends StatefulWidget {
     this.correo = '',
     this.onReenviarVerificacion,
     this.onComprobarVerificacion,
+    this.avisos,
   });
 
   final String uid;
@@ -38,6 +41,9 @@ class AlertasPage extends StatefulWidget {
 
   /// Repositorio del controlador propio; por defecto, Firestore.
   final RepositorioAlertas? repositorio;
+
+  /// Avisos push (FCM); null en web o en pruebas que no los usan.
+  final ServicioAvisosPush? avisos;
 
   @override
   State<AlertasPage> createState() => _AlertasPageState();
@@ -101,7 +107,27 @@ class _AlertasPageState extends State<AlertasPage> {
             ),
           );
     HapticFeedback.selectionClick();
-    if (mounted) _aviso(ok ? 'Alerta guardada.' : 'No se pudo guardar.');
+    if (!mounted) return;
+    _aviso(ok ? 'Alerta guardada.' : 'No se pudo guardar.');
+    // Al crear una alerta (no al editarla) se ofrece activar los avisos, una
+    // vez por sesión y explicando antes de pedir el permiso.
+    final avisos = widget.avisos;
+    if (ok && alerta == null && avisos != null && avisos.debeOfrecer) {
+      avisos.marcarOfrecido();
+      await _activarAvisos();
+    }
+  }
+
+  Future<void> _activarAvisos() async {
+    final avisos = widget.avisos;
+    if (avisos == null) return;
+    final activos = await pedirAvisosExplicado(context, avisos);
+    if (!mounted) return;
+    _aviso(
+      activos
+          ? 'Avisos de precio activados.'
+          : 'Sin avisos: revisa tus alertas aquí cuando quieras.',
+    );
   }
 
   Future<void> _borrar(AlertaGuardada alerta) async {
@@ -205,7 +231,9 @@ class _AlertasPageState extends State<AlertasPage> {
                                 ),
                                 const SizedBox(height: 6),
                                 const Text(
-                                  'Guardamos tus búsquedas y te avisamos cuando bajen.',
+                                  'Cada 30 minutos revisamos las ofertas del '
+                                  'día y te avisamos si una con tu búsqueda en '
+                                  'el título llega a tu precio objetivo.',
                                   style: TextStyle(
                                     color: Colors.white70,
                                     height: 1.35,
@@ -240,6 +268,23 @@ class _AlertasPageState extends State<AlertasPage> {
                         ),
                       ),
                     ],
+                    if (widget.avisos != null)
+                      ListenableBuilder(
+                        listenable: widget.avisos!,
+                        builder: (context, _) => widget.avisos!.activos
+                            ? const SizedBox.shrink()
+                            : Padding(
+                                padding: const EdgeInsets.only(top: 12),
+                                child: OutlinedButton.icon(
+                                  key: const Key('alertas-activar-avisos'),
+                                  onPressed: _activarAvisos,
+                                  icon: const Icon(
+                                    Icons.notifications_active_outlined,
+                                  ),
+                                  label: const Text('Activar avisos de precio'),
+                                ),
+                              ),
+                      ),
                     const SizedBox(height: 26),
                     Text('Siguiendo',
                         style: Theme.of(context).textTheme.titleLarge),

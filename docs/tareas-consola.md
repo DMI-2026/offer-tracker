@@ -14,7 +14,7 @@ Actualizado tras ejecutar las tareas en la consola y con Firebase CLI:
 
 | Ajuste | Estado actual | Meta |
 | --- | --- | --- |
-| Reglas de Firestore | ✅ Publicadas desde `apps/mobile/firestore.rules` en `dev` (incluye C-21 / `ranuraDeAlerta`). Tras D-13 hay que volver a publicarlas: los reportes ya no aceptan `foto_url` | La de `apps/mobile/firestore.rules` en `dev` |
+| Reglas de Firestore | ✅ Publicadas desde `apps/mobile/firestore.rules` en `dev` (incluye C-21 / `ranuraDeAlerta`). Tras D-13 hay que volver a publicarlas: los reportes ya no aceptan `foto_url`. ⚠️ Tras fusionar los avisos push también: `dispositivos` y `avisos` (C-22) | La de `apps/mobile/firestore.rules` en `dev` |
 | Idioma de las plantillas | ✅ `es` (leído con la cuenta de servicio el 2026-12-06; además el código pide `es` en cada correo) | Español |
 | URL de acción | ⚠️ Bloqueado en proyecto (`https://offer-tracker-10c.firebaseapp.com/__/auth/action`) | `https://dmi-2026.github.io/offer-tracker/accion.html` |
 | Remitente y asunto | ⚠️ Bloqueado en proyecto (por defecto `offer-tracker-10c`) | `Cazaofertas` |
@@ -81,6 +81,17 @@ historial; elige la versión anterior y publícala.
 hay reglas de Storage en el repositorio (D-13): la foto del reporte se guarda
 solo en el teléfono. No
 crees un bucket ni pases al plan Blaze.
+
+### Volver a publicar tras fusionar los avisos push
+
+`firestore.rules` suma `dispositivos/{uid}` (token de FCM, solo su dueño) y
+`avisos/{id}` (solo la API) (C-22). Hasta que se publiquen, la app no puede
+guardar el token y no llega ningún aviso. Después de fusionar el PR en `dev`,
+repite la opción A (`firebase deploy --only firestore:rules`) o la B.
+
+**Comprobar:** en la pestaña Reglas busca `match /dispositivos/{uid}`. Si está,
+quedó. Las cuentas que ya tenían sesión registran su teléfono al abrir la app
+con el permiso de notificaciones concedido.
 
 ## Tarea 2 · Dominio autorizado
 

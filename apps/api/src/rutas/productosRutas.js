@@ -25,21 +25,27 @@ router.get('/', envolverAsync(async (req, res) => {
   });
 }));
 
-// GET /api/productos/:id/historial
-router.get('/:id/historial', (req, res) => {
+// GET /api/productos/:id/historial — historial real (historial.json); sin
+// archivo o sin serie responde la lista vacía con fuente «sin-historial».
+router.get('/:id/historial', envolverAsync(async (req, res) => {
   const id = recortar(req.params.id, 120);
   if (!id || /[\u0000-\u001f\u007f]/.test(id)) {
     res.status(400).json({ error: 'Producto inválido.', codigo: 'VALIDACION' });
     return;
   }
-  const historial = productosServicio.obtenerHistorial(id);
+  const rutaHistorial = req.app.locals.rutaHistorial;
+  const { fuente, historial, actualizadoEn } = await productosServicio.obtenerHistorial(
+    id,
+    rutaHistorial ? { ruta: rutaHistorial } : undefined,
+  );
   res.set('Cache-Control', 'public, max-age=300');
   res.json({
     productoId: id,
-    fuente: 'demostracion',
+    fuente,
     historial,
+    ...(actualizadoEn ? { actualizadoEn } : {}),
   });
-});
+}));
 
 module.exports = router;
 

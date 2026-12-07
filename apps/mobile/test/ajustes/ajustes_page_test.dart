@@ -83,7 +83,7 @@ void main() {
 
     expect(permisos.solicitudes, 1);
     expect(
-      find.textContaining('Sin permiso no podemos enviarte avisos'),
+      find.textContaining('Sin permiso no podemos enviarte el recordatorio'),
       findsOneWidget,
     );
     expect(controller.recordatorioActivo, isFalse);

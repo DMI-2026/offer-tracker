@@ -96,6 +96,8 @@ html, body {
 button { font-family: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
 input { font-family: inherit; }
 img { display: block; max-width: 100%; }
+/* El atributo hidden gana siempre, aunque la clase defina display (#109). */
+[hidden] { display: none !important; }
 h1, h2, h3, h4, p { margin: 0; }
 
 .ico {

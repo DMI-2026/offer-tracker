@@ -16,8 +16,12 @@ GitHub Pages / app ──HTTPS──► cazaofertas.duckdns.org ──► Caddy 
                                                   cazaofertas-api:3000 (sin puertos)
                                                              │ cuenta de servicio limitada
                                                              ▼
-                                                  Firebase Auth + Firestore
+                                                  Firebase Auth + Firestore + FCM
 ```
+
+La misma API manda los avisos push de las alertas (A-03): cada 30 minutos
+compara las alertas activas con `/datos/ofertas.json` y envía por Firebase
+Cloud Messaging.
 
 ## Seguridad del contenedor
 
@@ -25,8 +29,10 @@ GitHub Pages / app ──HTTPS──► cazaofertas.duckdns.org ──► Caddy 
   se alcanza por la red `web`, donde está Caddy. Caddy pone HTTPS (Let's
   Encrypt) y limita el cuerpo a 64 KB.
 - **Cuenta de servicio propia, `cazaofertas-api`,** con solo *Firebase
-  Authentication Admin* y *Cloud Datastore User*. No uses la
-  `firebase-adminsdk` del proyecto: es administradora de todo.
+  Authentication Admin*, *Cloud Datastore User* y *Firebase Cloud Messaging
+  API Admin* (este último para los avisos push; ya asignado y comprobado con
+  un envío `validate_only`). No uses la `firebase-adminsdk` del proyecto: es
+  administradora de todo.
 - **La llave es un archivo** (`secretos/firebase.json`, permisos 400) montado
   como secreto de Docker y leído con `FIREBASE_SERVICE_ACCOUNT_FILE`. No va en
   variables (se verían con `docker inspect`), en la imagen ni en git.
@@ -64,8 +70,8 @@ chmod 400 secretos/firebase.json
 cp .env.example .env && chmod 600 .env
 #    CAZA_UID=$(id -u), CAZA_GID=$(id -g) y FIREBASE_WEB_API_KEY (la de apps/web/js/config.js)
 
-# 3. Ofertas y su actualización cada 30 min
-chmod +x actualizar-ofertas.sh && ./actualizar-ofertas.sh
+# 3. Ofertas e historial, y su actualización cada 30 min
+chmod +x actualizar-ofertas.sh && ./actualizar-ofertas.sh   # datos/ofertas.json y datos/historial.json
 sudo cp cazaofertas-ofertas.service cazaofertas-ofertas.timer /etc/systemd/system/
 sudo systemctl daemon-reload && sudo systemctl enable --now cazaofertas-ofertas.timer
 
@@ -77,16 +83,58 @@ cp Caddyfile /home/ubuntu/caddy-sitios/cazaofertas.caddy
 docker exec lingoflow-caddy caddy reload --config /etc/caddy/Caddyfile
 ```
 
+## Datos: `ofertas.json` e `historial.json`
+
+`actualizar-ofertas.sh` baja los dos archivos que publica GitHub Pages
+(`https://dmi-2026.github.io/offer-tracker/datos/`), revisa su forma (lista
+`ofertas` / objeto `series`) y los mueve de forma atómica a `datos/`. El
+Compose monta esa carpeta en `/datos` (solo lectura) y le pasa a la API
+`OFERTAS_JSON=/datos/ofertas.json` y `HISTORIAL_JSON=/datos/historial.json`;
+la API los relee cuando cambia su fecha de modificación.
+
+- Sin `ofertas.json` (o dañado), `GET /api/productos` responde **503
+  `SIN_DATOS`**: en producción nunca se sirve el catálogo de ejemplo.
+- Sin `historial.json` o sin serie para un producto,
+  `GET /api/productos/:id/historial` responde `historial: []` con
+  `fuente: "sin-historial"`; nunca inventa puntos.
+
 ## Comprobar
 
 ```bash
 curl -s https://cazaofertas.duckdns.org/api/salud
+curl -s 'https://cazaofertas.duckdns.org/api/productos?q=a' | head -c 300       # fuente: promodescuentos
+ls -l datos/   # ofertas.json e historial.json, actualizados en los últimos 30 min
 # CORS: solo GitHub Pages
 curl -sI -H 'Origin: https://dmi-2026.github.io' https://cazaofertas.duckdns.org/api/salud | grep -i access-control
 curl -sI -H 'Origin: https://otro.example' https://cazaofertas.duckdns.org/api/salud | grep -ci access-control   # 0
 docker compose ps        # cazaofertas-api … (healthy)
 systemctl list-timers cazaofertas-ofertas.timer
+docker compose logs api | grep '\[avisos\]'   # «activos cada 30 min»
 ```
+
+## Avisos push de alertas
+
+`docker-compose.yml` ya fija `AVISOS_ALERTAS: "1"` y `ALERTAS_DB: firestore`;
+el intervalo sale de `AVISOS_INTERVALO_MIN` en `.env` (opcional, 30 por
+defecto, de 5 a 1440). Para apagarlos sin reconstruir, cambia la línea a
+`AVISOS_ALERTAS: "0"` y `docker compose up -d`.
+
+Cada corrida deja una línea con conteos, sin datos personales:
+
+```bash
+docker compose logs --since 2h api | grep '\[avisos\]'
+# [avisos] activos cada 30 min                 (al arrancar)
+# [avisos] evaluadas=12 enviadas=1 fallidas=0  (cada corrida)
+# [avisos] error al enviar: messaging/...      (código de un envío fallido)
+# [avisos] corrida fallida: CONFIG             (sin credencial u ofertas.json)
+```
+
+`fallidas` cuenta envíos rechazados; si FCM dice que el token ya no sirve, la
+API borra `dispositivos/{uid}` y no lo vuelve a intentar. Si aparece
+`[avisos] error al enviar: messaging/mismatched-credential` (FCM respondió
+`PERMISSION_DENIED`), revisa que `cazaofertas-api` siga teniendo *Firebase
+Cloud Messaging API Admin*. Las reglas de `dispositivos` deben estar publicadas
+(`docs/tareas-consola.md`), o la app no puede guardar el token.
 
 ## Monitoreo
 
@@ -107,6 +155,10 @@ reactiva desde la misma pestaña.
 cd ~/offer-tracker && git pull --ff-only
 cd apps/api/despliegue && docker compose up -d --build --wait
 ```
+
+Si el cambio agrega un archivo de datos (como `historial.json`), córrelo una
+vez a mano antes de reconstruir: `./actualizar-ofertas.sh`. El timer lo
+mantiene después.
 
 Si el nuevo contenedor no queda sano, `git checkout <commit anterior>` y repite
 `docker compose up -d --build --wait`.

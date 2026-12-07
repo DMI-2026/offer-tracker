@@ -9,18 +9,17 @@ const { crearRepositorioAlertas } = require('../src/db/alertasRepositorio');
 const alertasServicio = crearServicioAlertas({
   repositorio: crearRepositorioAlertas({ db: null, rutaArchivo: '' }),
 });
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 describe('alertasServicio', () => {
   describe('crearAlerta', () => {
-    test('crea una alerta válida con identificador único y estado activa (M-03)', async () => {
+    test('crea una alerta válida en la primera ranura libre (C-21) y estado activa (M-03)', async () => {
       const alerta = await alertasServicio.crearAlerta({
         usuarioId: 'usr-123',
         productoId: 'prod-001',
         montoObjetivoCentavos: 40000,
       });
 
-      assert.match(alerta.id, UUID);
+      assert.equal(alerta.id, 'usr-123_0');
       assert.equal(alerta.usuarioId, 'usr-123');
       assert.equal(alerta.productoId, 'prod-001');
       assert.equal(alerta.montoObjetivoCentavos, 40000);

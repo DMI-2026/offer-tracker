@@ -14,7 +14,9 @@ código se sirven desde el mismo origen; las imágenes y Firebase Auth usan HTTP
 
 ## Unsplash
 
-- **Qué se pide:** una foto por producto, recortada a 4:3.
+- **Qué se pide:** la foto del panel de acceso. Desde #109 la portada ya no
+  muestra el catálogo de ejemplo (sus fotos de Unsplash solo quedan en
+  `js/datos.js` para pruebas).
 - **Datos que viajan:** solo la URL de la imagen; no se envía nada del usuario.
 - **Credenciales:** ninguna; se usan URLs públicas.
 - **Si falla:** `js/componentes.js` cambia la imagen por un fondo arena con el

@@ -1,6 +1,28 @@
 # Cazaofertas · web
 
 App estática (HTML, CSS y JavaScript nativo) sin paso de compilación.
+Muestra las mejores ofertas del día en México desde `datos/ofertas.json`
+(RSS de Promodescuentos); cada oferta es de una sola tienda y abre su
+publicación original.
+
+## Qué hace y qué no (#109)
+
+- Solo muestra ofertas reales. Mientras llega `datos/ofertas.json` dice
+  «Cargando ofertas…»; si falla, muestra el error con «Reintentar». El
+  catálogo de ejemplo (`js/datos.js`) ya no se muestra: solo lo usan las
+  pruebas.
+- Guardados y alertas se quedan en este navegador (`localStorage`). Cada
+  oferta se identifica por su clave de Promodescuentos (`real-{clave}`), que
+  no cambia entre actualizaciones; los guardados con el id viejo
+  (`real-rN-clave`) se migran solos al abrir la web.
+- Las alertas se revisan con las ofertas de hoy solo mientras la página está
+  abierta y se avisan con una notificación del navegador (por el service
+  worker, así funciona en Chrome Android). Los avisos al celular con la app
+  cerrada son de la app Android.
+- La cuenta es la misma de la app: iniciar sesión no sube los guardados ni las
+  alertas de la web.
+- Cuando se publica una versión nueva aparece «Hay una versión nueva» con el
+  botón «Actualizar»; la página nunca se recarga sola.
 
 ## Estructura
 
@@ -10,8 +32,9 @@ App estática (HTML, CSS y JavaScript nativo) sin paso de compilación.
 - `js/`: dominio puro (`util`, `estado`, `filtros`, `cuentas`), servicios
   (`auth`, `ofertas`, `api`, `notificaciones`, `pwa`) y UI (`app/`).
 - `js/app/contexto.js`: estado y helpers compartidos.
-- `js/app/inicio.js`: búsqueda, tarjetas e historial.
-- `js/app/listas.js`: favoritos, alertas, perfil y navegación.
+- `js/app/inicio.js`: carga de ofertas, búsqueda y tarjetas (scroll infinito
+  sin repetir).
+- `js/app/listas.js`: Guardados, alertas, cuenta y navegación.
 - `js/app/ficha.js`: detalle de producto.
 - `js/app/acceso.js`: login/registro.
 - `js/app.js`: arranque y cableado de eventos.

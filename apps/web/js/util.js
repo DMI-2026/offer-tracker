@@ -32,6 +32,11 @@ function normalizar(texto) {
   return r.trim();
 }
 
-var CazaUtil = { pesos, hace, diferencia, normalizar };
+/** (1, 'alerta') -> "1 alerta"; (2, 'alerta') -> "2 alertas". */
+function plural(cantidad, singular, varios) {
+  return cantidad + ' ' + (cantidad === 1 ? singular : varios || singular + 's');
+}
+
+var CazaUtil = { pesos, hace, diferencia, normalizar, plural };
 if (typeof module === 'object' && module.exports) module.exports = CazaUtil;
 else globalThis.CazaUtil = CazaUtil;

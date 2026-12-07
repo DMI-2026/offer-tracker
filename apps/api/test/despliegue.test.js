@@ -84,6 +84,27 @@ test('Compose: sin puertos publicados y con el contenedor encerrado', () => {
   assert.match(compose, /FIREBASE_SERVICE_ACCOUNT_FILE: \/run\/secrets\/firebase/);
   assert.doesNotMatch(compose, /FIREBASE_SERVICE_ACCOUNT_JSON/);
   assert.match(compose, /\.\/datos:\/datos:ro/);
+  // Avisos push de alertas: necesitan Firestore y el mismo ofertas.json.
+  assert.match(compose, /^\s*AVISOS_ALERTAS: "1"$/m);
+  assert.match(compose, /^\s*ALERTAS_DB: firestore$/m);
+});
+
+test('el historial real llega al contenedor igual que ofertas.json', () => {
+  const compose = leer('despliegue/docker-compose.yml');
+  assert.match(compose, /^\s*OFERTAS_JSON: \/datos\/ofertas\.json$/m);
+  assert.match(compose, /^\s*HISTORIAL_JSON: \/datos\/historial\.json$/m);
+
+  // Ambos se bajan de Pages, se validan (lista «ofertas» / objeto «series»)
+  // y se mueven de forma atómica desde un temporal de la misma carpeta.
+  const script = leer('despliegue/actualizar-ofertas.sh');
+  assert.match(script, /^BASE="https:\/\/dmi-2026\.github\.io\/offer-tracker\/datos"$/m);
+  assert.match(script, /^descargar ofertas\.json$/m);
+  assert.match(script, /^descargar historial\.json$/m);
+  assert.match(script, /isinstance\(datos\.get\("ofertas"\), list\)/);
+  assert.match(script, /isinstance\(datos\.get\("series"\), dict\)/);
+  assert.match(script, /mktemp "\$DESTINO\//);
+  assert.match(script, /mv "\$tmp" "\$DESTINO\/\$archivo"/);
+  assert.match(script, /--max-filesize/);
 });
 
 test('git ignora la llave, el .env y los datos del servidor', () => {

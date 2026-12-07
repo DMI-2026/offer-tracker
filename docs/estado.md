@@ -28,7 +28,7 @@
 | --- | --- | --- |
 | F1 | ✅ | Registro, inicio, cierre, persistencia y **recuperación de contraseña** con Firebase Auth; Express verifica el token (S4). |
 | F2 | ✅ | Entidades con CRUD en la nube: `ofertas/{id}`, `reportes/{id}` y `favoritos/{id}` (pertenecientes al usuario). Reglas con dueño y primitivas de alta/consulta/edición/baja probadas. |
-| F3 | ✅ | Servicio de proveedor de precios en Express con URL y credencial por entorno, timeout de 5 s, validación de respuesta y respaldo al catálogo simulado con aviso. `apps/api/.env.example` documenta las variables sin secretos. |
+| F3 | ✅ | Servicio de proveedor de precios en Express con URL y credencial por entorno, timeout de 5 s, validación de respuesta y respaldo al catálogo de ejemplo con aviso solo fuera de producción (en producción, sin `ofertas.json` válido responde 503 `SIN_DATOS`). `apps/api/.env.example` documenta las variables sin secretos. |
 | F4 | ✅ | Login, Inicio, Buscar, Favoritos, Alertas, Cuenta, Ajustes, Reportes y lector QR, con navegación inferior y `Navigator.push`. |
 | F5 | 🟡 | Validación en cliente (formularios, controladores) y reglas equivalentes en Firestore. El backend valida montos pero no todavía todos los campos. |
 | F6 | ✅ | Todas las pantallas remotas (`Buscar`, `Favoritos`, `Alertas`, `Cuenta y nube` y `Reportes`) muestran explícitamente carga, datos, vacío y error con opción de reintento. |
@@ -52,8 +52,8 @@
 | ID | Estado | Detalle |
 | --- | --- | --- |
 | P1 Cámara/galería | 🟡 | `image_picker` con reducción a 1200 px / calidad 70; la foto se valida (tipo real y 5 MB) y se guarda solo en el teléfono (`fotos_reportes/{uid}/{id}.jpg`, D-13), sin Storage; se borra con el reporte. Diálogo en contexto y alternativa de galería. Falta evidencia en teléfono real. |
-| P2 Ubicación | 🟡 | `geolocator` con precisión media, permiso en contexto (la explicación solo si no está concedido), detección de GPS apagado y zona manual; con ubicación la zona dice «Cercana a mi ubicación». Solo se usa en Reportes (la cercanía se quitó, D-14). Sin `ACCESS_FINE_LOCATION`. Falta evidencia en teléfono real. |
-| P3 Notificaciones | 🟡 | Recordatorio diario y de prueba, permiso en contexto, tres estados e interruptor. El manifest declara los receptores de `flutter_local_notifications` y `RECEIVE_BOOT_COMPLETED` (sin ellos el recordatorio nunca llegaba, #108). Falta evidencia física y push por evento. |
+| P2 Ubicación | 🟡 | `geolocator` con precisión media, permiso en contexto (la explicación solo si no está concedido), detección de GPS apagado y zona manual; con ubicación la zona dice «Cercana a mi ubicación». Solo se usa en Reportes (la cercanía se quitó, D-16). Sin `ACCESS_FINE_LOCATION`. Falta evidencia en teléfono real. |
+| P3 Notificaciones | 🟡 | Recordatorio diario y de prueba, permiso en contexto, tres estados e interruptor; avisos push de alertas por FCM. El manifest declara los receptores de `flutter_local_notifications` y `RECEIVE_BOOT_COMPLETED` (sin ellos el recordatorio nunca llegaba, #108). Falta evidencia física. |
 | O1 Biometría (2) | 🟡 | `local_auth` (con `FlutterFragmentActivity`) para confirmar guardar, editar o borrar un reporte; solo cuenta como disponible con una huella o rostro registrado. Sin biometría, diálogo de confirmación. Falta evidencia física. |
 | O2 Escáner QR (2) | 🟡 | `mobile_scanner` en vivo; antes de abrirlo se explica y pide la cámara, si falla se explica en español con «Abrir ajustes», y el código se anota en la descripción del reporte. Falta evidencia física. |
 | O7 Contacto (1) | 🟡 | `url_launcher` con `wa.me`, sin permisos de contactos; a un número de 10 dígitos se le antepone la lada 52. Falta evidencia. |
@@ -97,8 +97,8 @@ controlador → repositorio → servicio).
 | Onboarding de 3 pantallas | ✅ | `lib/onboarding/`, se muestra solo la primera vez. |
 | Búsquedas guardadas / alertas editables | ✅ | Entidad `alertas/{id}` con CRUD por uid y reglas; `AlertasPage` con alta, edición, pausa y baja. |
 | Voz → búsqueda | ✅ | `speech_to_text` detrás de `ServicioVoz`, en `es-MX`, con la consulta `RecognitionService` en el manifest; botón de micrófono en Buscar con estados «Escuchando…» y «no disponible en este teléfono». |
-| Orden por cercanía | ❌ Quitado | Usaba coordenadas inventadas; se quitó (D-14). |
-| Push real por bajada (FCM) | 🟡 | Documentado en `docs/03-integraciones.md`; requiere credenciales y disparador en la nube. |
+| Orden por cercanía | ❌ Quitado | Usaba coordenadas inventadas; se quitó (D-16). |
+| Push real por bajada (FCM) | 🟡 | Implementado: la API evalúa las alertas cada 30 min y avisa por FCM (A-03, D-15); la app registra el token en `dispositivos/{uid}`. Falta desplegar la imagen nueva, publicar las reglas y la evidencia en teléfono real. |
 
 ## 8. Lo que todavía bloquea la entrega final
 

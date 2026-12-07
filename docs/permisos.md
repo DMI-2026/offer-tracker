@@ -11,8 +11,8 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **P1** Cámara | `CAMERA` (ejecución) | `NSCameraUsageDescription` | US-09: fotografiar el producto de un reporte | Al tocar «Tomar foto» en Reportar oferta, tras el diálogo «Usar la cámara» | Se continúa sin foto o se elige de galería | Imagen reducida a 1200 px / calidad 70; se guarda **solo en el teléfono**, en el directorio privado de la app (`fotos_reportes/{uid}/{id}.jpg`, D-13); nunca se sube; se borra con el reporte o al desinstalar | Capturas pendientes en dispositivo físico |
 | **P1** Galería | Sin permiso de almacenamiento (selector del sistema) | `NSPhotoLibraryUsageDescription` | US-09: elegir una foto ya guardada | Al tocar «Elegir de galería» | Se continúa sin foto | Misma finalidad, almacenamiento local y retención que la cámara | Capturas pendientes |
-| **P2** Ubicación en primer foreground | `ACCESS_COARSE_LOCATION` (ejecución) | `NSLocationWhenInUseUsageDescription` | US-10: ubicar la tienda del reporte (único uso: la cercanía de tiendas se quitó, D-14) | Al tocar «Usar mi ubicación», tras el diálogo «Usar tu ubicación» si el permiso aún no está concedido; la zona pasa a «Cercana a mi ubicación» | Se elige una zona manual (Centro, Norte, Sur, Oriente, Poniente); elegirla descarta la ubicación | Coordenadas redondeadas a 3 decimales (~110 m, `ReportesController`), nunca con precisión de metros; las reglas exigen que estén en rango (C-18); se eliminan con el reporte | Capturas pendientes en dispositivo físico |
-| **P3** Notificaciones locales | `POST_NOTIFICATIONS` (ejecución, Android 13+) y `RECEIVE_BOOT_COMPLETED` (instalación, para reprogramar tras reiniciar) | Autorización en ejecución | US-11: aviso cuando baje un precio | Al activar el interruptor en Ajustes | Interruptor apagado, recordatorio dentro de la app, se puede reintentar | Preferencia local del recordatorio, no se sube a la nube, se borra al desinstalar | Pendiente en dispositivo físico |
+| **P2** Ubicación en primer foreground | `ACCESS_COARSE_LOCATION` (ejecución) | `NSLocationWhenInUseUsageDescription` | US-10: ubicar la tienda del reporte (único uso: la cercanía de tiendas se quitó, D-16) | Al tocar «Usar mi ubicación», tras el diálogo «Usar tu ubicación» si el permiso aún no está concedido; la zona pasa a «Cercana a mi ubicación» | Se elige una zona manual (Centro, Norte, Sur, Oriente, Poniente); elegirla descarta la ubicación | Coordenadas redondeadas a 3 decimales (~110 m, `ReportesController`), nunca con precisión de metros; las reglas exigen que estén en rango (C-18); se eliminan con el reporte | Capturas pendientes en dispositivo físico |
+| **P3** Notificaciones (locales y push) | `POST_NOTIFICATIONS` (ejecución, Android 13+) y `RECEIVE_BOOT_COMPLETED` (instalación, para reprogramar el recordatorio tras reiniciar) | Autorización en ejecución | US-11: aviso push cuando una oferta del día llega al precio objetivo de una alerta (revisado cada 30 min por la API) y recordatorio diario local a las 9:00 | Al crear una alerta (una vez por sesión, «Avisos de precio») o al activar «Avisos de precio» o «Recordatorio de precios» en Ajustes, siempre tras el diálogo explicativo; nunca al arrancar | Sin avisos ni recordatorio; las alertas siguen guardadas y se revisan en la app; se puede reintentar desde Alertas o Ajustes | Recordatorio: preferencia local, no se sube. Avisos: el token de FCM del teléfono se guarda en `dispositivos/{uid}` (solo el dueño y la API lo leen) y se borra al cerrar sesión, al apagar los avisos o si FCM lo invalida | Pendiente en dispositivo físico |
 | **O1** Biometría | `USE_BIOMETRIC` (instalación) | `NSFaceIDUsageDescription` | Confirmar guardar, editar o borrar un reporte | Al confirmar la acción, si el dispositivo la soporta **y** tiene una huella o rostro registrado (`getAvailableBiometrics`); `MainActivity` es `FlutterFragmentActivity`, que exige `local_auth` | Respaldo: al guardar, diálogo «¿Guardar este reporte?» con el resumen; editar y borrar ya tienen su diálogo; no hay PIN | No se guarda ningún dato biométrico | Capturas pendientes |
 | **O2** Escáner QR/código | `CAMERA` (ejecución) | `NSCameraUsageDescription` | US-12: anotar el código del producto en un reporte | Al tocar «Escanear código» en el formulario, tras el diálogo «Usar la cámara para escanear» si el permiso no está concedido; si la cámara falla, mensaje en español con «Abrir ajustes» | Se escriben los datos a mano | El código se anota en la descripción del reporte («Código: …»), no en «Producto» | Capturas pendientes |
 | **Voz** Búsqueda por voz | `RECORD_AUDIO` (ejecución) y la consulta `android.speech.RecognitionService` en `<queries>` (Android 11+) | `NSMicrophoneUsageDescription`, `NSSpeechRecognitionUsageDescription` | Buscar un producto dictando (`es-MX`) | Al tocar el micrófono; mientras escucha dice «Escuchando…» | Se escribe el producto; sin servicio de voz: «La búsqueda por voz no está disponible en este teléfono» | El audio lo procesa el servicio de voz; no se almacena en la app | Pendiente |
@@ -37,8 +37,16 @@ distintas y ninguna de 3 puntos (no requiere aprobación extraordinaria).
 - Ubicación: «Usamos tu ubicación aproximada sólo al registrar un reporte, para
   saber en qué zona está la tienda. No la guardamos con precisión de metros. Si
   la niegas, puedes elegir una zona de la lista.»
-- Notificaciones: «Activar notificaciones» (Ajustes), con explicación del
-  recordatorio diario a las 9:00.
+- Notificaciones, avisos de precio («Avisos de precio», al crear una alerta o
+  en Ajustes): «Te avisamos cuando una oferta llegue a tu precio objetivo:
+  cada 30 minutos revisamos las ofertas del día y, si alguna cuyo título
+  contiene tu búsqueda cuesta lo mismo o menos que tu objetivo, te llega una
+  notificación. Si dices que no, tus alertas siguen guardadas y puedes
+  revisarlas en la app.» (`lib/notificaciones/dialogo_avisos.dart`).
+- Notificaciones, recordatorio («Activar notificaciones», Ajustes): «Usamos
+  las notificaciones para el recordatorio diario de las 9:00 y, si los
+  activas, para los avisos de precio de tus alertas. Si dices que no, puedes
+  seguir buscando precios y ver tus alertas dentro de la app.»
 - Código: antes de abrir el lector, «Usamos la cámara sólo para leer el
   código de barras del producto y anotarlo en la descripción. No tomamos ni
   guardamos fotos. Si la niegas, puedes escribir los datos a mano.» Ya en el
@@ -67,6 +75,8 @@ En la app, los estados se modelan con `enum EstadoPermiso` en
 | Coordenada redondeada a 3 decimales / zona | Ubicar la tienda del reporte | Hasta que se borre el reporte | Sí, dentro del documento `reportes/{id}` |
 | Precio, tienda, producto y descripción | Comparar ofertas | Hasta que se borre el reporte | Sí, `reportes/{id}` |
 | Preferencia de recordatorio | Programar la notificación local | Hasta desinstalar o desactivar | No |
+| Token de notificaciones (FCM) y plataforma | Enviar al teléfono los avisos de precio de las alertas | Hasta cerrar sesión, apagar los avisos o que FCM lo invalide | Sí, `dispositivos/{uid}` (solo el dueño y la API) |
+| Preferencia «avisos apagados» | No volver a registrar el token si la persona apagó los avisos | Hasta desinstalar o volver a activarlos | No |
 | Código de barras leído | Anotarlo en la descripción del reporte | Hasta que se borre el reporte | Sí, como texto de la descripción en `reportes/{id}` |
 
 El aviso de privacidad simplificado está en Ajustes; la política pública se
@@ -89,6 +99,8 @@ flutter build apk --release
   y `ScheduledNotificationBootReceiver`, #108), según los plugins
   vigentes (`image_picker`, `mobile_scanner`, `permission_handler`, `geolocator`,
   `flutter_local_notifications`, `local_auth`, `speech_to_text`).
+  `firebase_messaging` no agrega permisos de ejecución: usa el mismo
+  `POST_NOTIFICATIONS` de P3.
 - Reglas de nube versionadas: `firestore.rules` (no hay reglas de Storage,
   D-13); publicar con `firebase deploy --only firestore:rules`.
 - Resultado de la revisión del manifiesto fusionado (2026-12-05, APK release
@@ -109,6 +121,8 @@ flutter build apk --release
 | `USE_FINGERPRINT` | `androidx.biometric` 1.1.0 | Normal | Equivalente antiguo de `USE_BIOMETRIC` para Android < 9 |
 | `com.google.android.providers.gsf.permission.READ_GSERVICES` | `recaptcha` (dependencia de Firebase Auth) | Normal | Lo usa la verificación antiabuso de Auth |
 | `mx.edu.utez.cazaofertas.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | `androidx.core` | Firma (propio de la app) | Protege receptores internos; ninguna otra app puede obtenerlo |
+| `com.google.android.c2dm.permission.RECEIVE` | `firebase_messaging` (2026-12-07, manifiesto fusionado del APK debug) | Normal | Recibir los avisos push de FCM |
+| `WAKE_LOCK` | `firebase_messaging` (2026-12-07, manifiesto fusionado del APK debug) | Normal | Procesar un aviso push con la pantalla apagada |
 
   No aparece ningún permiso de la lista prohibida (ubicación precisa o en
   segundo plano, almacenamiento, contactos, llamadas, SMS,

@@ -352,3 +352,28 @@ describe('auth: «Mantener sesión iniciada»', () => {
     assert.equal(sesiones[CLAVE], undefined);
   });
 });
+
+describe('auth: errores de la API con mensaje claro (#109)', () => {
+  async function errorDeLogin(respuesta) {
+    const { Auth } = cargarAuth({ backend: 'https://api.test', responder: () => respuesta });
+    let capturado;
+    await Auth.iniciarSesion({ correo: 'ana@example.com', contrasena: 'Segura123!' }).catch((e) => {
+      capturado = e;
+    });
+    return Auth.mapearError(capturado);
+  }
+
+  test('el 429 del limitador (sin «codigo») pide esperar un minuto', async () => {
+    assert.equal(
+      await errorDeLogin(json({ error: 'Demasiadas peticiones. Intenta más tarde.' }, 429)),
+      'Demasiados intentos. Espera un minuto e inténtalo de nuevo.',
+    );
+  });
+
+  test('SIN_CONEXION de la API dice que no se pudo conectar con el servidor', async () => {
+    assert.equal(
+      await errorDeLogin(json({ error: 'No pudimos conectar.', codigo: 'SIN_CONEXION' }, 503)),
+      'No pudimos conectar con el servidor. Revisa tu conexión.',
+    );
+  });
+});

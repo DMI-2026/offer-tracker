@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../alertas/alertas_page.dart';
@@ -11,6 +13,7 @@ import '../favoritos/favoritos_controller.dart';
 import '../favoritos/favoritos_page.dart';
 import '../favoritos/repositorio_favoritos.dart';
 import '../inicio/inicio_page.dart';
+import '../notificaciones/servicio_avisos_push.dart';
 import '../notificaciones/servicio_notificaciones.dart';
 import '../nube/cuenta_nube_page.dart';
 import '../nube/repositorio_ofertas_nube.dart';
@@ -39,6 +42,7 @@ class AppShell extends StatefulWidget {
     this.capacidades,
     this.onReenviarVerificacion,
     this.onComprobarVerificacion,
+    this.avisos,
   });
 
   final RepositorioProductos repositorio;
@@ -56,6 +60,7 @@ class AppShell extends StatefulWidget {
   final ServiciosCapacidades? capacidades;
   final Future<String> Function()? onReenviarVerificacion;
   final Future<String> Function()? onComprobarVerificacion;
+  final ServicioAvisosPush? avisos;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -67,6 +72,7 @@ class _AppShellState extends State<AppShell> {
   int _versionConsulta = 0;
   late final FavoritosController _favoritos;
   ReportesController? _reportes;
+  StreamSubscription<void>? _avisoAbierto;
 
   /// Datos de «Reportar esta oferta» para prellenar Reportes una sola vez.
   BorradorReporte? _borrador;
@@ -87,10 +93,19 @@ class _AppShellState extends State<AppShell> {
         uid: widget.usuario.id,
       );
     }
+    // Tocar un aviso de precio abre la pestaña Alertas.
+    final avisos = widget.avisos;
+    if (avisos != null) {
+      _avisoAbierto = avisos.abrirAlertas.listen((_) {
+        if (mounted) irA(3);
+      });
+      avisos.iniciarSesion(widget.usuario.id);
+    }
   }
 
   @override
   void dispose() {
+    _avisoAbierto?.cancel();
     _favoritos.dispose();
     _reportes?.dispose();
     super.dispose();
@@ -147,6 +162,7 @@ class _AppShellState extends State<AppShell> {
         correo: widget.usuario.correo,
         onReenviarVerificacion: widget.onReenviarVerificacion,
         onComprobarVerificacion: widget.onComprobarVerificacion,
+        avisos: widget.avisos,
       ),
       CuentaNubePage(
         usuario: widget.usuario,
@@ -155,6 +171,7 @@ class _AppShellState extends State<AppShell> {
         brillo: widget.brillo,
         onCambiarTema: widget.onCambiarTema,
         notificaciones: widget.notificaciones,
+        avisos: widget.avisos,
       ),
       if (_reportes != null)
         ReportesPage(
