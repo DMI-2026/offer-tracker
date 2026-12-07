@@ -16,7 +16,6 @@
   var R = App.runtime, I = App.intencion;
   var W = window, Filtros = App.Filtros, Navegacion = App.Navegacion;
   var Validacion = App.Validacion;
-  var MAX_PAGINAS = 12;
 
 /* ---------- Búsqueda ---------- */
 
@@ -42,11 +41,14 @@
     inputBusqueda.focus();
     renderInicio();
   });
-  $('#btn-reset-filtros').addEventListener('click', function () {
+  $('#btn-limpiar-busqueda').addEventListener('click', function () {
     inputBusqueda.value = '';
     estado.consulta = '';
     btnLimpiar.hidden = true;
     renderInicio();
+  });
+  $('#btn-reintentar').addEventListener('click', function () {
+    return cargarOfertasReales();
   });
 
   
@@ -72,33 +74,32 @@
     );
   }
 
-  /** Agrega la siguiente página; se detiene tras un tope para no crecer sin fin. */
+  /** Agrega la siguiente página sin repetir ofertas; al terminar oculta el indicador. */
   function pintarPagina() {
-    if (!R.listaBase.length || R.paginaCargada >= MAX_PAGINAS) {
-      $('#fin-lista').style.display = 'none';
-      return;
-    }
     var inicio = R.paginaCargada * R.PAGINA;
+    var fin = Math.min(inicio + R.PAGINA, R.listaBase.length);
     var nodos = [];
-    for (var i = inicio; i < inicio + R.PAGINA; i++) {
-      var producto = R.listaBase[i % R.listaBase.length];
-      var ciclo = Math.floor(i / R.listaBase.length);
-      var vistaId = ciclo ? producto.id + '~' + ciclo : producto.id;
-      R.mapaVista[vistaId] = producto;
-      nodos.push(tarjeta(producto, vistaId));
+    for (var i = inicio; i < fin; i++) {
+      var producto = R.listaBase[i];
+      R.mapaVista[producto.id] = producto;
+      nodos.push(tarjeta(producto, producto.id));
     }
-    var grid = $('#grid-productos');
-    grid.insertAdjacentHTML('beforeend', nodos.join(''));
-    var nuevas = Array.prototype.slice.call(grid.children, -nodos.length);
-    Componentes.engancharImagenes(grid);
-    Iconos.pintar(grid);
-    animarTarjetas(nuevas);
-    R.paginaCargada += 1;
-    $('#fin-lista').style.display = '';
+    if (nodos.length) {
+      var grid = $('#grid-productos');
+      grid.insertAdjacentHTML('beforeend', nodos.join(''));
+      var nuevas = Array.prototype.slice.call(grid.children, -nodos.length);
+      Componentes.engancharImagenes(grid);
+      Iconos.pintar(grid);
+      animarTarjetas(nuevas);
+      R.paginaCargada += 1;
+    }
+    var hayMas = fin < R.listaBase.length;
+    $('#fin-lista').style.display = hayMas ? '' : 'none';
+    if (!hayMas && R.observadorFin) R.observadorFin.disconnect();
   }
 
   function cargarMas() {
-    if (!R.listaBase.length) return;
+    if (R.paginaCargada * R.PAGINA >= R.listaBase.length) return;
     pintarPagina();
   }
 
@@ -112,59 +113,88 @@
       }, { rootMargin: '700px 0px' });
     }
     R.observadorFin.disconnect();
-    if (R.listaBase.length) R.observadorFin.observe(fin);
+    if (R.paginaCargada * R.PAGINA < R.listaBase.length) R.observadorFin.observe(fin);
   }
 
-  async function renderInicio() {
-    var token = ++R.solicitudApi;
-    R.catalogoActivo = R.productosReales.length ? R.productosReales : Datos.PRODUCTOS;
-    R.fuenteDatos = R.productosReales.length ? 'ofertas reales' : 'catálogo de ejemplo';
-
-    if (estado.consulta && W.CazaApi && !R.productosReales.length) {
-      $('#fuente-datos').textContent = 'buscando…';
-      try {
-        var respuesta = await W.CazaApi.buscar(estado.consulta, Datos.PRODUCTOS);
-        if (token !== R.solicitudApi) return;
-        if (respuesta.productos.length) {
-          R.catalogoActivo = respuesta.productos;
-          R.fuenteDatos = respuesta.aviso ? 'API con datos de ejemplo' : 'API';
-        }
-      } catch (error) {
-        if (token !== R.solicitudApi) return;
-        R.fuenteDatos = 'catálogo local (API no disponible)';
-      }
+  /** Cargando, error con «Reintentar» o nada cuando ya hay ofertas. */
+  function pintarEstadoFeed() {
+    var caja = $('#estado-feed');
+    var texto = $('#estado-feed-texto');
+    var reintentar = $('#btn-reintentar');
+    if (R.estadoFeed === 'cargando') {
+      texto.textContent = 'Cargando ofertas…';
+      reintentar.hidden = true;
+      caja.hidden = false;
+    } else if (R.estadoFeed === 'error') {
+      texto.textContent = 'No pudimos cargar las ofertas de hoy. Revisa tu conexión e inténtalo de nuevo.';
+      reintentar.hidden = false;
+      caja.hidden = false;
+    } else {
+      caja.hidden = true;
     }
-    $('#fuente-datos').textContent = R.fuenteDatos;
+  }
 
-    var consultaFiltro = R.fuenteDatos.indexOf('API') === 0 ? '' : estado.consulta;
-    R.listaBase = Filtros.buscar(R.catalogoActivo, {
-      consulta: consultaFiltro,
-      categoria: 'Todas',
-      precio: 'todos',
-      tiendas: [],
-      orden: 'precio',
-    });
+  function pintarVacio() {
+    var vacio = $('#vacio-busqueda');
+    vacio.hidden = R.estadoFeed !== 'listo' || R.listaBase.length > 0;
+    if (vacio.hidden) return;
+    $('#vacio-busqueda-texto').textContent = estado.consulta
+      ? 'Sin resultados en las ofertas de hoy para «' + estado.consulta + '».'
+      : 'Hoy no hay ofertas publicadas. Vuelve más tarde.';
+    $('#btn-limpiar-busqueda').hidden = !estado.consulta;
+  }
+
+  function renderInicio() {
+    // Solo ofertas reales de datos/ofertas.json; nunca el catálogo de ejemplo.
+    R.catalogoActivo = R.productosReales;
+    var etiquetas = { cargando: 'cargando…', error: 'sin datos', listo: R.fuenteDatos };
+    $('#fuente-datos').textContent = etiquetas[R.estadoFeed] || '';
+    R.listaBase = R.estadoFeed === 'listo'
+      ? Filtros.buscar(R.catalogoActivo, {
+          consulta: estado.consulta,
+          categoria: 'Todas',
+          precio: 'todos',
+          tiendas: [],
+          orden: 'precio',
+        })
+      : [];
     animarConteo($('#conteo-ofertas'), R.listaBase.length);
     $('#grid-productos').innerHTML = '';
     R.mapaVista = {};
     R.paginaCargada = 0;
-    $('#vacio-busqueda').hidden = R.listaBase.length > 0;
-    $('#fin-lista').style.display = R.listaBase.length ? '' : 'none';
+    pintarEstadoFeed();
+    pintarVacio();
+    $('#fin-lista').style.display = 'none';
     if (R.listaBase.length) pintarPagina();
     observarFin();
   }
 
+  /** Descarga datos/ofertas.json; si falla, muestra el error con «Reintentar». */
   async function cargarOfertasReales() {
     var modulo = W.CazaOfertas;
-    if (!modulo) return;
-    var datos = await modulo.cargar();
-    if (!datos) return;
+    R.estadoFeed = 'cargando';
+    renderInicio();
+    var datos = modulo ? await modulo.cargar() : null;
+    if (!datos) {
+      R.estadoFeed = 'error';
+      renderInicio();
+      return;
+    }
     R.reales = datos;
     R.productosReales = datos.ofertas.map(ofertaRealAProducto);
+    R.fuenteDatos = 'ofertas de hoy';
+    // Los guardados que siguen en el feed se actualizan con el precio de hoy.
+    R.productosReales.forEach(function (producto) {
+      if (Object.prototype.hasOwnProperty.call(estado.snapshots, producto.id)) {
+        estado.snapshots[producto.id] = producto;
+      }
+    });
+    persistir();
     try {
       var series = await modulo.cargarHistorial();
       if (series) R.historialReal = series;
     } catch (error) {}
+    R.estadoFeed = 'listo';
     renderInicio();
     App.renderTodo();
   }

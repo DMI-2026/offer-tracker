@@ -98,7 +98,7 @@ controlador → repositorio → servicio).
 | Búsquedas guardadas / alertas editables | ✅ | Entidad `alertas/{id}` con CRUD por uid y reglas; `AlertasPage` con alta, edición, pausa y baja. |
 | Voz → búsqueda | ✅ | `speech_to_text` detrás de `ServicioVoz`, botón de micrófono en Buscar. |
 | Orden por cercanía | 🟡 | `ServicioCercania` usa P2 y coordenadas de ejemplo; botón en la ficha con la aclaración «las ubicaciones de las tiendas son de ejemplo». Falta un catálogo de sucursales reales. |
-| Push real por bajada (FCM) | 🟡 | Implementado: la API evalúa las alertas cada 30 min y avisa por FCM (A-03, D-14); la app registra el token en `dispositivos/{uid}`. Falta desplegar la imagen nueva, publicar las reglas y la evidencia en teléfono real. |
+| Push real por bajada (FCM) | 🟡 | Implementado: la API evalúa las alertas cada 30 min y avisa por FCM (A-03, D-15); la app registra el token en `dispositivos/{uid}`. Falta desplegar la imagen nueva, publicar las reglas y la evidencia en teléfono real. |
 
 ## 8. Lo que todavía bloquea la entrega final
 

@@ -16,7 +16,7 @@
     '<button class="auth-close" id="auth-cerrar" type="button" aria-label="Cerrar acceso" data-icono="x"></button></div>' +
     '<div class="auth-scroll">' +
     '<h2 class="auth-greeting">Buenas decisiones<br>empiezan aquí.</h2>' +
-    '<p class="auth-sub">Tu cuenta es real (Firebase). Tus guardados y alertas se quedan en este dispositivo.</p>' +
+    '<p class="auth-sub">Usa la misma cuenta que en la app. En la web, tus guardados y alertas se quedan en este navegador.</p>' +
     '<div class="auth-tabs"><span class="auth-pill" id="auth-pill"></span>' +
     '<button id="tab-login" class="on" type="button">Iniciar sesión</button><button id="tab-registro" type="button">Crear cuenta</button></div>' +
     '<form class="auth-form" id="form-login" novalidate>' +
@@ -26,7 +26,7 @@
     '<label class="ver-pass recordar"><input type="checkbox" id="login-recordar"> Mantener sesión iniciada</label>' +
     '<p class="auth-hint">Márcala solo en tu propio dispositivo. Sin marcar, la sesión se cierra al cerrar el navegador.</p>' +
     '<p class="auth-err" id="login-err" role="status" aria-live="polite" hidden></p>' +
-    '<button class="btn btn-amarillo auth-submit" type="submit">Entrar</button>' +
+    '<button class="btn btn-amarillo auth-submit" type="submit">Iniciar sesión</button>' +
     '<button class="auth-link" id="btn-olvido" type="button">¿Olvidaste tu contraseña?</button>' +
     '<button class="auth-link" id="ir-registro" type="button">¿No tienes cuenta? Crea una</button>' +
     '</form>' +
@@ -67,6 +67,8 @@
 
   function abrirAuth(modo) {
     modoAuth(modo);
+    // [hidden] tiene display:none !important (#109): hay que quitarlo.
+    auth.hidden = false;
     auth.classList.add('abierto');
     auth.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
@@ -76,6 +78,7 @@
     if (!auth.classList.contains('abierto')) return;
     trampaAuth.cerrar();
     auth.classList.remove('abierto');
+    auth.hidden = true;
     auth.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
   }

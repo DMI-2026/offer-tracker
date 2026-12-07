@@ -18,31 +18,48 @@ function cargarPwa({
   listo = true,
   registro = 'ok',
   controlador = true,
-  yaRecargo = false,
-  sinStorage = false,
 } = {}) {
   const log = [];
   const oyentesVentana = {};
   const oyentesRegistro = {};
   const nuevo = { state: 'installing', oyentes: {} };
   nuevo.addEventListener = (tipo, fn) => (nuevo.oyentes[tipo] = fn);
-  const almacen = yaRecargo ? { 'caza-recarga': '1' } : {};
+  const avisos = [];
+  const crearNodo = (tag) => ({
+    tag,
+    hijos: [],
+    oyentes: {},
+    atributos: {},
+    textContent: '',
+    appendChild(hijo) {
+      this.hijos.push(hijo);
+    },
+    addEventListener(tipo, fn) {
+      this.oyentes[tipo] = fn;
+    },
+    setAttribute(k, v) {
+      this.atributos[k] = v;
+    },
+    remove() {
+      log.push('aviso-cerrado');
+    },
+  });
   const contexto = {
     console: { info: (m) => log.push(`info:${m}`), warn: (m) => log.push(`warn:${m}`) },
-    document: { readyState: listo ? 'complete' : 'loading' },
+    document: {
+      readyState: listo ? 'complete' : 'loading',
+      createElement: crearNodo,
+      body: {
+        appendChild(nodo) {
+          avisos.push(nodo);
+          log.push('aviso');
+        },
+      },
+    },
     window: {
       isSecureContext: seguro,
       location: { reload: () => log.push('reload') },
       addEventListener: (tipo, fn) => (oyentesVentana[tipo] = fn),
-    },
-    sessionStorage: {
-      getItem(k) {
-        if (sinStorage) throw new Error('SecurityError');
-        return almacen[k] || null;
-      },
-      setItem(k, v) {
-        almacen[k] = v;
-      },
     },
     navigator: soporta
       ? {
@@ -61,7 +78,7 @@ function cargarPwa({
       : {},
   };
   vm.runInNewContext(leer('js/pwa.js'), contexto);
-  return { log, oyentesVentana, oyentesRegistro, nuevo, almacen };
+  return { log, oyentesVentana, oyentesRegistro, nuevo, avisos };
 }
 
 describe('#52: registro del service worker', () => {
@@ -94,8 +111,10 @@ describe('#52: registro del service worker', () => {
     assert.deepEqual(log, ['register:sw.js', 'warn:No se pudo registrar el service worker:']);
   });
 
-  test('una versión nueva instalada recarga una sola vez', async () => {
-    const { log, oyentesRegistro, nuevo, almacen } = cargarPwa();
+  // #109: el cron publica varias veces al día; recargar solo borraba lo que
+  // la persona estaba escribiendo. Ahora se avisa y se recarga con su permiso.
+  test('una versión nueva instalada muestra «Hay una versión nueva» y no recarga sola', async () => {
+    const { log, oyentesRegistro, nuevo, avisos } = cargarPwa();
     await esperarMicrotareas();
 
     oyentesRegistro.updatefound();
@@ -103,28 +122,39 @@ describe('#52: registro del service worker', () => {
     nuevo.oyentes.statechange();
     nuevo.oyentes.statechange();
 
-    assert.deepEqual(log, ['register:sw.js', 'reload']);
-    assert.equal(almacen['caza-recarga'], '1');
+    assert.deepEqual(log, ['register:sw.js', 'aviso']);
+    assert.equal(avisos.length, 1, 'un solo aviso');
+    const textos = avisos[0].hijos.map((h) => h.textContent);
+    assert.deepEqual(textos, ['Hay una versión nueva.', 'Actualizar', 'Ahora no']);
+    assert.equal(avisos[0].atributos.role, 'status');
   });
 
-  test('no recarga en la primera instalación (sin controlador) ni si ya recargó', async () => {
-    for (const opciones of [{ controlador: false }, { yaRecargo: true }]) {
-      const { log, oyentesRegistro, nuevo } = cargarPwa(opciones);
+  test('«Actualizar» recarga; «Ahora no» cierra el aviso sin recargar', async () => {
+    for (const [indice, esperado] of [[1, 'reload'], [2, 'aviso-cerrado']]) {
+      const { log, oyentesRegistro, nuevo, avisos } = cargarPwa();
       await esperarMicrotareas();
       oyentesRegistro.updatefound();
       nuevo.state = 'installed';
       nuevo.oyentes.statechange();
-      assert.deepEqual(log, ['register:sw.js'], JSON.stringify(opciones));
+      avisos[0].hijos[indice].oyentes.click();
+      assert.deepEqual(log, ['register:sw.js', 'aviso', esperado]);
     }
   });
 
-  test('si sessionStorage está bloqueado recarga igual', async () => {
-    const { log, oyentesRegistro, nuevo } = cargarPwa({ sinStorage: true });
+  test('en la primera instalación (sin controlador) no avisa ni recarga', async () => {
+    const { log, oyentesRegistro, nuevo } = cargarPwa({ controlador: false });
     await esperarMicrotareas();
     oyentesRegistro.updatefound();
     nuevo.state = 'installed';
     nuevo.oyentes.statechange();
-    assert.deepEqual(log, ['register:sw.js', 'reload']);
+    assert.deepEqual(log, ['register:sw.js']);
+  });
+
+  test('nunca llama a location.reload sin un clic', () => {
+    const fuente = leer('js/pwa.js');
+    const llamadas = fuente.match(/location\.reload\(\)/g) || [];
+    assert.equal(llamadas.length, 1);
+    assert.match(fuente, /addEventListener\('click', function \(\) \{\s*window\.location\.reload\(\);/);
   });
 });
 

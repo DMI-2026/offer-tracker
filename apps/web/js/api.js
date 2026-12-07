@@ -1,5 +1,7 @@
-/* Cliente de la API Express para la web. Si la API no está disponible,
- * app.js conserva el catálogo local como respaldo.
+/* Cliente de /api/productos de la API Express (opcional). Desde #109 la
+ * portada no lo usa: muestra solo datos/ofertas.json, que se publica junto a
+ * la web, y si no carga muestra un error con «Reintentar» (nunca el catálogo
+ * de ejemplo).
  */
 (function (raiz) {
   'use strict';

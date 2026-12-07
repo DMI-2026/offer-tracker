@@ -24,14 +24,14 @@
 
   function renderFavoritos() {
     var productos = estado.favoritos.map(productoPorId).filter(Boolean);
-    $('#conteo-favoritos').textContent = productos.length + ' guardados';
+    $('#conteo-favoritos').textContent = Util.plural(productos.length, 'guardado');
     $('#lista-favoritos').innerHTML = productos.length
       ? productos.map(function (producto) {
           return '<div class="fila"><img src="' + esc(producto.img) + '" alt="" loading="lazy">' +
             '<div class="fila-info"><h4>' + esc(producto.nombre) + '</h4><p>' + esc(producto.marca) + '</p>' +
             '<span class="precio">' + esc(Util.pesos(Estado.precioMin(producto))) + '</span></div>' +
             '<div class="fila-acciones"><button class="icono-mini" type="button" data-ver="' + esc(producto.id) + '" aria-label="Ver ficha" data-icono="flecha"></button>' +
-            '<button class="icono-mini" type="button" data-quitar-fav="' + esc(producto.id) + '" aria-label="Quitar de favoritos" data-icono="x"></button></div></div>';
+            '<button class="icono-mini" type="button" data-quitar-fav="' + esc(producto.id) + '" aria-label="Quitar de Guardados" data-icono="x"></button></div></div>';
         }).join('')
       : '<div class="vacio"><div class="vacio-icono" data-icono="heart"></div><p>Aún no guardas productos.</p></div>';
     Iconos.pintar($('#lista-favoritos'));
@@ -43,24 +43,44 @@
     var cambio = false;
     estado.alertas.forEach(function (alerta) {
       if (alerta.activa === false || alerta.notificada) return;
-      var producto = productoPorId(alerta.productoId);
+      // Solo con el precio de las ofertas de hoy, nunca con la copia guardada.
+      var producto = App.productoActual(alerta.productoId);
       if (!producto) return;
       var precio = Estado.precioMin(producto);
       if (precio > alerta.objetivo) return;
-      var enviado = Avisos.mostrar(
+      // Se marca antes de mostrar para no repetir el aviso en cada repintado;
+      // si el navegador no pudo mostrarlo, se vuelve a intentar después.
+      alerta.notificada = true;
+      cambio = true;
+      Promise.resolve(Avisos.mostrar(
         'Precio alcanzado',
-        producto.nombre + ' ya está en ' + Util.pesos(precio) + ' (objetivo ' + Util.pesos(alerta.objetivo) + ').'
-      );
-      if (enviado) {
-        alerta.notificada = true;
-        cambio = true;
-      }
+        producto.nombre + ' ya está en ' + Util.pesos(precio) + ' (objetivo ' + Util.pesos(alerta.objetivo) + ').',
+        alerta.id
+      )).then(function (enviado) {
+        if (enviado) return;
+        alerta.notificada = false;
+        persistir();
+      });
     });
     if (cambio) persistir();
   }
 
+  function filaAlerta(alerta) {
+    var actual = App.productoActual(alerta.productoId);
+    var producto = actual || productoPorId(alerta.productoId);
+    var alcanzado = !!actual && Estado.precioMin(actual) <= alerta.objetivo;
+    var etiqueta = !actual
+      ? 'No está en las ofertas de hoy'
+      : alcanzado ? 'Precio alcanzado' : alerta.activa ? 'Activa' : 'Pausada';
+    return '<div class="fila">' + (producto && producto.img ? '<img src="' + esc(producto.img) + '" alt="" loading="lazy">' : '') +
+      '<div class="fila-info"><h4>' + esc(producto ? producto.nombre : 'Oferta guardada') + '</h4><p>Precio objetivo ' + esc(Util.pesos(alerta.objetivo)) + '</p>' +
+      '<span class="etiqueta' + (alcanzado ? ' alcanzado' : '') + '">' + esc(etiqueta) + '</span></div>' +
+      '<div class="fila-acciones"><button class="interruptor' + (alerta.activa ? ' activo' : '') + '" type="button" data-alerta-toggle="' + esc(alerta.id) + '" aria-label="Activar o pausar alerta" aria-pressed="' + !!alerta.activa + '"></button>' +
+      '<button class="icono-mini" type="button" data-alerta-borrar="' + esc(alerta.id) + '" aria-label="Borrar alerta" data-icono="x"></button></div></div>';
+  }
+
   function renderAlertas() {
-    $('#conteo-alertas').textContent = estado.alertas.length + ' alertas';
+    $('#conteo-alertas').textContent = Util.plural(estado.alertas.length, 'alerta');
     var aviso = $('#aviso-avisos');
     if (aviso) {
       var permisoAvisos = Avisos && Avisos.soportadas() ? Avisos.permiso() : 'no-soportado';
@@ -70,23 +90,14 @@
       if (textoAviso) {
         textoAviso.textContent =
           permisoAvisos === 'denied'
-            ? 'Los avisos están bloqueados en este navegador. Habilítalos en los ajustes del sitio para recibirlos.'
-            : 'Activa los avisos del navegador para enterarte cuando se alcance tu precio objetivo.';
+            ? 'Los avisos están bloqueados en este navegador. Habilítalos en los ajustes del sitio para verlos aquí.'
+            : 'Activa los avisos del navegador para verlos aquí cuando una oferta de hoy llegue a tu precio objetivo mientras la página está abierta.';
       }
       var botonAviso = $('#btn-activar-avisos');
       if (botonAviso) botonAviso.hidden = permisoAvisos === 'denied';
     }
     $('#lista-alertas').innerHTML = estado.alertas.length
-      ? estado.alertas.map(function (alerta) {
-          var producto = productoPorId(alerta.productoId);
-          if (!producto) return '';
-          var alcanzado = Estado.precioMin(producto) <= alerta.objetivo;
-          return '<div class="fila"><img src="' + esc(producto.img) + '" alt="" loading="lazy">' +
-            '<div class="fila-info"><h4>' + esc(producto.nombre) + '</h4><p>Precio objetivo ' + esc(Util.pesos(alerta.objetivo)) + '</p>' +
-            '<span class="etiqueta' + (alcanzado ? ' alcanzado' : '') + '">' + (alcanzado ? 'Precio alcanzado' : alerta.activa ? 'Activa' : 'Pausada') + '</span></div>' +
-            '<div class="fila-acciones"><button class="interruptor' + (alerta.activa ? ' activo' : '') + '" type="button" data-alerta-toggle="' + esc(alerta.id) + '" aria-label="Activar o pausar alerta" aria-pressed="' + !!alerta.activa + '"></button>' +
-            '<button class="icono-mini" type="button" data-alerta-borrar="' + esc(alerta.id) + '" aria-label="Borrar alerta" data-icono="x"></button></div></div>';
-        }).join('')
+      ? estado.alertas.map(filaAlerta).join('')
       : '<div class="vacio"><div class="vacio-icono" data-icono="bell"></div><p>Crea una alerta desde la ficha de un producto.</p></div>';
     Iconos.pintar($('#lista-alertas'));
     revisarAvisos();
@@ -104,9 +115,10 @@
     var contenedor = $('#perfil-contenido');
     if (!estado.sesion) {
       contenedor.innerHTML =
-        '<div class="perfil-form"><h3>Inicia sesión</h3>' +
-        '<p>Tu cuenta es real y la gestiona Firebase. Tus guardados y alertas se quedan en este dispositivo.</p>' +
-        '<button class="btn btn-amarillo btn-bloque" id="btn-entrar" type="button">Entrar</button></div>';
+        '<div class="perfil-form"><h3>Iniciar sesión</h3>' +
+        '<p>Usa la misma cuenta que en la app de Cazaofertas. En la web, tus guardados y alertas se quedan en este navegador; ' +
+        'las alertas con aviso al celular se crean en la app Android.</p>' +
+        '<button class="btn btn-amarillo btn-bloque" id="btn-entrar" type="button">Iniciar sesión</button></div>';
       $('#btn-entrar').addEventListener('click', function () {
         App.abrirAuth('login');
       });
@@ -119,13 +131,12 @@
       '<p>' + esc(estado.sesion.correo) + '</p>' +
       '<span class="etiqueta' + (verificado ? ' alcanzado' : '') + '">' + (verificado ? 'Correo verificado' : 'Correo sin verificar') + '</span></div>' +
       '<div class="perfil-stats"><div class="caja"><strong>' + estado.favoritos.length + '</strong><span>Guardados</span></div>' +
-      '<div class="caja"><strong>' + estado.alertas.length + '</strong><span>Alertas</span></div>' +
-      '<div class="caja"><strong>' + R.catalogoActivo.length + '</strong><span>Productos</span></div></div>' +
+      '<div class="caja"><strong>' + estado.alertas.length + '</strong><span>Alertas</span></div></div>' +
       (verificado ? '' : '<button class="btn btn-fantasma btn-bloque" id="btn-verificar" type="button">Reenviar correo de verificación</button>') +
       '<div class="bloque-opciones">' +
-      '<div class="opcion"><span class="op-ico" data-icono="privacidad"></span><span class="op-txt"><b>Privacidad</b><small>La cuenta la gestiona Firebase Auth. Guardados y alertas viven solo en este navegador.</small></span></div>' +
+      '<div class="opcion"><span class="op-ico" data-icono="privacidad"></span><span class="op-txt"><b>Privacidad</b><small>Es la misma cuenta de la app. Los guardados y alertas de la web viven solo en este navegador; las alertas con aviso al celular se crean en la app Android.</small></span></div>' +
       '<button class="opcion" id="btn-salir" type="button"><span class="op-ico" data-icono="salir"></span><span class="op-txt"><b>Cerrar sesión</b><small>Vuelve a la vista pública.</small></span><span class="ico" data-icono="flecha"></span></button>' +
-      '</div><p class="version">Cazaofertas v1.0 · web</p>';
+      '</div>';
     Iconos.pintar(contenedor);
     if (!verificado && $('#btn-verificar')) {
       $('#btn-verificar').addEventListener('click', async function () {
@@ -182,7 +193,7 @@
       var nombre = String(estado.sesion.nombre || estado.sesion.correo || '').split('@')[0];
       etiqueta.textContent = nombre.charAt(0).toUpperCase() + nombre.slice(1);
     } else {
-      etiqueta.textContent = 'Ingresa';
+      etiqueta.textContent = 'Iniciar sesión';
     }
   }
 
@@ -201,14 +212,7 @@
     var ver = evento.target.closest('[data-ver]');
     if (ver) return App.abrirFicha(ver.dataset.ver);
     var quitar = evento.target.closest('[data-quitar-fav]');
-    if (quitar) {
-      estado.favoritos = estado.favoritos.filter(function (id) {
-        return id !== quitar.dataset.quitarFav;
-      });
-      persistir();
-      renderTodo();
-      avisar('Quitado de favoritos.');
-    }
+    if (quitar) App.quitarGuardado(quitar.dataset.quitarFav);
   });
   $('#lista-alertas').addEventListener('click', function (evento) {
     var toggle = evento.target.closest('[data-alerta-toggle]');
@@ -223,11 +227,9 @@
       var idAlerta = borrar.dataset.alertaBorrar;
       var eliminada = estado.alertas.filter(function (a) { return a.id === idAlerta; })[0];
       estado.alertas = Cuentas.eliminarAlerta(estado.alertas, idAlerta);
-      if (eliminada && !estado.alertas.some(function (a) { return a.productoId === eliminada.productoId; })) {
-        var producto = productoPorId(eliminada.productoId);
-        if (!producto || !Cuentas.esFavorito(estado.favoritos, producto.id)) {
-          delete estado.snapshots[eliminada.productoId];
-        }
+      if (eliminada && !estado.alertas.some(function (a) { return a.productoId === eliminada.productoId; }) &&
+          !Cuentas.esFavorito(estado.favoritos, eliminada.productoId)) {
+        delete estado.snapshots[eliminada.productoId];
       }
       persistir();
       renderAlertas();

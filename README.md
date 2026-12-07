@@ -4,6 +4,12 @@ Aplicación que compara precios de un producto entre varias tiendas y avisa cuan
 
 Sitio publicado: https://dmi-2026.github.io/offer-tracker/
 
+La web publicada muestra las mejores ofertas del día en México (del RSS de
+Promodescuentos; cada oferta es de una sola tienda y abre su publicación
+original). Sus guardados y alertas se quedan en el navegador y las alertas se
+revisan solo mientras la página está abierta; los avisos al celular son de la
+app Android.
+
 Proyecto integrador del equipo 5 de 10.º C, Desarrollo Móvil Integral.
 
 ## Roles del equipo
@@ -24,7 +30,7 @@ persona aprueba su PR.
 
 Requisitos: Flutter 3.47.0 (fijado en `apps/mobile/.fvmrc`), Node.js 22 o posterior (lo exige `firebase-admin` 14) y Git Bash en Windows.
 
-App web (catálogo y comparador):
+App web (ofertas del día):
 
     cd apps/web
     python -m http.server 8095
@@ -71,7 +77,7 @@ Avisos de precio (FCM): con sesión y el permiso de notificaciones (se pide
 con explicación al crear una alerta o en Ajustes → «Avisos de precio»), la
 app guarda el token del teléfono en `dispositivos/{uid}` y la API, cada 30
 minutos, avisa cuando una oferta del día cuyo título contiene tu búsqueda
-llega a tu precio objetivo (D-14). El «Recordatorio de precios» de Ajustes es
+llega a tu precio objetivo (D-15). El «Recordatorio de precios» de Ajustes es
 otra cosa: un recordatorio local diario a las 9:00. En las pruebas FCM es un
 doble (`test/notificaciones/fakes_avisos.dart`).
 

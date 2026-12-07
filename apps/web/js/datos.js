@@ -1,4 +1,5 @@
-// Catálogo de ejemplo: mismo contrato que consumirá la API.
+// Catálogo de ejemplo: mismo contrato que consumirá la API. Desde #109 la web
+// ya no lo muestra (solo ofertas reales); se usa en pruebas y en TIENDAS.
 // oferta = { t: clave de tienda, precio: centavos enteros, envio: centavos, hace: minutos }
 
 // URL de Unsplash; cada foto se verificó con HTTP 200 antes de darla de alta.

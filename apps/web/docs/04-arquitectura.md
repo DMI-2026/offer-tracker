@@ -17,28 +17,28 @@ apps/web/
     ajustes.css       temas visuales y utilidades finales
   js/
     config.js         configuración pública (Firebase/API)
-    datos.js          catálogo de ejemplo
+    datos.js          tiendas conocidas y catálogo de ejemplo (solo pruebas)
     util.js           formato y normalización
     estado.js         derivados de producto (precio, ahorro, historial)
     filtros.js        búsqueda sobre el catálogo
-    cuentas.js        favoritos y alertas (funciones puras)
+    cuentas.js        guardados, alertas y migración de ids (funciones puras)
     iconos.js         SVG inline
     componentes.js    imágenes y respaldo
     producto.js       trampa de foco de modales
     navegacion.js     cierre con Escape
     ofertas.js        lectura del JSON de ofertas
-    api.js            cliente HTTP opcional
+    api.js            cliente de /api/productos (la portada no lo usa)
     auth.js           Firebase Auth / backend
-    notificaciones.js avisos del navegador
-    pwa.js            registro del service worker
+    notificaciones.js avisos del navegador (por el service worker)
+    pwa.js            registro del service worker y aviso de versión nueva
     app/
       contexto.js     estado, persistencia y utilidades compartidas
-      inicio.js       búsqueda, tarjetas e historial
-      listas.js       favoritos, alertas, perfil y navegación
+      inicio.js       carga de ofertas, búsqueda y tarjetas
+      listas.js       guardados, alertas, cuenta y navegación
       ficha.js        detalle de producto
       acceso.js       modal de login/registro
     app.js            arranque y cableado de eventos
-  sw.js               caché y modo sin conexión
+  sw.js               caché, modo sin conexión y clic en los avisos
 ```
 
 ## Capas
@@ -47,8 +47,8 @@ apps/web/
    componentes, responsive y ajustes. Sin lógica en el HTML.
 2. **Dominio puro.** `util`, `estado`, `filtros`, `cuentas`, `datos`. No tocan
    el DOM y se prueban con `node --test`.
-3. **Servicios.** `ofertas` (JSON real), `api` (Express opcional), `auth`
-   (Firebase/backend), `notificaciones` y `pwa`.
+3. **Servicios.** `ofertas` (JSON real), `api` (Express opcional; la portada
+   no lo usa desde #109), `auth` (Firebase/backend), `notificaciones` y `pwa`.
 4. **Interfaz.** `app/contexto` comparte estado y helpers; `app/inicio`,
    `app/listas`, `app/ficha` y `app/acceso` montan cada vista; `app.js` solo
    cablea eventos y arranca.
@@ -56,15 +56,22 @@ apps/web/
 6. **Persistencia.** `localStorage` para guardados y alertas de la web;
    Firebase Auth para la cuenta. El backend Express es opcional.
 7. **Caché.** `sw.js` precarga el shell, usa network-first para código/datos y
-   deja copia para abrir sin red.
+   deja copia para abrir sin red. Al tocar un aviso de precio enfoca la
+   pestaña de la web o abre su alcance (`notificationclick`). Con una versión
+   nueva, `pwa.js` muestra «Hay una versión nueva» y solo recarga al tocar
+   «Actualizar».
 
-## Flujo de búsqueda
+## Flujo de carga y búsqueda
 
-1. `app/inicio.js` escucha `#input-busqueda`.
-2. Actualiza `estado.consulta` y llama a `filtros.buscar`.
-3. `estado.js` calcula mejor precio y ahorro.
-4. `componentes.js` arma tarjetas y las inserta en `#grid-productos`.
-5. El scroll infinito agrega páginas cuando se llega al final.
+1. Al abrir, `app/inicio.js` muestra «Cargando ofertas…» y descarga
+   `datos/ofertas.json` con `ofertas.js`. Si falla, muestra «No pudimos cargar
+   las ofertas de hoy» con «Reintentar». Nunca muestra el catálogo de ejemplo.
+2. Cada oferta se convierte en producto con id `real-{clave}` (estable).
+3. `app/inicio.js` escucha `#input-busqueda`, actualiza `estado.consulta` y
+   filtra con `filtros.buscar` sobre las ofertas de hoy. Sin resultados dice
+   «Sin resultados en las ofertas de hoy para «…»» con «Limpiar búsqueda».
+4. Las tarjetas se insertan en `#grid-productos` de 12 en 12; el scroll
+   infinito se detiene en la última oferta (no repite) y oculta `#fin-lista`.
 
 ## Flujo de cuenta y datos
 
@@ -74,13 +81,23 @@ apps/web/
 3. La sesión se guarda como token de Firebase; `contexto.js` la expone a las
    vistas.
 4. Guardados y alertas de la web se guardan en `localStorage` (documentado en
-   `legal.html`); los avisos del navegador se disparan al alcanzar el objetivo.
+   `legal.html`); no se suben a la cuenta. Al cargar, `cuentas.migrarGuardados`
+   pasa los ids viejos `real-rN-clave` a `real-clave` y descarta los del
+   catálogo de ejemplo.
+5. Las alertas se comparan solo con las ofertas de hoy (nunca con la copia
+   guardada) mientras la página está abierta; si el precio llega al objetivo,
+   `notificaciones.js` muestra el aviso con `registration.showNotification`
+   (respaldo: `new Notification` donde exista). Quitar un guardado conserva
+   su copia si una alerta la usa, y una alerta cuya oferta ya no está en el
+   feed se sigue viendo y se puede borrar.
 
 ## Historial de precios
 
 `scripts/actualizar-ofertas.mjs` registra un punto diario por oferta en
-`datos/historial.json`. La ficha muestra la gráfica solo con 2+ días reales; no
-se inventan precios. Si la oferta desaparece del feed, deja de acumular.
+`datos/historial.json`, con la clave de la oferta como llave. La ficha muestra
+la gráfica solo con 2+ días reales; con un solo día dice «Precio registrado
+hoy» (o la fecha) sin prometer más. No se inventan precios. Si la oferta
+desaparece del feed, deja de acumular.
 
 ## Cómo escala
 

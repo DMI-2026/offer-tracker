@@ -1,5 +1,5 @@
 // apps/api/src/servicios/avisosServicio.js
-// Avisos push de las alertas de precio (D-05, A-03, M-09). Cada corrida lee
+// Avisos push de las alertas de precio (D-05, A-03, M-10). Cada corrida lee
 // las alertas activas de Firestore, las compara con las ofertas del día
 // (ofertas.json) y, si alguna llega al precio objetivo, manda un aviso por
 // FCM al dispositivo del dueño (`dispositivos/{uid}`). `avisos/{alertaId}`

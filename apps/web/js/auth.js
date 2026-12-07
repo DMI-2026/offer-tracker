@@ -108,6 +108,10 @@
       API_KEY_HTTP_REFERRER_BLOCKED: 'Este dominio no está autorizado para iniciar sesión. Pide que agreguen el dominio en Firebase.',
       UNAUTHORIZED_DOMAIN: 'Este dominio no está autorizado para iniciar sesión. Pide que agreguen el dominio en Firebase.',
       NETWORK: 'No pudimos conectar. Revisa tu conexión e intenta de nuevo.',
+      // Errores de la API (/api/auth/*): el limitador responde 429 sin
+      // «codigo» y SIN_CONEXION cuando la API no llega a Firebase (#109).
+      DEMASIADOS_INTENTOS: 'Demasiados intentos. Espera un minuto e inténtalo de nuevo.',
+      SIN_CONEXION: 'No pudimos conectar con el servidor. Revisa tu conexión.',
       SIN_CONFIG: 'El acceso no está configurado todavía.',
       SIN_SESION: 'Inicia sesión otra vez.',
     };
@@ -143,6 +147,8 @@
       datos = await respuesta.json();
     } catch (error) {}
     if (!respuesta.ok) {
+      // 429 del limitador de la API: no trae «codigo» (el de Firebase sí).
+      if (respuesta.status === 429 && !(datos && datos.codigo)) throw { codigo: 'DEMASIADOS_INTENTOS' };
       throw {
         codigo: (datos && (datos.codigo || datos.error)) || 'ERROR',
         mensaje: datos && datos.error,

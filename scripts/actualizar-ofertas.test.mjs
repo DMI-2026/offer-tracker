@@ -57,8 +57,14 @@ test('mapearItem calcula la clave y el id que usa el historial', () => {
   const oferta = mapearItem(crearItem(), 2);
 
   assert.equal(oferta.clave, '123456');
-  assert.equal(oferta.id, 'r3-123456');
+  // #109: antes era 'r3-123456' (con la posición en el feed) y cambiaba en
+  // cada actualización; guardados y alertas no encontraban la oferta.
+  assert.equal(oferta.id, 'po-123456');
   assert.equal(oferta.moneda, 'MXN');
+});
+
+test('mapearItem da el mismo id a la misma oferta en cualquier posición (#109)', () => {
+  assert.equal(mapearItem(crearItem(), 0).id, mapearItem(crearItem(), 7).id);
 });
 
 test('mapearItem descarta imágenes que no son https', () => {

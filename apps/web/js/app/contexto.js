@@ -22,10 +22,18 @@
   App.Validacion = Validacion;
 
   var almacen = Cuentas.crearAlmacen(W.localStorage, 'cazaofertas.v1');
-  var guardado = almacen.leer();
+  // Guardados con el id viejo (real-rN-clave) o del catálogo de ejemplo se
+  // pasan al formato actual una sola vez (#109).
+  var guardado = Cuentas.migrarGuardados(almacen.leer());
+  if (guardado.cambio) {
+    almacen.guardar({ favoritos: guardado.favoritos, alertas: guardado.alertas, snapshots: guardado.snapshots });
+  }
   var R = (App.runtime = {
-    catalogoActivo: Datos.PRODUCTOS,
-    fuenteDatos: 'catálogo local',
+    // Solo ofertas reales: el catálogo de ejemplo (js/datos.js) ya no se
+    // muestra (#109). estadoFeed: 'cargando' | 'listo' | 'error'.
+    catalogoActivo: [],
+    estadoFeed: 'cargando',
+    fuenteDatos: '',
     solicitudApi: 0,
     reales: null,
     productosReales: [],
@@ -75,7 +83,20 @@
     W.clearTimeout(temporizadorToast);
     temporizadorToast = W.setTimeout(function () { toast.classList.remove('visible'); }, 2600);
   }
+  /** «26 ofertas», o «3 de 26 ofertas» al buscar. */
+  function textoConteo(valor) {
+    var catalogo = R.catalogoActivo.length;
+    return estado.consulta
+      ? valor + ' de ' + Util.plural(catalogo, 'oferta')
+      : Util.plural(valor, 'oferta');
+  }
+
   function animarConteo(elemento, total) {
+    if (R.estadoFeed !== 'listo') {
+      elemento.dataset.valor = '0';
+      elemento.textContent = '';
+      return;
+    }
     var desde = Number(elemento.dataset.valor || 0);
     elemento.dataset.valor = String(total);
     elemento.classList.remove('animando');
@@ -85,7 +106,7 @@
     function paso(ahora) {
       var t = Math.min(1, (ahora - inicio) / 380);
       var valor = Math.round(desde + (total - desde) * t);
-      elemento.textContent = valor + ' de ' + R.catalogoActivo.length + ' productos';
+      elemento.textContent = textoConteo(valor);
       if (t < 1) W.requestAnimationFrame(paso);
     }
     W.requestAnimationFrame(paso);
@@ -169,8 +190,11 @@
       ? modulo.minutosDesde(oferta.fecha || (R.reales && R.reales.actualizadoEn))
       : null;
     var tienda = claveTiendaReal(oferta.tienda);
+    var clave = oferta.clave || String(oferta.enlace || '').split('-').pop();
     return {
-      id: 'real-' + (oferta.id || indice),
+      // La clave de Promodescuentos no cambia entre actualizaciones del feed;
+      // oferta.id antes llevaba la posición (rN-clave) y sí cambiaba (#109).
+      id: 'real-' + (clave || oferta.id || indice),
       nombre: oferta.titulo || 'Oferta real',
       marca: oferta.tienda || 'Tienda',
       categoria: oferta.categoria || 'Otros',
@@ -180,7 +204,7 @@
           : '',
       desc: 'Oferta real publicada en ' + (oferta.tienda || 'la tienda') + '.',
       enlace: oferta.enlace || '',
-      clave: oferta.clave || String(oferta.enlace || '').split('-').pop(),
+      clave: clave,
       ofertas: [{
         t: tienda,
         precio: oferta.precioCentavos,
@@ -203,29 +227,54 @@
   
 /* ---------- Guardados (favoritos) ---------- */
 
+  /** El producto en las ofertas de hoy, o null si ya no está en el feed. */
+  function productoActual(id) {
+    var llave = String(id == null ? '' : id);
+    return Estado.porId(R.productosReales, llave) || null;
+  }
+
+  /**
+   * Primero las ofertas de hoy; si ya no están, la copia guardada (snapshot)
+   * para poder mostrar y borrar el guardado o la alerta.
+   */
   function productoPorId(id) {
     var llave = String(id == null ? '' : id);
     if (propio(R.mapaVista, llave)) return R.mapaVista[llave];
-    if (propio(estado.snapshots, llave)) return estado.snapshots[llave];
-    var base = llave.split('~')[0];
-    return Estado.porId(R.catalogoActivo, base) ||
-      Estado.porId(R.productosReales, base) ||
-      Estado.porId(Datos.PRODUCTOS, base) ||
-      (propio(estado.snapshots, base) ? estado.snapshots[base] : null) || null;
+    return productoActual(llave) ||
+      Estado.porId(R.catalogoActivo, llave) ||
+      (propio(estado.snapshots, llave) ? estado.snapshots[llave] : null);
+  }
+
+  /** Quita un guardado; conserva su snapshot si una alerta todavía lo usa. */
+  function quitarGuardado(id) {
+    var llave = String(id == null ? '' : id);
+    estado.favoritos = estado.favoritos.filter(function (f) {
+      return f !== llave;
+    });
+    var usadoPorAlerta = estado.alertas.some(function (a) {
+      return a.productoId === llave;
+    });
+    if (!usadoPorAlerta) delete estado.snapshots[llave];
+    persistir();
+    App.renderTodo();
+    refrescarCorazones(llave, false);
+    avisar('Quitado de Guardados.');
   }
 
   /** Guarda o quita un producto de guardados y refresca la interfaz. */
   function alternarGuardado(producto) {
     if (!producto) return false;
+    if (Cuentas.esFavorito(estado.favoritos, producto.id)) {
+      quitarGuardado(producto.id);
+      return false;
+    }
     estado.favoritos = Cuentas.alternarFavorito(estado.favoritos, producto.id);
-    var guardado = Cuentas.esFavorito(estado.favoritos, producto.id);
-    if (guardado) estado.snapshots[producto.id] = producto;
-    else delete estado.snapshots[producto.id];
+    estado.snapshots[producto.id] = producto;
     persistir();
     App.renderTodo();
-    refrescarCorazones(producto.id, guardado);
-    avisar(guardado ? 'Guardado en tus productos.' : 'Quitado de guardados.');
-    return guardado;
+    refrescarCorazones(producto.id, true);
+    avisar('Agregado a Guardados.');
+    return true;
   }
 
   function refrescarCorazones(id, activo) {
@@ -307,9 +356,10 @@
         '<p class="nota">Aún no hay historial para esta oferta.</p></div>';
     }
     if (serie.length === 1) {
+      var hoy = new Date().toISOString().slice(0, 10);
+      var cuando = serie[0].d === hoy ? 'hoy' : 'el ' + fechaCorta(serie[0].d);
       return '<div class="bloque"><h3>Historial de precio</h3>' +
-        '<p class="nota">Precio registrado hoy: <strong>' + esc(Util.pesos(serie[0].p)) + '</strong>. ' +
-        'El historial se completa con los próximos días; mañana ya debería aparecer la línea.</p></div>';
+        '<p class="nota">Precio registrado ' + esc(cuando) + ': <strong>' + esc(Util.pesos(serie[0].p)) + '</strong>.</p></div>';
     }
     var primero = serie[0].p;
     var ultimo = serie[serie.length - 1].p;
@@ -327,6 +377,7 @@
   App.burbujaEn = burbujaEn; App.mostrarImagenesFeed = mostrarImagenesFeed;
   App.claveTiendaReal = claveTiendaReal; App.ofertaRealAProducto = ofertaRealAProducto;
   App.productoPorId = productoPorId; App.alternarGuardado = alternarGuardado;
+  App.productoActual = productoActual; App.quitarGuardado = quitarGuardado;
   App.refrescarCorazones = refrescarCorazones; App.renderGuardados = renderGuardados;
   App.enlaceDeProducto = enlaceDeProducto; App.irALaPagina = irALaPagina;
   App.fechaCorta = fechaCorta; App.graficaReal = graficaReal; App.bloqueHistorial = bloqueHistorial;

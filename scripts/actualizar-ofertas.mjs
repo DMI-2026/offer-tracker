@@ -80,7 +80,9 @@ export function mapearItem(item, indice) {
   const fechaValida = fecha && !Number.isNaN(Date.parse(fecha)) ? new Date(fecha).toISOString() : null;
 
   return {
-    id: 'r' + (indice + 1) + '-' + (enlace.split('-').pop() || indice),
+    // Estable entre actualizaciones: no lleva la posición en el feed (#109).
+    // `clave` (la misma de historial.json) no cambia.
+    id: 'po-' + (clave || enlace.split('-').pop() || indice),
     clave,
     titulo,
     tienda,

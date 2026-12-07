@@ -85,11 +85,11 @@ const FECHA_DIA = /^\d{4}-\d{2}-\d{2}$/;
 /**
  * Clave de la serie en historial.json: el número de la oferta en
  * Promodescuentos. Acepta la clave sola («1216073») o el id que devuelve
- * /api/productos («r7-1216073»).
+ * /api/productos («po-1216073», o el formato anterior «r7-1216073»).
  */
 function claveHistorial(productoId) {
   const id = String(productoId || '').trim();
-  const deOferta = id.match(/^r\d+-(\d+)$/);
+  const deOferta = id.match(/^(?:po|r\d+)-(\d+)$/);
   return deOferta ? deOferta[1] : id;
 }
 

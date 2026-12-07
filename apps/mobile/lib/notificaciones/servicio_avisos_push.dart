@@ -36,7 +36,7 @@ abstract interface class MensajeriaPush {
   Future<void> borrarToken();
 }
 
-/// `dispositivos/{uid}` = {token, plataforma, actualizado} (M-09, C-22).
+/// `dispositivos/{uid}` = {token, plataforma, actualizado} (M-10, C-22).
 abstract interface class RegistroDispositivos {
   Future<void> guardar(
     String uid, {
