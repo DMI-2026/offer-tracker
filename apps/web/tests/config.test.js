@@ -43,3 +43,11 @@ test('el despliegue de Pages no quita la API de la CSP', () => {
     assert.doesNotMatch('https://cazaofertas.duckdns.org', new RegExp(patron.trim()));
   }
 });
+
+test('el monitoreo de salud revisa la misma API que usa la web', () => {
+  const flujo = fs.readFileSync(path.join(WEB, '../../.github/workflows/salud-api.yml'), 'utf8');
+  const origen = new URL(configuracion().CAZA_API_URL).origin;
+  assert.ok(flujo.includes(`${origen}/api/salud`), `salud-api.yml no revisa ${origen}/api/salud`);
+  assert.match(flujo, /schedule:\s*\n\s*- cron:/, 'debe correr programado');
+  assert.match(flujo, /permissions:\s*\n\s*contents: read/, 'solo lectura del repositorio');
+});
