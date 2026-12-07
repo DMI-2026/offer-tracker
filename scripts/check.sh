@@ -26,6 +26,7 @@ done
   PRECIOS_PROVEEDOR=promodescuentos PRECIOS_API_URL=https://proveedor.invalid \
   PRECIOS_API_KEY=clave-falsa OFERTAS_JSON=/no/existe.json \
   ALERTAS_DB=firestore ALERTAS_JSON=/no/existe/alertas.json \
+  AVISOS_ALERTAS=1 AVISOS_INTERVALO_MIN=7 \
   RATE_LIMIT_GLOBAL=1 RATE_LIMIT_PRODUCTOS=1 RATE_LIMIT_ALERTAS=1 RATE_LIMIT_AUTH=1 \
   NODE_ENV=production CORS_ORIGINS=https://otro.invalid TRUST_PROXY=1 \
   FIREBASE_SERVICE_ACCOUNT_JSON='{}' FIREBASE_WEB_API_KEY=clave-falsa \

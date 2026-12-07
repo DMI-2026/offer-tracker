@@ -182,4 +182,16 @@ async function buscarEnProveedor(
   return { configurado: true, ofertas: validas, fuente: 'proveedor' };
 }
 
-module.exports = { buscarEnProveedor, validarOferta };
+/**
+ * El paquete completo de ofertas.json (`OFERTAS_JSON`), con la misma caché por
+ * mtime que la búsqueda. Lo usan los avisos de alertas (avisosServicio.js).
+ */
+async function leerOfertasDelDia(ruta = RUTA_OFERTAS) {
+  const paquete = await leerOfertas(ruta);
+  if (!paquete || !Array.isArray(paquete.ofertas)) {
+    throw new Error('El JSON de ofertas reales no es válido');
+  }
+  return paquete;
+}
+
+module.exports = { buscarEnProveedor, leerOfertasDelDia, validarOferta };

@@ -447,7 +447,8 @@ class _ConsejoCard extends StatelessWidget {
                 SizedBox(width: 14),
                 Expanded(
                   child: Text(
-                    'Activa una alerta y te avisamos cuando el precio baje.',
+                    'Crea una alerta y te avisamos cuando una oferta del día '
+                    'llegue a tu precio objetivo.',
                     style: TextStyle(
                       color: ColoresApp.tinta,
                       fontWeight: FontWeight.w700,

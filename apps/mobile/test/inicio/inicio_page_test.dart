@@ -69,7 +69,10 @@ void main() {
 
     await tester.tap(find.byTooltip('Mis alertas'));
     await tester.tap(
-      find.text('Activa una alerta y te avisamos cuando el precio baje.'),
+      find.text(
+        'Crea una alerta y te avisamos cuando una oferta del día '
+        'llegue a tu precio objetivo.',
+      ),
     );
 
     expect(destinos, ['alertas', 'alertas']);
@@ -82,7 +85,10 @@ void main() {
     await tester.tap(find.text('Gaming'));
     await tester.tap(find.byTooltip('Mis alertas'));
     await tester.tap(
-      find.text('Activa una alerta y te avisamos cuando el precio baje.'),
+      find.text(
+        'Crea una alerta y te avisamos cuando una oferta del día '
+        'llegue a tu precio objetivo.',
+      ),
     );
 
     expect(destinos, ['buscar', 'buscar', 'buscar']);

@@ -1,16 +1,26 @@
 import 'package:flutter/material.dart';
 
 import '../diseno/tema_app.dart';
+import '../notificaciones/dialogo_avisos.dart';
+import '../notificaciones/servicio_avisos_push.dart';
 import '../notificaciones/servicio_notificaciones.dart';
 import 'ajustes_controller.dart';
 import 'preferencias_ajustes.dart';
 import 'servicio_permisos.dart';
 
 class AjustesPage extends StatefulWidget {
-  const AjustesPage({super.key, this.controller, this.notificaciones});
+  const AjustesPage({
+    super.key,
+    this.controller,
+    this.notificaciones,
+    this.avisos,
+  });
 
   final AjustesController? controller;
   final ServicioNotificaciones? notificaciones;
+
+  /// Avisos push de alertas (FCM); null en web o si no están disponibles.
+  final ServicioAvisosPush? avisos;
 
   @override
   State<AjustesPage> createState() => _AjustesPageState();
@@ -54,7 +64,7 @@ class _AjustesPageState extends State<AjustesPage> {
       ResultadoRecordatorio.activado => 'Recordatorio activado.',
       ResultadoRecordatorio.desactivado => 'Recordatorio desactivado.',
       ResultadoRecordatorio.permisoDenegado =>
-        'Sin permiso no podemos enviarte avisos. Puedes activarlo más tarde.',
+        'Sin permiso no podemos enviarte el recordatorio. Puedes activarlo más tarde.',
       ResultadoRecordatorio.permisoDenegadoPermanentemente =>
         'El permiso está bloqueado. Ábrelo en los ajustes del sistema.',
       ResultadoRecordatorio.error =>
@@ -103,9 +113,10 @@ class _AjustesPageState extends State<AjustesPage> {
           builder: (context) => AlertDialog(
             title: const Text('Activar notificaciones'),
             content: const Text(
-              'Usamos las notificaciones solo para avisarte cuando baje el '
-              'precio de un producto que sigues. Si dices que no, puedes '
-              'seguir buscando precios y ver tus alertas dentro de la app.',
+              'Usamos las notificaciones para el recordatorio diario de las '
+              '9:00 y, si los activas, para los avisos de precio de tus '
+              'alertas. Si dices que no, puedes seguir buscando precios y ver '
+              'tus alertas dentro de la app.',
             ),
             actions: [
               TextButton(
@@ -120,6 +131,30 @@ class _AjustesPageState extends State<AjustesPage> {
           ),
         ) ??
         false;
+  }
+
+  Future<void> _cambiarAvisos(bool activo) async {
+    final avisos = widget.avisos;
+    if (avisos == null) return;
+    if (!activo) {
+      await avisos.desactivar();
+      if (!mounted) return;
+      _mostrarMensaje('Avisos de precio desactivados.');
+      return;
+    }
+    final activos = await pedirAvisosExplicado(context, avisos);
+    if (!mounted) return;
+    _mostrarMensaje(
+      activos
+          ? 'Avisos de precio activados.'
+          : 'No se activaron los avisos de precio.',
+    );
+  }
+
+  void _mostrarMensaje(String mensaje) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(mensaje)));
   }
 
   Future<void> _enviarPrueba() async {
@@ -152,7 +187,9 @@ class _AjustesPageState extends State<AjustesPage> {
             'No usamos los datos para publicidad ni los compartimos con '
             'terceros. Se conservan mientras exista tu cuenta y se eliminan al '
             'borrarla. La preferencia de recordatorios se guarda solo en tu '
-            'teléfono.\n\n'
+            'teléfono. Si activas los avisos de precio, guardamos en tu '
+            'cuenta el token de notificaciones de este teléfono solo para '
+            'enviártelos; se borra al cerrar sesión o al desactivarlos.\n\n'
             'Puedes solicitar acceso, corrección o eliminación de tus datos en '
             'el correo del equipo. Aviso simplificado de la LFPDPPP.',
           ),
@@ -193,6 +230,27 @@ class _AjustesPageState extends State<AjustesPage> {
               const _Seccion(titulo: 'Notificaciones'),
               _GrupoAjustes(
                 children: [
+                  if (widget.avisos != null) ...[
+                    ListenableBuilder(
+                      listenable: widget.avisos!,
+                      builder: (context, _) => SwitchListTile(
+                        key: const Key('ajustes-avisos-precio'),
+                        value: widget.avisos!.activos,
+                        onChanged: _cambiarAvisos,
+                        secondary: const _IconoAjuste(
+                          icono: Icons.notifications_active_outlined,
+                          color: ColoresApp.lima,
+                        ),
+                        title: const Text('Avisos de precio'),
+                        subtitle: const Text(
+                          'Cuando una oferta del día con tu búsqueda en el '
+                          'título llega a tu precio objetivo (revisamos cada '
+                          '30 min)',
+                        ),
+                      ),
+                    ),
+                    const Divider(height: 1, indent: 76),
+                  ],
                   SwitchListTile(
                     value: _controller.recordatorioActivo,
                     onChanged:
@@ -202,7 +260,9 @@ class _AjustesPageState extends State<AjustesPage> {
                       color: Color(0xFFE8E1FF),
                     ),
                     title: const Text('Recordatorio de precios'),
-                    subtitle: const Text('Todos los días a las 9:00'),
+                    subtitle: const Text(
+                      'Recordatorio local todos los días a las 9:00',
+                    ),
                   ),
                   const Divider(height: 1, indent: 76),
                   ListTile(

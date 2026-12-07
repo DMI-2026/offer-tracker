@@ -557,3 +557,74 @@ test('#49: nadie escribe ni lee el perfil de otra cuenta', async () => {
     }),
   );
 });
+
+// Avisos push (FCM): el token del dispositivo solo lo lee y escribe su dueño;
+// `avisos` solo lo usa la API con Admin SDK.
+function dispositivoValido(campos = {}) {
+  return {
+    token: 'token-fcm-de-prueba-0123456789abcdef',
+    plataforma: 'android',
+    actualizado: '2026-12-07T12:00:00.000Z',
+    ...campos,
+  };
+}
+
+test('dispositivos: el dueño crea, actualiza, lee y borra su token', async () => {
+  const db = ambiente.authenticatedContext('usuario-1').firestore();
+  const propio = doc(db, 'dispositivos/usuario-1');
+  await assertSucceeds(setDoc(propio, dispositivoValido()));
+  await assertSucceeds(
+    setDoc(propio, dispositivoValido({ token: 'otro-token-fcm-0123456789', plataforma: 'ios' })),
+  );
+  await assertSucceeds(getDoc(propio));
+  await assertSucceeds(deleteDoc(propio));
+});
+
+test('dispositivos: nadie lee ni escribe el token de otra cuenta', async () => {
+  await ambiente.withSecurityRulesDisabled((contexto) =>
+    setDoc(doc(contexto.firestore(), 'dispositivos/usuario-2'), dispositivoValido()),
+  );
+  const db = ambiente.authenticatedContext('usuario-1').firestore();
+  const ajeno = doc(db, 'dispositivos/usuario-2');
+  await assertFails(getDoc(ajeno));
+  await assertFails(setDoc(ajeno, dispositivoValido()));
+  await assertFails(deleteDoc(ajeno));
+  await assertFails(setDoc(doc(db, 'dispositivos/usuario-3'), dispositivoValido()));
+
+  const anonimo = ambiente.unauthenticatedContext().firestore();
+  await assertFails(getDoc(doc(anonimo, 'dispositivos/usuario-2')));
+  await assertFails(setDoc(doc(anonimo, 'dispositivos/usuario-2'), dispositivoValido()));
+});
+
+test('dispositivos: claves extra, token corto o largo y plataforma desconocida se rechazan', async () => {
+  const db = ambiente.authenticatedContext('usuario-1').firestore();
+  const propio = doc(db, 'dispositivos/usuario-1');
+  await assertFails(setDoc(propio, dispositivoValido({ uid: 'usuario-1' })));
+  await assertFails(setDoc(propio, dispositivoValido({ token: 'corto' })));
+  await assertFails(setDoc(propio, dispositivoValido({ token: 'x'.repeat(4097) })));
+  await assertFails(setDoc(propio, dispositivoValido({ token: 12345 })));
+  await assertFails(setDoc(propio, dispositivoValido({ plataforma: 'web' })));
+  await assertFails(setDoc(propio, dispositivoValido({ actualizado: 'ayer' })));
+  const { actualizado: _omitido, ...sinFecha } = dispositivoValido();
+  await assertFails(setDoc(propio, sinFecha));
+  await assertSucceeds(setDoc(propio, dispositivoValido({ token: 'x'.repeat(20) })));
+  await assertSucceeds(setDoc(propio, dispositivoValido({ token: 'x'.repeat(4096) })));
+});
+
+test('avisos: ninguna cuenta los lee ni los escribe, ni siquiera el dueño de la alerta', async () => {
+  await ambiente.withSecurityRulesDisabled((contexto) =>
+    setDoc(doc(contexto.firestore(), 'avisos/usuario-1_0'), {
+      clave: '100',
+      precio_centavos: 45000,
+      enviado: '2026-12-07T12:00:00.000Z',
+    }),
+  );
+  const db = cuentaVerificada('usuario-1').firestore();
+  const aviso = doc(db, 'avisos/usuario-1_0');
+  await assertFails(getDoc(aviso));
+  await assertFails(
+    setDoc(aviso, { clave: '100', precio_centavos: 1, enviado: '2026-12-07T12:00:00.000Z' }),
+  );
+  await assertFails(deleteDoc(aviso));
+  await assertFails(setDoc(doc(db, 'avisos/usuario-1_1'), { clave: '1' }));
+});

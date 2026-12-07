@@ -5,6 +5,7 @@ import '../ajustes/ajustes_page.dart';
 import '../core/formato.dart';
 import '../core/validacion.dart';
 import '../diseno/tema_app.dart';
+import '../notificaciones/servicio_avisos_push.dart';
 import '../notificaciones/servicio_notificaciones.dart';
 import '../sesion/usuario_sesion.dart';
 import 'oferta_nube.dart';
@@ -20,6 +21,7 @@ class CuentaNubePage extends StatefulWidget {
     this.brillo,
     this.onCambiarTema,
     this.notificaciones,
+    this.avisos,
   });
 
   final UsuarioSesion usuario;
@@ -28,6 +30,7 @@ class CuentaNubePage extends StatefulWidget {
   final Brightness? brillo;
   final Future<void> Function(Brightness)? onCambiarTema;
   final ServicioNotificaciones? notificaciones;
+  final ServicioAvisosPush? avisos;
 
   @override
   State<CuentaNubePage> createState() => _CuentaNubePageState();
@@ -302,7 +305,9 @@ class _CuentaNubePageState extends State<CuentaNubePage> {
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (_) => AjustesPage(
-                              notificaciones: widget.notificaciones),
+                            notificaciones: widget.notificaciones,
+                            avisos: widget.avisos,
+                          ),
                         ),
                       ),
                       icon: const Icon(Icons.settings_outlined),

@@ -25,7 +25,7 @@ Para desarrollo con reinicio automático se usa `npm run dev`; las pruebas, con
 | `GET /api/productos?q=` | No | Ofertas que coinciden con `q` (máx. 10 con `promodescuentos`), de menor a mayor precio: `{consulta, total, ofertas, fuente, aviso?}`. `fuente` es `promodescuentos` (ofertas reales de `OFERTAS_JSON`), `proveedor`/`proveedor-cache` (modo `generico`) o `catalogo-simulado` (ejemplo, siempre con `aviso`, solo fuera de producción). En producción, sin `ofertas.json` válido responde **503 `SIN_DATOS`**. |
 | `GET /api/productos/:id/historial` | No | Historial real de precios por día, leído de `HISTORIAL_JSON`: `{productoId, fuente, historial: [{fecha: "AAAA-MM-DD", precioCentavos}], actualizadoEn?}`. `:id` es la clave de Promodescuentos (`1216073`) o el id de oferta de `/api/productos` (`po-1216073`; también el formato anterior `r7-1216073`). Sin archivo o sin serie: `historial: []` y `fuente: "sin-historial"`; con datos, `fuente: "historial-real"`. Nunca se inventan puntos. |
 | `GET /api/alertas` | Token | Alertas del usuario del token (nunca las de otro): `{total, alertas}`. |
-| `POST /api/alertas` | Token y correo verificado | Crea una alerta `{productoId, montoObjetivoCentavos, moneda?: "MXN"}` en la primera ranura libre `{uid}_0`…`{uid}_49` (C-21). 201 con la alerta; 400 `VALIDACION`; 403 `CORREO_NO_VERIFICADO`; 409 `LIMITE_ALERTAS` con las 50 ocupadas; 503 `ALERTAS_NO_DISPONIBLE` si Firestore falla (no guarda nada). |
+| `POST /api/alertas` | Token y correo verificado | Crea una alerta `{productoId, montoObjetivoCentavos, moneda?: "MXN"}` en la primera ranura libre `{uid}_0`…`{uid}_49` (C-21). 201 con la alerta; 400 `VALIDACION`; 403 `CORREO_NO_VERIFICADO`; 409 `LIMITE_ALERTAS` con las 50 ocupadas; 503 `ALERTAS_NO_DISPONIBLE` si Firestore falla (no guarda nada). Con `AVISOS_ALERTAS=1` la API evalúa las alertas activas cada 30 minutos y avisa por FCM (ver «Avisos push de alertas»). |
 | `POST /api/auth/registro` | No | Crea la cuenta (`nombre`, `correo`, `contrasena`) y envía el correo de verificación (`verificacionEnviada`); con `ALERTAS_DB=firestore` crea el perfil `usuarios/{uid}` (M-08). |
 | `POST /api/auth/login` | No | Inicia sesión (`correo`, `contrasena`); misma respuesta si la cuenta no existe o la contraseña está mal. Crea el perfil si falta, sin pisar uno existente (M-08). |
 | `POST /api/auth/recuperar` | No | Envía el enlace para cambiar la contraseña; misma respuesta exista o no el correo. |
@@ -105,6 +105,35 @@ Firebase (vacío si no hay); el nombre se recorta a 60 y un correo inválido no
 se escribe. Si Firestore falla o tarda más de 5 s, la respuesta de
 `/api/auth/*` no cambia (201/200) y el log solo lleva el código del error, sin
 correo ni uid. Sin esa variable no se intenta conectar.
+
+### Avisos push de alertas (FCM)
+
+Con `AVISOS_ALERTAS=1` y `ALERTAS_DB=firestore`, `src/index.js` programa
+`evaluarAlertas` (`src/servicios/avisosServicio.js`): la primera corrida un
+minuto después de arrancar y luego cada `AVISOS_INTERVALO_MIN` minutos (30 por
+defecto, de 5 a 1440), sin solapar corridas, sin retener el proceso y
+deteniéndose con SIGTERM. Cada corrida:
+
+1. Lee `OFERTAS_JSON` (misma caché por mtime que la búsqueda) y hasta 500
+   alertas con `activa == true`.
+2. Una alerta coincide con una oferta si todas las palabras de su término (sin
+   acentos ni mayúsculas, de dos letras o más) aparecen como palabras del
+   título (también en plural con -s/-es), la oferta está en MXN y su precio es
+   igual o menor al objetivo. Elige la más barata.
+3. No avisa si `avisos/{alertaId}` ya tiene la misma oferta (`clave`) con
+   precio igual o menor, ni si el último aviso fue hace menos de 12 horas, ni
+   si la cuenta no tiene `dispositivos/{uid}`.
+4. Envía con `getMessaging().send` (canal Android `avisos_precio`, prioridad
+   alta; `data.alerta` y `data.enlace` si es https) y guarda `avisos/{alertaId}`.
+   Hasta 200 envíos por corrida.
+5. Si FCM rechaza el token, borra `dispositivos/{uid}`; otro error solo se
+   registra con su código y la corrida sigue.
+
+El log de cada corrida es una línea con conteos, sin uid, correo, término ni
+token: `[avisos] evaluadas=12 enviadas=1 fallidas=0`. Si falta la credencial o
+`ofertas.json`, registra `[avisos] corrida fallida: <código>` y la API sigue
+respondiendo. La cuenta de servicio necesita el rol *Firebase Cloud Messaging
+API Admin*.
 
 ### Despliegue
 

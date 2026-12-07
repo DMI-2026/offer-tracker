@@ -84,6 +84,9 @@ test('Compose: sin puertos publicados y con el contenedor encerrado', () => {
   assert.match(compose, /FIREBASE_SERVICE_ACCOUNT_FILE: \/run\/secrets\/firebase/);
   assert.doesNotMatch(compose, /FIREBASE_SERVICE_ACCOUNT_JSON/);
   assert.match(compose, /\.\/datos:\/datos:ro/);
+  // Avisos push de alertas: necesitan Firestore y el mismo ofertas.json.
+  assert.match(compose, /^\s*AVISOS_ALERTAS: "1"$/m);
+  assert.match(compose, /^\s*ALERTAS_DB: firestore$/m);
 });
 
 test('el historial real llega al contenedor igual que ofertas.json', () => {

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cazaofertas/notificaciones/servicio_notificaciones.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -59,6 +61,24 @@ class _PluginFalso implements FlutterLocalNotificationsPlugin {
   @override
   Future<void> cancel({required int id, String? tag}) async =>
       canceladas.add(id);
+
+  final mostradas = <(int, String?, String?, NotificationDetails?)>[];
+
+  @override
+  Future<void> show({
+    required int id,
+    String? title,
+    String? body,
+    NotificationDetails? notificationDetails,
+    String? payload,
+  }) async =>
+      mostradas.add((id, title, body, notificationDetails));
+
+  // En las pruebas no hay plataforma Android: el canal se omite.
+  @override
+  T? resolvePlatformSpecificImplementation<
+          T extends FlutterLocalNotificationsPlatform>() =>
+      null;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -169,5 +189,50 @@ void main() {
 
     expect(plugin.canceladas, [1000, 1001]);
     expect(plugin.inicios, hasLength(1));
+  });
+
+  test('el recordatorio usa su canal y dice que es un recordatorio', () async {
+    final plugin = _PluginFalso();
+    final servicio = ServicioNotificacionesLocal(plugin: plugin);
+
+    await servicio.programarRecordatorio(
+      titulo: 't',
+      cuerpo: 'c',
+      demora: const Duration(seconds: 5),
+    );
+
+    final android = plugin.programadas.single.detalles.android!;
+    expect(android.channelId, 'recordatorios_precio');
+    expect(android.channelDescription, contains('Recordatorio'));
+    expect(android.channelDescription, contains('no es un aviso de precio'));
+  });
+
+  test('un aviso push en primer plano se muestra en el canal avisos_precio',
+      () async {
+    final plugin = _PluginFalso();
+    final servicio = ServicioNotificacionesLocal(plugin: plugin);
+
+    await servicio.mostrarAvisoPrecio(titulo: 'Bajó', cuerpo: 'Amazon');
+    await servicio.mostrarAvisoPrecio(titulo: 'Bajó otra', cuerpo: 'Liverpool');
+
+    expect(plugin.mostradas, hasLength(2));
+    final (id, titulo, cuerpo, detalles) = plugin.mostradas.first;
+    expect((titulo, cuerpo), ('Bajó', 'Amazon'));
+    // Dos avisos no se pisan entre sí ni pisan los recordatorios.
+    expect(id, isNot(plugin.mostradas.last.$1));
+    expect(id, isNot(anyOf(1000, 1001)));
+    expect(detalles!.android!.channelId, 'avisos_precio');
+    expect(detalles.android!.channelName, 'Avisos de precio');
+    expect(ServicioNotificacionesLocal.canalAvisosId, 'avisos_precio');
+  });
+
+  test('el canal de avisos es el mismo que manda la API', () {
+    final api =
+        File('../api/src/servicios/avisosServicio.js').readAsStringSync();
+    expect(
+      api,
+      contains(
+          "CANAL_ANDROID = '${ServicioNotificacionesLocal.canalAvisosId}'"),
+    );
   });
 }
