@@ -19,9 +19,9 @@ const {
 
 /**
  * Fábrica de la app para poder inyectar dobles en las pruebas (S4, F3).
- * @param {{verificarToken?: Function, opcionesProveedor?: object, limites?: object, alertas?: object}} dependencias
+ * @param {{verificarToken?: Function, opcionesProveedor?: object, rutaHistorial?: string, limites?: object, alertas?: object}} dependencias
  */
-function crearApp({ verificarToken, opcionesProveedor, limites, auth, alertas } = {}) {
+function crearApp({ verificarToken, opcionesProveedor, rutaHistorial, limites, auth, alertas } = {}) {
   const app = express();
   const topes = {
     global: Number(process.env.RATE_LIMIT_GLOBAL) || 120,
@@ -35,6 +35,8 @@ function crearApp({ verificarToken, opcionesProveedor, limites, auth, alertas } 
   app.set('json escape', true);
   if (process.env.TRUST_PROXY === '1') app.set('trust proxy', 1);
   app.locals.opcionesProveedor = opcionesProveedor;
+  // Sin valor, productosServicio usa HISTORIAL_JSON (o apps/web/datos).
+  app.locals.rutaHistorial = rutaHistorial;
 
   app.use(cabecerasSeguridad);
   app.use(crearCors());
