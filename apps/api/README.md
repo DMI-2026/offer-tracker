@@ -16,7 +16,7 @@ Endpoints previstos (fase 1):
 
 - `GET /api/productos?q=` — busca un producto y devuelve las ofertas por tienda.
 - `GET /api/productos/:id/historial` — precios históricos para la gráfica.
-- `POST /api/alertas` — registra una alerta de bajada de precio.
+- `POST /api/alertas` — registra una alerta de bajada de precio; la API la evalúa cada 30 minutos y avisa por FCM (ver «Avisos push de alertas»).
 
 ## Seguridad y límites
 
@@ -46,6 +46,35 @@ Firebase (vacío si no hay); el nombre se recorta a 60 y un correo inválido no
 se escribe. Si Firestore falla o tarda más de 5 s, la respuesta de
 `/api/auth/*` no cambia (201/200) y el log solo lleva el código del error, sin
 correo ni uid. Sin esa variable no se intenta conectar.
+
+### Avisos push de alertas (FCM)
+
+Con `AVISOS_ALERTAS=1` y `ALERTAS_DB=firestore`, `src/index.js` programa
+`evaluarAlertas` (`src/servicios/avisosServicio.js`): la primera corrida un
+minuto después de arrancar y luego cada `AVISOS_INTERVALO_MIN` minutos (30 por
+defecto, de 5 a 1440), sin solapar corridas, sin retener el proceso y
+deteniéndose con SIGTERM. Cada corrida:
+
+1. Lee `OFERTAS_JSON` (misma caché por mtime que la búsqueda) y hasta 500
+   alertas con `activa == true`.
+2. Una alerta coincide con una oferta si todas las palabras de su término (sin
+   acentos ni mayúsculas, de dos letras o más) aparecen como palabras del
+   título (también en plural con -s/-es), la oferta está en MXN y su precio es
+   igual o menor al objetivo. Elige la más barata.
+3. No avisa si `avisos/{alertaId}` ya tiene la misma oferta (`clave`) con
+   precio igual o menor, ni si el último aviso fue hace menos de 12 horas, ni
+   si la cuenta no tiene `dispositivos/{uid}`.
+4. Envía con `getMessaging().send` (canal Android `avisos_precio`, prioridad
+   alta; `data.alerta` y `data.enlace` si es https) y guarda `avisos/{alertaId}`.
+   Hasta 200 envíos por corrida.
+5. Si FCM rechaza el token, borra `dispositivos/{uid}`; otro error solo se
+   registra con su código y la corrida sigue.
+
+El log de cada corrida es una línea con conteos, sin uid, correo, término ni
+token: `[avisos] evaluadas=12 enviadas=1 fallidas=0`. Si falta la credencial o
+`ofertas.json`, registra `[avisos] corrida fallida: <código>` y la API sigue
+respondiendo. La cuenta de servicio necesita el rol *Firebase Cloud Messaging
+API Admin*.
 
 ### Despliegue
 

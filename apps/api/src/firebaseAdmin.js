@@ -1,6 +1,7 @@
 // apps/api/src/firebaseAdmin.js
 // Una sola app de firebase-admin para todo el backend (S4). firebase-admin 14
-// solo expone la API modular: initializeApp/cert, getAuth y getFirestore.
+// solo expone la API modular: initializeApp/cert, getAuth, getFirestore
+// y getMessaging (avisos de alertas).
 // La credencial (fuera del repositorio) se lee de FIREBASE_SERVICE_ACCOUNT_FILE,
 // un archivo de solo lectura como un secreto de Docker, o de
 // FIREBASE_SERVICE_ACCOUNT_JSON, el JSON en una sola línea.
@@ -71,10 +72,17 @@ function obtenerFirestore() {
   return getFirestore(obtenerAppAdmin());
 }
 
+/** FCM para los avisos de alertas (rol «Firebase Cloud Messaging API Admin»). */
+function obtenerMessaging() {
+  const { getMessaging } = require('firebase-admin/messaging');
+  return getMessaging(obtenerAppAdmin());
+}
+
 module.exports = {
   credencialDesdeEntorno,
   crearAppAdmin,
   obtenerAppAdmin,
   obtenerAuth,
   obtenerFirestore,
+  obtenerMessaging,
 };
