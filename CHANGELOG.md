@@ -6,6 +6,11 @@ y el proyecto usa versionado semántico.
 
 ## [Sin publicar]
 
+### Corregido
+
+- Prueba de la API «responde 201 solo después de que Firestore confirma» era
+  inestable (esperaba 50 ms fijos); ahora espera a que la petición llegue.
+
 ### Cambiado
 
 - El APK entrega la interfaz amarilla de la web (`CazaApp`) y no la verde
