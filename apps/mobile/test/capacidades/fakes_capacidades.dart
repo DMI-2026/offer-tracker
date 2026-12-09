@@ -42,15 +42,18 @@ class FotoFalsa implements ServicioFoto {
   }
 }
 
-/// Doble del almacenamiento local de fotos (D-13): recuerda qué fotos hay
-/// «en el teléfono» con claves `uid/reporteId`.
+/// Doble del almacenamiento de fotos (D-17): recuerda qué fotos hay con
+/// claves `uid/reporteId` (nube o copia local, da igual para el controlador).
 class AlmacenFotosFalso implements ServicioAlmacenamientoFotos {
   final Set<String> existentes = {};
   final List<String> guardadas = [];
   final List<String> borradas = [];
   final List<String> leidas = [];
   Uint8List bytes = Uint8List.fromList([0xFF, 0xD8, 0xFF]);
+  final List<String> subidasLocales = [];
   bool fallarLectura = false;
+  bool fallarGuardado = false;
+  bool fallarBorrado = false;
 
   @override
   Future<void> guardar({
@@ -58,12 +61,24 @@ class AlmacenFotosFalso implements ServicioAlmacenamientoFotos {
     required String reporteId,
     required String ruta,
   }) async {
+    if (fallarGuardado) throw Exception('sin red');
     guardadas.add('$uid/$reporteId');
     existentes.add('$uid/$reporteId');
   }
 
   @override
+  Future<bool> subirCopiaLocal({
+    required String uid,
+    required String reporteId,
+  }) async {
+    if (!existentes.contains('$uid/$reporteId')) return false;
+    subidasLocales.add('$uid/$reporteId');
+    return true;
+  }
+
+  @override
   Future<void> borrar({required String uid, required String reporteId}) async {
+    if (fallarBorrado) throw Exception('sin red');
     borradas.add('$uid/$reporteId');
     existentes.remove('$uid/$reporteId');
   }

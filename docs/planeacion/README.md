@@ -9,11 +9,16 @@
 **Cazaofertas**: comparador de precios entre tiendas. El usuario busca un producto,
 compara ofertas, guarda favoritos, crea alertas de bajada de precio y reporta una
 oferta real con foto y ubicación de la tienda. Los datos personales (cuenta,
-ubicación y alertas; la foto se queda en el teléfono) justifican autenticación,
+ubicación, alertas y la foto del reporte, que se sube a la nube y solo ve su dueño, D-17) justifican autenticación,
 nube y permisos restringidos.
 
 Entregables: app Flutter (`apps/mobile`), API Express (`apps/api`), web de
 demostración (`apps/web`) y evidencia en `docs/`.
+
+> Nota 2026-12-09: la foto del reporte pasó de Firebase Storage a guardarse solo
+> en el teléfono (D-13, 2026-12-06) y luego a subirse a Firestore, solo su
+> dueño (D-17, en implementación en otra rama); el texto de arriba describe la
+> etapa de D-13. El estado vigente está en `docs/estado.md`.
 
 ## 2. Estrategia de versionamiento
 
@@ -49,7 +54,19 @@ demostración (`apps/web`) y evidencia en `docs/`.
 | H6 | 4 dic | Permisos, 3 estados, optativas, manifiesto | 🔄 En curso |
 | H7 | 7–11 dic | AAB/APK firmado, distribución y defensa | ⬜ Pendiente |
 
+> Nota 2026-12-09: la columna «Estado actual» es la del cierre de la Unidad II y
+> no se reescribe. Desde entonces P1, P2 y P3 están implementados (con evidencia
+> física pendiente), existe la Release de GitHub con el APK arm64 de la versión
+> 2.0.0 y el expediente de distribución está en `docs/distribucion/`. El estado
+> actual de cada requisito está en `docs/estado.md`.
+
 ## 4. Responsables por capacidad
+
+> Nota 2026-12-09: la tabla siguiente es la de la etapa web (noviembre) y se
+> conserva como historia. Los roles de entonces ya no describen quién hace qué:
+> la tabla vigente de responsables por capacidad está en el
+> [README de la raíz](../../README.md#responsables-por-capacidad), derivada del
+> historial de commits.
 
 | Integrante | Capacidad / requisito | Evidencia |
 | --- | --- | --- |
@@ -60,9 +77,13 @@ demostración (`apps/web`) y evidencia en `docs/`.
 | Josué Rosales García | Catálogo, QA manual y reporte | `docs/qa.md`, `docs/reporte-qa.md` |
 | José Eduardo Casarrubias Aleman | Integraciones, Firebase, PWA y revisión | PR #26, `apps/web/js/pwa.js`, `docs/evidencias/firebase/` |
 
-La tabla de responsabilidades por **capacidad** (P1, P2, P3, O1, O2, O7, O10) se
-mantiene en `docs/permisos.md`; cada integrante debe poder explicar y modificar
-en vivo su parte (criterio de la defensa).
+La tabla de responsabilidades por **capacidad** (F1 a F7, S1 a S8, P1, P2, P3,
+O1, O2, O6, O7 y O10, más API, despliegue y documentación) está en
+[`README.md`](../../README.md#responsables-por-capacidad) (sección «Responsables
+por capacidad»), no en `docs/permisos.md`: ese documento describe permisos,
+textos de propósito e inventario de datos por capacidad, no personas. Cada
+integrante debe poder explicar y modificar en vivo su parte (criterio de la
+defensa).
 
 ## 5. Definition of done
 
@@ -82,6 +103,9 @@ Un cambio se considera terminado solo si:
   `docs/permisos.md` y se captura en `docs/evidencias/permisos/`.
 - **Optativas de 3 puntos:** no se usan; por eso no hace falta aprobación
   extraordinaria del docente. Se eligen O1 (2), O2 (2), O7 (1) y O10 (1) = 6 puntos.
+- **Nota 2026-12-09:** el caso ya no usa el catálogo simulado en producción: las
+  ofertas salen del RSS de Promodescuentos (D-14) y la API corre en Oracle
+  (D-11). Los dos riesgos siguientes se conservan como estaban en la Unidad II.
 - **Proveedor de precios:** sin credenciales reales, el adaptador HTTP queda
   configurable por `--dart-define` y el catálogo simulado sigue siendo el
   predeterminado para pruebas. No se versiona ninguna llave.

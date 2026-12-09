@@ -77,8 +77,9 @@
   function propio(objeto, llave) {
     return !!objeto && Object.prototype.hasOwnProperty.call(objeto, llave);
   }
+  /** Guarda en este navegador; devuelve false si no cupo (cuota llena). */
   function persistir() {
-    almacen.guardar({
+    return almacen.guardarSeguro({
       favoritos: estado.favoritos,
       alertas: estado.alertas,
       snapshots: estado.snapshots,

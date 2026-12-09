@@ -60,7 +60,7 @@
 
 | ID | Estado | Detalle |
 | --- | --- | --- |
-| P1 Cámara/galería | 🟡 | `image_picker` con reducción a 1200 px / calidad 70; la foto se valida (tipo real y 5 MB) y se guarda solo en el teléfono (`fotos_reportes/{uid}/{id}.jpg`, D-13), sin Storage; se borra con el reporte. Diálogo en contexto y alternativa de galería. Falta evidencia en teléfono real. |
+| P1 Cámara/galería | 🟡 | `image_picker` con reducción a 1024 px de ancho / calidad 60; la foto se valida (JPEG real, máx. 300 000 bytes), se sube a Firestore (`fotos/{reporteId}`, base64, solo su dueño; D-17, sin Storage) y se guarda una copia local como caché; se borra con el reporte. Las reglas de `fotos` y `con_foto` están probadas en el emulador (13 pruebas nuevas). Diálogo en contexto y alternativa de galería. Falta evidencia en teléfono real y volver a publicar las reglas (`docs/tareas-consola.md`, tarea 1). |
 | P2 Ubicación | 🟡 | `geolocator` con precisión media, permiso en contexto (la explicación solo si no está concedido), detección de GPS apagado y zona manual; con ubicación la zona dice «Cercana a mi ubicación». Solo se usa en Reportes (la cercanía se quitó, D-16). Sin `ACCESS_FINE_LOCATION`. Falta evidencia en teléfono real. |
 | P3 Notificaciones | 🟡 | Recordatorio diario y de prueba, permiso en contexto, tres estados e interruptor; avisos push de alertas por FCM. El manifest declara los receptores de `flutter_local_notifications` y `RECEIVE_BOOT_COMPLETED` (sin ellos el recordatorio nunca llegaba, #108). Falta evidencia física. |
 | O1 Biometría (2) | 🟡 | `local_auth` (con `FlutterFragmentActivity`) para confirmar guardar, editar o borrar un reporte; solo cuenta como disponible con una huella o rostro registrado. Sin biometría, diálogo de confirmación. Falta evidencia física. |
@@ -79,18 +79,18 @@ controlador → repositorio → servicio).
 
 | Requisito | Estado | Detalle |
 | --- | --- | --- |
-| 8 unitarias | ✅ | 293 pruebas Flutter en total al 2026-12-07 (incluye controladores, favoritos, QR, contacto, permisos, reportes, sesión, caché, ficha, onboarding, alertas, avisos push, voz y tema). Totales de todas las suites en `docs/pruebas.md`. |
+| 8 unitarias | ✅ | 333 pruebas Flutter en total al 2026-12-09 (incluye controladores, favoritos, QR, contacto, permisos, reportes, sesión, caché, ficha, onboarding, alertas, avisos push, voz y tema). Totales de todas las suites en `docs/pruebas.md`. |
 | 4 de widget | ✅ | Búsqueda, Favoritos (4 estados y confirmación), Inicio, Ajustes (permiso denegado y estados), nivelación y Reportes. |
-| 1 de integración | ✅ | `test/integracion/flujo_principal_test.dart`: sesión → nube → foto local/ubicación → listado. |
+| 1 de integración | ✅ | `test/integracion/flujo_principal_test.dart`: sesión → nube → foto/ubicación → listado. |
 | Un solo comando | ✅ | `./scripts/check.sh` (format, analyze, Flutter, API, feed y web). |
-| Reglas en emulador | ✅ | 33 pruebas de Firestore (ver `docs/pruebas.md`) en `apps/mobile/rules-tests/` (no hay reglas de Storage, D-13); corren en CI (job `reglas`) y en local con `npm run test:emulador`. |
-| Debug y release | ✅ | APK y AAB release compilados y firmados; hashes en `docs/distribucion/README.md`. |
+| Reglas en emulador | ✅ | 47 pruebas de Firestore (ver `docs/pruebas.md`) en `apps/mobile/rules-tests/` (incluye `fotos` y `con_foto`, D-17; no hay reglas de Storage); corren en CI (job `reglas`) y en local con `npm run test:emulador`. |
+| Debug y release | ✅ | APK arm64 y AAB release `2.1.0+3` compilados y firmados con la llave estable; hashes y Release `v2.1.0` en `docs/distribucion/README.md`. |
 
 ## 6. Liberación y repositorio
 
 | Requisito | Estado |
 | --- | --- |
-| AAB/APK release firmados, SemVer + build | ✅ Versión `1.0.0+1`; artefactos firmados y hashes registrados |
+| AAB/APK release firmados, SemVer + build | ✅ Versión `2.1.0+3`; artefactos firmados y hashes registrados (`docs/distribucion/README.md`) |
 | Keystore y contraseñas fuera del repositorio | ✅ (`.gitignore` los excluye) |
 | Instalación limpia / App Distribution | ❌ procedimiento documentado,sin ejecutar |
 | README con caso, integrantes y ejecución | ✅ |

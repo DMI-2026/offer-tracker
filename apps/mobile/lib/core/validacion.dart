@@ -22,7 +22,11 @@ class LimitesApp {
   static const int descripcionMax = 500;
   static const int zonaMax = 80;
   static const int precioCentavosMax = 10000000000;
-  static const int imagenMaxBytes = 5 * 1024 * 1024;
+
+  /// D-17: tope de la foto reducida (JPEG) de un reporte. Su base64 pesa
+  /// ~400 000 caracteres, por debajo del límite de 450 000 de `fotos` en
+  /// `firestore.rules`.
+  static const int fotoMaxBytes = 300000;
 }
 
 class Validadores {

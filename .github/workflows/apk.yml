@@ -1,8 +1,10 @@
 name: APK
 
-# Compila la app Flutter y publica el APK en una Release de GitHub para
-# instalarlo en el teléfono. Se puede lanzar a mano (workflow_dispatch) o al
-# crear un tag que empiece con "apk-".
+# APK DE PRUEBAS: compila la app Flutter con una llave temporal generada en
+# cada ejecución y lo publica como pre-release de GitHub. NO es el APK que se
+# entrega: ese se compila con la llave estable del equipo (guardada fuera del
+# repositorio) y se publica en una Release con tag "v*" (docs/distribucion/).
+# Se puede lanzar a mano (workflow_dispatch) o al crear un tag "apk-*".
 
 on:
   workflow_dispatch:
@@ -57,30 +59,33 @@ jobs:
         run: flutter build apk --release --target-platform android-arm64
 
       - name: Renombrar y verificar
+        id: version
         run: |
+          VERSION=$(grep '^version:' apps/mobile/pubspec.yaml | sed 's/version: *//')
+          echo "completa=$VERSION" >> "$GITHUB_OUTPUT"
           mkdir -p salida
-          cp apps/mobile/build/app/outputs/flutter-apk/app-release.apk \
-             salida/cazaofertas-2.1.1-arm64.apk
-          sha256sum salida/cazaofertas-2.1.1-arm64.apk | tee salida/SHA256.txt
+          cp apps/mobile/build/app/outputs/flutter-apk/app-release.apk "salida/cazaofertas-${VERSION%%+*}-arm64-pruebas.apk"
+          (cd salida && sha256sum cazaofertas-*.apk | tee SHA256.txt)
 
       - uses: actions/upload-artifact@v4
         with:
           name: cazaofertas-apk
           path: salida/*
 
-      - name: Publicar Release con el APK
+      - name: Publicar pre-release de pruebas
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'apk-v2.1.1' }}
-          name: Cazaofertas 2.1.1 (APK arm64)
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('apk-pruebas-{0}', github.run_number) }}
+          name: APK de pruebas CI (${{ steps.version.outputs.completa }})
+          prerelease: true
+          make_latest: false
           body: |
-            APK arm64 firmado con una llave de pruebas generada en CI.
-            Versión 2.1.1 (build 4) de la app móvil.
+            APK arm64 firmado con una llave TEMPORAL generada en CI: solo para
+            pruebas rápidas. No se entrega ni se sube a tienda.
 
-            Instalación: descarga el archivo, ábrelo en el teléfono y permite
-            "instalar apps de origen desconocido". Si ya tenías una versión con
-            otra firma, desinstala la anterior primero.
+            El APK entregable está en la Release `v*` más reciente (firma
+            estable del equipo). Si instalaste este APK y luego quieres el
+            entregable, desinstala primero: la firma es distinta.
           files: |
-            salida/cazaofertas-2.1.1-arm64.apk
+            salida/*.apk
             salida/SHA256.txt
-          make_latest: true

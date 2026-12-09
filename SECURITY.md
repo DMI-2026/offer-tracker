@@ -162,9 +162,11 @@ revisión encuentre controles explícitos, no cabos sueltos.
   apagar los avisos en Ajustes (la app también llama `deleteToken()`), y la
   API lo borra si FCM lo invalida. `avisos/{alertaId}` (último aviso enviado)
   no lo lee ni escribe ninguna cuenta: solo la API.
-- El proyecto no usa Firebase Storage: la foto del reporte se guarda solo en
-  el teléfono (D-13) y no hay bucket ni reglas de Storage. Un reporte con
-  `foto_url` se rechaza.
+- El proyecto no usa Firebase Storage (D-13, D-17): la foto del reporte se
+  guarda en Firestore, en `fotos/{reporteId}`, y no hay bucket ni reglas de
+  Storage. Solo su dueño la lee, la reemplaza o la borra; crearla exige
+  correo verificado y que el reporte exista y sea suyo. Un reporte con
+  `foto_url` se rechaza y `con_foto` solo acepta un booleano.
 
 ### Límites en las reglas (C-18)
 
@@ -178,30 +180,53 @@ pruebas están en
 `apps/mobile/rules-tests/firestore.rules.test.js`. Las reglas no pueden contar
 documentos: el tope de reportes por usuario sigue pendiente (#39).
 
-## Fotos de reportes (solo en el teléfono, D-13)
+## Fotos de reportes (en la nube, solo su dueño, D-17)
 
-- **No se suben:** la foto opcional del reporte nunca sale del teléfono. No hay
-  Firebase Storage (el proyecto no tiene bucket y crearlo exige el plan Blaze)
-  ni subida a la API: un servidor que acepta archivos suma superficie de
-  ataque. El documento `reportes/{id}` no lleva `foto_url`; un reporte creado
-  antes con ese campo se sigue leyendo (se ignora) y al editarlo la app lo
-  borra, porque las reglas ya no lo aceptan.
-- **Dónde queda:** en el directorio privado de la app
-  (`getApplicationDocumentsDirectory()/fotos_reportes/{uid}/{id}.jpg`), que
-  otras apps no pueden leer. Se borra con su reporte y al desinstalar la app;
-  al cerrar sesión se conserva, pero la app solo busca fotos del `uid` de la
-  sesión, así que nunca muestra las de otra cuenta. «Ver foto» solo aparece
-  si el archivo está en ese teléfono.
+- **Dónde se guardan:** la foto opcional del reporte se sube a Cloud Firestore,
+  en `fotos/{reporteId}` (el id es el del reporte, `{uid}_N`), como un JPEG
+  reducido en base64 con exactamente `uid`, `datos`, `tipo` (`image/jpeg`) y
+  `creado`. No hay Firebase Storage (el proyecto no tiene bucket y crearlo
+  exige el plan Blaze con tarjeta) ni subida a la API: un servidor que acepta
+  archivos suma superficie de ataque. Reemplaza a D-13, que la dejaba solo en
+  el teléfono y no cumplía guardarla en la nube con acceso restringido al
+  dueño.
+- **Acceso restringido al dueño (reglas probadas, C-23):** `fotos/{id}` solo se
+  lee o borra si `resource.data.uid == request.auth.uid`. Crear o reemplazar
+  exige correo verificado, un id de ranura `{uid}_0` a `{uid}_99`, que el
+  reporte exista y tenga el mismo `uid`, los cuatro campos exactos, `tipo`
+  `image/jpeg`, `datos` de hasta **450 000 caracteres** y que el `uid` no
+  cambie. Otra cuenta no puede leerla, cambiarla ni borrarla. Las pruebas del
+  emulador están en `apps/mobile/rules-tests/firestore.rules.test.js`.
+- **Reducción antes de subir:** la app pide la foto con ancho máximo de 1024 px
+  y calidad JPEG 60 y rechaza la que aun así pese más de **300 000 bytes**
+  (`LimitesApp.fotoMaxBytes`; en base64, ~400 000 caracteres, por debajo del
+  tope de las reglas) con «La foto pesa demasiado; acércate más o elige otra».
+- **Se borra con el reporte:** al borrar el reporte, la app borra
+  `fotos/{id}` y la copia local; si la nube falla, el reporte igual se borra y
+  el fallo se registra sin datos personales (solo el tipo de error). Quitar la
+  foto al editar borra el documento y deja `con_foto: false`.
+- **Copia local (caché):** la app conserva una copia en el directorio privado
+  de la app (`getApplicationDocumentsDirectory()/fotos_reportes/{uid}/{id}.jpg`),
+  que otras apps no pueden leer, para «Ver foto» sin red; en otro teléfono o
+  tras reinstalar, la foto se descarga de Firestore. Se borra con su reporte y
+  al desinstalar; al cerrar sesión se conserva, pero la app solo busca fotos
+  del `uid` de la sesión. Las fotos de reportes anteriores a D-17, que solo
+  están en el teléfono, se ofrecen al editar el reporte y no se suben solas.
+- **`foto_url` sigue rechazado:** el documento `reportes/{id}` no lleva
+  `foto_url`; un reporte creado antes con ese campo se sigue leyendo (se
+  ignora) y al editarlo la app lo borra, porque las reglas no lo aceptan.
 - **Sin path traversal:** la ruta se arma solo con el `uid` y el id del
   reporte, y ambos deben cumplir `^[A-Za-z0-9_-]{1,128}$`; un id con `/`, `\`
   o `..` se rechaza (`segmentosFotoLocal` en
   `apps/mobile/lib/capacidades/servicio_foto.dart`). El nombre o la ruta del
   archivo elegido nunca se usan.
-- **Validación por contenido, no por extensión (C-15):** antes de guardar, la
-  app lee los primeros bytes y solo acepta **JPEG** (`FF D8 FF`), **PNG**
-  (`89 50 4E 47…`) o **WebP** (`RIFF…WEBP`) de hasta **5 MB**. Un ZIP, HTML,
-  SVG o PDF renombrado a `.jpg` se rechaza con aviso y el reporte no se
-  guarda (`apps/mobile/lib/core/validacion_imagen.dart`).
+- **Validación por contenido, no por extensión (C-15):** antes de subir, la
+  app lee los primeros bytes y solo acepta **JPEG** (`FF D8 FF`) de hasta
+  **300 000 bytes**; un PNG o WebP de la galería también se rechaza con aviso.
+  Un ZIP, HTML, SVG o PDF renombrado a `.jpg` se rechaza y, si llegara a
+  intentarse al guardar, el reporte se conserva sin foto y se avisa
+  (`apps/mobile/lib/core/validacion_imagen.dart`,
+  `apps/mobile/lib/capacidades/almacenamiento_fotos_nube.dart`).
 - **Integridad del feed:** las ofertas de la web pasan por
   `validarItemFeed` (título/tienda strings, precio entero positivo y enlace
   https) y el proxy de imágenes solo acepta `https`. La API también exige
@@ -263,8 +288,8 @@ Lo que todavía no está resuelto, para que no se dé por cerrado:
 ## Pruebas
 
 Los totales por suite y qué cubre cada archivo están en
-[`docs/pruebas.md`](docs/pruebas.md) (al 2026-12-07: web 226, API 180, feed
-15, Flutter 293 y reglas de Firestore 33, estas últimas con el emulador).
+[`docs/pruebas.md`](docs/pruebas.md) (al 2026-12-09: web 265, API 180, feed
+15, Flutter 333 y reglas de Firestore 47, estas últimas con el emulador).
 Las de seguridad incluyen:
 
 - Web: regresiones de los dos `ReferenceError` de arranque, del caché del

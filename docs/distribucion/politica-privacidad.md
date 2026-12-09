@@ -7,7 +7,7 @@
 | Dato | Para qué | Retención |
 | --- | --- | --- |
 | Correo y nombre | Crear y mantener tu cuenta | Mientras exista la cuenta. La app aún no tiene un botón para borrarla; se pide al equipo |
-| Foto del producto (opcional) | Adjuntarla a tu reporte de precio. **Se guarda solo en tu teléfono**: nunca se sube a ningún servidor | Hasta que borres el reporte o desinstales la app |
+| Foto del producto (opcional) | Adjuntarla a tu reporte de precio. **Se sube a tu cuenta (Firestore), privada: solo tú la ves.** La reducimos antes de subirla | Hasta que borres el reporte: se borra con él |
 | Ubicación aproximada | Ubicar la zona de la tienda al registrar un reporte | Hasta que borres el reporte |
 | Precio, tienda y producto | Comparar ofertas y mostrar alertas | Hasta que borres el registro |
 | Preferencia de notificaciones | Programar el recordatorio diario local | Hasta desactivarla o desinstalar (se queda en el teléfono) |
@@ -15,7 +15,7 @@
 | Alertas de precio (búsqueda y precio objetivo) | Revisarlas cada 30 minutos contra las ofertas del día y avisarte | Hasta que borres la alerta |
 
 No recopilamos datos de contacto completos, SMS, llamadas ni historial de
-ubicación en segundo plano. La foto del reporte no sale de tu teléfono.
+ubicación en segundo plano. La foto del reporte queda ligada a tu cuenta y solo tú puedes verla; no la compartimos con terceros.
 
 ## Cómo los protegemos
 

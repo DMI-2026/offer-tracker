@@ -6,6 +6,26 @@ y el proyecto usa versionado semántico.
 
 ## [Sin publicar]
 
+### Cambiado
+
+- Release `v2.1.0` (`2.1.0+3`): APK arm64 y AAB firmados con la llave estable
+  del equipo (certificado `B7A4…3F03`), con sus hashes en
+  `docs/distribucion/README.md`. Incluye la foto del reporte en la nube (D-17),
+  los reportes de la web en ranuras `{uid}_N` y la paridad de la web en móvil.
+- `apk.yml` queda como flujo de **pruebas**: su APK usa una llave temporal, se
+  publica como pre-release (`apk-*`), ya no se marca como «Latest» y toma la
+  versión de `pubspec.yaml` en vez de un `2.0.0` fijo. El APK que se entrega es
+  el de la Release `v*`.
+
+### Corregido
+
+- Ajustes > Acerca de mostraba «Versión 1.0.0 (1)» escrito a mano; ahora lee
+  `lib/version_app.dart` y `test/version_app_test.dart` falla si no coincide
+  con `pubspec.yaml`.
+- Totales de pruebas y datos de distribución puestos al día en
+  `docs/pruebas.md`, `docs/estado.md`, `SECURITY.md` y `docs/distribucion/`
+  (Flutter 333, reglas 47, API 180, feed 15, web 265 = 840).
+
 ### Seguridad
 
 - Pruebas de reglas: `overrides` sube `tar` a ^8.1.4 dentro de
@@ -62,6 +82,15 @@ y el proyecto usa versionado semántico.
   (SECURITY.md); si App Check falla, la app arranca igual (#39).
 
 ### Agregado
+
+- Web (#116): la foto del reporte se reduce (1024 px, JPEG de máximo 300 000
+  bytes con calidad 0.6, 0.5 y 0.4; si no cabe se rechaza con «La foto pesa
+  demasiado; acércate más o elige otra») y, con sesión, se guarda en la nube
+  en `fotos/{id}` (`uid`, `datos` en base64, `tipo`, `creado`) con
+  `con_foto: true` en el reporte. Si la foto falla el reporte se conserva y se
+  avisa; sin sesión la foto queda en el navegador si cabe. «Mis reportes» en
+  Cuenta ofrece «Ver foto» y «Borrar» (borra también la foto). `Nube` suma
+  `leer` y `uid`.
 
 - APK de release firmado con una llave propia (fuera del repositorio) y
   publicado como versión preliminar en GitHub Releases. La guía de consola
@@ -124,6 +153,13 @@ y el proyecto usa versionado semántico.
   en `src/db/` (#67).
 
 ### Corregido
+
+- Web (#116): los reportes usan ranuras `{uid}_N` (N de 0 a 99) en vez de un
+  id aleatorio, como exigen las reglas de Firestore desde el 2026-12-09; sin
+  esto, todo reporte de la web habría fallado con «No se pudo subir». Se usa
+  la primera ranura libre de la nube; con 100 reportes avisa «Llegaste al
+  máximo de 100 reportes; borra alguno.». Los pendientes con id viejo reciben
+  una ranura libre al subirlos y cambian de id local.
 
 - App móvil (#108), arreglos de lo que no funcionaba o engañaba:
   - O1: la biometría siempre fallaba. `MainActivity` hereda de
@@ -365,6 +401,21 @@ y el proyecto usa versionado semántico.
 
 ### Cambiado
 
+- D-17: la foto del reporte ahora se guarda en la nube, en Firestore
+  (`fotos/{reporteId}`: JPEG reducido en base64 con `uid`, `datos`, `tipo` y
+  `creado`), y solo su dueño la ve; reemplaza a D-13 (solo en el teléfono) y
+  sigue sin usar Firebase Storage. La app reduce la foto (1024 px, calidad 60)
+  y rechaza la que pese más de 300 000 bytes con «La foto pesa demasiado;
+  acércate más o elige otra». El reporte lleva `con_foto` (opcional); se crea
+  primero el reporte y luego la foto, y si la foto falla el reporte se
+  conserva y se avisa cómo reintentar. Al editar se puede cambiar, quitar o
+  (en reportes anteriores con foto solo local) subir la foto; al borrar el
+  reporte se borra también su foto. Las reglas de Firestore suman `fotos` y
+  `con_foto` (13 pruebas nuevas en el emulador, C-23): hay que volver a
+  publicarlas antes de usar el APK nuevo (`docs/tareas-consola.md`, tarea 1,
+  tercera ronda). Los textos de la app, el aviso de privacidad, `legal.html`
+  y la documentación ya no dicen que la foto se queda solo en el teléfono.
+
 - Documentación: el cron solo regenera `ofertas.json` e `historial.json`; no
   escribe en Firestore ni evalúa alertas (A-06, A-03 queda pendiente). La CSP
   de la web y la diferencia entre alertas de la API (exigen correo verificado)
@@ -419,6 +470,16 @@ y el proyecto usa versionado semántico.
   histórico y remite a `apps/web/docs/smoke.md`; `estilos.css` ya no se cita;
   el comentario de `apps/web/js/config.js` ya no dice que las búsquedas usan
   `/api/productos`.
+- Documentación de la rúbrica (2026-12-09): el README reemplaza los roles de la
+  etapa web por la tabla de integrantes y una tabla de responsables por
+  capacidad (F1 a F7, S1 a S8, P1 a P3, O1, O2, O6, O7, O10, API y documentación)
+  con rutas y commits o PR de evidencia, derivada del historial y pendiente de
+  confirmación del equipo; suma la sección «Instalar el APK» (Release más
+  reciente y desinstalar versiones con otra firma). `docs/ia/bitacora.md`
+  agrega las entregas asistidas por IA del 2026-12-05 al 2026-12-09 con su
+  declaración y la nota de que cada integrante confirma las suyas.
+  `docs/planeacion/README.md` apunta a la tabla real del README y agrega notas
+  fechadas sobre los roles, los hitos y la foto.
 
 ### Quitado
 

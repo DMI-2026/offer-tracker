@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:cazaofertas/core/validacion.dart';
 import 'package:cazaofertas/core/validacion_imagen.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -108,6 +109,37 @@ void main() {
     await foto.writeAsBytes(_jpeg());
     final resultado = await validarArchivoImagen(foto.path, maxBytes: 4);
     expect(resultado.valida, isFalse);
-    expect(resultado.error, contains('5 MB'));
+    expect(resultado.error, mensajeFotoPesada);
+  });
+
+  test('D-17: el tope de la foto es fotoMaxBytes (300 000 bytes)', () async {
+    expect(LimitesApp.fotoMaxBytes, 300000);
+    final carpeta = await Directory.systemTemp.createTemp('cazaofertas-img-');
+    addTearDown(() => carpeta.delete(recursive: true));
+
+    final justo = File('${carpeta.path}/justo.jpg');
+    await justo.writeAsBytes([..._jpeg(), ...List.filled(300000 - 12, 7)]);
+    expect((await validarArchivoImagen(justo.path)).valida, isTrue);
+
+    final pasado = File('${carpeta.path}/pasado.jpg');
+    await pasado.writeAsBytes([..._jpeg(), ...List.filled(300000 - 11, 7)]);
+    final resultado = await validarArchivoImagen(pasado.path);
+    expect(resultado.valida, isFalse);
+    expect(
+      resultado.error,
+      'La foto pesa demasiado; acércate más o elige otra',
+    );
+  });
+
+  test('D-17: la foto de un reporte debe ser JPEG', () async {
+    final carpeta = await Directory.systemTemp.createTemp('cazaofertas-img-');
+    addTearDown(() => carpeta.delete(recursive: true));
+    final jpeg = File('${carpeta.path}/foto.jpg')..writeAsBytesSync(_jpeg());
+    final png = File('${carpeta.path}/foto.png')..writeAsBytesSync(_png());
+
+    expect((await validarFotoReporte(jpeg.path)).valida, isTrue);
+    final rechazada = await validarFotoReporte(png.path);
+    expect(rechazada.valida, isFalse);
+    expect(rechazada.error, contains('JPEG'));
   });
 }

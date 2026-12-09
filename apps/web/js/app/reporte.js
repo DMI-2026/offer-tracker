@@ -3,7 +3,13 @@
  * Desde la ficha de un producto el usuario toma una foto, marca la zona (o usa
  * su ubicación) y anota el precio que vio en la tienda. El reporte se guarda en
  * Firestore (reportes/{id}, solo el dueño lo ve) y, si no hay sesión o red,
- * queda en el teléfono para sincronizarlo después.
+ * queda en este navegador para sincronizarlo después.
+ *
+ * #116: con sesión el id es una ranura {uid}_N (N de 0 a 99, tope de 100
+ * reportes por usuario, como exigen las reglas de Firestore). La foto, ya
+ * reducida (JPEG de máximo 300 000 bytes), va en fotos/{id} con exactamente
+ * uid, datos (base64 sin prefijo), tipo y creado; el reporte lleva
+ * con_foto: true. Se crea primero el reporte y luego la foto.
  */
 (function (App) {
   'use strict';
@@ -19,6 +25,136 @@
 
   function hoyIso() {
     return new Date().toISOString();
+  }
+
+  var MAX_RANURAS = 100;
+  var MAX_BASE64 = 450000;
+  var BASE64 = /^[A-Za-z0-9+\/]+={0,2}$/;
+  var MSG_LLENO = 'Llegaste al máximo de 100 reportes; borra alguno.';
+  var MSG_FOTO_FALLO = 'Guardamos el reporte, pero la foto no se pudo subir.';
+  var MSG_SIN_SESION = 'Reporte guardado en este navegador. Inicia sesión para subirlo a la nube.';
+  var MSG_PENDIENTE = 'No se pudo subir (revisa tu correo verificado y la conexión). Quedó guardado en este navegador.';
+  var MSG_SIN_CUPO = 'Reporte guardado en este navegador, pero quedó sin la foto porque no cupo en el almacenamiento.';
+
+  /** ¿Es `id` una ranura {uid}_N con N de 0 a 99? Devuelve N o -1. */
+  function numeroDeRanura(uid, id) {
+    var prefijo = uid + '_';
+    if (typeof id !== 'string' || id.indexOf(prefijo) !== 0) return -1;
+    var resto = id.slice(prefijo.length);
+    return /^(0|[1-9][0-9]?)$/.test(resto) ? Number(resto) : -1;
+  }
+
+  /** Primera ranura {uid}_N que no está en `ids`, o null si las 100 están ocupadas. */
+  function ranuraLibre(uid, ids) {
+    var ocupadas = {};
+    (ids || []).forEach(function (id) {
+      var n = numeroDeRanura(uid, id);
+      if (n !== -1) ocupadas[n] = true;
+    });
+    for (var n = 0; n < MAX_RANURAS; n++) {
+      if (!ocupadas[n]) return uid + '_' + n;
+    }
+    return null;
+  }
+
+  function idsLocales(excepto) {
+    return (estado.reportes || [])
+      .filter(function (r) { return r !== excepto; })
+      .map(function (r) { return r.id; });
+  }
+
+  function idsDeLista(lista) {
+    return (lista || []).map(function (fila) { return fila.id; });
+  }
+
+  /** Campos de reportes/{id}; con_foto solo se manda cuando es true. */
+  function datosReporte(r, conFoto) {
+    var datos = {
+      producto: r.producto,
+      tienda: r.tienda,
+      precio_centavos: r.precio_centavos,
+      descripcion: r.descripcion,
+      zona: r.zona,
+      latitud: r.latitud === undefined ? null : r.latitud,
+      longitud: r.longitud === undefined ? null : r.longitud,
+      creado: r.creado,
+    };
+    if (conFoto) datos.con_foto = true;
+    return datos;
+  }
+
+  /** Sube fotos/{id} y marca con_foto en el reporte. Si algo falla, no queda foto. */
+  async function subirFoto(r, datos) {
+    if (typeof datos !== 'string' || !datos || datos.length > MAX_BASE64 || !BASE64.test(datos)) return false;
+    var subida = await Nube.guardar('fotos', r.id, {
+      datos: datos,
+      tipo: 'image/jpeg',
+      creado: hoyIso(),
+    });
+    if (!subida) return false;
+    var marcado = await Nube.guardar('reportes', r.id, datosReporte(r, true));
+    if (!marcado) {
+      await Nube.borrar('fotos', r.id);
+      return false;
+    }
+    r.con_foto = true;
+    delete r.foto;
+    return true;
+  }
+
+  /** Guarda en este navegador; si la foto no cabe en el almacenamiento, el reporte queda sin ella. */
+  function guardarLocal(reporte, datosFoto, mensaje, pendiente) {
+    reporte.pendiente = pendiente;
+    if (datosFoto) reporte.foto = datosFoto;
+    estado.reportes = [reporte].concat(estado.reportes || []);
+    var cabe = persistir() !== false;
+    var foto = 'ninguna';
+    if (datosFoto) {
+      if (cabe) {
+        foto = 'local';
+      } else {
+        delete reporte.foto;
+        persistir();
+        foto = 'sin-cupo';
+        mensaje = MSG_SIN_CUPO;
+      }
+    }
+    return { destino: 'local', foto: foto, mensaje: mensaje };
+  }
+
+  /** Busca la primera ranura libre en la nube (y en este navegador). */
+  async function ranuraParaNuevo() {
+    var uid = await Nube.uid();
+    if (!uid) return { error: 'sin-sesion' };
+    var lista = await Nube.listar('reportes');
+    if (!lista) return { error: 'red' };
+    var id = ranuraLibre(uid, idsDeLista(lista).concat(idsLocales(null)));
+    return id ? { id: id } : { error: 'lleno' };
+  }
+
+  /**
+   * Guarda un reporte nuevo. Con sesión usa la primera ranura libre {uid}_N y
+   * sube la foto aparte; sin sesión o sin red queda en este navegador.
+   * Devuelve { destino: 'nube' | 'local' | 'lleno', foto, mensaje }.
+   */
+  async function guardarReporte(reporte, fotoElegida) {
+    var datosFoto = fotoElegida && fotoElegida.datos ? fotoElegida.datos : null;
+    if (!estado.sesion) return guardarLocal(reporte, datosFoto, MSG_SIN_SESION, false);
+    var ranura = await ranuraParaNuevo();
+    if (ranura.error === 'lleno') return { destino: 'lleno', foto: 'ninguna', mensaje: MSG_LLENO };
+    if (ranura.id) reporte.id = ranura.id;
+    if (ranura.error) return guardarLocal(reporte, datosFoto, MSG_PENDIENTE, true);
+    var guardado = await Nube.guardar('reportes', reporte.id, datosReporte(reporte, false));
+    if (!guardado) return guardarLocal(reporte, datosFoto, MSG_PENDIENTE, true);
+    reporte.pendiente = false;
+    var foto = 'ninguna';
+    if (datosFoto) foto = (await subirFoto(reporte, datosFoto)) ? 'subida' : 'fallo';
+    estado.reportes = [reporte].concat(estado.reportes || []);
+    persistir();
+    var mensaje = 'Reporte guardado en la nube.';
+    if (foto === 'subida') mensaje = 'Reporte y foto guardados en la nube.';
+    if (foto === 'fallo') mensaje = MSG_FOTO_FALLO;
+    return { destino: 'nube', foto: foto, mensaje: mensaje };
   }
 
   function abrirReporte(producto) {
@@ -139,69 +275,158 @@
       boton.disabled = true;
       boton.textContent = 'Guardando…';
 
-      if (!estado.sesion) {
-        estado.reportes = [reporte].concat(estado.reportes || []);
-        persistir();
-        boton.disabled = false;
-        boton.textContent = 'Guardar reporte';
-        avisar('Reporte guardado en este teléfono. Inicia sesión para subirlo a la nube.');
-        cerrar();
-        return;
-      }
-      reporte.pendiente = true;
-      var guardado = await Nube.guardar('reportes', reporte.id, {
-        producto: reporte.producto,
-        tienda: reporte.tienda,
-        precio_centavos: reporte.precio_centavos,
-        descripcion: reporte.descripcion,
-        zona: reporte.zona,
-        latitud: reporte.latitud === undefined ? null : reporte.latitud,
-        longitud: reporte.longitud === undefined ? null : reporte.longitud,
-        creado: reporte.creado,
-      });
-      if (guardado) {
-        reporte.pendiente = false;
-      }
-      estado.reportes = [reporte].concat(estado.reportes || []);
-      persistir();
+      var resultado = await guardarReporte(reporte, fotoActual);
       boton.disabled = false;
       boton.textContent = 'Guardar reporte';
-      if (guardado) {
-        avisar('Reporte guardado en la nube.');
-        cerrar();
-      } else {
-        avisar('No se pudo subir (revisa tu correo verificado y la conexión). Quedó guardado en el teléfono.');
-        cerrar();
-      }
+      avisar(resultado.mensaje);
+      // Con el tope lleno el panel sigue abierto: el reporte no se guardó.
+      if (resultado.destino !== 'lleno') cerrar();
     });
   }
 
-  /** Sube los reportes que quedaron pendientes. Devuelve cuántos subieron. */
+  /**
+   * Sube los reportes que quedaron pendientes. Los de id viejo (aleatorio) o
+   * con la ranura ya ocupada reciben una ranura libre y cambian de id aquí.
+   * Devuelve cuántos subieron; App.estadoSync dice si el tope estaba lleno.
+   */
   async function sincronizar() {
-    var pendientes = (estado.reportes || []).filter(function (r) { return r.pendiente; });
+    var estadoSync = { lleno: false, fotosFallidas: 0 };
+    App.estadoSync = estadoSync;
+    var lista = estado.reportes || [];
+    var pendientes = lista.filter(function (r) { return r.pendiente; });
     if (!pendientes.length) return 0;
+    var uid = await Nube.uid();
+    if (!uid) return 0;
+    var enNube = await Nube.listar('reportes');
+    if (!enNube) return 0;
+    var asignados = [];
     var subidos = 0;
     for (var i = 0; i < pendientes.length; i++) {
       var r = pendientes[i];
-      var ok = await Nube.guardar('reportes', r.id, {
-        producto: r.producto,
-        tienda: r.tienda,
-        precio_centavos: r.precio_centavos,
-        descripcion: r.descripcion,
-        zona: r.zona,
-        latitud: r.latitud === undefined ? null : r.latitud,
-        longitud: r.longitud === undefined ? null : r.longitud,
-        creado: r.creado,
-      });
-      if (ok) {
-        r.pendiente = false;
-        subidos++;
+      var ocupados = idsDeLista(enNube).concat(idsLocales(r), asignados);
+      var id = numeroDeRanura(uid, r.id) !== -1 && ocupados.indexOf(r.id) === -1
+        ? r.id
+        : ranuraLibre(uid, ocupados);
+      if (!id) {
+        estadoSync.lleno = true;
+        break;
+      }
+      var idAnterior = r.id;
+      r.id = id;
+      var ok = await Nube.guardar('reportes', id, datosReporte(r, false));
+      if (!ok) {
+        r.id = idAnterior;
+        continue;
+      }
+      r.pendiente = false;
+      asignados.push(id);
+      subidos++;
+      if (r.foto && !(await subirFoto(r, r.foto))) {
+        delete r.foto;
+        estadoSync.fotosFallidas++;
       }
     }
     persistir();
     return subidos;
   }
 
+  function reportePorId(id) {
+    return (estado.reportes || []).filter(function (r) { return r.id === id; })[0] || null;
+  }
+
+  /**
+   * Borra un reporte (y su foto de la nube, a mejor esfuerzo). Los que nunca
+   * subieron solo se quitan de este navegador.
+   */
+  async function borrarReporte(id) {
+    var r = reportePorId(id);
+    if (!r) return { ok: false, mensaje: 'Ese reporte ya no está.' };
+    if (!r.pendiente) {
+      if (!(await Nube.uid())) {
+        return { ok: false, mensaje: 'Inicia sesión para borrar el reporte de la nube.' };
+      }
+      if (r.con_foto) await Nube.borrar('fotos', id);
+      if (!(await Nube.borrar('reportes', id))) {
+        return { ok: false, mensaje: 'No se pudo borrar; revisa tu conexión.' };
+      }
+    }
+    estado.reportes = (estado.reportes || []).filter(function (x) { return x.id !== id; });
+    persistir();
+    return { ok: true, mensaje: 'Reporte borrado.' };
+  }
+
+  /** Muestra la foto de un reporte en un diálogo (la lee de fotos/{id} si está en la nube). */
+  async function verFoto(id) {
+    var r = reportePorId(id);
+    var datos = null;
+    if (r && r.foto) {
+      datos = r.foto;
+    } else {
+      var doc = await Nube.leer('fotos', id);
+      if (doc && doc.tipo === 'image/jpeg') datos = doc.datos;
+    }
+    if (typeof datos !== 'string' || !BASE64.test(datos)) {
+      avisar('No se pudo abrir la foto.');
+      return false;
+    }
+    var panel = document.createElement('div');
+    panel.className = 'sheet abierto';
+    panel.id = 'sheet-foto-reporte';
+    panel.innerHTML =
+      '<div class="sheet-fondo" data-cerrar-foto></div>' +
+      '<div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Foto del reporte">' +
+      '<div class="sheet-cuerpo">' +
+      '<div class="sheet-fila"><div class="chips-mini"><span>Foto del reporte</span></div>' +
+      '<button class="sheet-cerrar" id="foto-cerrar" type="button" aria-label="Cerrar" data-icono="x"></button></div>' +
+      '<div class="reporte-foto"><img src="data:image/jpeg;base64,' + datos + '" alt="Foto del reporte"></div>' +
+      '</div></div>';
+    document.body.appendChild(panel);
+    App.Iconos.pintar(panel);
+    function cerrar() {
+      if (panel.parentElement) panel.parentElement.removeChild(panel);
+    }
+    panel.querySelector('#foto-cerrar').addEventListener('click', cerrar);
+    panel.querySelector('[data-cerrar-foto]').addEventListener('click', cerrar);
+    return true;
+  }
+
+  /** Lista de «Mis reportes» (Cuenta): Ver foto (si tiene) y Borrar. */
+  function htmlListaReportes() {
+    return (estado.reportes || []).map(function (r) {
+      var detalle = r.tienda + ' · $' + Math.round(r.precio_centavos / 100) + ' · ' + r.zona +
+        (r.pendiente ? ' · sin subir' : '');
+      return '<div class="opcion" data-reporte="' + esc(r.id) + '">' +
+        '<span class="op-txt"><b>' + esc(r.producto) + '</b><small>' + esc(detalle) + '</small></span>' +
+        (r.con_foto || r.foto
+          ? '<button class="btn btn-fantasma btn-sm" type="button" data-ver-foto="' + esc(r.id) + '">Ver foto</button>'
+          : '') +
+        '<button class="btn btn-fantasma btn-sm" type="button" data-borrar-reporte="' + esc(r.id) + '">Borrar</button>' +
+        '</div>';
+    }).join('');
+  }
+
+  function engancharListaReportes(raiz, alCambiar) {
+    Array.prototype.forEach.call(raiz.querySelectorAll('[data-ver-foto]'), function (boton) {
+      boton.addEventListener('click', function () { verFoto(boton.getAttribute('data-ver-foto')); });
+    });
+    Array.prototype.forEach.call(raiz.querySelectorAll('[data-borrar-reporte]'), function (boton) {
+      boton.addEventListener('click', async function () {
+        boton.disabled = true;
+        var r = await borrarReporte(boton.getAttribute('data-borrar-reporte'));
+        avisar(r.mensaje);
+        if (r.ok && alCambiar) alCambiar();
+        else boton.disabled = false;
+      });
+    });
+  }
+
   App.abrirReporte = abrirReporte;
   App.sincronizarReportes = sincronizar;
+  App.guardarReporte = guardarReporte;
+  App.borrarReporte = borrarReporte;
+  App.verFoto = verFoto;
+  App.ranuraLibre = ranuraLibre;
+  App.htmlListaReportes = htmlListaReportes;
+  App.engancharListaReportes = engancharListaReportes;
+  App.estadoSync = { lleno: false, fotosFallidas: 0 };
 })(window.CazaApp);
