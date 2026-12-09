@@ -260,20 +260,20 @@ test('#39: sin correo verificado sí puede borrar su reporte', async () => {
 test('C-18: textos fuera de límite se rechazan; en el límite se aceptan', async () => {
   const db = cuentaVerificada('usuario-1').firestore();
   await assertFails(
-    setDoc(doc(db, 'reportes/largo'), {
+    setDoc(doc(db, 'reportes/usuario-1_10'), {
       ...reporteValido('usuario-1'),
       producto: 'x'.repeat(5000),
       descripcion: 'y'.repeat(5000),
     }),
   );
   await assertFails(
-    setDoc(doc(db, 'reportes/corto'), { ...reporteValido('usuario-1'), producto: 'x' }),
+    setDoc(doc(db, 'reportes/usuario-1_11'), { ...reporteValido('usuario-1'), producto: 'x' }),
   );
   await assertFails(
-    setDoc(doc(db, 'reportes/sin-zona'), { ...reporteValido('usuario-1'), zona: '' }),
+    setDoc(doc(db, 'reportes/usuario-1_12'), { ...reporteValido('usuario-1'), zona: '' }),
   );
   await assertSucceeds(
-    setDoc(doc(db, 'reportes/en-limite'), {
+    setDoc(doc(db, 'reportes/usuario-1_13'), {
       ...reporteValido('usuario-1'),
       producto: 'x'.repeat(120),
       tienda: 't'.repeat(80),
@@ -298,13 +298,13 @@ test('C-18: textos fuera de límite se rechazan; en el límite se aceptan', asyn
 test('C-18: precios por encima del máximo se rechazan', async () => {
   const db = cuentaVerificada('usuario-1').firestore();
   await assertFails(
-    setDoc(doc(db, 'reportes/caro'), {
+    setDoc(doc(db, 'reportes/usuario-1_14'), {
       ...reporteValido('usuario-1'),
       precio_centavos: 10000000001,
     }),
   );
   await assertSucceeds(
-    setDoc(doc(db, 'reportes/tope'), {
+    setDoc(doc(db, 'reportes/usuario-1_15'), {
       ...reporteValido('usuario-1'),
       precio_centavos: 10000000000,
     }),
@@ -320,21 +320,21 @@ test('C-18: precios por encima del máximo se rechazan', async () => {
 test('C-18: latitud y longitud fuera de rango se rechazan', async () => {
   const db = cuentaVerificada('usuario-1').firestore();
   await assertFails(
-    setDoc(doc(db, 'reportes/rango'), {
+    setDoc(doc(db, 'reportes/usuario-1_16'), {
       ...reporteValido('usuario-1'),
       latitud: 999.5,
       longitud: -999.5,
     }),
   );
   await assertSucceeds(
-    setDoc(doc(db, 'reportes/borde'), {
+    setDoc(doc(db, 'reportes/usuario-1_17'), {
       ...reporteValido('usuario-1'),
       latitud: -90.0,
       longitud: 179.999,
     }),
   );
   await assertSucceeds(
-    setDoc(doc(db, 'reportes/sin-ubicacion'), {
+    setDoc(doc(db, 'reportes/usuario-1_18'), {
       ...reporteValido('usuario-1'),
       latitud: null,
       longitud: null,
@@ -345,11 +345,11 @@ test('C-18: latitud y longitud fuera de rango se rechazan', async () => {
 test('C-18: creado es una fecha ISO como la de Dart o JS', async () => {
   const db = cuentaVerificada('usuario-1').firestore();
   await assertFails(
-    setDoc(doc(db, 'reportes/fecha'), { ...reporteValido('usuario-1'), creado: 'no-es-fecha' }),
+    setDoc(doc(db, 'reportes/usuario-1_19'), { ...reporteValido('usuario-1'), creado: 'no-es-fecha' }),
   );
   // toIso8601String() de Dart, sin zona y con microsegundos.
   await assertSucceeds(
-    setDoc(doc(db, 'reportes/dart'), {
+    setDoc(doc(db, 'reportes/usuario-1_20'), {
       ...reporteValido('usuario-1'),
       creado: '2026-12-05T10:00:00.123456',
     }),
@@ -365,30 +365,30 @@ test('C-18: creado es una fecha ISO como la de Dart o JS', async () => {
 
 test('D-13: un reporte con foto_url se rechaza, aunque esté vacía', async () => {
   const db = cuentaVerificada('usuario-1').firestore();
-  await assertSucceeds(setDoc(doc(db, 'reportes/r1'), reporteValido('usuario-1')));
+  await assertSucceeds(setDoc(doc(db, 'reportes/usuario-1_21'), reporteValido('usuario-1')));
   for (const foto of [
     '',
     'fotos/usuario-1/r2.jpg',
     'https://firebasestorage.googleapis.com/v0/b/x/o/f.jpg?token=abc',
   ]) {
     await assertFails(
-      setDoc(doc(db, 'reportes/r2'), { ...reporteValido('usuario-1'), foto_url: foto }),
+      setDoc(doc(db, 'reportes/usuario-1_22'), { ...reporteValido('usuario-1'), foto_url: foto }),
     );
   }
   await assertFails(
-    updateDoc(doc(db, 'reportes/r1'), { foto_url: 'fotos/usuario-1/r1.jpg' }),
+    updateDoc(doc(db, 'reportes/usuario-1_21'), { foto_url: 'fotos/usuario-1/r1.jpg' }),
   );
 });
 
 test('D-13: un reporte viejo con foto_url se lee y se edita quitando ese campo', async () => {
   await ambiente.withSecurityRulesDisabled((contexto) =>
-    setDoc(doc(contexto.firestore(), 'reportes/viejo'), {
+    setDoc(doc(contexto.firestore(), 'reportes/usuario-1_23'), {
       ...reporteValido('usuario-1'),
       foto_url: '',
     }),
   );
   const db = cuentaVerificada('usuario-1').firestore();
-  const referencia = doc(db, 'reportes/viejo');
+  const referencia = doc(db, 'reportes/usuario-1_23');
   await assertSucceeds(getDoc(referencia));
   // Conservar el campo ya no pasa `keys().hasOnly`.
   await assertFails(updateDoc(referencia, { zona: 'Norte' }));
@@ -403,7 +403,7 @@ test('precio 0 se rechaza en reportes pero se acepta en favoritos', async () => 
   const db = cuentaVerificada('usuario-1').firestore();
   await assertFails(
     setDoc(
-      doc(db, 'reportes/reporte-cero'),
+      doc(db, 'reportes/usuario-1_24'),
       { ...reporteValido('usuario-1'), precio_centavos: 0 },
     ),
   );
@@ -433,7 +433,7 @@ function favoritoValido(uid) {
 
 test('#49: el dueño no puede cambiar el uid de su reporte', async () => {
   const db = cuentaVerificada('usuario-1').firestore();
-  const referencia = doc(db, 'reportes/reporte-uid');
+  const referencia = doc(db, 'reportes/usuario-1_25');
   await assertSucceeds(setDoc(referencia, reporteValido('usuario-1')));
 
   await assertFails(setDoc(referencia, reporteValido('usuario-2')));
@@ -627,4 +627,12 @@ test('avisos: ninguna cuenta los lee ni los escribe, ni siquiera el dueño de la
   );
   await assertFails(deleteDoc(aviso));
   await assertFails(setDoc(doc(db, 'avisos/usuario-1_1'), { clave: '1' }));
+});
+
+test('#39: solo se crea en una ranura propia ({uid}_0 a {uid}_99)', async () => {
+  const db = cuentaVerificada('usuario-1').firestore();
+  await assertFails(setDoc(doc(db, 'reportes/libre'), reporteValido('usuario-1')));
+  await assertFails(setDoc(doc(db, 'reportes/usuario-2_0'), reporteValido('usuario-1')));
+  await assertFails(setDoc(doc(db, 'reportes/usuario-1_100'), reporteValido('usuario-1')));
+  await assertSucceeds(setDoc(doc(db, 'reportes/usuario-1_99'), reporteValido('usuario-1')));
 });
