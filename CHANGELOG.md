@@ -8,6 +8,13 @@ y el proyecto usa versionado semántico.
 
 ### Corregido
 
+- El APK mostraba siempre las ofertas empaquetadas al compilar («hace 5 días»,
+  unas 25) y nunca las del cron. Ahora la interfaz de la web baja
+  `datos/ofertas.json` y `datos/historial.json` publicados (https, 8 s, máximo
+  3 MB), abre de inmediato con el respaldo empaquetado y se actualiza al llegar;
+  sin red, con JSON inválido o con lista vacía se queda con lo que tenía. Una
+  oferta mal formada no tira a las demás. Los archivos de respaldo se
+  refrescaron (368 ofertas). Versión `3.2.2+11`.
 - El botón «Ir» de la ficha no hacía nada en el teléfono: en Android 11 o
   posterior `canLaunchUrl` devuelve `false` si el manifiesto no declara que la
   app consulta enlaces https. Se agregaron las consultas `VIEW` https/http,

@@ -7,6 +7,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
@@ -143,6 +144,23 @@ abstract final class Formato {
   }
 }
 
+/// Descarga un texto https (ofertas e historial publicados). Devuelve null si
+/// falla, tarda más de 8 s, no responde 200 o pesa más de 3 MB.
+Future<String?> descargarTextoHttps(Uri url) async {
+  if (url.scheme != 'https') return null;
+  try {
+    final respuesta = await http.get(
+      url,
+      headers: const {'accept': 'application/json'},
+    ).timeout(const Duration(seconds: 8));
+    if (respuesta.statusCode != 200) return null;
+    if (respuesta.bodyBytes.length > 3 * 1024 * 1024) return null;
+    return utf8.decode(respuesta.bodyBytes);
+  } catch (_) {
+    return null;
+  }
+}
+
 /// Catálogo + estado de sesión, guardados y alertas en Cloud Firestore.
 class CazaEstado extends ChangeNotifier {
   CazaEstado._({
@@ -151,7 +169,19 @@ class CazaEstado extends ChangeNotifier {
     required this.repositorioFavoritos,
     required this.repositorioAlertas,
     this.avisos,
-  }) : _prefs = prefs;
+    Future<String?> Function(Uri url)? descargar,
+  })  : _prefs = prefs,
+        _descargar = descargar ?? descargarTextoHttps;
+
+  /// Ofertas del día e historial de precios que publica el cron cada 30
+  /// minutos (los mismos archivos que lee la web y el servidor). Los de
+  /// `assets/datos/` solo son el respaldo sin red.
+  static const urlOfertas =
+      'https://dmi-2026.github.io/offer-tracker/datos/ofertas.json';
+  static const urlHistorial =
+      'https://dmi-2026.github.io/offer-tracker/datos/historial.json';
+
+  final Future<String?> Function(Uri url) _descargar;
 
   /// Clave heredada de v1.0.1 local: se migra al iniciar sesión y se borra
   /// para no dejar tokens ni listas locales desincronizadas (S1, D-10).
@@ -199,6 +229,7 @@ class CazaEstado extends ChangeNotifier {
     required RepositorioFavoritos repositorioFavoritos,
     required RepositorioAlertas repositorioAlertas,
     ServicioAvisosPush? avisos,
+    Future<String?> Function(Uri url)? descargar,
   }) async {
     final prefs = await SharedPreferences.getInstance();
     final estado = CazaEstado._(
@@ -207,8 +238,11 @@ class CazaEstado extends ChangeNotifier {
       repositorioFavoritos: repositorioFavoritos,
       repositorioAlertas: repositorioAlertas,
       avisos: avisos,
+      descargar: descargar,
     );
     await estado._cargarDatos();
+    // Sin esperar: la app abre ya con el respaldo y se actualiza al llegar.
+    unawaited(estado._refrescarEnVivo());
     await estado._iniciarEscuchaSesion();
     return estado;
   }
@@ -398,6 +432,67 @@ class CazaEstado extends ChangeNotifier {
         }
       }
     } catch (_) {}
+  }
+
+  /// Baja las ofertas y el historial publicados y reemplaza el respaldo del
+  /// asset. Si algo falla (sin red, JSON inválido, lista vacía) se queda con
+  /// lo que ya había.
+  Future<void> _refrescarEnVivo() async {
+    try {
+      final texto = await _descargar(Uri.parse(urlOfertas));
+      if (texto == null || _disposed) return;
+      final datos = jsonDecode(texto);
+      final lista = datos is Map<String, Object?> ? datos['ofertas'] : null;
+      if (lista is! List<Object?>) return;
+      final reales = <Producto>[];
+      for (var i = 0; i < lista.length; i++) {
+        final item = lista[i];
+        if (item is! Map<String, Object?>) continue;
+        try {
+          final producto = _ofertaRealAProducto(item, i);
+          if (producto.ofertas.first.precio > 0 && producto.nombre.isNotEmpty) {
+            reales.add(producto);
+          }
+        } catch (_) {
+          // Una oferta mal formada no tira a las demás.
+        }
+      }
+      if (reales.isEmpty || _disposed) return;
+      catalogo = reales;
+      fuente = 'ofertas reales';
+      final textoHistorial = await _descargar(Uri.parse(urlHistorial));
+      if (textoHistorial != null) {
+        try {
+          _aplicarHistorial(jsonDecode(textoHistorial));
+        } catch (_) {}
+      }
+      if (!_disposed) notifyListeners();
+    } catch (_) {
+      // Sin red o respuesta inválida: se conserva el respaldo.
+    }
+  }
+
+  void _aplicarHistorial(Object? hist) {
+    final series = hist is Map<String, Object?> ? hist['series'] : null;
+    if (series is! Map<String, Object?>) return;
+    for (final e in series.entries) {
+      final puntos = e.value;
+      if (puntos is! List<Object?>) continue;
+      final valores = puntos
+          .map((p) {
+            if (p is num) return p.toDouble();
+            if (p is Map && p['p'] is num) return (p['p'] as num).toDouble();
+            if (p is Map && p['precio'] is num) {
+              return (p['precio'] as num).toDouble();
+            }
+            return 0.0;
+          })
+          .where((v) => v > 0)
+          .toList();
+      historialReal[e.key] = valores;
+      historialReal['real-${e.key}'] = valores;
+      historialReal['real-po-${e.key}'] = valores;
+    }
   }
 
   Producto _ofertaRealAProducto(Map<String, Object?> o, int indice) {

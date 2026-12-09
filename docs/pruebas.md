@@ -11,7 +11,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | Comando | Dónde | Resultado |
 | --- | --- | --- |
 | `flutter analyze` | `apps/mobile` | `No issues found!` (0 avisos) con `strict-casts`, `strict-inference` y `strict-raw-types` (C-17) |
-| `flutter test` | `apps/mobile` | 390 pruebas, 390 en verde |
+| `flutter test` | `apps/mobile` | 396 pruebas, 396 en verde |
 | `npm run test:emulador` (levanta el emulador de Firestore y corre las pruebas; requiere Java 21) | `apps/mobile/rules-tests` | 47 pruebas de reglas de Firestore, 47 en verde (no hay reglas de Storage: la foto va en Firestore, D-17). También corre en CI, job `reglas` |
 | `node --test test/*.test.js` | `apps/api` | 180 pruebas, 180 en verde; `check.sh` las repite con un ambiente hostil (`PRECIOS_PROVEEDOR`, `ALERTAS_DB`, `AVISOS_*`, `RATE_LIMIT_*`, `NODE_ENV=production`…) y siguen en verde (#52) |
 | `node --test scripts/actualizar-ofertas.test.mjs` | raíz | 22 pruebas, 22 en verde (normalizador del feed, combinación de feeds e historial) |
@@ -20,7 +20,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `flutter build apk --debug` | `apps/mobile` | APK generado (no se repitió el 2026-12-07; los hashes de release están en `docs/distribucion/README.md`) |
 | `./scripts/check.sh` | raíz | `OK`: format, analyze, Flutter, API (dos veces), feed y web |
 
-Total automatizado: 390 + 47 + 180 + 22 + 292 = **931 pruebas**.
+Total automatizado: 396 + 47 + 180 + 22 + 292 = **937 pruebas**.
 
 ## Pruebas automatizadas de esta entrega
 
@@ -104,6 +104,7 @@ Total automatizado: 390 + 47 + 180 + 22 + 292 = **931 pruebas**.
 | `test/alertas/alertas_controller_test.dart` | Alta, edición, pausa y baja de alertas/búsquedas guardadas con repositorio falso. Usa la primera ranura libre `{uid}_n` y reutiliza las borradas; con 50 no intenta crear otra; sin correo verificado no crea ni edita y explica cómo verificar (C-21). |
 | `test/busqueda/servicio_voz_test.dart` | Voz→texto con servicio disponible y sin micrófono. |
 | `test/web_capacidades_test.dart` | Diseño de la web (15): URL `wa.me` y número válido/inválido (O7), compartir sin datos personales (O10), recordatorio diario de las 9:00 que se programa y se cancela, permiso denegado y denegado para siempre con explicación y Ajustes del sistema (P3), apagar los avisos push borra el token y búsqueda por voz con explicación previa. Botón «Ir»: abre el enlace https de la oferta con el lanzador inyectado y, si no se puede abrir, muestra «No pudimos abrir el enlace». |
+| `test/web_ofertas_en_vivo_test.dart` | Ofertas del diseño de la web: las URL son https del archivo que publica el cron; solo se descargan enlaces https; muestra las ofertas descargadas en lugar de las empaquetadas; sin red conserva las empaquetadas; un JSON inválido o una lista vacía no borra lo que había; una oferta mal formada no tira a las demás. 6 pruebas. |
 | `test/diseno/tema_app_test.dart` | Tema claro/oscuro y persistencia de la preferencia. |
 | `test/favoritos/favoritos_controller_test.dart` | Validación, guardado, alternancia, aislamiento por `uid` y recuperación tras error en Favoritos. |
 | `test/favoritos/favoritos_page_test.dart` | Cuatro estados de `FavoritosPage` (carga, error con reintento, vacío y datos con confirmación al quitar) y acciones rápidas de `InicioPage`. |
