@@ -46,7 +46,20 @@ bajo esa licencia.
 
 El historial real se registra un punto por día por oferta en `apps/web/datos/historial.json`
 mediante `scripts/actualizar-ofertas.mjs`. La web solo dibuja la gráfica cuando hay 2+ días
-registrados; no inventa precios.
+registrados; no inventa precios. Una serie cuya oferta ya no aparece en ningún feed y lleva más
+de 30 días sin un punto nuevo se descarta (D-18), para que el archivo no crezca sin fin.
+
+### Ofertas del día: de dónde salen (D-18)
+
+| Dato | Valor |
+| --- | --- |
+| Origen | RSS públicos de Promodescuentos (`https://www.promodescuentos.com/rss/…`), con atribución visible en la web y la app |
+| Feeds | `todas`, `nuevas`, `hot` y 17 categorías `grupo/*` (videojuegos, tecnologia, celulares, hogar-y-jardin, viajes, salud-y-belleza, juguetes, mascotas, electrodomesticos, cine, restaurantes, libros, ropa, herramientas, muebles, gratis, servicios) |
+| Por qué tantos | Cada feed entrega solo 30 ofertas y `?page=` devuelve las mismas; con `todas` solo quedaban 25 ofertas útiles |
+| Resultado | Unas 390 ofertas con precio de los últimos 14 días (medido el 2026-12-09), sin repetidos por clave |
+| Cortesía | Una petición cada 1.5 s, cada 30 minutos; un feed que falle no tira a los demás |
+| Ajustes | `OFERTAS_LIMITE` (600), `OFERTAS_MAX_DIAS` (14), `OFERTAS_PAUSA_MS` (1500), `OFERTAS_FEED_URL` (una sola URL, para pruebas) |
+| Pendiente | D-09: autorización escrita de Promodescuentos para producción |
 
 ## 6. Cómo dar de alta una fuente nueva
 
