@@ -13,6 +13,8 @@ y el proyecto usa versionado semántico.
   app consulta enlaces https. Se agregaron las consultas `VIEW` https/http,
   «Ir» ya no depende de `canLaunchUrl` (solo abre https) y, si no se puede
   abrir, avisa «No pudimos abrir el enlace». Versión `3.2.1+10`.
+- Prueba de la API «responde 201 solo después de que Firestore confirma» era
+  inestable (esperaba 50 ms fijos); ahora espera a que la petición llegue.
 
 ### Cambiado
 
