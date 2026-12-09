@@ -450,6 +450,16 @@ y el proyecto usa versionado semántico.
   histórico y remite a `apps/web/docs/smoke.md`; `estilos.css` ya no se cita;
   el comentario de `apps/web/js/config.js` ya no dice que las búsquedas usan
   `/api/productos`.
+- Documentación de la rúbrica (2026-12-09): el README reemplaza los roles de la
+  etapa web por la tabla de integrantes y una tabla de responsables por
+  capacidad (F1 a F7, S1 a S8, P1 a P3, O1, O2, O6, O7, O10, API y documentación)
+  con rutas y commits o PR de evidencia, derivada del historial y pendiente de
+  confirmación del equipo; suma la sección «Instalar el APK» (Release más
+  reciente y desinstalar versiones con otra firma). `docs/ia/bitacora.md`
+  agrega las entregas asistidas por IA del 2026-12-05 al 2026-12-09 con su
+  declaración y la nota de que cada integrante confirma las suyas.
+  `docs/planeacion/README.md` apunta a la tabla real del README y agrega notas
+  fechadas sobre los roles, los hitos y la foto.
 
 ### Quitado
 

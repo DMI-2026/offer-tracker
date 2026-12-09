@@ -156,6 +156,204 @@
 - **Declaración:** asistido por IA; revisado y verificado por Diego Adir Mesino
   Escobar (PanAdir). Sin credenciales ni datos personales reales.
 
+### Entregas del 2026-12-05 al 2026-12-09 (asistente Claude)
+
+> Las entradas siguientes se reconstruyeron el 2026-12-09 a partir del historial
+> de commits y de los PR fusionados (`git log --since=2026-12-05`, `gh pr list
+> --state merged`). Son resúmenes de la intención de cada entrega, no los textos
+> literales de las conversaciones. No se ingresaron credenciales, llaves ni datos
+> personales reales en ninguna.
+
+### 2026-12-05 · H6 — Auditoría de seguridad de la API, las reglas y la CI
+
+- **Herramienta:** asistente Claude de Anthropic en Claude Code.
+- **Prompt (resumen):** «Audita el repositorio contra los issues abiertos y el
+  enunciado: valida las entradas, que los errores no revelen si una cuenta
+  existe, exige correo verificado, endurece la configuración de producción de
+  la API y las reglas de Firestore, y haz que la CI corra las pruebas».
+- **Resultado:** PR #60 (firma solo en release), #61 (fotos por magic bytes),
+  #62 (correo verificado para reportes), #63 (CI con `check.sh` y pruebas de
+  reglas), #64 (login sin enumeración de cuentas), #65 (API endurecida), #66
+  (permisos mínimos por job del cron), #81 (límites de las reglas, C-18) y #94
+  (alertas con correo verificado y tope de 50, C-21). Verificado con
+  `./scripts/check.sh`, `node --test` en `apps/api` y las pruebas de reglas en
+  el emulador (`npm run test:emulador` en `apps/mobile/rules-tests`).
+- **Declaración:** asistido por IA; ejecutado, revisado y verificado en vivo por
+  Gael Castañeda Beltrán (GaelCast9).
+
+### 2026-12-05 · H6 — Auditoría de la web y de la app móvil (accesibilidad, estructura, pruebas, App Check)
+
+- **Herramienta:** asistente Claude de Anthropic en Claude Code.
+- **Prompt (resumen):** «Revisa la web y la app Flutter: accesibilidad,
+  contraste y teclado; divide las pantallas largas en widgets; endurece el
+  analizador; lee Firestore de forma tolerante y registra fallos sin datos
+  personales; agrega las pruebas que faltan y activa App Check».
+- **Resultado:** PR #69 (lectura tolerante y registro sin PII), #70 y #77
+  (accesibilidad en web y Flutter), #71 (estructura de `lib/`), #72 (higiene
+  de la web), #75 (analizador estricto, C-17), #76 (revisión del manifest del
+  release), #82 (App Check con Play Integrity y DeviceCheck), #83 a #85
+  (pruebas de API, Flutter y web) y #87 a #90 y #93 (cuenta, historial de
+  precios, datos honestos y «Mantener sesión iniciada»). Verificado con
+  `flutter analyze`, `flutter test`, `node --test` en `apps/api` y en
+  `apps/web`, y `./scripts/check.sh`.
+- **Declaración:** asistido por IA; ejecutado, revisado y verificado en vivo por
+  Gael Castañeda Beltrán (GaelCast9).
+
+### 2026-12-06 · H7 — API en Docker y servidor de Oracle detrás de Caddy (D-11)
+
+- **Herramienta:** asistente Claude de Anthropic en Claude Code.
+- **Prompt (resumen):** «Prepara la API para correr en un contenedor Docker en
+  la máquina de Oracle detrás del Caddy que ya existe, con HTTPS, usuario sin
+  privilegios, variables por entorno y la llave de servicio fuera del
+  repositorio; deja los pasos de instalación y actualización documentados».
+- **Resultado:** PR #96: `apps/api/Dockerfile`, `apps/api/despliegue/`
+  (compose, Caddyfile, timer de ofertas), `docs/despliegue-oracle.md` y la
+  decisión D-11 en `docs/01-alcance.md`, con `apps/api/test/despliegue.test.js`.
+  El documento registra también el endurecimiento del servidor (paquetes al día,
+  `fail2ban`, SSH solo con llave) y la API corre con la llave fuera de la
+  imagen. Verificado con `node --test` en `apps/api` y la comprobación de
+  `/api/salud` descrita en el documento.
+- **Declaración:** asistido por IA; ejecutado, revisado y verificado en vivo por
+  Gael Castañeda Beltrán (GaelCast9). El acceso al servidor y la llave de
+  servicio no se compartieron con el asistente.
+
+### 2026-12-06 · H7 — Web con íconos fijos y conexión a la API
+
+- **Herramienta:** asistente Claude de Anthropic en Claude Code.
+- **Prompt (resumen):** «Haz que la web y la app usen la API del servidor de
+  Oracle, arregla los íconos fijos que dejaron de verse y pule el encabezado».
+- **Resultado:** PR #97 (la web y la app apuntan a la API de producción:
+  `apps/web/js/config.js`, `apps/mobile/lib/core/api_url.dart`, con sus
+  pruebas) y PR #98 (íconos y encabezado en `apps/web`). Verificado con
+  `node --test` en `apps/web` y `flutter test`.
+- **Declaración:** asistido por IA; ejecutado, revisado y verificado en vivo por
+  Gael Castañeda Beltrán (GaelCast9).
+
+### 2026-12-06 · H7 — Tareas de la consola de Firebase, correos y D-12
+
+- **Herramienta:** asistente Claude de Anthropic en Claude Code.
+- **Prompt (resumen):** «Escribe una guía paso a paso de lo que hay que aplicar
+  en la consola de Firebase (reglas, dominio autorizado, política de
+  contraseñas, plantillas de correo), registra lo aplicado y, como Firebase
+  bloquea editar las plantillas, documenta la decisión».
+- **Resultado:** PR #95 (correos de cuenta en español y página propia de
+  acción), #99 (`docs/tareas-consola.md`) y #101 (decisión D-12 y pendientes
+  cerrados). El estado aplicado en la consola lo registró Diego Adir Mesino
+  Escobar (PR #100 y #112). Verificado con `./scripts/check.sh`.
+- **Declaración:** asistido por IA; ejecutado, revisado y verificado en vivo por
+  Gael Castañeda Beltrán (GaelCast9), salvo los registros de consola, que son de
+  Diego Adir Mesino Escobar (PanAdir).
+
+### 2026-12-06 · H7 — Monitoreo de la API
+
+- **Herramienta:** asistente Claude de Anthropic en Claude Code.
+- **Prompt (resumen):** «Vigila `/api/salud` cada 15 minutos con GitHub Actions
+  y avisa si la API deja de responder».
+- **Resultado:** `.github/workflows/salud-api.yml` (PR #102, con `cron` y
+  `workflow_dispatch`) y la sección «Monitoreo» de `docs/despliegue-oracle.md`.
+- **Declaración:** asistido por IA; ejecutado, revisado y verificado en vivo por
+  Gael Castañeda Beltrán (GaelCast9).
+
+### 2026-12-06 · H7 — Arreglos de la auditoría de la API, la web y el perfil
+
+- **Herramienta:** asistente Claude de Anthropic en Claude Code.
+- **Prompt (resumen):** «Corrige lo que salió de la segunda auditoría: errores de
+  la API sin detalles internos, historial real, ranuras de alertas, perfil
+  `usuarios/{uid}` al registrarse desde la web, y los fallos de la web».
+- **Resultado:** PR #103 (perfil creado por la API, M-08), #104 (errores sin
+  detalles, historial real, ranuras C-21 y sin catálogo falso en producción),
+  #106 (`tar` en las pruebas de reglas) y #107 (arreglos de la web).
+  Verificado con `node --test` en `apps/api` (180 pruebas) y en `apps/web`
+  (226), según `docs/pruebas.md`.
+- **Declaración:** asistido por IA; ejecutado, revisado y verificado en vivo por
+  Gael Castañeda Beltrán (GaelCast9).
+
+### 2026-12-06 · H7 — La foto del reporte se guarda solo en el teléfono (D-13)
+
+- **Herramienta:** asistente Claude de Anthropic en Claude Code.
+- **Prompt (resumen):** «El proyecto no tiene bucket de Storage y crearlo exige
+  el plan de pago: quita Firebase Storage y guarda la foto reducida en el
+  directorio privado de la app, con la ruta armada solo con ids validados».
+- **Resultado:** PR #105 (`apps/mobile/lib/capacidades/servicio_foto.dart`,
+  `apps/mobile/firestore.rules` sin `foto_url`, sin `storage.rules`), decisión
+  D-13 y nota en `docs/permisos.md`. Verificado con `flutter test`,
+  `flutter analyze` y las pruebas de reglas en el emulador.
+- **Declaración:** asistido por IA; ejecutado, revisado y verificado en vivo por
+  Gael Castañeda Beltrán (GaelCast9).
+
+### 2026-12-07 · H7 — Avisos push de las alertas por FCM (D-15)
+
+- **Herramienta:** asistente Claude de Anthropic en Claude Code.
+- **Prompt (resumen):** «Haz que la API revise cada 30 minutos las alertas
+  contra las ofertas del día y mande un aviso push al teléfono cuando una llegue
+  al precio objetivo; la app guarda el token en `dispositivos/{uid}` y lo borra
+  al cerrar sesión o apagar los avisos; en las pruebas FCM es un doble».
+- **Resultado:** PR #108: `apps/api/src/servicios/avisosServicio.js`,
+  `apps/mobile/lib/notificaciones/servicio_avisos_push.dart`,
+  `dialogo_avisos.dart`, reglas de `dispositivos/{uid}` y la sección «Avisos
+  push de alertas» de `docs/despliegue-oracle.md`. Verificado con
+  `node --test` en `apps/api`, `flutter test` y las pruebas de reglas. No se
+  llamó a FCM real en las pruebas.
+- **Declaración:** asistido por IA; ejecutado, revisado y verificado en vivo por
+  Gael Castañeda Beltrán (GaelCast9).
+
+### 2026-12-07 · H7 — Arreglos de la app móvil tras la auditoría
+
+- **Herramienta:** asistente Claude de Anthropic en Claude Code.
+- **Prompt (resumen):** «Corrige las fallas encontradas al revisar la app
+  (biometría, contacto, lector de códigos, flujos de permiso, navegación) y
+  quita “Ordenar por cercanía”, que usaba coordenadas inventadas (D-16)».
+- **Resultado:** PR #109 (`277aeb6`): 19 correcciones en `apps/mobile/lib/`
+  con sus pruebas. Verificado con `flutter analyze` y `flutter test`.
+- **Declaración:** asistido por IA; ejecutado, revisado y verificado en vivo por
+  Gael Castañeda Beltrán (GaelCast9).
+
+### 2026-12-07 · H7 — Documentación de App Check con la llave de release
+
+- **Herramienta:** asistente Claude de Anthropic en Claude Code.
+- **Prompt (resumen):** «Documenta cómo se registra la llave de release en App
+  Check y la segunda ronda de tareas de consola, sin escribir llaves ni rutas
+  personales».
+- **Resultado:** PR #110 (`docs/tareas-consola.md`, `SECURITY.md`,
+  `CHANGELOG.md`). La compilación y publicación del APK en una Release de
+  GitHub (`.github/workflows/apk.yml`, PR #114) las hizo Sergio Jhoel Garduño
+  Cruz (`kuisser116`); su declaración de IA, si la hubo, la confirma él.
+- **Declaración:** asistido por IA; ejecutado, revisado y verificado en vivo por
+  Gael Castañeda Beltrán (GaelCast9), solo en lo que corresponde al PR #110.
+
+### 2026-12-07 · H7 — Documentación al día con el código
+
+- **Herramienta:** asistente Claude de Anthropic en Claude Code.
+- **Prompt (resumen):** «Compara los documentos con el código y corrige lo que
+  ya no sea cierto: totales de pruebas, dependencias, hallazgos de auditoría,
+  avisos push, foto local y la web solo con `ofertas.json`».
+- **Resultado:** PR #111 (`docs/pruebas.md` con 747 pruebas automatizadas,
+  `docs/estado.md`, `docs/dependencias.md`, `docs/permisos.md`, `SECURITY.md`,
+  `CHANGELOG.md` y los documentos 01 a 06). Verificado con `./scripts/check.sh`
+  y con los totales corridos de nuevo.
+- **Declaración:** asistido por IA; ejecutado, revisado y verificado en vivo por
+  Gael Castañeda Beltrán (GaelCast9).
+
+### 2026-12-09 · H7 — Foto del reporte en la nube (D-17) y documentos de la rúbrica (en curso)
+
+- **Herramienta:** asistente Claude de Anthropic en Claude Code.
+- **Prompt (resumen):** «Reemplaza la foto local de D-13 por una foto del
+  reporte que se sube a Firestore y solo puede leer su dueño; y deja en el
+  README la tabla de responsables por capacidad y esta bitácora al día para
+  la rúbrica».
+- **Resultado:** la decisión D-17 y su implementación van en otra rama del
+  mismo día y se registrarán aquí con el número de su PR cuando se fusione;
+  esta rama (`docs/118-rubrica`) solo cambia `README.md`,
+  `docs/ia/bitacora.md`, `docs/planeacion/README.md` y `CHANGELOG.md`.
+- **Declaración:** asistido por IA; ejecutado, revisado y verificado en vivo por
+  Gael Castañeda Beltrán (GaelCast9).
+
+> **Nota:** la declaración de cada entrada debe confirmarla cada integrante para
+> sus propias entradas. Las entradas anteriores a 2026-12-05 conservan su
+> declaración original. Las de este bloque nombran a quien ejecutó y revisó el
+> trabajo según el historial; si otro integrante participó, debe agregar su
+> nombre o su propia entrada antes de la defensa.
+
 ## Plantilla para la siguiente entrega
 
 ```md
