@@ -6,6 +6,14 @@ y el proyecto usa versionado semántico.
 
 ## [Sin publicar]
 
+### Cambiado
+
+- El APK entrega la interfaz amarilla de la web (`CazaApp`) y no la verde
+  nativa (D-19). Release `v3.2.0` (`3.2.0+9`) firmada con la llave estable.
+  El diseño de la web ahora cumple la rúbrica: foto en la nube, biometría,
+  lector de códigos con permiso, WhatsApp, recordatorio, voz y «Mis reportes»
+  (ver, editar y borrar). `apk.yml` sigue siendo solo de pruebas.
+
 ### Agregado
 
 - Ofertas reales: de 25 a unas 390. Cada feed de Promodescuentos entrega solo

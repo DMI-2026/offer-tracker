@@ -11,7 +11,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | Comando | Dónde | Resultado |
 | --- | --- | --- |
 | `flutter analyze` | `apps/mobile` | `No issues found!` (0 avisos) con `strict-casts`, `strict-inference` y `strict-raw-types` (C-17) |
-| `flutter test` | `apps/mobile` | 333 pruebas, 333 en verde |
+| `flutter test` | `apps/mobile` | 387 pruebas, 387 en verde |
 | `npm run test:emulador` (levanta el emulador de Firestore y corre las pruebas; requiere Java 21) | `apps/mobile/rules-tests` | 47 pruebas de reglas de Firestore, 47 en verde (no hay reglas de Storage: la foto va en Firestore, D-17). También corre en CI, job `reglas` |
 | `node --test test/*.test.js` | `apps/api` | 180 pruebas, 180 en verde; `check.sh` las repite con un ambiente hostil (`PRECIOS_PROVEEDOR`, `ALERTAS_DB`, `AVISOS_*`, `RATE_LIMIT_*`, `NODE_ENV=production`…) y siguen en verde (#52) |
 | `node --test scripts/actualizar-ofertas.test.mjs` | raíz | 22 pruebas, 22 en verde (normalizador del feed, combinación de feeds e historial) |
@@ -20,7 +20,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `flutter build apk --debug` | `apps/mobile` | APK generado (no se repitió el 2026-12-07; los hashes de release están en `docs/distribucion/README.md`) |
 | `./scripts/check.sh` | raíz | `OK`: format, analyze, Flutter, API (dos veces), feed y web |
 
-Total automatizado: 333 + 47 + 180 + 22 + 292 = **874 pruebas**.
+Total automatizado: 387 + 47 + 180 + 22 + 292 = **928 pruebas**.
 
 ## Pruebas automatizadas de esta entrega
 

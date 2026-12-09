@@ -72,12 +72,12 @@ jobs:
           name: cazaofertas-apk
           path: salida/*
 
-      - name: Publicar release
+      - name: Publicar pre-release de pruebas
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('apk-pruebas-{0}', github.run_number) }}
-          name: Cazaofertas ${{ steps.version.outputs.completa }} (APK)
-          prerelease: false
+          name: APK de pruebas CI (${{ steps.version.outputs.completa }})
+          prerelease: true
           make_latest: false
           body: |
             APK arm64 firmado con una llave TEMPORAL generada en CI: solo para

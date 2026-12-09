@@ -79,7 +79,7 @@ controlador → repositorio → servicio).
 
 | Requisito | Estado | Detalle |
 | --- | --- | --- |
-| 8 unitarias | ✅ | 333 pruebas Flutter en total al 2026-12-09 (incluye controladores, favoritos, QR, contacto, permisos, reportes, sesión, caché, ficha, onboarding, alertas, avisos push, voz y tema). Totales de todas las suites en `docs/pruebas.md`. |
+| 8 unitarias | ✅ | 387 pruebas Flutter en total al 2026-12-09 (incluye controladores, favoritos, QR, contacto, permisos, reportes, sesión, caché, ficha, onboarding, alertas, avisos push, voz y tema). Totales de todas las suites en `docs/pruebas.md`. |
 | 4 de widget | ✅ | Búsqueda, Favoritos (4 estados y confirmación), Inicio, Ajustes (permiso denegado y estados), nivelación y Reportes. |
 | 1 de integración | ✅ | `test/integracion/flujo_principal_test.dart`: sesión → nube → foto/ubicación → listado. |
 | Un solo comando | ✅ | `./scripts/check.sh` (format, analyze, Flutter, API, feed y web). |
