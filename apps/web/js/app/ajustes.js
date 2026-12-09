@@ -53,9 +53,10 @@
         pendientes && conSesion
           ? '<button class="btn btn-fantasma btn-sm" id="ajuste-sincronizar" type="button">Subir ' + pendientes + '</button>'
           : '') +
+      (App.htmlListaReportes ? App.htmlListaReportes() : '') +
 
       fila('privacidad', 'Inventario de datos',
-        'Correo y nombre para tu cuenta; foto, zona y precio solo en tu reporte; nada de anuncios ni rastreo.',
+        'Correo y nombre para tu cuenta; foto, zona y precio solo en tu reporte (con sesión, la foto reducida se guarda en tu nube y solo tú la ves); nada de anuncios ni rastreo.',
         '') +
 
       '<div class="opcion"><span class="op-ico" data-icono="documento"></span>' +
@@ -64,6 +65,7 @@
 
     contenedor.appendChild(caja);
     App.Iconos.pintar(caja);
+    if (App.engancharListaReportes) App.engancharListaReportes(caja, App.renderPerfil);
 
     var sincronizar = $('#ajuste-sincronizar', caja);
     if (sincronizar) {
@@ -71,7 +73,11 @@
         sincronizar.disabled = true;
         sincronizar.textContent = 'Subiendo…';
         var subidos = await App.sincronizarReportes();
-        avisar(subidos ? subidos + ' reportes subidos.' : 'No se pudo subir; revisa tu correo verificado.');
+        var sync = App.estadoSync || {};
+        var texto = subidos ? subidos + (subidos === 1 ? ' reporte subido.' : ' reportes subidos.') : 'No se pudo subir; revisa tu correo verificado.';
+        if (sync.lleno) texto = 'Llegaste al máximo de 100 reportes; borra alguno.';
+        else if (sync.fotosFallidas) texto += ' Algunas fotos no se pudieron subir.';
+        avisar(texto);
         App.renderPerfil();
       });
     }

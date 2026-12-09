@@ -35,6 +35,8 @@ apps/web/
     api.js            cliente de /api/productos (la portada no lo usa)
     auth.js           sesión por /api/auth/* (o Firebase Auth directo)
     accion.js         página accion.html (enlaces de correo de Firebase)
+    nube.js           cliente REST de Firestore (listar, leer, guardar, borrar)
+    capacidades.js    foto reducida (≤ 300 000 bytes), ubicación y lector de códigos
     notificaciones.js avisos del navegador (por el service worker)
     pwa.js            registro del service worker y aviso de versión nueva
     app/
@@ -43,6 +45,8 @@ apps/web/
       listas.js       guardados, alertas, cuenta y navegación
       ficha.js        detalle de producto
       acceso.js       modal de login/registro
+      reporte.js      reportes: ranuras {uid}_N, foto en la nube, sincronizar, borrar, «Ver foto»
+      ajustes.js      tarjeta de Cuenta: permisos, «Mis reportes» y privacidad
     app.js            arranque y cableado de eventos
   sw.js               caché, modo sin conexión y clic en los avisos
   datos/              ofertas.json e historial.json (los genera el cron)

@@ -29,6 +29,18 @@ describe('cuentas: almacenamiento defensivo', () => {
     assert.doesNotThrow(() => caja.guardar({ favoritos: [] }));
   });
 
+  test('guardarSeguro dice si cupo (#116: la foto local no debe perderse en silencio)', () => {
+    const lleno = Cuentas.crearAlmacen({
+      getItem: () => '{}',
+      setItem: () => { throw new Error('QuotaExceededError'); },
+    });
+    assert.equal(lleno.guardarSeguro({ reportes: [] }), false);
+    const normal = almacenFalso('{}');
+    assert.equal(Cuentas.crearAlmacen(normal).guardarSeguro({ a: 1 }), true);
+    assert.equal(normal.valor(), '{"a":1}');
+    assert.equal(Cuentas.crearAlmacen(null).guardarSeguro({}), false);
+  });
+
   test('favoritos alternan sin mutar la lista original', () => {
     const original = ['a'];
     const nuevo = Cuentas.alternarFavorito(original, 'b');

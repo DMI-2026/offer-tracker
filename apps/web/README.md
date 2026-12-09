@@ -21,6 +21,18 @@ publicación original.
   cerrada son de la app Android.
 - La cuenta es la misma de la app: iniciar sesión no sube los guardados ni las
   alertas de la web.
+- Reportes de precio (desde la ficha). Con sesión se guardan en Firestore
+  (`reportes/{id}`, solo el dueño los ve) con id de ranura `{uid}_N` (N de 0 a
+  99, la primera libre; tope de 100 reportes por usuario, como exigen las
+  reglas de Firestore). Sin sesión o sin red quedan en este navegador y, al
+  tocar «Subir» en Cuenta, reciben una ranura libre y cambian de id. La foto
+  (opcional) se reduce a 1024 px y a un JPEG de máximo 300 000 bytes (calidad
+  0.6, luego 0.5 y 0.4; si no cabe se rechaza), y con sesión se sube a
+  `fotos/{id}` (`uid`, `datos` en base64, `tipo`, `creado`); el reporte lleva
+  `con_foto: true`. Si la foto falla, el reporte se conserva sin ella. Sin
+  sesión la foto queda en este navegador solo si cabe en su almacenamiento. En
+  Cuenta, «Mis reportes» ofrece «Ver foto» y «Borrar» (borra también
+  `fotos/{id}`).
 - Cuando se publica una versión nueva aparece «Hay una versión nueva» con el
   botón «Actualizar»; la página nunca se recarga sola.
 
@@ -42,6 +54,11 @@ publicación original.
 - `js/app/listas.js`: Guardados, alertas, cuenta y navegación.
 - `js/app/ficha.js`: detalle de producto.
 - `js/app/acceso.js`: login/registro.
+- `js/app/reporte.js`: reportes de precio (ranuras `{uid}_N`, foto en la nube,
+  sincronización, borrado y «Ver foto»); `js/app/ajustes.js`: la tarjeta de
+  Cuenta con «Mis reportes».
+- `js/nube.js`: cliente REST de Firestore (listar, leer, guardar y borrar);
+  `js/capacidades.js`: foto reducida, ubicación y lector de códigos.
 - `js/app.js`: arranque y cableado de eventos.
 - `sw.js`: caché y modo sin conexión.
 - `tests/`: pruebas con `node --test`.

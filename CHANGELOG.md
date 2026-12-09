@@ -63,6 +63,15 @@ y el proyecto usa versionado semántico.
 
 ### Agregado
 
+- Web (#116): la foto del reporte se reduce (1024 px, JPEG de máximo 300 000
+  bytes con calidad 0.6, 0.5 y 0.4; si no cabe se rechaza con «La foto pesa
+  demasiado; acércate más o elige otra») y, con sesión, se guarda en la nube
+  en `fotos/{id}` (`uid`, `datos` en base64, `tipo`, `creado`) con
+  `con_foto: true` en el reporte. Si la foto falla el reporte se conserva y se
+  avisa; sin sesión la foto queda en el navegador si cabe. «Mis reportes» en
+  Cuenta ofrece «Ver foto» y «Borrar» (borra también la foto). `Nube` suma
+  `leer` y `uid`.
+
 - APK de release firmado con una llave propia (fuera del repositorio) y
   publicado como versión preliminar en GitHub Releases. La guía de consola
   suma la tarea 5 (registrar la app en App Check con el SHA-256 de esa llave,
@@ -124,6 +133,13 @@ y el proyecto usa versionado semántico.
   en `src/db/` (#67).
 
 ### Corregido
+
+- Web (#116): los reportes usan ranuras `{uid}_N` (N de 0 a 99) en vez de un
+  id aleatorio, como exigen las reglas de Firestore desde el 2026-12-09; sin
+  esto, todo reporte de la web habría fallado con «No se pudo subir». Se usa
+  la primera ranura libre de la nube; con 100 reportes avisa «Llegaste al
+  máximo de 100 reportes; borra alguno.». Los pendientes con id viejo reciben
+  una ranura libre al subirlos y cambian de id local.
 
 - App móvil (#108), arreglos de lo que no funcionaba o engañaba:
   - O1: la biometría siempre fallaba. `MainActivity` hereda de
