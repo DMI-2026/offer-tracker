@@ -15,12 +15,12 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `npm run test:emulador` (levanta el emulador de Firestore y corre las pruebas; requiere Java 21) | `apps/mobile/rules-tests` | 47 pruebas de reglas de Firestore, 47 en verde (no hay reglas de Storage: la foto va en Firestore, D-17). También corre en CI, job `reglas` |
 | `node --test test/*.test.js` | `apps/api` | 180 pruebas, 180 en verde; `check.sh` las repite con un ambiente hostil (`PRECIOS_PROVEEDOR`, `ALERTAS_DB`, `AVISOS_*`, `RATE_LIMIT_*`, `NODE_ENV=production`…) y siguen en verde (#52) |
 | `node --test scripts/actualizar-ofertas.test.mjs` | raíz | 22 pruebas, 22 en verde (normalizador del feed, combinación de feeds e historial) |
-| `node --test` | `apps/web` | 265 pruebas, 265 en verde |
+| `node --test` | `apps/web` | 292 pruebas, 292 en verde |
 | `npm run check` | `apps/web` | `node --check` de todos los scripts de `js/` y `sw.js` (una prueba exige que la lista esté completa) |
 | `flutter build apk --debug` | `apps/mobile` | APK generado (no se repitió el 2026-12-07; los hashes de release están en `docs/distribucion/README.md`) |
 | `./scripts/check.sh` | raíz | `OK`: format, analyze, Flutter, API (dos veces), feed y web |
 
-Total automatizado: 333 + 47 + 180 + 22 + 265 = **847 pruebas**.
+Total automatizado: 333 + 47 + 180 + 22 + 292 = **874 pruebas**.
 
 ## Pruebas automatizadas de esta entrega
 
