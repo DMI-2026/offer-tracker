@@ -2,7 +2,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../core/validacion.dart';
 import '../notificaciones/dialogo_avisos.dart';
@@ -702,7 +701,7 @@ class _FilaTienda extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           GestureDetector(
-            onTap: () => _abrir(producto),
+            onTap: () => _abrir(context, producto),
             child: Container(
               height: 36,
               padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -738,10 +737,29 @@ class _FilaTienda extends StatelessWidget {
     );
   }
 
-  Future<void> _abrir(Producto producto) async {
+  /// Abre la publicación original. No usa canLaunchUrl: en Android 11 o
+  /// posterior devuelve false sin consultas en el manifiesto y el botón no
+  /// hacía nada. Solo https; si no abre, se avisa.
+  Future<void> _abrir(BuildContext context, Producto producto) async {
     final url = Uri.tryParse(producto.enlace);
-    if (url != null && await canLaunchUrl(url)) {
-      await launchUrl(url, mode: LaunchMode.externalApplication);
+    var abierto = false;
+    if (url != null && url.scheme == 'https' && url.host.isNotEmpty) {
+      try {
+        abierto = await ServiciosDeWeb.of(context).abrirEnlace(url);
+      } catch (_) {
+        abierto = false;
+      }
+    }
+    if (!abierto && context.mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('No pudimos abrir el enlace. Inténtalo de nuevo.'),
+            backgroundColor: Caza.tinta,
+            duration: Duration(seconds: 3),
+          ),
+        );
     }
   }
 }

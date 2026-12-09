@@ -47,11 +47,17 @@ class _Banco {
       permisos: permisos,
       preferencias: preferencias,
       voz: voz ?? ServicioVozFalso(),
+      abrirEnlace: (url) async {
+        enlaces.add(url);
+        return abreEnlaces;
+      },
     );
   }
 
   final compartir = CompartirFalso();
   final contacto = ContactoFalso();
+  final enlaces = <Uri>[];
+  bool abreEnlaces = true;
   final notificaciones = NotificacionesFalsas();
   final preferencias = PreferenciasFalsas();
   final PermisosFalsos permisos;
@@ -153,6 +159,35 @@ void main() {
       expect(await servicio.enviarMensaje(telefono: '12345', mensaje: 'hola'),
           isFalse);
       expect(urls, isEmpty);
+    });
+  });
+
+  group('Ficha: botón «Ir»', () {
+    testWidgets('abre el enlace https de la oferta fuera de la app',
+        (tester) async {
+      final banco = _Banco();
+      await _abrir(tester, banco);
+      await _abrirFicha(tester);
+
+      await tester.tap(find.text('Ir').first);
+      await tester.pumpAndSettle();
+
+      expect(banco.enlaces, hasLength(1));
+      expect(banco.enlaces.single.scheme, 'https');
+      expect(banco.enlaces.single.host, isNotEmpty);
+    });
+
+    testWidgets('si no se puede abrir lo dice en vez de no hacer nada',
+        (tester) async {
+      final banco = _Banco()..abreEnlaces = false;
+      await _abrir(tester, banco);
+      await _abrirFicha(tester);
+
+      await tester.tap(find.text('Ir').first);
+      await tester.pumpAndSettle();
+
+      expect(find.text('No pudimos abrir el enlace. Inténtalo de nuevo.'),
+          findsWidgets);
     });
   });
 

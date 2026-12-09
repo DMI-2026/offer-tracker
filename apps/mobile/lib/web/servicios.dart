@@ -9,8 +9,13 @@ import '../ajustes/servicio_permisos.dart';
 import '../busqueda/servicio_voz.dart';
 import '../capacidades/servicio_compartir.dart';
 import '../capacidades/servicio_contacto.dart';
+import 'package:url_launcher/url_launcher.dart';
+
 import '../notificaciones/servicio_notificaciones.dart';
 import 'datos.dart';
+
+/// Abre un enlace fuera de la app; devuelve false si ninguna app lo abrió.
+typedef LanzadorEnlace = Future<bool> Function(Uri url);
 
 class ServiciosWeb {
   ServiciosWeb({
@@ -20,12 +25,14 @@ class ServiciosWeb {
     ServicioPermisos? permisos,
     PreferenciasAjustes? preferencias,
     ServicioVoz? voz,
+    LanzadorEnlace? abrirEnlace,
   })  : _compartir = compartir,
         _contacto = contacto,
         _notificaciones = notificaciones,
         _permisos = permisos,
         _preferencias = preferencias,
-        _voz = voz;
+        _voz = voz,
+        _abrirEnlace = abrirEnlace;
 
   final ServicioCompartir? _compartir;
   final ServicioContacto? _contacto;
@@ -33,6 +40,7 @@ class ServiciosWeb {
   final ServicioPermisos? _permisos;
   final PreferenciasAjustes? _preferencias;
   final ServicioVoz? _voz;
+  final LanzadorEnlace? _abrirEnlace;
 
   // Los del dispositivo se crean al usarlos, no al arrancar.
   late final ServicioCompartir compartir =
@@ -45,6 +53,8 @@ class ServiciosWeb {
   late final PreferenciasAjustes preferencias =
       _preferencias ?? PreferenciasAjustesLocales();
   late final ServicioVoz voz = _voz ?? ServicioVozDispositivo();
+  late final LanzadorEnlace abrirEnlace = _abrirEnlace ??
+      (url) => launchUrl(url, mode: LaunchMode.externalApplication);
 }
 
 /// Entrega los servicios a la ficha, a Ajustes y al buscador. Sin un

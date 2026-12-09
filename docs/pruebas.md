@@ -11,7 +11,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | Comando | Dónde | Resultado |
 | --- | --- | --- |
 | `flutter analyze` | `apps/mobile` | `No issues found!` (0 avisos) con `strict-casts`, `strict-inference` y `strict-raw-types` (C-17) |
-| `flutter test` | `apps/mobile` | 387 pruebas, 387 en verde |
+| `flutter test` | `apps/mobile` | 390 pruebas, 390 en verde |
 | `npm run test:emulador` (levanta el emulador de Firestore y corre las pruebas; requiere Java 21) | `apps/mobile/rules-tests` | 47 pruebas de reglas de Firestore, 47 en verde (no hay reglas de Storage: la foto va en Firestore, D-17). También corre en CI, job `reglas` |
 | `node --test test/*.test.js` | `apps/api` | 180 pruebas, 180 en verde; `check.sh` las repite con un ambiente hostil (`PRECIOS_PROVEEDOR`, `ALERTAS_DB`, `AVISOS_*`, `RATE_LIMIT_*`, `NODE_ENV=production`…) y siguen en verde (#52) |
 | `node --test scripts/actualizar-ofertas.test.mjs` | raíz | 22 pruebas, 22 en verde (normalizador del feed, combinación de feeds e historial) |
@@ -20,7 +20,7 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `flutter build apk --debug` | `apps/mobile` | APK generado (no se repitió el 2026-12-07; los hashes de release están en `docs/distribucion/README.md`) |
 | `./scripts/check.sh` | raíz | `OK`: format, analyze, Flutter, API (dos veces), feed y web |
 
-Total automatizado: 387 + 47 + 180 + 22 + 292 = **928 pruebas**.
+Total automatizado: 390 + 47 + 180 + 22 + 292 = **931 pruebas**.
 
 ## Pruebas automatizadas de esta entrega
 
@@ -37,7 +37,7 @@ Total automatizado: 387 + 47 + 180 + 22 + 292 = **928 pruebas**.
 | `test/nube/cuenta_nube_page_test.dart` | #108: una cuenta normal no ve el formulario ni el catálogo (y no lo lee); un editor lo ve y agrega ofertas con textos de usuario. 2 pruebas, en rojo antes del cambio. |
 | `test/nube/errores_firestore_controladores_test.dart` | #108: `nubeFailureDeError` usa `FirebaseException.code`; reportes, alertas y favoritos dan el mensaje de permiso negado y de sin conexión. 4 pruebas, en rojo antes del cambio. |
 | `test/accesibilidad_test.dart` | Guías de Flutter (`androidTapTargetGuideline`, `labeledTapTargetGuideline`, `textContrastGuideline`) en Inicio, Buscar con resultados, Favoritos, Alertas, Cuenta, Ficha, Reportes y Ajustes, en tema claro y oscuro; las tarjetas tocables se anuncian como botón (#53). Sin los arreglos fallan 11 de 14. |
-| `test/android_manifest_test.dart` | El manifest declara exactamente los 7 permisos documentados (con `RECEIVE_BOOT_COMPLETED`), ninguno de la lista prohibida, y ubicación y micrófono como hardware opcional (#41). #108: los receptores de recordatorios programados con sus `intent-filter`, la consulta `RecognitionService` (sin perder `PROCESS_TEXT`) y `MainActivity` como `FlutterFragmentActivity`. La lista fusionada del APK release está en `docs/permisos.md` §5. |
+| `test/android_manifest_test.dart` | El manifest declara exactamente los 7 permisos documentados (con `RECEIVE_BOOT_COMPLETED`), ninguno de la lista prohibida, y ubicación y micrófono como hardware opcional (#41). #108: los receptores de recordatorios programados con sus `intent-filter`, la consulta `RecognitionService` (sin perder `PROCESS_TEXT`) y `MainActivity` como `FlutterFragmentActivity`. La lista fusionada del APK release está en `docs/permisos.md` §5. «Ir»: las consultas `VIEW` https y http (sin ellas, `canLaunchUrl` devuelve false en Android 11 o posterior y el botón no hacía nada). |
 | `test/core/registro_test.dart` | Los fallos se registran con contexto y tipo, nunca con el mensaje del error (#51). |
 | `test/nube/firestore_repositorios_test.dart` | #52, con `fake_cloud_firestore` (C-19): los repositorios de ofertas, reportes, alertas y favoritos guardan exactamente el mapa del modelo; listan solo lo del dueño, del más nuevo al más viejo y sin documentos mal formados; actualizar un documento borrado falla en vez de recrearlo; el reporte se guarda sin `foto_url` y al editar uno viejo se borra ese campo y leerlo no falla (D-13); los rechazos de Firestore llegan al controlador y en ofertas se traducen a `PermisoNube`/`ConexionNube`; `esEditor` solo es verdadero con `editores/{uid}` activo y es falso si Firestore falla (#108). D-17: `con_foto` viaja al documento del reporte y se lee de vuelta; un reporte sin `con_foto` se lee como sin foto (2 pruebas nuevas). |
 | `test/sesion/firebase_auth_flujos_test.dart` | #52: iniciar sesión guarda el uid en el almacén seguro (y no lo guarda si falla); registrar crea el perfil `{correo, nombre}`, pone el nombre y envía la verificación; si el perfil no se guarda, borra la cuenta recién creada; si el correo de verificación falla, el registro sigue; comprobar la verificación fuerza un token nuevo solo cuando el correo ya está verificado. |
@@ -103,7 +103,7 @@ Total automatizado: 387 + 47 + 180 + 22 + 292 = **928 pruebas**.
 | `test/ajustes/ajustes_page_test.dart` | Interruptor del recordatorio, permiso explicado y aviso de privacidad. #108: el aviso de privacidad no menciona un «correo del equipo» y la tarjeta de perfil no tiene ícono de editar. |
 | `test/alertas/alertas_controller_test.dart` | Alta, edición, pausa y baja de alertas/búsquedas guardadas con repositorio falso. Usa la primera ranura libre `{uid}_n` y reutiliza las borradas; con 50 no intenta crear otra; sin correo verificado no crea ni edita y explica cómo verificar (C-21). |
 | `test/busqueda/servicio_voz_test.dart` | Voz→texto con servicio disponible y sin micrófono. |
-| `test/web_capacidades_test.dart` | Diseño de la web (13): URL `wa.me` y número válido/inválido (O7), compartir sin datos personales (O10), recordatorio diario de las 9:00 que se programa y se cancela, permiso denegado y denegado para siempre con explicación y Ajustes del sistema (P3), apagar los avisos push borra el token y búsqueda por voz con explicación previa. |
+| `test/web_capacidades_test.dart` | Diseño de la web (15): URL `wa.me` y número válido/inválido (O7), compartir sin datos personales (O10), recordatorio diario de las 9:00 que se programa y se cancela, permiso denegado y denegado para siempre con explicación y Ajustes del sistema (P3), apagar los avisos push borra el token y búsqueda por voz con explicación previa. Botón «Ir»: abre el enlace https de la oferta con el lanzador inyectado y, si no se puede abrir, muestra «No pudimos abrir el enlace». |
 | `test/diseno/tema_app_test.dart` | Tema claro/oscuro y persistencia de la preferencia. |
 | `test/favoritos/favoritos_controller_test.dart` | Validación, guardado, alternancia, aislamiento por `uid` y recuperación tras error en Favoritos. |
 | `test/favoritos/favoritos_page_test.dart` | Cuatro estados de `FavoritosPage` (carga, error con reintento, vacío y datos con confirmación al quitar) y acciones rápidas de `InicioPage`. |
