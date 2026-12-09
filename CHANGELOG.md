@@ -6,6 +6,21 @@ y el proyecto usa versionado semántico.
 
 ## [Sin publicar]
 
+### Agregado
+
+- Ofertas reales: de 25 a unas 390. Cada feed de Promodescuentos entrega solo
+  30 ofertas y `?page=` no pagina, así que `scripts/actualizar-ofertas.mjs`
+  ahora lee 20 feeds (`todas`, `nuevas`, `hot` y 17 categorías), quita los
+  repetidos por clave, los ordena de la más nueva a la más vieja y descarta
+  las de más de 14 días (D-18). Los feeds se piden de uno en uno con 1.5 s de
+  pausa y uno que falle no tira a los demás. La web, la API y los avisos de
+  alertas usan el mismo `ofertas.json`, así que no hace falta una app nueva.
+
+### Cambiado
+
+- `historial.json` descarta las series sin movimiento por más de 30 días, para
+  que no crezca sin fin con tantas ofertas rotando.
+
 ### Cambiado
 
 - Release `v2.1.0` (`2.1.0+3`): APK arm64 y AAB firmados con la llave estable

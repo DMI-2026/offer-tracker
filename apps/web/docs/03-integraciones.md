@@ -91,9 +91,10 @@ HTTPS y no se adjuntan cookies propias.
 
 ## Legal: ofertas de Promodescuentos
 
-- El endpoint que usa el proyecto es `https://www.promodescuentos.com/rss/todas`;
-  su `robots.txt` permite el sitio y el RSS (no se usan `/rest-api/`, `/search`
-  ni rutas internas).
+- Los endpoints que usa el proyecto son 20 feeds `https://www.promodescuentos.com/rss/…`
+  (`todas`, `nuevas`, `hot` y `grupo/<categoría>`, D-18), pedidos de uno en uno
+  con una pausa de 1.5 s cada 30 minutos; su `robots.txt` permite el sitio y el
+  RSS (no se usan `/rest-api/`, `/search` ni rutas internas).
 - Los términos de Promodescuentos indican que **no se permite reproducir su
   contenido en otros sitios sin autorización previa**. Por eso la app:
   - muestra miniaturas del feed mediante un proxy de imágenes y no las aloja (`CAZA_MOSTRAR_IMAGENES_FEED = true`);

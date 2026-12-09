@@ -14,13 +14,13 @@ Cobertura previa de Firebase: `docs/evidencias/firebase/README.md`.
 | `flutter test` | `apps/mobile` | 333 pruebas, 333 en verde |
 | `npm run test:emulador` (levanta el emulador de Firestore y corre las pruebas; requiere Java 21) | `apps/mobile/rules-tests` | 47 pruebas de reglas de Firestore, 47 en verde (no hay reglas de Storage: la foto va en Firestore, D-17). También corre en CI, job `reglas` |
 | `node --test test/*.test.js` | `apps/api` | 180 pruebas, 180 en verde; `check.sh` las repite con un ambiente hostil (`PRECIOS_PROVEEDOR`, `ALERTAS_DB`, `AVISOS_*`, `RATE_LIMIT_*`, `NODE_ENV=production`…) y siguen en verde (#52) |
-| `node --test scripts/actualizar-ofertas.test.mjs` | raíz | 15 pruebas, 15 en verde (normalizador del feed e historial) |
+| `node --test scripts/actualizar-ofertas.test.mjs` | raíz | 22 pruebas, 22 en verde (normalizador del feed, combinación de feeds e historial) |
 | `node --test` | `apps/web` | 265 pruebas, 265 en verde |
 | `npm run check` | `apps/web` | `node --check` de todos los scripts de `js/` y `sw.js` (una prueba exige que la lista esté completa) |
 | `flutter build apk --debug` | `apps/mobile` | APK generado (no se repitió el 2026-12-07; los hashes de release están en `docs/distribucion/README.md`) |
 | `./scripts/check.sh` | raíz | `OK`: format, analyze, Flutter, API (dos veces), feed y web |
 
-Total automatizado: 333 + 47 + 180 + 15 + 265 = **840 pruebas**.
+Total automatizado: 333 + 47 + 180 + 22 + 265 = **847 pruebas**.
 
 ## Pruebas automatizadas de esta entrega
 
@@ -76,7 +76,7 @@ Total automatizado: 333 + 47 + 180 + 15 + 265 = **840 pruebas**.
 | `test/integracion/flujo_principal_test.dart` | Integración del flujo principal: iniciar sesión → publicar reporte con foto (guardada en el teléfono) y ubicación → listar con el uid correcto. |
 | `test/busqueda/repositorio_con_cache_test.dart` | El último resultado se guarda y se devuelve si la red falla; sin caché se propaga el error. |
 | `test/busqueda/busqueda_offline_test.dart` | Sin conexión aparece el aviso y la lista guardada, con botón de reintento (F7). |
-| `scripts/actualizar-ofertas.test.mjs` | Normalizador del feed (límite, formatos de precio, imágenes inseguras, fechas inválidas) e historial: un punto por día, máximo 60, y lo nuevo se **escribe en el archivo** (antes solo se revisaba el valor devuelto y el archivo dejó de actualizarse). El id de la oferta es `po-{clave}` y no cambia con la posición en el feed (#109). 15 pruebas. |
+| `scripts/actualizar-ofertas.test.mjs` | Normalizador del feed (límite, formatos de precio, imágenes inseguras, fechas inválidas) e historial: un punto por día, máximo 60, y lo nuevo se **escribe en el archivo** (antes solo se revisaba el valor devuelto y el archivo dejó de actualizarse). El id de la oferta es `po-{clave}` y no cambia con la posición en el feed (#109). D-18: `combinarOfertas` quita repetidos por id (gana la primera vista), ordena de la más nueva a la más vieja con las sin fecha al final, respeta el límite y descarta las de más de `maxDias` (conserva las sin fecha); la lista de 20 feeds no repite rutas y son `/rss/` propios; el historial descarta series sin movimiento por más de 30 días pero no una que vuelve a aparecer. 22 pruebas. |
 | `apps/api/test/alertasFirestore.test.js` | #67 por HTTP con un Firestore falso: el documento tiene exactamente los campos que permite `firestore.rules` (leídos del archivo), la respuesta 201 llega solo después de que Firestore confirma, si falla responde 503 sin dejar alerta, la lista sale de Firestore (incluidas las de la app, sin las de otra cuenta ni las mal formadas), el tope por usuario cuenta en Firestore (409 `LIMITE_ALERTAS`, antes 429) y solo se acepta MXN (M-07). |
 | `apps/api/test/alertasRepositorio.test.js` | Mapeo entre la alerta de la API y el documento de la app; guardar y listar en Firestore (el ID es la ranura `{uid}_0`, ya no un UUID, C-21); si Firestore o el archivo fallan, la alerta no se crea. |
 | `apps/api/test/alertasRanuras.test.js` | C-21 en la API: el patrón coincide con `ranuraDeAlerta` de `firestore.rules`; usa ranuras consecutivas en memoria y la primera libre en Firestore (sin contar la de otra cuenta); con `create()` no pisa una ranura que la app ocupó durante la escritura; con las 50 llenas, o si se ocupan todas durante la escritura, responde 409 `LIMITE_ALERTAS` sin escribir. 6 pruebas, 5 en rojo antes del cambio (la API usaba `randomUUID`). |
