@@ -87,6 +87,14 @@ describe('alertas en Firestore (#67)', () => {
           respondio = true;
           return res;
         });
+      // Espera a que la petición llegue a la escritura (en un runner lento
+      // tardaba más de 50 ms y `confirmar` aún no existía) y un poco más para
+      // comprobar que no respondió antes de confirmar.
+      const limite = Date.now() + 5000;
+      while (!confirmar && Date.now() < limite) {
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+      assert.equal(typeof confirmar, 'function', 'la petición debe llegar a la escritura');
       await new Promise((resolve) => setTimeout(resolve, 50));
       assert.equal(respondio, false, 'no debe responder antes de que Firestore confirme');
       confirmar();
