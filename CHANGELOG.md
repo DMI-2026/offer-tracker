@@ -18,16 +18,13 @@ y el proyecto usa versionado semántico.
 
 ### Cambiado
 
-<<<<<<< HEAD
 - Diseño de la web: la ficha de oferta envía por WhatsApp (número validado, `wa.me`) y comparte con la hoja del sistema; Cuenta → Ajustes tiene el interruptor del recordatorio diario de las 9:00 con permiso en contexto y los tres estados; la barra de búsqueda tiene micrófono. Reutiliza los servicios de `capacidades/`, `notificaciones/` y `busqueda/`.
-=======
 - El diseño de la web (`CazaApp`) cumple las capacidades de la rúbrica con los
   servicios ya probados: «Reportar precio» reduce, valida y sube la foto a
   `fotos/{id}` (`con_foto`, y si falla conserva el reporte), pide cámara y
   ubicación con sus tres estados y la alternativa, y confirma con biometría
   (O1) antes de publicar; nueva pantalla «Mis reportes» (Cuenta → Ajustes) para
   ver, editar y borrar reportes y su foto.
->>>>>>> origin/feat/123a-reportes-nube
 - `historial.json` descarta las series sin movimiento por más de 30 días, para
   que no crezca sin fin con tantas ofertas rotando.
 
