@@ -8,6 +8,23 @@ grupo con una captura (sin correos ni contraseñas visibles).
 
 Tiempo total: 30–40 minutos.
 
+## Tercera ronda (2026-12-09): solo queda una cosa
+
+Solo falta la **Tarea 1** (volver a publicar las reglas de Firestore). Las
+tareas 2 a 5 ya están hechas; no las repitas. Resumen de la tercera ronda:
+
+1. `git checkout dev && git pull` (debe estar en el commit de la Release
+   `v2.1.0` o uno posterior).
+2. Publicar `apps/mobile/firestore.rules` con la opción A o B de la Tarea 1.
+3. Comprobar que la pestaña Reglas contiene `match /fotos/{id}`,
+   `ranuraDeReporte` y `con_foto`.
+4. Avisar en el grupo con una captura de la pestaña Reglas (la fecha y la hora
+   de publicación se ven arriba) y actualizar la fila «Reglas de Firestore» de
+   la tabla de abajo en un PR `docs/<n>-consola`.
+
+Cuenta con rol Propietario o Editor; si no tienes uno, avisa. No cambia nada de
+lo que ya publicaste: solo agrega `ranuraDeReporte`, `con_foto` y `fotos`.
+
 ## Estado al 2026-12-07
 
 Todas las tareas de la primera (2026-12-06) y segunda ronda (2026-12-07) ya
@@ -39,12 +56,13 @@ de Firebase.
       que tu correo aparece como **Propietario** o **Editor**.
 - [ ] Tu propia cuenta de Cazaofertas debe tener el correo verificado: con las
       reglas nuevas, una cuenta sin verificar no crea alertas ni reportes.
-- [ ] Avisa al equipo: el APK que ya tengan instalado **dejará de crear
-      alertas** al publicar las reglas. Hay que instalar el APK nuevo de
-      https://github.com/DMI-2026/offer-tracker/releases (versión preliminar
-      más reciente, compilada desde `dev`; usa ranuras `{uid}_0…_49`). Como
-      está firmado con otra llave, primero hay que desinstalar la app anterior. Lo mismo con los reportes desde
-      D-13: un APK anterior manda `foto_url` y las reglas nuevas lo rechazan.
+- [ ] Avisa al equipo: quien tenga instalado un APK anterior debe **desinstalarlo**
+      e instalar el de la Release `v2.1.0` (la más reciente, firmada con la
+      llave estable del equipo):
+      https://github.com/DMI-2026/offer-tracker/releases/latest
+      Los APK `apk-*` de CI usan otra llave temporal: no actualizan encima.
+      Un APK anterior a D-13 manda `foto_url` y las reglas lo rechazan; uno
+      anterior a D-17 sigue funcionando pero no sube fotos.
 
 ## Tarea 1 · Publicar las reglas de Firestore
 
