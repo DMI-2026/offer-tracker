@@ -209,7 +209,9 @@ class ReportesController extends ChangeNotifier {
 
   /// Si la foto falla, el reporte se conserva marcado sin foto y se avisa.
   Future<void> _subirFotoDeReporteNuevo(
-      Reporte reporte, FotoCapturada foto) async {
+    Reporte reporte,
+    FotoCapturada foto,
+  ) async {
     try {
       await _fotos.guardar(uid: _uid, reporteId: reporte.id, ruta: foto.ruta);
     } catch (error) {
@@ -296,13 +298,19 @@ class ReportesController extends ChangeNotifier {
     }
   }
 
-  Future<bool> borrar(Reporte reporte) async {
+  /// Con [fotoPrimero] (diseño de la web) se borra `fotos/{id}` antes que el
+  /// reporte y, si la foto no se puede borrar, el reporte se conserva para
+  /// poder reintentar sin dejar una foto huérfana.
+  Future<bool> borrar(Reporte reporte, {bool fotoPrimero = false}) async {
     try {
+      if (fotoPrimero && tieneFoto(reporte)) {
+        await _fotos.borrar(uid: _uid, reporteId: reporte.id);
+      }
       await _repositorio.borrar(reporte.id);
       // La foto (nube y copia local) se borra con su reporte; si falla, se
       // registra y el borrado del reporte sigue siendo un éxito. Un reporte
       // sin foto no toca la nube.
-      if (tieneFoto(reporte)) await _borrarFoto(reporte.id);
+      if (!fotoPrimero && tieneFoto(reporte)) await _borrarFoto(reporte.id);
       await cargar();
       return true;
     } catch (error) {

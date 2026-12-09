@@ -6,6 +6,14 @@ y el proyecto usa versionado semántico.
 
 ## [Sin publicar]
 
+### Cambiado
+
+- El APK entrega la interfaz amarilla de la web (`CazaApp`) y no la verde
+  nativa (D-19). Release `v3.2.0` (`3.2.0+9`) firmada con la llave estable.
+  El diseño de la web ahora cumple la rúbrica: foto en la nube, biometría,
+  lector de códigos con permiso, WhatsApp, recordatorio, voz y «Mis reportes»
+  (ver, editar y borrar). `apk.yml` sigue siendo solo de pruebas.
+
 ### Agregado
 
 - Ofertas reales: de 25 a unas 390. Cada feed de Promodescuentos entrega solo
@@ -18,6 +26,14 @@ y el proyecto usa versionado semántico.
 
 ### Cambiado
 
+- Diseño de la web: la ficha de oferta envía por WhatsApp (número validado, `wa.me`) y comparte con la hoja del sistema; Cuenta → Ajustes tiene el interruptor del recordatorio diario de las 9:00 con permiso en contexto y los tres estados; la barra de búsqueda tiene micrófono. Reutiliza los servicios de `capacidades/`, `notificaciones/` y `busqueda/`.
+- El diseño de la web (`CazaApp`) cumple las capacidades de la rúbrica con los
+  servicios ya probados: «Reportar precio» reduce, valida y sube la foto a
+  `fotos/{id}` (`con_foto`, y si falla conserva el reporte), pide cámara y
+  ubicación con sus tres estados y la alternativa, y confirma con biometría
+  (O1) antes de publicar; nueva pantalla «Mis reportes» (Cuenta → Ajustes) para
+  ver, editar y borrar reportes y su foto.
+- Diseño de la web: el lector de códigos del buscador (O2) explica la cámara antes de abrirla, maneja los tres estados del permiso (con la alternativa de escribir a mano y «Abrir ajustes») y solo devuelve códigos válidos y normalizados, reutilizando `pedirPermisoExplicado` y `ServicioQr`.
 - `historial.json` descarta las series sin movimiento por más de 30 días, para
   que no crezca sin fin con tantas ofertas rotando.
 

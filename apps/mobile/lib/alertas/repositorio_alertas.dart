@@ -44,3 +44,40 @@ class FirestoreAlertasRepository implements RepositorioAlertas {
   @override
   Future<void> borrar(String id) => _alertas.doc(id).delete();
 }
+
+class RepositorioAlertasMemoria implements RepositorioAlertas {
+  RepositorioAlertasMemoria({List<AlertaGuardada> iniciales = const []})
+      : _datos = List.of(iniciales);
+
+  final List<AlertaGuardada> _datos;
+
+  @override
+  Future<List<AlertaGuardada>> listar(String uid) async {
+    final lista = _datos.where((a) => a.uid == uid).toList()
+      ..sort((a, b) => b.creado.compareTo(a.creado));
+    return List.unmodifiable(lista);
+  }
+
+  @override
+  Future<void> crear(AlertaGuardada alerta) async {
+    final indice = _datos.indexWhere((a) => a.id == alerta.id);
+    if (indice >= 0) {
+      _datos[indice] = alerta;
+    } else {
+      _datos.add(alerta);
+    }
+  }
+
+  @override
+  Future<void> actualizar(AlertaGuardada alerta) async {
+    final indice = _datos.indexWhere((a) => a.id == alerta.id);
+    if (indice >= 0) {
+      _datos[indice] = alerta;
+    }
+  }
+
+  @override
+  Future<void> borrar(String id) async {
+    _datos.removeWhere((a) => a.id == id);
+  }
+}
