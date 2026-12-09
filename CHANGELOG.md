@@ -6,6 +6,14 @@ y el proyecto usa versionado semántico.
 
 ## [Sin publicar]
 
+### Corregido
+
+- El botón «Ir» de la ficha no hacía nada en el teléfono: en Android 11 o
+  posterior `canLaunchUrl` devuelve `false` si el manifiesto no declara que la
+  app consulta enlaces https. Se agregaron las consultas `VIEW` https/http,
+  «Ir» ya no depende de `canLaunchUrl` (solo abre https) y, si no se puede
+  abrir, avisa «No pudimos abrir el enlace». Versión `3.2.1+10`.
+
 ### Cambiado
 
 - El APK entrega la interfaz amarilla de la web (`CazaApp`) y no la verde

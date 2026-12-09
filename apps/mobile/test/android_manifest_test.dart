@@ -67,6 +67,23 @@ void main() {
     );
   });
 
+  test('«Ir» a la tienda: puede ver apps que abren https (Android 11+)', () {
+    final consultas = RegExp(r'<queries>([\s\S]*?)</queries>')
+        .firstMatch(manifest)!
+        .group(1)!;
+    // Sin esto canLaunchUrl devuelve false y el botón «Ir» no hacía nada.
+    for (final esquema in ['https', 'http']) {
+      expect(
+        RegExp(
+          r'<intent>\s*<action android:name="android.intent.action.VIEW"/>\s*'
+          '<data android:scheme="$esquema"/>\\s*</intent>',
+        ).hasMatch(consultas),
+        isTrue,
+        reason: 'falta la consulta VIEW $esquema',
+      );
+    }
+  });
+
   test('O1: MainActivity es FlutterFragmentActivity (lo exige local_auth)', () {
     final actividad = File(
       'android/app/src/main/kotlin/mx/edu/utez/cazaofertas/MainActivity.kt',
