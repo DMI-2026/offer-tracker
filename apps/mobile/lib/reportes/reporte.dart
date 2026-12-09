@@ -10,6 +10,7 @@ class Reporte {
     required this.creado,
     this.latitud,
     this.longitud,
+    this.conFoto = false,
   });
 
   final String id;
@@ -23,6 +24,10 @@ class Reporte {
   final double? latitud;
   final double? longitud;
 
+  /// D-17: el reporte tiene su foto en la nube (`fotos/{id}`). Ausente en los
+  /// reportes anteriores, que se leen como sin foto.
+  final bool conFoto;
+
   Map<String, Object?> aMapa() => {
         'uid': uid,
         'producto': producto,
@@ -33,9 +38,10 @@ class Reporte {
         'latitud': latitud,
         'longitud': longitud,
         'creado': creado,
+        'con_foto': conFoto,
       };
 
-  /// D-13: un documento viejo puede traer `foto_url`; se ignora al leerlo.
+  /// Un documento viejo puede traer `foto_url` (D-13); se ignora al leerlo.
   factory Reporte.desdeMapa(String id, Map<String, Object?> mapa) {
     return Reporte(
       id: id,
@@ -48,6 +54,7 @@ class Reporte {
       creado: mapa['creado'] as String? ?? '',
       latitud: (mapa['latitud'] as num?)?.toDouble(),
       longitud: (mapa['longitud'] as num?)?.toDouble(),
+      conFoto: mapa['con_foto'] == true,
     );
   }
 
@@ -59,6 +66,7 @@ class Reporte {
     String? zona,
     double? latitud,
     double? longitud,
+    bool? conFoto,
   }) {
     return Reporte(
       id: id,
@@ -71,6 +79,7 @@ class Reporte {
       creado: creado,
       latitud: latitud ?? this.latitud,
       longitud: longitud ?? this.longitud,
+      conFoto: conFoto ?? this.conFoto,
     );
   }
 }

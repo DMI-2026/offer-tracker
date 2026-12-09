@@ -12,8 +12,9 @@ import 'reporte.dart';
 /// Vista → controlador → repositorio → servicio. Las capacidades del dispositivo
 /// llegan por constructor para poder sustituirlas por falsas en las pruebas.
 ///
-/// D-13: el reporte va a Firestore sin foto; la foto opcional se guarda solo
-/// en este teléfono con [ServicioAlmacenamientoFotos].
+/// D-17: el reporte va a Firestore (con `con_foto` si lleva foto) y la foto
+/// opcional, ya reducida, se sube a `fotos/{id}` con
+/// [ServicioAlmacenamientoFotos]; el teléfono guarda una copia como caché.
 class ReportesController extends ChangeNotifier {
   ReportesController({
     required RepositorioReportes repositorio,
@@ -28,18 +29,33 @@ class ReportesController extends ChangeNotifier {
   final String _uid;
 
   List<Reporte> _reportes = const [];
-  Set<String> _conFoto = const {};
+  Set<String> _fotoLocalAntigua = const {};
   bool _cargando = false;
   String? _error;
+  String? _avisoFoto;
   bool _disposed = false;
 
   List<Reporte> get reportes => _reportes;
   bool get cargando => _cargando;
   String? get error => _error;
 
-  /// La foto del reporte está en este teléfono. Solo se buscan fotos del
-  /// `uid` de la sesión, así que nunca se muestran las de otra cuenta.
-  bool tieneFoto(Reporte reporte) => _conFoto.contains(reporte.id);
+  /// Aviso (no error) cuando el reporte se guardó pero su foto no se pudo
+  /// subir. Se limpia al crear o actualizar otro reporte.
+  String? get avisoFoto => _avisoFoto;
+
+  static const mensajeFotoNoSubida = 'Guardamos el reporte, pero la foto no '
+      'se pudo subir. Puedes editarlo y volver a intentarlo';
+
+  /// El reporte tiene foto: `con_foto` (en la nube) o, en un reporte anterior
+  /// a D-17, una foto guardada solo en este teléfono. Solo se buscan fotos
+  /// del `uid` de la sesión, así que nunca se muestran las de otra cuenta.
+  bool tieneFoto(Reporte reporte) =>
+      reporte.conFoto || _fotoLocalAntigua.contains(reporte.id);
+
+  /// Reporte anterior a D-17 con la foto solo en este teléfono: se puede
+  /// subir al editarlo (no se migra sola).
+  bool fotoSoloLocal(Reporte reporte) =>
+      !reporte.conFoto && _fotoLocalAntigua.contains(reporte.id);
 
   @override
   void dispose() {
@@ -87,7 +103,7 @@ class ReportesController extends ChangeNotifier {
     _notificar();
     try {
       _reportes = await _repositorio.listar(_uid);
-      _conFoto = await _buscarFotos(_reportes);
+      _fotoLocalAntigua = await _buscarFotosLocales(_reportes);
     } catch (error) {
       _error = _mensaje(error, 'cargar');
     } finally {
@@ -96,9 +112,11 @@ class ReportesController extends ChangeNotifier {
     }
   }
 
-  Future<Set<String>> _buscarFotos(List<Reporte> reportes) async {
+  /// Solo los reportes sin `con_foto` pueden tener una foto antigua en el
+  /// teléfono; los demás ya dicen si tienen foto en la nube.
+  Future<Set<String>> _buscarFotosLocales(List<Reporte> reportes) async {
     final ids = <String>{};
-    for (final reporte in reportes) {
+    for (final reporte in reportes.where((r) => !r.conFoto)) {
       try {
         if (await _fotos.existe(uid: _uid, reporteId: reporte.id)) {
           ids.add(reporte.id);
@@ -158,11 +176,9 @@ class ReportesController extends ChangeNotifier {
       _notificar();
       return false;
     }
+    _avisoFoto = null;
     try {
-      // Primero la foto: si no es una imagen válida no se guarda el reporte.
-      if (foto != null) {
-        await _fotos.guardar(uid: _uid, reporteId: id, ruta: foto.ruta);
-      }
+      // Las reglas exigen que el reporte exista antes que su foto.
       final reporte = Reporte(
         id: id,
         uid: _uid,
@@ -178,20 +194,32 @@ class ReportesController extends ChangeNotifier {
         longitud: posicion == null
             ? null
             : double.parse(posicion.longitud.toStringAsFixed(3)),
+        conFoto: foto != null,
       );
-      try {
-        await _repositorio.crear(reporte);
-      } catch (_) {
-        // Sin reporte en la nube, la foto local quedaría huérfana.
-        if (foto != null) await _borrarFoto(id);
-        rethrow;
-      }
+      await _repositorio.crear(reporte);
+      if (foto != null) await _subirFotoDeReporteNuevo(reporte, foto);
       await cargar();
       return true;
     } catch (error) {
       _error = _mensaje(error, 'guardar');
       _notificar();
       return false;
+    }
+  }
+
+  /// Si la foto falla, el reporte se conserva marcado sin foto y se avisa.
+  Future<void> _subirFotoDeReporteNuevo(
+      Reporte reporte, FotoCapturada foto) async {
+    try {
+      await _fotos.guardar(uid: _uid, reporteId: reporte.id, ruta: foto.ruta);
+    } catch (error) {
+      registrarFallo('No se pudo subir la foto del reporte', error);
+      _avisoFoto = mensajeFotoNoSubida;
+      try {
+        await _repositorio.actualizar(reporte.copiarCon(conFoto: false));
+      } catch (error) {
+        registrarFallo('No se pudo marcar el reporte sin foto', error);
+      }
     }
   }
 
@@ -203,6 +231,8 @@ class ReportesController extends ChangeNotifier {
     required String descripcion,
     required String zona,
     FotoCapturada? foto,
+    bool quitarFoto = false,
+    bool subirFotoLocal = false,
   }) async {
     final invalido = _validarReporte(
       producto: producto,
@@ -216,9 +246,20 @@ class ReportesController extends ChangeNotifier {
       _notificar();
       return false;
     }
+    _avisoFoto = null;
     try {
+      var conFoto = reporte.conFoto;
       if (foto != null) {
+        // Sube o reemplaza `fotos/{id}`; si falla, no se cambia nada.
         await _fotos.guardar(uid: _uid, reporteId: reporte.id, ruta: foto.ruta);
+        conFoto = true;
+      } else if (subirFotoLocal && fotoSoloLocal(reporte)) {
+        conFoto = await _fotos.subirCopiaLocal(
+          uid: _uid,
+          reporteId: reporte.id,
+        );
+      } else if (quitarFoto) {
+        conFoto = false;
       }
       await _repositorio.actualizar(
         reporte.copiarCon(
@@ -227,8 +268,14 @@ class ReportesController extends ChangeNotifier {
           precioCentavos: precioCentavos,
           descripcion: descripcion.trim(),
           zona: zona.trim(),
+          conFoto: conFoto,
         ),
       );
+      // Primero `con_foto: false` y luego se borra la foto: si el borrado
+      // falla queda un documento suelto, pero el reporte no apunta a él.
+      if (quitarFoto && foto == null && !subirFotoLocal) {
+        await _borrarFoto(reporte.id);
+      }
       await cargar();
       return true;
     } catch (error) {
@@ -238,8 +285,8 @@ class ReportesController extends ChangeNotifier {
     }
   }
 
-  /// Bytes de la foto guardada en este teléfono, o null si no está o no se
-  /// pudo leer (el fallo se registra sin datos).
+  /// Bytes de la foto (copia local o descarga de la nube), o null si no está
+  /// o no se pudo leer (el fallo se registra sin datos).
   Future<Uint8List?> leerFoto(Reporte reporte) async {
     try {
       return await _fotos.leer(uid: _uid, reporteId: reporte.id);
@@ -252,9 +299,10 @@ class ReportesController extends ChangeNotifier {
   Future<bool> borrar(Reporte reporte) async {
     try {
       await _repositorio.borrar(reporte.id);
-      // La foto local se borra con su reporte; si falla, se registra y el
-      // borrado del reporte sigue siendo un éxito.
-      await _borrarFoto(reporte.id);
+      // La foto (nube y copia local) se borra con su reporte; si falla, se
+      // registra y el borrado del reporte sigue siendo un éxito. Un reporte
+      // sin foto no toca la nube.
+      if (tieneFoto(reporte)) await _borrarFoto(reporte.id);
       await cargar();
       return true;
     } catch (error) {
@@ -268,7 +316,7 @@ class ReportesController extends ChangeNotifier {
     try {
       await _fotos.borrar(uid: _uid, reporteId: reporteId);
     } catch (error) {
-      registrarFallo('No se pudo borrar la foto local', error);
+      registrarFallo('No se pudo borrar la foto', error);
     }
   }
 

@@ -381,6 +381,21 @@ y el proyecto usa versionado semántico.
 
 ### Cambiado
 
+- D-17: la foto del reporte ahora se guarda en la nube, en Firestore
+  (`fotos/{reporteId}`: JPEG reducido en base64 con `uid`, `datos`, `tipo` y
+  `creado`), y solo su dueño la ve; reemplaza a D-13 (solo en el teléfono) y
+  sigue sin usar Firebase Storage. La app reduce la foto (1024 px, calidad 60)
+  y rechaza la que pese más de 300 000 bytes con «La foto pesa demasiado;
+  acércate más o elige otra». El reporte lleva `con_foto` (opcional); se crea
+  primero el reporte y luego la foto, y si la foto falla el reporte se
+  conserva y se avisa cómo reintentar. Al editar se puede cambiar, quitar o
+  (en reportes anteriores con foto solo local) subir la foto; al borrar el
+  reporte se borra también su foto. Las reglas de Firestore suman `fotos` y
+  `con_foto` (13 pruebas nuevas en el emulador, C-23): hay que volver a
+  publicarlas antes de usar el APK nuevo (`docs/tareas-consola.md`, tarea 1,
+  tercera ronda). Los textos de la app, el aviso de privacidad, `legal.html`
+  y la documentación ya no dicen que la foto se queda solo en el teléfono.
+
 - Documentación: el cron solo regenera `ofertas.json` e `historial.json`; no
   escribe en Firestore ni evalúa alertas (A-06, A-03 queda pendiente). La CSP
   de la web y la diferencia entre alertas de la API (exigen correo verificado)

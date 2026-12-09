@@ -71,7 +71,7 @@ Get-FileHash -Algorithm SHA256 build\app\outputs\bundle\release\app-release.aab
 1. Instalar el APK en un dispositivo limpio (sin datos previos de la app):
    `adb install -r app-release.apk`.
 2. Verificar: arranque, login, búsqueda con red, modo avión, foto (se ve con
-   «Ver foto» y no se sube), ubicación, lector de códigos y notificación local.
+   «Ver foto» y se sube a tu cuenta: tras reinstalar sigue disponible), ubicación, lector de códigos y notificación local.
 3. Registrar hash, versión, modelo de dispositivo, Android/iOS y resultado.
 
 ### Privada

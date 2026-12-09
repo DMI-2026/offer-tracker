@@ -145,29 +145,38 @@ class _ReportesPageState extends State<ReportesPage> {
   // ---------------------------------------------------------------------
 
   Future<void> _tomarFoto() async {
+    final foto = await _capturarConCamara();
+    if (foto != null && mounted) setState(() => _foto = foto);
+  }
+
+  /// Abre la cámara tras explicar el permiso; null si no se tomó la foto.
+  /// Un rechazo (tipo o tamaño) se avisa sin romper la pantalla.
+  Future<FotoCapturada?> _capturarConCamara() async {
     final ok = await pedirPermisoExplicado(
       context,
       titulo: 'Usar la cámara',
       explicacion:
-          'Usamos la cámara sólo para tomar la foto del producto que estás reportando. La reducimos y se queda en tu teléfono: no se sube a ningún servidor. Si la niegas, puedes elegir una foto de la galería.',
+          'Usamos la cámara sólo para tomar la foto del producto que estás reportando. La reducimos y se sube a tu cuenta: solo tú la ves. Si la niegas, puedes elegir una foto de la galería.',
       solicitar: widget.foto.solicitarCamara,
       abrirAjustes: widget.foto.abrirAjustes,
     );
-    if (!ok) return;
-    _mostrarFoto(await widget.foto.tomarFoto());
+    if (!ok) return null;
+    return _revisarFoto(await widget.foto.tomarFoto());
   }
 
   Future<void> _elegirFoto() async {
-    _mostrarFoto(await widget.foto.elegirDeGaleria());
+    final foto = await _capturarDeGaleria();
+    if (foto != null && mounted) setState(() => _foto = foto);
   }
 
-  void _mostrarFoto(FotoCapturada? foto) {
-    if (!mounted) return;
-    if (foto != null) {
-      setState(() => _foto = foto);
-    } else if (widget.foto.ultimoError case final String error) {
-      _aviso(error);
+  Future<FotoCapturada?> _capturarDeGaleria() async =>
+      _revisarFoto(await widget.foto.elegirDeGaleria());
+
+  FotoCapturada? _revisarFoto(FotoCapturada? foto) {
+    if (foto == null && mounted) {
+      if (widget.foto.ultimoError case final String error) _aviso(error);
     }
+    return foto;
   }
 
   Future<void> _usarUbicacion() async {
@@ -350,6 +359,11 @@ class _ReportesPageState extends State<ReportesPage> {
       _zona.text = _zonas.first;
     });
     HapticFeedback.mediumImpact();
+    // D-17: el reporte se guardó pero la foto no se pudo subir.
+    if (widget.controller.avisoFoto case final String aviso) {
+      _aviso(aviso);
+      return;
+    }
     await showDialog<void>(
       context: context,
       barrierDismissible: true,
@@ -382,7 +396,14 @@ class _ReportesPageState extends State<ReportesPage> {
 
   Future<void> _editar(Reporte reporte) async {
     if (!_exigirCorreoVerificado()) return;
-    final edicion = await DialogoEditarReporte.mostrar(context, reporte);
+    final edicion = await DialogoEditarReporte.mostrar(
+      context,
+      reporte,
+      tieneFoto: widget.controller.tieneFoto(reporte),
+      fotoSoloLocal: widget.controller.fotoSoloLocal(reporte),
+      alTomarFoto: _capturarConCamara,
+      alElegirFoto: _capturarDeGaleria,
+    );
     if (edicion == null || !mounted) return;
     final centavos = Validadores.precioDesdeTexto(edicion.precio);
     final error = Validadores.tienda(edicion.tienda) ??
@@ -399,8 +420,16 @@ class _ReportesPageState extends State<ReportesPage> {
       precioCentavos: centavos,
       descripcion: reporte.descripcion,
       zona: reporte.zona,
+      foto: edicion.foto,
+      quitarFoto: edicion.quitarFoto,
+      subirFotoLocal: edicion.subirFotoLocal,
     );
-    if (mounted) _aviso(ok ? 'Reporte actualizado.' : 'No se pudo actualizar.');
+    if (!mounted) return;
+    _aviso(
+      ok
+          ? 'Reporte actualizado.'
+          : widget.controller.error ?? 'No se pudo actualizar.',
+    );
   }
 
   Future<void> _borrar(Reporte reporte) async {

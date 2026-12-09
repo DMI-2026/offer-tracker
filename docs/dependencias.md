@@ -19,10 +19,10 @@
 | `timezone` | ^0.11.2 | tools.dart.dev | Base de datos de zonas para programar el recordatorio diario. |
 | `permission_handler` | 12.0.1 | baseflow.com | Tres estados de permiso. |
 | `geolocator` | ^14.0.1 | baseflow.com | P2 en primer plano. |
-| `image_picker` | ^1.2.4 | flutter.dev | P1 con selector del sistema; la foto se guarda solo en el teléfono (D-13). |
+| `image_picker` | ^1.2.4 | flutter.dev | P1 con selector del sistema; reduce la foto (1024 px, calidad 60) antes de subirla a Firestore (D-17). |
 | `local_auth` | ^3.0.2 | flutter.dev | O1; API vigente (sin `useErrorDialogs`). |
 | `mobile_scanner` | ^7.5.0 | steenbakker.dev | O2 en vivo. |
-| `path_provider` | ^2.1.5 | flutter.dev | P1: directorio privado de la app para la foto del reporte (D-13). Ya llegaba como transitiva; se declara porque el código la importa. |
+| `path_provider` | ^2.1.5 | flutter.dev | P1: directorio privado de la app para la copia local de la foto del reporte (caché de D-17). La foto en la nube usa `cloud_firestore`, sin dependencia nueva. Ya llegaba como transitiva; se declara porque el código la importa. |
 | `share_plus` | ^13.3.1 | fluttercommunity.dev | O10 con `SharePlus.instance`. |
 | `url_launcher` | ^6.3.3 | flutter.dev | O7 (`wa.me`). |
 | `flutter_secure_storage` | ^11.2.0 | steenbakker.dev | S1: uid en Keystore/Keychain. |

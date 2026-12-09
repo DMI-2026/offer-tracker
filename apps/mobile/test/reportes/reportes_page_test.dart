@@ -293,8 +293,8 @@ void main() {
   });
 
   testWidgets(
-      'D-13: con foto de la galería, guardar la deja en el teléfono y no '
-      'envía foto_url a Firestore', (tester) async {
+      'D-17: con foto de la galería, guardar marca con_foto y sube la foto, '
+      'sin enviar foto_url a Firestore', (tester) async {
     final db = FakeFirebaseFirestore();
     final fotos = AlmacenFotosFalso();
     final controller = ReportesController(
@@ -334,7 +334,48 @@ void main() {
     final documento = guardados.docs.single;
     expect(documento.data()['producto'], 'Café de grano');
     expect(documento.data().containsKey('foto_url'), isFalse);
+    expect(documento.data()['con_foto'], isTrue);
     expect(fotos.guardadas, ['uid-1/${documento.id}']);
+  });
+
+  testWidgets(
+      'D-17: si la foto no se sube, el reporte queda guardado y se avisa '
+      'cómo reintentar', (tester) async {
+    final db = FakeFirebaseFirestore();
+    final fotos = AlmacenFotosFalso()..fallarGuardado = true;
+    final controller = ReportesController(
+      repositorio: FirestoreReportesRepository(firestore: db),
+      fotos: fotos,
+      uid: usuario.id,
+    );
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(montar(controller: controller, foto: FotoFalsa()));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byKey(const Key('reporte-producto')), 'Café de grano');
+    await tester.enterText(find.byKey(const Key('reporte-tienda')), 'Soriana');
+    await tester.enterText(find.byKey(const Key('reporte-precio')), '159');
+    await tester.ensureVisible(find.byKey(const Key('reporte-galeria')));
+    await tester.tap(find.byKey(const Key('reporte-galeria')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('reporte-guardar')));
+    await tester.tap(find.byKey(const Key('reporte-guardar')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Guardar'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Guardamos el reporte, pero la foto no se pudo subir. Puedes '
+        'editarlo y volver a intentarlo',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Reporte guardado en la nube.'), findsNothing);
+    final guardados = await db.collection('reportes').get();
+    expect(guardados.docs.single.data()['con_foto'], isFalse);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('permiso bloqueado explica cómo activarlo y ofrece alternativa', (
@@ -612,16 +653,17 @@ void main() {
     });
   });
 
-  group('D-13 ver foto guardada en el teléfono', () {
+  group('D-17 ver foto de un reporte', () {
     Future<AlmacenFotosFalso> abrirMenu(
       WidgetTester tester, {
       required bool conFoto,
+      bool marcaEnReporte = false,
     }) async {
       final fotos = AlmacenFotosFalso();
       if (conFoto) fotos.existentes.add('uid-1/r1');
       final controller = ReportesController(
         repositorio: RepositorioReportesFalso(
-          iniciales: const [
+          iniciales: [
             Reporte(
               id: 'r1',
               uid: 'uid-1',
@@ -631,6 +673,7 @@ void main() {
               descripcion: '',
               zona: 'Centro',
               creado: '2026-12-05T10:00:00.000Z',
+              conFoto: marcaEnReporte,
             ),
           ],
         ),
@@ -666,11 +709,72 @@ void main() {
     });
 
     testWidgets(
-        'sin la foto en este teléfono (otro equipo o reinstalación) no se '
-        'ofrece «Ver foto»', (tester) async {
+        'con con_foto en el reporte se ofrece «Ver foto» aunque no haya copia '
+        'en este teléfono (otro equipo o reinstalación)', (tester) async {
+      final fotos =
+          await abrirMenu(tester, conFoto: false, marcaEnReporte: true);
+      // La copia local no está; el almacén combinado descargaría de la nube.
+      fotos.existentes.add('uid-1/r1');
+
+      expect(find.text('Ver foto'), findsOneWidget);
+      await tester.tap(find.text('Ver foto'));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('foto-reporte')), findsOneWidget);
+    });
+
+    testWidgets('sin con_foto ni copia local no se ofrece «Ver foto»', (
+      tester,
+    ) async {
       await abrirMenu(tester, conFoto: false);
       expect(find.text('Ver foto'), findsNothing);
       expect(find.text('Editar'), findsOneWidget);
+    });
+
+    testWidgets(
+        'editar: «Quitar foto» borra la foto y el reporte queda sin ella', (
+      tester,
+    ) async {
+      final fotos = await abrirMenu(
+        tester,
+        conFoto: true,
+        marcaEnReporte: true,
+      );
+
+      await tester.tap(find.text('Editar'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Este reporte tiene foto en tu cuenta.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('editar-foto-quitar')));
+      await tester.pumpAndSettle();
+      expect(find.text('La foto se quitará al guardar.'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Guardar'));
+      await tester.pumpAndSettle();
+
+      expect(fotos.borradas, ['uid-1/r1']);
+      expect(find.byKey(const Key('acciones-r1')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('acciones-r1')));
+      await tester.pumpAndSettle();
+      expect(find.text('Ver foto'), findsNothing);
+    });
+
+    testWidgets('editar: un reporte antiguo con foto solo local ofrece subirla',
+        (
+      tester,
+    ) async {
+      final fotos = await abrirMenu(tester, conFoto: true);
+
+      await tester.tap(find.text('Editar'));
+      await tester.pumpAndSettle();
+      expect(find.text('La foto está solo en este teléfono.'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('editar-foto-subir-local')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Guardar'));
+      await tester.pumpAndSettle();
+
+      expect(fotos.subidasLocales, ['uid-1/r1']);
     });
 
     testWidgets('si la lectura falla lo explica sin romper', (tester) async {

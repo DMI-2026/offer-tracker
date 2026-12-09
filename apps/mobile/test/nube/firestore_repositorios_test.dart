@@ -224,7 +224,35 @@ void main() {
         'latitud': 18.92,
         'longitud': -99.23,
         'creado': '2026-12-01T10:00:00Z',
+        'con_foto': false,
       });
+    });
+
+    test('D-17: con_foto viaja al documento y se lee de vuelta', () async {
+      final repositorio = FirestoreReportesRepository(firestore: db);
+      await repositorio.crear(_reporte('r1').copiarCon(conFoto: true));
+
+      final guardado = await db.collection('reportes').doc('r1').get();
+      expect(guardado.data()!['con_foto'], isTrue);
+      expect((await repositorio.listar('uid-1')).single.conFoto, isTrue);
+    });
+
+    test('D-17: un reporte sin con_foto (anterior) se lee como sin foto',
+        () async {
+      await db.collection('reportes').doc('viejo').set({
+        'uid': 'uid-1',
+        'producto': 'Leche',
+        'tienda': 'Soriana',
+        'precio_centavos': 2990,
+        'descripcion': '',
+        'zona': 'Centro',
+        'creado': '2026-12-01T10:00:00Z',
+      });
+
+      final lista =
+          await FirestoreReportesRepository(firestore: db).listar('uid-1');
+
+      expect(lista.single.conFoto, isFalse);
     });
 
     test(

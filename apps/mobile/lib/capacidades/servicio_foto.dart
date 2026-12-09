@@ -8,6 +8,11 @@ import 'package:permission_handler/permission_handler.dart';
 import '../core/validacion_imagen.dart';
 import 'estado_permiso.dart';
 
+/// D-17: la foto se reduce al elegirla (ancho máximo y calidad JPEG) antes de
+/// subirla; si aun así pasa de `LimitesApp.fotoMaxBytes` se rechaza.
+const double fotoAnchoMax = 1024;
+const int fotoCalidad = 60;
+
 /// Foto ya reducida por el selector del sistema.
 class FotoCapturada {
   const FotoCapturada({required this.ruta, required this.nombre});
@@ -70,9 +75,8 @@ class ServicioFotoDispositivo implements ServicioFoto {
     }
     final xfile = await _picker.pickImage(
       source: ImageSource.camera,
-      maxWidth: 1200,
-      maxHeight: 1200,
-      imageQuality: 70,
+      maxWidth: fotoAnchoMax,
+      imageQuality: fotoCalidad,
       preferredCameraDevice: CameraDevice.rear,
     );
     return _validar(
@@ -88,9 +92,8 @@ class ServicioFotoDispositivo implements ServicioFoto {
     // Sin READ_MEDIA_IMAGES: image_picker usa el selector de fotos del sistema.
     final xfile = await _picker.pickImage(
       source: ImageSource.gallery,
-      maxWidth: 1200,
-      maxHeight: 1200,
-      imageQuality: 70,
+      maxWidth: fotoAnchoMax,
+      imageQuality: fotoCalidad,
     );
     return _validar(
       xfile == null
@@ -101,7 +104,7 @@ class ServicioFotoDispositivo implements ServicioFoto {
 
   Future<FotoCapturada?> _validar(FotoCapturada? foto) async {
     if (foto == null) return null;
-    final resultado = await validarArchivoImagen(foto.ruta);
+    final resultado = await validarFotoReporte(foto.ruta);
     if (!resultado.valida) {
       _ultimoError = resultado.error;
       return null;
@@ -127,11 +130,12 @@ List<String> segmentosFotoLocal(String uid, String reporteId) {
   return ['fotos_reportes', uid, '$reporteId.jpg'];
 }
 
-/// D-13: la foto del reporte se guarda solo en este teléfono. Nunca se sube a
-/// Firebase ni a ningún servidor; se borra con el reporte o al desinstalar.
+/// D-17: la foto del reporte se sube a Firestore (`fotos/{reporteId}`) y solo
+/// su dueño la ve; el teléfono conserva una copia como caché (D-13). Se borra
+/// con el reporte.
 abstract interface class ServicioAlmacenamientoFotos {
-  /// Valida la imagen de [ruta] (tipo real y tamaño) y la copia a la ruta
-  /// local del reporte. Lanza [ImagenInvalidaException] si no es válida.
+  /// Valida la imagen de [ruta] (JPEG real y tope de tamaño) y la guarda.
+  /// Lanza [ImagenInvalidaException] si no es válida.
   Future<void> guardar({
     required String uid,
     required String reporteId,
@@ -139,12 +143,20 @@ abstract interface class ServicioAlmacenamientoFotos {
   });
   Future<void> borrar({required String uid, required String reporteId});
 
-  /// Si la foto está en este teléfono (otro equipo o una reinstalación no
-  /// la tienen).
+  /// Si la foto está en este teléfono (copia local; los reportes nuevos usan
+  /// `con_foto` para saber si hay foto en la nube).
   Future<bool> existe({required String uid, required String reporteId});
 
-  /// Bytes de la foto, o null si no está en este teléfono.
+  /// Bytes de la foto (copia local o, si no está, la de la nube), o null si
+  /// no existe en ningún lado.
   Future<Uint8List?> leer({required String uid, required String reporteId});
+
+  /// Reportes anteriores a D-17 tienen la foto solo en este teléfono: sube esa
+  /// copia a la nube. Devuelve false si no hay copia local que subir.
+  Future<bool> subirCopiaLocal({
+    required String uid,
+    required String reporteId,
+  });
 }
 
 class AlmacenamientoFotosLocal implements ServicioAlmacenamientoFotos {
@@ -169,8 +181,8 @@ class AlmacenamientoFotosLocal implements ServicioAlmacenamientoFotos {
   }) async {
     final destino = await _archivo(uid, reporteId);
     // Aunque la foto venga del selector, se vuelve a validar que el contenido
-    // sea realmente una imagen y que no pase de 5 MB.
-    final validacion = await validarArchivoImagen(ruta);
+    // sea realmente una imagen reducida (JPEG de a lo más fotoMaxBytes).
+    final validacion = await validarFotoReporte(ruta);
     if (!validacion.valida) {
       throw ImagenInvalidaException(
         validacion.error ?? 'El archivo no es una imagen válida.',
@@ -179,6 +191,13 @@ class AlmacenamientoFotosLocal implements ServicioAlmacenamientoFotos {
     await destino.parent.create(recursive: true);
     await File(ruta).copy(destino.path);
   }
+
+  @override
+  Future<bool> subirCopiaLocal({
+    required String uid,
+    required String reporteId,
+  }) async =>
+      false;
 
   @override
   Future<void> borrar({required String uid, required String reporteId}) async {

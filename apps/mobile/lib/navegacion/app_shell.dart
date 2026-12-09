@@ -89,7 +89,7 @@ class _AppShellState extends State<AppShell> {
     if (widget.repositorioReportes != null && widget.capacidades != null) {
       _reportes = ReportesController(
         repositorio: widget.repositorioReportes!,
-        fotos: widget.capacidades!.fotosLocales,
+        fotos: widget.capacidades!.almacenFotos,
         uid: widget.usuario.id,
       );
     }

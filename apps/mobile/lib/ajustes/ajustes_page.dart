@@ -183,7 +183,7 @@ class _AjustesPageState extends State<AjustesPage> {
             'Cazaofertas usa tu correo y nombre para la cuenta; tus búsquedas '
             'para comparar precios; tus alertas y favoritos para tu cuenta; y '
             'solo si usas esas funciones, tu ubicación aproximada y una foto '
-            'que se queda en tu teléfono (no se sube a ningún servidor).\n\n'
+            'del reporte, que se sube a tu cuenta y solo tú la ves.\n\n'
             'No usamos los datos para publicidad ni los compartimos con '
             'terceros. Se conservan mientras exista tu cuenta y se eliminan al '
             'borrarla. La preferencia de recordatorios se guarda solo en tu '
