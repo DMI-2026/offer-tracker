@@ -40,7 +40,7 @@ de Firebase.
 - [ ] Tu propia cuenta de Cazaofertas debe tener el correo verificado: con las
       reglas nuevas, una cuenta sin verificar no crea alertas ni reportes.
 - [ ] Avisa al equipo: quien tenga instalado un APK anterior debe **desinstalarlo**
-      e instalar el de la Release `v3.2.0` (la más reciente, firmada con la
+      e instalar el de la Release `v3.2.2` (la más reciente, firmada con la
       llave estable del equipo):
       https://github.com/DMI-2026/offer-tracker/releases/latest
       Los APK `apk-*` de CI usan otra llave temporal: no actualizan encima.

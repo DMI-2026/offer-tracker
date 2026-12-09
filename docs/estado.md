@@ -84,13 +84,13 @@ controlador → repositorio → servicio).
 | 1 de integración | ✅ | `test/integracion/flujo_principal_test.dart`: sesión → nube → foto/ubicación → listado. |
 | Un solo comando | ✅ | `./scripts/check.sh` (format, analyze, Flutter, API, feed y web). |
 | Reglas en emulador | ✅ | 47 pruebas de Firestore (ver `docs/pruebas.md`) en `apps/mobile/rules-tests/` (incluye `fotos` y `con_foto`, D-17; no hay reglas de Storage); corren en CI (job `reglas`) y en local con `npm run test:emulador`. |
-| Debug y release | ✅ | APK arm64 y AAB release `3.2.0+9` compilados y firmados con la llave estable; hashes y Release `v3.2.0` en `docs/distribucion/README.md`. |
+| Debug y release | ✅ | APK arm64 y AAB release `3.2.2+11` compilados y firmados con la llave estable; hashes y Release `v3.2.2` en `docs/distribucion/README.md`. |
 
 ## 6. Liberación y repositorio
 
 | Requisito | Estado |
 | --- | --- |
-| AAB/APK release firmados, SemVer + build | ✅ Versión `3.2.0+9`; artefactos firmados y hashes registrados (`docs/distribucion/README.md`) |
+| AAB/APK release firmados, SemVer + build | ✅ Versión `3.2.2+11`; artefactos firmados y hashes registrados (`docs/distribucion/README.md`) |
 | Keystore y contraseñas fuera del repositorio | ✅ (`.gitignore` los excluye) |
 | Instalación limpia / App Distribution | ❌ procedimiento documentado,sin ejecutar |
 | README con caso, integrantes y ejecución | ✅ |

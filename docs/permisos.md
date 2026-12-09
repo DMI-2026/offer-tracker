@@ -100,7 +100,7 @@ documenta en `docs/distribucion/README.md`.
 ## 5. Manifiesto fusionado (evidencia)
 
 Revisado el **APK de release**, no el manifiesto del proyecto (#41). Artefacto
-inspeccionado: `cazaofertas-3.2.0-arm64.apk` (release arm64, versión 3.2.0 código 9, 2026-12-09, `aapt dump badging`),
+inspeccionado: `cazaofertas-3.2.2-arm64.apk` (release arm64, versión 3.2.2 código 11, 2026-12-09, `aapt dump badging`),
 extrayendo el `AndroidManifest.xml` compilado:
 
 ```bash
