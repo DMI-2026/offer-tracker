@@ -41,9 +41,11 @@
     inputBusqueda.focus();
     renderInicio();
   });
+  // «Limpiar búsqueda» o, con una categoría elegida, «Quitar filtros».
   $('#btn-limpiar-busqueda').addEventListener('click', function () {
     inputBusqueda.value = '';
     estado.consulta = '';
+    estado.categoria = 'Todas';
     btnLimpiar.hidden = true;
     renderInicio();
   });
@@ -51,7 +53,59 @@
     return cargarOfertasReales();
   });
 
-  
+
+/* ---------- Filtro por categoría (#122) ---------- */
+
+  var cajaChips = $('#chips-categoria');
+
+  /** Un chip: botón real con aria-pressed; el nombre va escapado. */
+  function htmlChip(nombre, cantidad, activo) {
+    return (
+      '<button class="chip-categoria" type="button" data-categoria="' + esc(nombre) + '"' +
+      ' aria-pressed="' + (activo ? 'true' : 'false') + '"' +
+      ' aria-label="' + esc(nombre + ', ' + Util.plural(cantidad, 'oferta')) + '">' +
+      '<span class="chip-nombre">' + esc(nombre) + '</span>' +
+      '<span class="chip-conteo" aria-hidden="true">' + esc(cantidad) + '</span></button>'
+    );
+  }
+
+  /**
+   * «Todas» + las categorías de las ofertas cargadas (por cantidad). Conserva
+   * el desplazamiento de la fila y el foco si el usuario venía de un chip.
+   */
+  function pintarCategorias() {
+    var cuentas = R.estadoFeed === 'listo' ? Filtros.categorias(R.catalogoActivo) : [];
+    R.categoriasActuales = cuentas.map(function (c) { return c.nombre; });
+    if (estado.categoria !== 'Todas' && R.categoriasActuales.indexOf(estado.categoria) === -1) {
+      estado.categoria = 'Todas';
+    }
+    cajaChips.hidden = !cuentas.length;
+    if (!cuentas.length) {
+      cajaChips.innerHTML = '';
+      return;
+    }
+    var izquierda = cajaChips.scrollLeft;
+    cajaChips.innerHTML = htmlChip('Todas', R.catalogoActivo.length, estado.categoria === 'Todas') +
+      cuentas.map(function (c) {
+        return htmlChip(c.nombre, c.cantidad, estado.categoria === c.nombre);
+      }).join('');
+    cajaChips.scrollLeft = izquierda;
+  }
+
+  cajaChips.addEventListener('click', function (evento) {
+    var boton = evento.target && evento.target.closest
+      ? evento.target.closest('button[data-categoria]')
+      : null;
+    if (!boton) return;
+    var elegida = boton.dataset.categoria;
+    // Solo «Todas» o una categoría que exista en las ofertas cargadas.
+    if (elegida !== 'Todas' && (R.categoriasActuales || []).indexOf(elegida) === -1) return;
+    estado.categoria = elegida;
+    renderInicio();
+    var activo = cajaChips.querySelector('[aria-pressed="true"]');
+    if (activo && activo.focus) activo.focus({ preventScroll: true });
+  });
+
 /* ---------- Tarjetas, ficha y listas ---------- */
 
   function tarjeta(producto, vistaId) {
@@ -138,10 +192,20 @@
     var vacio = $('#vacio-busqueda');
     vacio.hidden = R.estadoFeed !== 'listo' || R.listaBase.length > 0;
     if (vacio.hidden) return;
-    $('#vacio-busqueda-texto').textContent = estado.consulta
-      ? 'Sin resultados en las ofertas de hoy para «' + estado.consulta + '».'
-      : 'Hoy no hay ofertas publicadas. Vuelve más tarde.';
-    $('#btn-limpiar-busqueda').hidden = !estado.consulta;
+    var hayCategoria = estado.categoria !== 'Todas';
+    var texto;
+    if (estado.consulta && hayCategoria) {
+      texto = 'Sin resultados para «' + estado.consulta + '» en la categoría «' + estado.categoria + '».';
+    } else if (estado.consulta) {
+      texto = 'Sin resultados en las ofertas de hoy para «' + estado.consulta + '».';
+    } else if (hayCategoria) {
+      texto = 'No hay ofertas en la categoría «' + estado.categoria + '».';
+    } else {
+      texto = 'Hoy no hay ofertas publicadas. Vuelve más tarde.';
+    }
+    $('#vacio-busqueda-texto').textContent = texto;
+    $('#btn-limpiar-busqueda').textContent = hayCategoria ? 'Quitar filtros' : 'Limpiar búsqueda';
+    $('#btn-limpiar-busqueda').hidden = !estado.consulta && !hayCategoria;
   }
 
   function renderInicio() {
@@ -149,12 +213,14 @@
     R.catalogoActivo = R.productosReales;
     var etiquetas = { cargando: 'cargando…', error: 'sin datos', listo: R.fuenteDatos };
     $('#fuente-datos').textContent = etiquetas[R.estadoFeed] || '';
+    pintarCategorias();
+    // Búsqueda, categoría y tienda se combinan; cambiar cualquiera reinicia la paginación.
     R.listaBase = R.estadoFeed === 'listo'
       ? Filtros.buscar(R.catalogoActivo, {
           consulta: estado.consulta,
-          categoria: 'Todas',
+          categoria: estado.categoria,
           precio: 'todos',
-          tiendas: [],
+          tiendas: estado.tiendas,
           orden: 'precio',
         })
       : [];

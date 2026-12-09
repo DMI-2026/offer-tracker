@@ -98,6 +98,9 @@ y el proyecto usa versionado semántico.
 
 ### Agregado
 
+- Web (#122): filtro por categoría en el inicio, con chips desplazables
+  («Todas» + categorías por cantidad de ofertas) que se combina con la
+  búsqueda y el filtro de tienda.
 - Web (#116): la foto del reporte se reduce (1024 px, JPEG de máximo 300 000
   bytes con calidad 0.6, 0.5 y 0.4; si no cabe se rechaza con «La foto pesa
   demasiado; acércate más o elige otra») y, con sesión, se guarda en la nube

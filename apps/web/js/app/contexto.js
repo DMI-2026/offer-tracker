@@ -98,10 +98,10 @@
     W.clearTimeout(temporizadorToast);
     temporizadorToast = W.setTimeout(function () { toast.classList.remove('visible'); }, 2600);
   }
-  /** «26 ofertas», o «3 de 26 ofertas» al buscar. */
+  /** «26 ofertas», o «3 de 26 ofertas» al buscar o filtrar por categoría. */
   function textoConteo(valor) {
     var catalogo = R.catalogoActivo.length;
-    return estado.consulta
+    return estado.consulta || estado.categoria !== 'Todas'
       ? valor + ' de ' + Util.plural(catalogo, 'oferta')
       : Util.plural(valor, 'oferta');
   }
