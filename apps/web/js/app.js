@@ -49,6 +49,49 @@
     login: { estaAbierta: App.authAbierta, cerrar: App.cancelarAuth },
   });
 
+  /* ---------- Sin conexión (F7) ---------- */
+  var franja = $('#sin-red');
+  function pintarRed() {
+    // navigator.onLine no existe en todos los entornos (pruebas/SSR): se
+    // asume en línea salvo que el navegador diga lo contrario.
+    var enLinea = typeof navigator === 'undefined' || navigator.onLine !== false;
+    if (franja) franja.hidden = enLinea;
+  }
+  function reintentar() {
+    pintarRed();
+    App.renderTodo();
+    App.renderInicio();
+    App.cargarOfertasReales();
+  }
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('online', reintentar);
+    window.addEventListener('offline', pintarRed);
+  }
+  pintarRed();
+  var btnReintentar = $('#btn-reintentar');
+  if (btnReintentar) btnReintentar.addEventListener('click', reintentar);
+
+  /* ---------- Lector de códigos (O2) ---------- */
+  var btnQr = $('#btn-qr');
+  if (btnQr) {
+    btnQr.addEventListener('click', async function () {
+      if (!App.Capacidades || !App.Capacidades.qr) {
+        avisar('Este navegador no puede leer códigos.');
+        return;
+      }
+      try {
+        var codigo = await App.Capacidades.qr.escanear();
+        var campo = $('#input-busqueda');
+        campo.value = codigo;
+        App.estado.consulta = codigo;
+        App.renderInicio();
+        avisar('Código leído: ' + codigo);
+      } catch (error) {
+        avisar(error.message || 'No se pudo leer el código.');
+      }
+    });
+  }
+
   App.renderTodo();
   App.renderInicio();
   App.cargarOfertasReales();

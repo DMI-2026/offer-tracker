@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:uuid/uuid.dart';
 
 import '../capacidades/servicio_foto.dart';
 import '../capacidades/servicio_ubicacion.dart';
@@ -27,7 +26,6 @@ class ReportesController extends ChangeNotifier {
   final RepositorioReportes _repositorio;
   final ServicioAlmacenamientoFotos _fotos;
   final String _uid;
-  final Uuid _uuid = const Uuid();
 
   List<Reporte> _reportes = const [];
   Set<String> _conFoto = const {};
@@ -112,6 +110,26 @@ class ReportesController extends ChangeNotifier {
     return ids;
   }
 
+  /// #39: las reglas solo aceptan ids `{uid}_0` a `{uid}_99`, así que se elige
+  /// la primera ranura libre. Así el tope de 100 se cumple también en el
+  /// servidor y no solo en el teléfono.
+  Future<String?> _siguienteId() async {
+    var actuales = _reportes;
+    if (actuales.isEmpty) {
+      try {
+        actuales = await _repositorio.listar(_uid);
+      } catch (_) {
+        // Sin lista previa se intenta desde la ranura 0.
+      }
+    }
+    final usados = actuales.map((reporte) => reporte.id).toSet();
+    for (var i = 0; i < 100; i++) {
+      final id = '${_uid}_$i';
+      if (!usados.contains(id)) return id;
+    }
+    return null;
+  }
+
   Future<bool> crear({
     required String producto,
     required String tienda,
@@ -133,7 +151,13 @@ class ReportesController extends ChangeNotifier {
       _notificar();
       return false;
     }
-    final id = _uuid.v4();
+    final id = await _siguienteId();
+    if (id == null) {
+      _error =
+          'Alcanzaste el límite de 100 reportes. Borra uno para crear otro.';
+      _notificar();
+      return false;
+    }
     try {
       // Primero la foto: si no es una imagen válida no se guarda el reporte.
       if (foto != null) {

@@ -635,3 +635,90 @@
 }
 .card { position: relative; }
 .card-fav { top: 8px; right: 8px; bottom: auto; }
+
+/* ---------------- reportar precio (P1/P2) ---------------- */
+.reporte-foto {
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  min-height: 120px;
+  margin-top: 8px;
+  padding: 10px;
+  background: var(--arena);
+  border: 1.5px dashed var(--linea);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+}
+.reporte-foto img {
+  width: 100%;
+  max-height: 180px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+.reporte-foto-vacia {
+  width: 34px;
+  height: 34px;
+  color: var(--muted);
+}
+.reporte-foto-dato {
+  font-family: var(--num);
+  font-size: 10px;
+  color: var(--muted);
+}
+.bloque select,
+.bloque textarea {
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--tinta);
+  background: var(--papel);
+  border: 1.5px solid var(--linea);
+  border-radius: var(--r-sm);
+}
+.bloque textarea { resize: vertical; min-height: 62px; }
+.bloque select:focus,
+.bloque textarea:focus {
+  outline: 0;
+  border-color: var(--tinta);
+  box-shadow: 0 0 0 3px rgba(255, 216, 77, .4);
+}
+
+/* ---------------- sin conexión (F7) ---------------- */
+.sin-red {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tinta);
+  background: var(--amarillo);
+  border-bottom: 1px solid var(--amarillo-hondo);
+}
+.sin-red[hidden] { display: none; }
+.sin-red .ico { width: 15px; height: 15px; }
+.sin-red-txt { flex: 1; }
+
+/* ---------------- lector de códigos (O2) ---------------- */
+.qr-caja {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  padding: 20px;
+  background: rgba(24, 14, 17, .72);
+  backdrop-filter: blur(3px);
+}
+.qr-caja p {
+  color: #fff;
+  font-size: 13px;
+  text-align: center;
+}
+.qr-caja video {
+  width: min(420px, 92vw);
+  border-radius: var(--r);
+  background: #000;
+}

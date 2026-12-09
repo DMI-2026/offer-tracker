@@ -63,7 +63,8 @@ class _AccesoState extends State<_Acceso> {
 
   Future<void> _registrar() async {
     final estado = TiendasDe.of(context);
-    final problema = Auth.validarRegistro(_nombre.text, _correo.text, _pass.text, _pass2.text);
+    final problema = Auth.validarRegistro(
+        _nombre.text, _correo.text, _pass.text, _pass2.text);
     if (problema.isNotEmpty) {
       setState(() => _error = '${problema['mensaje']}');
       return;
@@ -73,7 +74,8 @@ class _AccesoState extends State<_Acceso> {
       _cargando = true;
     });
     try {
-      final sesion = await Auth.registrar(_nombre.text, _correo.text, _pass.text);
+      final sesion =
+          await Auth.registrar(_nombre.text, _correo.text, _pass.text);
       estado.guardarSesion(sesion);
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
@@ -94,7 +96,8 @@ class _AccesoState extends State<_Acceso> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Te enviamos el enlace para restablecer la contraseña.'),
+            content:
+                Text('Te enviamos el enlace para restablecer la contraseña.'),
             backgroundColor: Caza.tinta,
           ),
         );
@@ -162,7 +165,11 @@ class _AccesoState extends State<_Acceso> {
               const SizedBox(height: 8),
               const Text(
                 'Tu cuenta es real (Firebase). Tus guardados y alertas se quedan en este dispositivo.',
-                style: TextStyle(fontFamily: Caza.ui, fontSize: 12.5, height: 1.5, color: Caza.muted),
+                style: TextStyle(
+                    fontFamily: Caza.ui,
+                    fontSize: 12.5,
+                    height: 1.5,
+                    color: Caza.muted),
               ),
               const SizedBox(height: 18),
               Container(
@@ -195,7 +202,10 @@ class _AccesoState extends State<_Acceso> {
               ),
               const SizedBox(height: 18),
               if (_registro) ...[
-                _Campo(etiqueta: 'Nombre', controlador: _nombre, pista: 'Tu nombre'),
+                _Campo(
+                    etiqueta: 'Nombre',
+                    controlador: _nombre,
+                    pista: 'Tu nombre'),
                 const SizedBox(height: 12),
               ],
               _Campo(
@@ -243,14 +253,17 @@ class _AccesoState extends State<_Acceso> {
                 child: Row(
                   children: [
                     Icon(
-                      _verPass ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
+                      _verPass
+                          ? Icons.check_box_rounded
+                          : Icons.check_box_outline_blank_rounded,
                       size: 18,
                       color: Caza.tinta,
                     ),
                     const SizedBox(width: 6),
                     const Text(
                       'Mostrar contraseña',
-                      style: TextStyle(fontFamily: Caza.ui, fontSize: 12, color: Caza.muted),
+                      style: TextStyle(
+                          fontFamily: Caza.ui, fontSize: 12, color: Caza.muted),
                     ),
                   ],
                 ),
@@ -259,7 +272,8 @@ class _AccesoState extends State<_Acceso> {
                 const SizedBox(height: 10),
                 Text(
                   _error,
-                  style: const TextStyle(fontFamily: Caza.ui, fontSize: 12, color: Caza.rosaTexto),
+                  style: const TextStyle(
+                      fontFamily: Caza.ui, fontSize: 12, color: Caza.rosaTexto),
                 ),
               ],
               const SizedBox(height: 16),
@@ -275,7 +289,8 @@ class _AccesoState extends State<_Acceso> {
                   onPressed: _olvido,
                   child: const Text(
                     '¿Olvidaste tu contraseña?',
-                    style: TextStyle(fontFamily: Caza.ui, fontSize: 12, color: Caza.muted),
+                    style: TextStyle(
+                        fontFamily: Caza.ui, fontSize: 12, color: Caza.muted),
                   ),
                 ),
                 TextButton(
@@ -308,7 +323,8 @@ class _AccesoState extends State<_Acceso> {
                   onPressed: () => Navigator.of(context).pop(),
                   child: const Text(
                     'Seguir sin sesión',
-                    style: TextStyle(fontFamily: Caza.ui, fontSize: 12, color: Caza.muted),
+                    style: TextStyle(
+                        fontFamily: Caza.ui, fontSize: 12, color: Caza.muted),
                   ),
                 ),
               ),
@@ -321,7 +337,8 @@ class _AccesoState extends State<_Acceso> {
 }
 
 class _TabAuth extends StatelessWidget {
-  const _TabAuth({required this.texto, required this.activa, required this.alTocar});
+  const _TabAuth(
+      {required this.texto, required this.activa, required this.alTocar});
 
   final String texto;
   final bool activa;
@@ -403,8 +420,10 @@ class _Campo extends StatelessWidget {
             obscureText: oculto,
             keyboardType: tipo,
             onChanged: alCambiar,
-            style: const TextStyle(fontFamily: Caza.ui, fontSize: 14, color: Caza.tinta),
-            decoration: InputDecoration(hintText: pista, contentPadding: EdgeInsets.zero),
+            style: const TextStyle(
+                fontFamily: Caza.ui, fontSize: 14, color: Caza.tinta),
+            decoration: InputDecoration(
+                hintText: pista, contentPadding: EdgeInsets.zero),
           ),
         ),
       ],

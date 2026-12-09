@@ -144,6 +144,7 @@
     App.renderPerfil();
     App.renderCuenta();
     avisar(mensaje);
+    if (App.cargarFavoritosNube) App.cargarFavoritosNube();
     retomarIntencion();
   }
 

@@ -122,6 +122,7 @@
       $('#btn-entrar').addEventListener('click', function () {
         App.abrirAuth('login');
       });
+      if (App.renderAjustes) App.renderAjustes(contenedor);
       return;
     }
     var verificado = !!estado.sesion.verificado;
@@ -153,6 +154,7 @@
       });
     }
     $('#btn-salir').addEventListener('click', cerrarSesionApp);
+    if (App.renderAjustes) App.renderAjustes(contenedor);
   }
 
 
@@ -174,6 +176,7 @@
       estado.sesion = vigente;
       renderCuenta();
       renderPerfil();
+      if (App.cargarFavoritosNube) App.cargarFavoritosNube();
       var actualizada = await Auth.actualizarVerificacion();
       if (actualizada) {
         estado.sesion = actualizada;

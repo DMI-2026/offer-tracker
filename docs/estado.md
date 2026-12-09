@@ -51,7 +51,7 @@
 
 | Tema | Estado | Plan mínimo |
 | --- | --- | --- |
-| Tope de documentos por usuario (#39) | ❌ | Firestore no cuenta documentos: se resuelve con un contador en `usuarios/{uid}` actualizado en la misma transacción del alta, y la regla exige `contador_reportes < 200`. Alternativa: Cloud Function `onCreate` que rechaza por encima del tope. |
+| Tope de documentos por usuario (#39) | ✅ | Implementado con ranuras: la app crea en `{uid}_0` a `{uid}_99` (mismo patrón que las alertas) y la regla `ranuraDeReporte` rechaza cualquier otro id. El controlador elige la primera libre y avisa al llegar a 100. |
 | Alerta de presupuesto en GCP (#39) | ❌ | Consola de GCP → Facturación → Presupuestos → alerta al 50 % y 90 % con aviso por correo. No se puede versionar; se documenta aquí y en `docs/permisos.md`. |
 | Evidencia de los tres estados en dispositivo físico | ❌ | Probar P1, P2 y P3 en un Android físico y pegar capturas en `docs/permisos.md` §3. |
 | Protección de ramas en GitHub (#50) | ❌ | Pasos en `docs/ci.md` §2 (Settings → Rules). |

@@ -103,8 +103,13 @@ class CazaBoton extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: sm ? 12 : 16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(Caza.r),
-            border: esFantasma ? Border.all(color: Caza.linea, width: 1.5) : null,
-            boxShadow: esFantasma ? null : const [BoxShadow(color: Caza.amarilloHondo, offset: Offset(0, 2))],
+            border:
+                esFantasma ? Border.all(color: Caza.linea, width: 1.5) : null,
+            boxShadow: esFantasma
+                ? null
+                : const [
+                    BoxShadow(color: Caza.amarilloHondo, offset: Offset(0, 2))
+                  ],
           ),
           child: Row(
             mainAxisSize: bloque ? MainAxisSize.max : MainAxisSize.min,
@@ -114,7 +119,8 @@ class CazaBoton extends StatelessWidget {
                 const SizedBox(
                   width: 15,
                   height: 15,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: Caza.tinta),
+                  child: CircularProgressIndicator(
+                      strokeWidth: 2, color: Caza.tinta),
                 )
               else if (icono != null)
                 Icon(icono, size: sm ? 15 : 16, color: Caza.tinta),
@@ -223,7 +229,8 @@ class TarjetaProducto extends StatelessWidget {
                         top: 7,
                         left: 7,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 3),
                           decoration: BoxDecoration(
                             color: Caza.amarillo,
                             borderRadius: BorderRadius.circular(5),
@@ -249,14 +256,21 @@ class TarjetaProducto extends StatelessWidget {
                           width: 30,
                           height: 30,
                           decoration: BoxDecoration(
-                            color: guardado ? Caza.amarillo : const Color(0xF0FFFFFF),
+                            color: guardado
+                                ? Caza.amarillo
+                                : const Color(0xF0FFFFFF),
                             borderRadius: BorderRadius.circular(6),
                             boxShadow: const [
-                              BoxShadow(color: Color(0x2E1C1B18), blurRadius: 3, offset: Offset(0, 1)),
+                              BoxShadow(
+                                  color: Color(0x2E1C1B18),
+                                  blurRadius: 3,
+                                  offset: Offset(0, 1)),
                             ],
                           ),
                           child: Icon(
-                            guardado ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                            guardado
+                                ? Icons.favorite_rounded
+                                : Icons.favorite_border_rounded,
                             size: 15,
                             color: Caza.ciruela,
                           ),
@@ -285,10 +299,16 @@ class TarjetaProducto extends StatelessWidget {
                           crossAxisAlignment: WrapCrossAlignment.end,
                           spacing: 6,
                           children: [
-                            Text(Formato.pesos(mejor.precio), style: Caza.cardPrecio),
+                            Text(Formato.pesos(mejor.precio),
+                                style: Caza.cardPrecio),
                             Text(
-                              [tienda].map((t) => _nombreTienda(context, t)).first,
-                              style: const TextStyle(fontFamily: Caza.ui, fontSize: 11.5, color: Caza.muted),
+                              [tienda]
+                                  .map((t) => _nombreTienda(context, t))
+                                  .first,
+                              style: const TextStyle(
+                                  fontFamily: Caza.ui,
+                                  fontSize: 11.5,
+                                  color: Caza.muted),
                             ),
                           ],
                         ),
@@ -357,7 +377,8 @@ class FilaLista extends StatelessWidget {
 
 /// .vacio
 class Vacio extends StatelessWidget {
-  const Vacio({super.key, required this.icono, required this.texto, this.accion});
+  const Vacio(
+      {super.key, required this.icono, required this.texto, this.accion});
 
   final String icono;
   final String texto;
@@ -382,7 +403,11 @@ class Vacio extends StatelessWidget {
           Text(
             texto,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontFamily: Caza.ui, fontSize: 13, color: Caza.muted, height: 1.5),
+            style: const TextStyle(
+                fontFamily: Caza.ui,
+                fontSize: 13,
+                color: Caza.muted,
+                height: 1.5),
           ),
           if (accion != null) ...[const SizedBox(height: 14), accion!],
         ],
@@ -449,7 +474,10 @@ class Interruptor extends StatelessWidget {
             color: activo ? Caza.amarillo : Colors.white,
             shape: BoxShape.circle,
             boxShadow: const [
-              BoxShadow(color: Color(0x381C1B18), blurRadius: 2, offset: Offset(0, 1)),
+              BoxShadow(
+                  color: Color(0x381C1B18),
+                  blurRadius: 2,
+                  offset: Offset(0, 1)),
             ],
           ),
         ),
@@ -460,7 +488,8 @@ class Interruptor extends StatelessWidget {
 
 /// .icono-mini
 class IconoMini extends StatelessWidget {
-  const IconoMini({super.key, required this.icono, required this.alTocar, this.etiqueta});
+  const IconoMini(
+      {super.key, required this.icono, required this.alTocar, this.etiqueta});
 
   final String icono;
   final VoidCallback alTocar;

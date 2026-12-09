@@ -114,7 +114,7 @@ function reporteValido(uid) {
 
 test('el dueño crea, consulta, edita y borra su reporte', async () => {
   const db = cuentaVerificada('usuario-1').firestore();
-  const referencia = doc(db, 'reportes/reporte-1');
+  const referencia = doc(db, 'reportes/usuario-1_0');
 
   await assertSucceeds(setDoc(referencia, reporteValido('usuario-1')));
   await assertSucceeds(getDoc(referencia));
@@ -155,13 +155,13 @@ test('el dueño gestiona sus alertas y otra cuenta no puede verlas', async () =>
 test('otra cuenta no puede leer, editar ni borrar el reporte', async () => {
   await ambiente.withSecurityRulesDisabled((contexto) =>
     setDoc(
-      doc(contexto.firestore(), 'reportes/reporte-2'),
+      doc(contexto.firestore(), 'reportes/usuario-1_1'),
       reporteValido('usuario-1'),
     ),
   );
 
   const ajeno = cuentaVerificada('usuario-2').firestore();
-  const referencia = doc(ajeno, 'reportes/reporte-2');
+  const referencia = doc(ajeno, 'reportes/usuario-1_1');
 
   await assertFails(getDoc(referencia));
   await assertFails(setDoc(referencia, reporteValido('usuario-2')));
@@ -213,14 +213,14 @@ test('rechaza ofertas con tipos inválidos o precio negativo', async () => {
 test('no se puede crear un reporte con uid ajeno', async () => {
   const db = cuentaVerificada('usuario-1').firestore();
   await assertFails(
-    setDoc(doc(db, 'reportes/ajeno'), reporteValido('usuario-2')),
+    setDoc(doc(db, 'reportes/usuario-2_0'), reporteValido('usuario-2')),
   );
 });
 
 test('#39: sin correo verificado no se crean ni editan reportes', async () => {
   await ambiente.withSecurityRulesDisabled((contexto) =>
     setDoc(
-      doc(contexto.firestore(), 'reportes/previo'),
+      doc(contexto.firestore(), 'reportes/usuario-1_2'),
       reporteValido('usuario-1'),
     ),
   );
@@ -229,30 +229,30 @@ test('#39: sin correo verificado no se crean ni editan reportes', async () => {
   for (const claims of [{ email_verified: false }, {}]) {
     const db = ambiente.authenticatedContext('usuario-1', claims).firestore();
     await assertFails(
-      setDoc(doc(db, 'reportes/nuevo'), reporteValido('usuario-1')),
+      setDoc(doc(db, 'reportes/usuario-1_3'), reporteValido('usuario-1')),
     );
     await assertFails(
-      setDoc(doc(db, 'reportes/previo'), {
+      setDoc(doc(db, 'reportes/usuario-1_2'), {
         ...reporteValido('usuario-1'),
         zona: 'Norte',
       }),
     );
     // Sus datos previos los sigue pudiendo consultar.
-    await assertSucceeds(getDoc(doc(db, 'reportes/previo')));
+    await assertSucceeds(getDoc(doc(db, 'reportes/usuario-1_2')));
   }
 });
 
 test('#39: sin correo verificado sí puede borrar su reporte', async () => {
   await ambiente.withSecurityRulesDisabled((contexto) =>
     setDoc(
-      doc(contexto.firestore(), 'reportes/previo'),
+      doc(contexto.firestore(), 'reportes/usuario-1_2'),
       reporteValido('usuario-1'),
     ),
   );
   const db = ambiente
     .authenticatedContext('usuario-1', { email_verified: false })
     .firestore();
-  await assertSucceeds(deleteDoc(doc(db, 'reportes/previo')));
+  await assertSucceeds(deleteDoc(doc(db, 'reportes/usuario-1_2')));
 });
 
 // C-18 (reemplaza a C-14): las reglas aplican los mismos límites que la app y

@@ -26,6 +26,11 @@
     check: '<path d="m4 12 5 5L20 6"/>',
     alerta: '<path d="M12 3 2 21h20L12 3ZM12 9v5m0 3h.01"/>',
     share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.7 6.8-4.4M8.6 13.3l6.8 4.4"/>',
+    camara: '<path d="M4 8h3l2-3h6l2 3h3v12H4V8Z"/><circle cx="12" cy="14" r="3.4"/>',
+    ubicacion: '<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.4"/>',
+    reporte: '<path d="M9 4h6v3H9z"/><path d="M7 6h10v15H7z"/><path d="M10 11h4M10 15h4"/>',
+    documento: '<path d="M7 3h7l4 4v14H7V3Z"/><path d="M14 3v4h4"/>',
+    mensaje: '<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/>',
     filtro: '<path d="M3 5h18M6 12h12M10 19h4"/>',
   };
 
