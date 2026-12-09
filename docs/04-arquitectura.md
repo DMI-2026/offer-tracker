@@ -22,7 +22,8 @@ flowchart LR
   W -->|"renovar token"| E["Firebase Auth"]
   T["Timer del servidor (30 min)"] -->|descarga| K[("/datos/ofertas.json e historial.json")]
   J -.-> T
-  A["App Flutter (Android)"] -->|"/api/productos"| B
+  A["App Flutter (Android)"] -->|"descarga ofertas.json / historial.json"| J
+  A -->|"/api/productos (pantallas nativas)"| B
   A --> E
   A --> C[("Cloud Firestore")]
   B -->|"lee por mtime"| K
@@ -32,7 +33,7 @@ flowchart LR
   G -->|aviso push| A
 ```
 
-- **App Flutter (`apps/mobile`):** pantallas de inicio, búsqueda con caché offline, ficha (la gráfica de historial solo aparece con datos reales; hoy la app no los recibe), favoritos, alertas, cuenta y reportes con capacidades del dispositivo.
+- **App Flutter (`apps/mobile`):** el APK abre la interfaz amarilla de `lib/web` (D-19), que al iniciar muestra el respaldo empaquetado en `assets/datos/` y enseguida descarga `ofertas.json` e `historial.json` publicados en GitHub Pages (si falla la descarga conserva el respaldo); las pantallas nativas verdes de `lib/` siguen en el código y consultan `/api/productos`. Pantallas de inicio, búsqueda con caché offline, ficha (la gráfica de historial solo aparece con datos reales; hoy la app no los recibe), favoritos, alertas, cuenta y reportes con capacidades del dispositivo.
 - **App Web (`apps/web`):** PWA que muestra las ofertas e historial de `datos/ofertas.json` y `datos/historial.json` publicados con la web (no consulta `/api/productos`, D-14). La sesión pasa por el puente `/api/auth/*` de la API (D-11); solo la renovación del token va directo a Firebase Auth. Guardados y alertas viven en `localStorage` y las alertas solo se revisan con la página abierta.
 - **API Express (`apps/api`):** busca en el `ofertas.json` que el timer del servidor descarga de GitHub Pages (`OFERTAS_JSON`; no consulta el RSS) y sirve el historial real de `historial.json` (`HISTORIAL_JSON`); los relee cuando cambia su fecha de modificación. Verifica tokens con Firebase Admin, aplica rate limit y guarda alertas en Firestore con `src/db/alertasRepositorio.js` (`ALERTAS_DB=firestore`); sin esa variable usa memoria o el archivo de `ALERTAS_JSON`, solo para desarrollo. Responde 201 cuando Firestore confirmó la escritura. Con la misma variable, el puente `/api/auth` crea el perfil `usuarios/{uid}` de quien se registra o entra desde la web si falta (`src/db/perfilesRepositorio.js`, M-08); si falla, el acceso sigue y solo se registra el código del error.
 - **Cloud Firestore (`offer-tracker-10c`):** almacena perfiles (`usuarios`), roles (`editores`), catálogo compartido (`ofertas`), reportes (`reportes`, con el indicador `con_foto`), fotos de reportes (`fotos/{reporteId}`: JPEG reducido en base64, solo su dueño, D-17; la app también conserva una copia local como caché, `fotos_reportes/{uid}/{id}.jpg`), alertas (`alertas`), favoritos (`favoritos`), tokens de dispositivo (`dispositivos/{uid}`) y último aviso por alerta (`avisos/{alertaId}`, solo la API).
