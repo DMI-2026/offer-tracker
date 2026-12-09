@@ -8,10 +8,10 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versión publicada | `3.2.0+9` (`apps/mobile/pubspec.yaml`; `versionName` 3.2.0, `versionCode` 9) |
-| Commit de release | `dev` después del PR #122 (D-19); etiqueta `v3.2.0` |
+| Versión publicada | `3.2.2+11` (`apps/mobile/pubspec.yaml`; `versionName` 3.2.2, `versionCode` 11) |
+| Commit de release | `dev` después del PR #127; etiqueta `v3.2.2` |
 | Fecha de build | 2026-12-09 |
-| Nombre de los artefactos | `cazaofertas-3.2.0-arm64.apk` y `cazaofertas-3.2.0+9.aab` (Release `v3.2.0` en GitHub) |
+| Nombre de los artefactos | `cazaofertas-3.2.2-arm64.apk` y `cazaofertas-3.2.2+11.aab` (Release `v3.2.2` en GitHub) |
 | Certificado firmante | `CN=Cazaofertas, OU=DMI-2026, O=UTEZ, C=MX` · SHA-256 `B7A43F9385DA651A5C6B820411716B64D60112A13DE8817022C6824E41BB3F03` |
 
 Regla: cada build publicado incrementa `BUILD` (el número tras el `+`) y se
@@ -23,7 +23,7 @@ de `lib/version_app.dart`; `test/version_app_test.dart` falla si no coincide con
 
 | Release | Firma | Para qué sirve |
 | --- | --- | --- |
-| `v3.2.0` (y las siguientes `v*`) | Llave estable del equipo (arriba), guardada fuera del repositorio | **La que se instala y se entrega.** Actualiza sobre la anterior sin desinstalar |
+| `v3.2.2` (y las siguientes `v*`) | Llave estable del equipo (arriba), guardada fuera del repositorio | **La que se instala y se entrega.** Actualiza sobre la anterior sin desinstalar |
 | `apk-*` (flujo `apk.yml`) | Llave **temporal** generada en cada ejecución de CI | Solo pruebas rápidas. No se entrega ni se publica en tienda; cambiar entre una `apk-*` y una `v*` exige desinstalar primero (otra firma) |
 
 ## 2. Firma (fuera del repositorio)
@@ -64,10 +64,10 @@ flutter build appbundle --release                              # AAB firmado
 
 | Artefacto | SHA-256 | Tamaño | Resultado |
 | --- | --- | --- | --- |
-| APK release arm64 `cazaofertas-3.2.0-arm64.apk` | `d52af657ebe8f7d3bc12b853b753bc3907a141ee76344c3dc111ab28edb4030c` | 36.3 MB | Compilado y firmado; `apksigner verify` OK (firmante `B7A4…3F03`, versión 3.2.0 código 9) |
-| AAB release `cazaofertas-3.2.0+9.aab` | `5c5a5e90c74f859dd67a7d6ed644d46da75aa4783baf1c01577b17e6aa954372` | 64.3 MB | Compilado y firmado con la misma llave (`keytool -printcert -jarfile`: `B7:A4:3F:93:…:BB:3F:03`) |
+| APK release arm64 `cazaofertas-3.2.2-arm64.apk` | `21a80f0bb77cdc4bc070432940f5665bdad2f22f1db131638145e724d81000a4` | 36.4 MB | Compilado y firmado; `apksigner verify` OK (firmante `B7A4…3F03`, versión 3.2.2 código 11) |
+| AAB release `cazaofertas-3.2.2+11.aab` | `dc8650f12640232a207c62fcb17513e1095bb3d36f335b2aef8a321b11021238` | 64.5 MB | Compilado y firmado con la misma llave (`keytool -printcert -jarfile`: `B7:A4:3F:93:…:BB:3F:03`) |
 
-Los hashes también están en `SHA256.txt` dentro de la Release `v3.2.0`. El
+Los hashes también están en `SHA256.txt` dentro de la Release `v3.2.2`. El
 APK es solo arm64 (los teléfonos Android actuales); el AAB incluye todas las
 arquitecturas para la tienda.
 
@@ -110,7 +110,7 @@ Expediente listo para enviar:
 | --- | --- |
 | Dispositivo | Pendiente (lo registra quien lo instale en un teléfono físico, junto con la evidencia de P1 y P2 en sus tres estados) |
 | SO | Pendiente |
-| Versión instalada | Esperada: `3.2.0 (9)` en Ajustes > Acerca de |
+| Versión instalada | Esperada: `3.2.2 (11)` en Ajustes > Acerca de |
 | Hash verificado | Pendiente (comparar con la tabla de la sección 4) |
 | Resultado | Pendiente |
 
