@@ -1,7 +1,6 @@
 // Ajustes y privacidad dentro de Cuenta, con el mismo contenido que la web.
 
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../ajustes/ajustes_controller.dart';
@@ -9,6 +8,7 @@ import '../ajustes/servicio_permisos.dart';
 import '../diseno/dialogo_confirmacion.dart';
 import 'identidad.dart';
 import 'servicios.dart';
+import 'mis_reportes.dart';
 import 'ui.dart';
 
 /// Texto de propósito de «Activar notificaciones» (docs/permisos.md §2).
@@ -145,19 +145,23 @@ class _BloqueAjustesState extends State<BloqueAjustes> {
           detalle:
               'La app los pide cuando los usas: cámara al reportar, ubicación al reportar, avisos al crear una alerta o activar el recordatorio, y micrófono al buscar por voz.',
         ),
-        FutureBuilder<List<String>>(
-          future: SharedPreferences.getInstance().then(
-              (p) => p.getStringList('cazaofertas.reportes') ?? <String>[]),
-          builder: (context, snapshot) {
-            final total = snapshot.data?.length ?? 0;
-            return _fila(
-              icono: 'reporte',
-              titulo: 'Mis reportes',
-              detalle: total == 0
-                  ? 'Aún no reportas precios. Se hace desde la ficha de un producto.'
-                  : '$total guardados en tu cuenta.',
-            );
-          },
+        _fila(
+          icono: 'reporte',
+          titulo: 'Mis reportes',
+          detalle:
+              'Consulta, edita o borra los reportes de precio de tu cuenta.',
+          accion: TextButton(
+            onPressed: () => abrirMisReportes(context),
+            child: const Text(
+              'Abrir',
+              style: TextStyle(
+                fontFamily: Caza.ui,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: Caza.tinta,
+              ),
+            ),
+          ),
         ),
         _fila(
           icono: 'privacidad',
