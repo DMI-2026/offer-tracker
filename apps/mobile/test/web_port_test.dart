@@ -93,9 +93,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('FAVORITOS'), findsOneWidget);
 
+    // Cuenta exige sesión: sin ella se abre el acceso de una vez.
     await tester.tap(find.text('Cuenta').last);
     await tester.pumpAndSettle();
-    expect(find.text('CUENTA'), findsOneWidget);
+    expect(find.text('Buenas decisiones\nempiezan aquí.'), findsOneWidget);
   });
 
   testWidgets('sin sesión, tocar Guardar producto pide iniciar sesión', (

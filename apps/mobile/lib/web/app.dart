@@ -180,7 +180,18 @@ class _RaizState extends State<_Raiz> {
 
   void _cambiarVista(int vista) {
     FocusScope.of(context).unfocus();
+    // Cuenta exige sesión: si no la hay, se abre el acceso de una vez.
+    if (vista == 3 && !TiendasDe.of(context).tieneSesion) {
+      _abrirAcceso();
+      return;
+    }
     setState(() => _vista = vista);
+  }
+
+  Future<void> _abrirAcceso() async {
+    final estado = TiendasDe.of(context);
+    await mostrarAcceso(context);
+    if (estado.tieneSesion && mounted) setState(() => _vista = 3);
   }
 
   Future<void> _escanear() async {
@@ -225,7 +236,7 @@ class _RaizState extends State<_Raiz> {
               controlador: _buscador,
               alCambiar: estado.buscar,
               alIrAGuardados: () => _cambiarVista(1),
-              alAbrirCuenta: () => _cambiarVista(3),
+              alAbrirCuenta: _abrirAcceso,
               alEscanear: _escanear,
             ),
             const _AvisoSinRed(),

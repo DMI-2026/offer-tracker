@@ -42,471 +42,481 @@ class _FichaPantallaState extends State<FichaPantalla> {
 
     return Scaffold(
       backgroundColor: Caza.papel,
-      body: Column(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    height: 250,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        ImagenProducto(src: producto.img),
-                        const Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          height: 70,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [Color(0x00FBFAF6), Caza.papel],
-                              ),
-                            ),
-                          ),
-                        ),
-                        if (ahorro > 0)
-                          Positioned(
-                            top: 14,
-                            left: 14,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 9, vertical: 5),
+      body: SafeArea(
+        top: false,
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      height: 250,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          ImagenProducto(src: producto.img),
+                          const Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            height: 70,
+                            child: DecoratedBox(
                               decoration: BoxDecoration(
-                                color: Caza.amarillo,
-                                borderRadius: BorderRadius.circular(8),
-                                boxShadow: const [
-                                  BoxShadow(
-                                      color: Color(0x2E1C1B18),
-                                      blurRadius: 8,
-                                      offset: Offset(0, 3)),
-                                ],
-                              ),
-                              child: Text(
-                                '−$ahorro%',
-                                style: const TextStyle(
-                                  fontFamily: Caza.ui,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: -0.4,
-                                  color: Caza.tinta,
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [Color(0x00FBFAF6), Caza.papel],
                                 ),
                               ),
                             ),
                           ),
-                        Positioned(
-                          top: 12,
-                          right: 12,
-                          child: GestureDetector(
-                            onTap: () => Navigator.of(context).pop(),
-                            child: Container(
-                              width: 36,
-                              height: 36,
-                              decoration: BoxDecoration(
-                                color: const Color(0xF2FFFFFF),
-                                borderRadius: BorderRadius.circular(999),
-                                boxShadow: const [
-                                  BoxShadow(
-                                      color: Color(0x241C1B18),
-                                      blurRadius: 10,
-                                      offset: Offset(0, 3)),
-                                ],
+                          if (ahorro > 0)
+                            Positioned(
+                              top: 14,
+                              left: 14,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 9, vertical: 5),
+                                decoration: BoxDecoration(
+                                  color: Caza.amarillo,
+                                  borderRadius: BorderRadius.circular(8),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                        color: Color(0x2E1C1B18),
+                                        blurRadius: 8,
+                                        offset: Offset(0, 3)),
+                                  ],
+                                ),
+                                child: Text(
+                                  '−$ahorro%',
+                                  style: const TextStyle(
+                                    fontFamily: Caza.ui,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w900,
+                                    letterSpacing: -0.4,
+                                    color: Caza.tinta,
+                                  ),
+                                ),
                               ),
-                              child: const Icon(Icons.close_rounded,
-                                  size: 17, color: Caza.tinta),
+                            ),
+                          Positioned(
+                            top: 12,
+                            right: 12,
+                            child: GestureDetector(
+                              onTap: () => Navigator.of(context).pop(),
+                              child: Container(
+                                width: 36,
+                                height: 36,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xF2FFFFFF),
+                                  borderRadius: BorderRadius.circular(999),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                        color: Color(0x241C1B18),
+                                        blurRadius: 10,
+                                        offset: Offset(0, 3)),
+                                  ],
+                                ),
+                                child: const Icon(Icons.close_rounded,
+                                    size: 17, color: Caza.tinta),
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Wrap(
-                                spacing: 6,
-                                runSpacing: 6,
-                                children: [
-                                  _ChipMini(producto.categoria),
-                                  if (producto.marca.isNotEmpty)
-                                    _ChipMini(producto.marca),
-                                ],
-                              ),
-                            ),
-                            _Pildora(
-                              icono: Icons.photo_camera_outlined,
-                              texto: 'Reportar precio',
-                              alTocar: () => mostrarReportar(context, producto),
-                            ),
-                            _Pildora(
-                              icono: Icons.chat_bubble_outline_rounded,
-                              texto: 'WhatsApp',
-                              alTocar: () async {
-                                final enlace = producto.enlace.isNotEmpty
-                                    ? producto.enlace
-                                    : 'https://dmi-2026.github.io/offer-tracker/';
-                                final texto =
-                                    '${producto.nombre} · ${Formato.pesos(producto.mejor.precio)}\n$enlace';
-                                await launchUrl(
-                                  Uri.parse(
-                                    'https://wa.me/?text=${Uri.encodeComponent(texto)}',
-                                  ),
-                                  mode: LaunchMode.externalApplication,
-                                );
-                              },
-                            ),
-                            _Pildora(
-                              icono: Icons.ios_share_rounded,
-                              texto: 'Compartir',
-                              alTocar: () async {
-                                final enlace = producto.enlace.isNotEmpty
-                                    ? producto.enlace
-                                    : 'https://dmi-2026.github.io/offer-tracker/';
-                                await Clipboard.setData(ClipboardData(
-                                    text: '${producto.nombre}\n$enlace'));
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('Enlace copiado.'),
-                                      backgroundColor: Caza.tinta,
-                                      duration: Duration(seconds: 2),
-                                    ),
-                                  );
-                                }
-                              },
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          producto.nombre,
-                          style: const TextStyle(
-                            fontFamily: Caza.ui,
-                            fontSize: 20,
-                            height: 1.18,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.6,
-                            color: Caza.tinta,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          producto.desc,
-                          style: const TextStyle(
-                            fontFamily: Caza.ui,
-                            fontSize: 12.5,
-                            height: 1.55,
-                            color: Caza.muted,
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(15),
-                          decoration: BoxDecoration(
-                            color: Caza.tinta,
-                            borderRadius: BorderRadius.circular(Caza.r),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
                             children: [
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      esReal
-                                          ? 'PRECIO PUBLICADO'
-                                          : 'MEJOR PRECIO HOY',
-                                      style: const TextStyle(
-                                        fontFamily: Caza.ui,
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: 1.6,
-                                        color: Caza.amarillo,
+                              _ChipMini(producto.categoria),
+                              if (producto.marca.isNotEmpty)
+                                _ChipMini(producto.marca),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: [
+                                _Pildora(
+                                  icono: Icons.photo_camera_outlined,
+                                  texto: 'Reportar precio',
+                                  alTocar: () =>
+                                      mostrarReportar(context, producto),
+                                ),
+                                const SizedBox(width: 6),
+                                _Pildora(
+                                  icono: Icons.chat_bubble_outline_rounded,
+                                  texto: 'WhatsApp',
+                                  alTocar: () async {
+                                    final enlace = producto.enlace.isNotEmpty
+                                        ? producto.enlace
+                                        : 'https://dmi-2026.github.io/offer-tracker/';
+                                    final texto =
+                                        '${producto.nombre} · ${Formato.pesos(producto.mejor.precio)}\n$enlace';
+                                    await launchUrl(
+                                      Uri.parse(
+                                        'https://wa.me/?text=${Uri.encodeComponent(texto)}',
                                       ),
-                                    ),
-                                  ),
-                                  if (ahorro > 0 && !esReal)
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 8, vertical: 3),
-                                      decoration: BoxDecoration(
-                                        color: Caza.amarillo,
-                                        borderRadius: BorderRadius.circular(5),
-                                      ),
+                                      mode: LaunchMode.externalApplication,
+                                    );
+                                  },
+                                ),
+                                const SizedBox(width: 6),
+                                _Pildora(
+                                  icono: Icons.ios_share_rounded,
+                                  texto: 'Compartir',
+                                  alTocar: () async {
+                                    final enlace = producto.enlace.isNotEmpty
+                                        ? producto.enlace
+                                        : 'https://dmi-2026.github.io/offer-tracker/';
+                                    await Clipboard.setData(ClipboardData(
+                                        text: '${producto.nombre}\n$enlace'));
+                                    if (context.mounted) {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        const SnackBar(
+                                          content: Text('Enlace copiado.'),
+                                          backgroundColor: Caza.tinta,
+                                          duration: Duration(seconds: 2),
+                                        ),
+                                      );
+                                    }
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            producto.nombre,
+                            style: const TextStyle(
+                              fontFamily: Caza.ui,
+                              fontSize: 20,
+                              height: 1.18,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.6,
+                              color: Caza.tinta,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            producto.desc,
+                            style: const TextStyle(
+                              fontFamily: Caza.ui,
+                              fontSize: 12.5,
+                              height: 1.55,
+                              color: Caza.muted,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(15),
+                            decoration: BoxDecoration(
+                              color: Caza.tinta,
+                              borderRadius: BorderRadius.circular(Caza.r),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
                                       child: Text(
-                                        '−$ahorro%',
+                                        esReal
+                                            ? 'PRECIO PUBLICADO'
+                                            : 'MEJOR PRECIO HOY',
                                         style: const TextStyle(
                                           fontFamily: Caza.ui,
                                           fontSize: 10,
-                                          fontWeight: FontWeight.w800,
-                                          color: Caza.tinta,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 1.6,
+                                          color: Caza.amarillo,
                                         ),
                                       ),
                                     ),
+                                    if (ahorro > 0 && !esReal)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 8, vertical: 3),
+                                        decoration: BoxDecoration(
+                                          color: Caza.amarillo,
+                                          borderRadius:
+                                              BorderRadius.circular(5),
+                                        ),
+                                        child: Text(
+                                          '−$ahorro%',
+                                          style: const TextStyle(
+                                            fontFamily: Caza.ui,
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.w800,
+                                            color: Caza.tinta,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                                const SizedBox(height: 9),
+                                Wrap(
+                                  crossAxisAlignment: WrapCrossAlignment.end,
+                                  spacing: 8,
+                                  children: [
+                                    Text(
+                                      Formato.pesos(mejor.precio),
+                                      style: const TextStyle(
+                                        fontFamily: Caza.ui,
+                                        fontSize: 32,
+                                        fontWeight: FontWeight.w900,
+                                        letterSpacing: -1.4,
+                                        height: 1,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                    Text(
+                                      'en ${estado.tiendas[mejor.t]?.nombre ?? mejor.t}',
+                                      style: const TextStyle(
+                                        fontFamily: Caza.ui,
+                                        fontSize: 12,
+                                        color: Color(0x9EFFFFFF),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 7),
+                                Text(
+                                  Formato.hace(mejor.hace),
+                                  style: const TextStyle(
+                                    fontFamily: Caza.ui,
+                                    fontSize: 11,
+                                    color: Color(0x80FFFFFF),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          CazaBoton(
+                            texto: guardado ? 'Guardado' : 'Guardar producto',
+                            icono: guardado
+                                ? Icons.favorite_rounded
+                                : Icons.favorite_border_rounded,
+                            tipo: guardado
+                                ? TipoBoton.fantasma
+                                : TipoBoton.amarillo,
+                            bloque: true,
+                            alTocar: () =>
+                                alternarGuardadoConAcceso(context, producto),
+                          ),
+                          const SizedBox(height: 12),
+                          Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: Caza.tarjeta,
+                              borderRadius: BorderRadius.circular(Caza.r),
+                              border: Border.all(color: Caza.linea, width: 1.5),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  esReal ? 'DÓNDE VERLA' : 'OFERTAS COMPARADAS',
+                                  style: const TextStyle(
+                                    fontFamily: Caza.ui,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 1.6,
+                                    color: Caza.muted,
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                for (final oferta in producto.ordenadas) ...[
+                                  _FilaTienda(
+                                    producto: producto,
+                                    oferta: oferta,
+                                    esMejor: oferta == mejor,
+                                    esReal: esReal,
+                                    tienda: estado.tiendas[oferta.t] ??
+                                        Tienda(oferta.t, 'tag'),
+                                  ),
+                                  const SizedBox(height: 6),
                                 ],
-                              ),
-                              const SizedBox(height: 9),
-                              Wrap(
-                                crossAxisAlignment: WrapCrossAlignment.end,
-                                spacing: 8,
-                                children: [
-                                  Text(
-                                    Formato.pesos(mejor.precio),
-                                    style: const TextStyle(
-                                      fontFamily: Caza.ui,
-                                      fontSize: 32,
-                                      fontWeight: FontWeight.w900,
-                                      letterSpacing: -1.4,
-                                      height: 1,
-                                      color: Colors.white,
+                                if (esReal)
+                                  const Padding(
+                                    padding: EdgeInsets.only(top: 6),
+                                    child: Text(
+                                      'Fuente: Promodescuentos. Verifica el precio en la publicación original.',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontFamily: Caza.ui,
+                                        fontSize: 10,
+                                        letterSpacing: 0.3,
+                                        color: Caza.muted,
+                                      ),
                                     ),
                                   ),
-                                  Text(
-                                    'en ${estado.tiendas[mejor.t]?.nombre ?? mejor.t}',
-                                    style: const TextStyle(
-                                      fontFamily: Caza.ui,
-                                      fontSize: 12,
-                                      color: Color(0x9EFFFFFF),
-                                    ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          _BloqueHistorial(producto: producto),
+                          const SizedBox(height: 12),
+                          Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: Caza.tarjeta,
+                              borderRadius: BorderRadius.circular(Caza.r),
+                              border: Border.all(color: Caza.linea, width: 1.5),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Precio objetivo',
+                                  style: TextStyle(
+                                    fontFamily: Caza.ui,
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: -0.4,
+                                    color: Caza.tinta,
                                   ),
-                                ],
-                              ),
-                              const SizedBox(height: 7),
-                              Text(
-                                Formato.hace(mejor.hace),
-                                style: const TextStyle(
-                                  fontFamily: Caza.ui,
-                                  fontSize: 11,
-                                  color: Color(0x80FFFFFF),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        CazaBoton(
-                          texto: guardado ? 'Guardado' : 'Guardar producto',
-                          icono: guardado
-                              ? Icons.favorite_rounded
-                              : Icons.favorite_border_rounded,
-                          tipo: guardado
-                              ? TipoBoton.fantasma
-                              : TipoBoton.amarillo,
-                          bloque: true,
-                          alTocar: () =>
-                              alternarGuardadoConAcceso(context, producto),
-                        ),
-                        const SizedBox(height: 12),
-                        Container(
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: Caza.tarjeta,
-                            borderRadius: BorderRadius.circular(Caza.r),
-                            border: Border.all(color: Caza.linea, width: 1.5),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                esReal ? 'DÓNDE VERLA' : 'OFERTAS COMPARADAS',
-                                style: const TextStyle(
-                                  fontFamily: Caza.ui,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 1.6,
-                                  color: Caza.muted,
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              for (final oferta in producto.ordenadas) ...[
-                                _FilaTienda(
-                                  producto: producto,
-                                  oferta: oferta,
-                                  esMejor: oferta == mejor,
-                                  esReal: esReal,
-                                  tienda: estado.tiendas[oferta.t] ??
-                                      Tienda(oferta.t, 'tag'),
                                 ),
                                 const SizedBox(height: 6),
-                              ],
-                              if (esReal)
-                                const Padding(
-                                  padding: EdgeInsets.only(top: 6),
-                                  child: Text(
-                                    'Fuente: Promodescuentos. Verifica el precio en la publicación original.',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
+                                const Text(
+                                  'Guarda tu precio objetivo y revísalo cuando quieras.',
+                                  style: TextStyle(
                                       fontFamily: Caza.ui,
-                                      fontSize: 10,
-                                      letterSpacing: 0.3,
-                                      color: Caza.muted,
-                                    ),
-                                  ),
+                                      fontSize: 12,
+                                      color: Caza.muted),
                                 ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        _BloqueHistorial(producto: producto),
-                        const SizedBox(height: 12),
-                        Container(
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: Caza.tarjeta,
-                            borderRadius: BorderRadius.circular(Caza.r),
-                            border: Border.all(color: Caza.linea, width: 1.5),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Precio objetivo',
-                                style: TextStyle(
-                                  fontFamily: Caza.ui,
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: -0.4,
-                                  color: Caza.tinta,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              const Text(
-                                'Guarda tu precio objetivo y revísalo cuando quieras.',
-                                style: TextStyle(
-                                    fontFamily: Caza.ui,
-                                    fontSize: 12,
-                                    color: Caza.muted),
-                              ),
-                              const SizedBox(height: 12),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Container(
-                                      height: 44,
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 12),
-                                      decoration: BoxDecoration(
-                                        color: Caza.papel,
-                                        borderRadius:
-                                            BorderRadius.circular(Caza.rSm),
-                                        border: Border.all(
-                                            color: Caza.linea, width: 1.5),
-                                      ),
-                                      alignment: Alignment.center,
-                                      child: TextField(
-                                        controller: _objetivo,
-                                        keyboardType: const TextInputType
-                                            .numberWithOptions(decimal: true),
-                                        inputFormatters: [
-                                          FilteringTextInputFormatter.allow(
-                                              RegExp(r'[\d.]')),
-                                        ],
-                                        style: const TextStyle(
-                                            fontFamily: Caza.ui,
-                                            fontSize: 14,
-                                            color: Caza.tinta),
-                                        decoration: const InputDecoration(
-                                          hintText: 'Precio objetivo',
-                                          contentPadding: EdgeInsets.zero,
+                                const SizedBox(height: 12),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Container(
+                                        height: 44,
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 12),
+                                        decoration: BoxDecoration(
+                                          color: Caza.papel,
+                                          borderRadius:
+                                              BorderRadius.circular(Caza.rSm),
+                                          border: Border.all(
+                                              color: Caza.linea, width: 1.5),
+                                        ),
+                                        alignment: Alignment.center,
+                                        child: TextField(
+                                          controller: _objetivo,
+                                          keyboardType: const TextInputType
+                                              .numberWithOptions(decimal: true),
+                                          inputFormatters: [
+                                            FilteringTextInputFormatter.allow(
+                                                RegExp(r'[\d.]')),
+                                          ],
+                                          style: const TextStyle(
+                                              fontFamily: Caza.ui,
+                                              fontSize: 14,
+                                              color: Caza.tinta),
+                                          decoration: const InputDecoration(
+                                            hintText: 'Precio objetivo',
+                                            contentPadding: EdgeInsets.zero,
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  CazaBoton(
-                                    texto: 'Avisarme',
-                                    alTocar: () async {
-                                      final centavos =
-                                          Validadores.precioDesdeTexto(
-                                              _objetivo.text);
-                                      if (centavos == null) {
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
-                                          const SnackBar(
-                                            content: Text(
-                                                'Escribe un precio objetivo válido en pesos.'),
-                                            backgroundColor: Caza.tinta,
-                                          ),
-                                        );
-                                        return;
-                                      }
-                                      if (!estado.tieneSesion) {
-                                        final ok = await mostrarAcceso(
-                                          context,
-                                          aviso:
-                                              'Inicia sesión para crear una alerta de precio.',
-                                        );
-                                        if (!ok ||
-                                            !context.mounted ||
-                                            !estado.tieneSesion) {
+                                    const SizedBox(width: 8),
+                                    CazaBoton(
+                                      texto: 'Avisarme',
+                                      alTocar: () async {
+                                        final centavos =
+                                            Validadores.precioDesdeTexto(
+                                                _objetivo.text);
+                                        if (centavos == null) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            const SnackBar(
+                                              content: Text(
+                                                  'Escribe un precio objetivo válido en pesos.'),
+                                              backgroundColor: Caza.tinta,
+                                            ),
+                                          );
                                           return;
                                         }
-                                      }
-                                      final error =
-                                          await estado.crearAlertaProducto(
-                                              producto, centavos);
-                                      if (!context.mounted) return;
-                                      if (error != null) {
+                                        if (!estado.tieneSesion) {
+                                          final ok = await mostrarAcceso(
+                                            context,
+                                            aviso:
+                                                'Inicia sesión para crear una alerta de precio.',
+                                          );
+                                          if (!ok ||
+                                              !context.mounted ||
+                                              !estado.tieneSesion) {
+                                            return;
+                                          }
+                                        }
+                                        final error =
+                                            await estado.crearAlertaProducto(
+                                                producto, centavos);
+                                        if (!context.mounted) return;
+                                        if (error != null) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content: Text(error),
+                                              backgroundColor: Caza.tinta,
+                                            ),
+                                          );
+                                          return;
+                                        }
+                                        _objetivo.clear();
                                         ScaffoldMessenger.of(context)
                                             .showSnackBar(
                                           SnackBar(
-                                            content: Text(error),
+                                            content: Text(
+                                                'Alerta guardada en ${Formato.pesos(centavos)}.'),
                                             backgroundColor: Caza.tinta,
                                           ),
                                         );
-                                        return;
-                                      }
-                                      _objetivo.clear();
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                              'Alerta guardada en ${Formato.pesos(centavos)}.'),
-                                          backgroundColor: Caza.tinta,
-                                        ),
-                                      );
-                                      final avisos = estado.avisos;
-                                      if (avisos != null &&
-                                          avisos.debeOfrecer) {
-                                        avisos.marcarOfrecido();
-                                        await pedirAvisosExplicado(
-                                            context, avisos);
-                                      }
-                                    },
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 10),
-                              const Text(
-                                'Se guarda en tu cuenta (Cloud Firestore) y revisamos ofertas cada 30 min.',
-                                style: TextStyle(
-                                    fontFamily: Caza.ui,
-                                    fontSize: 10,
-                                    color: Caza.muted),
-                              ),
-                            ],
+                                        final avisos = estado.avisos;
+                                        if (avisos != null &&
+                                            avisos.debeOfrecer) {
+                                          avisos.marcarOfrecido();
+                                          await pedirAvisosExplicado(
+                                              context, avisos);
+                                        }
+                                      },
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 10),
+                                const Text(
+                                  'Se guarda en tu cuenta (Cloud Firestore) y revisamos ofertas cada 30 min.',
+                                  style: TextStyle(
+                                      fontFamily: Caza.ui,
+                                      fontSize: 10,
+                                      color: Caza.muted),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 24),
-                      ],
+                          const SizedBox(height: 24),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

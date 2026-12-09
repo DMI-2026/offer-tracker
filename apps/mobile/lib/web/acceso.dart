@@ -512,7 +512,14 @@ class _AccesoState extends State<_Acceso> {
               const SizedBox(height: 6),
               if (!_registro) ...[
                 TextButton(
-                  onPressed: () => mostrarRecuperar(context, _correo.text),
+                  onPressed: () {
+                    // Se cierra el login antes de abrir recuperación: son dos
+                    // apartados distintos y no deben quedar uno encima del otro.
+                    final navegador = Navigator.of(context);
+                    final correo = _correo.text;
+                    navegador.pop();
+                    mostrarRecuperar(navegador.context, correo);
+                  },
                   child: const Text(
                     '¿Olvidaste tu contraseña?',
                     style: TextStyle(
