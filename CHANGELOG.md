@@ -25,6 +25,7 @@ y el proyecto usa versionado semántico.
   ubicación con sus tres estados y la alternativa, y confirma con biometría
   (O1) antes de publicar; nueva pantalla «Mis reportes» (Cuenta → Ajustes) para
   ver, editar y borrar reportes y su foto.
+- Diseño de la web: el lector de códigos del buscador (O2) explica la cámara antes de abrirla, maneja los tres estados del permiso (con la alternativa de escribir a mano y «Abrir ajustes») y solo devuelve códigos válidos y normalizados, reutilizando `pedirPermisoExplicado` y `ServicioQr`.
 - `historial.json` descarta las series sin movimiento por más de 30 días, para
   que no crezca sin fin con tantas ofertas rotando.
 
