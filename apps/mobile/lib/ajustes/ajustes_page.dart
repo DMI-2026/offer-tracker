@@ -4,6 +4,7 @@ import '../diseno/tema_app.dart';
 import '../notificaciones/dialogo_avisos.dart';
 import '../notificaciones/servicio_avisos_push.dart';
 import '../notificaciones/servicio_notificaciones.dart';
+import '../version_app.dart';
 import 'ajustes_controller.dart';
 import 'preferencias_ajustes.dart';
 import 'servicio_permisos.dart';
@@ -333,7 +334,7 @@ class _AjustesPageState extends State<AjustesPage> {
                       color: ColoresApp.lima,
                     ),
                     title: Text('Cazaofertas'),
-                    subtitle: Text('Versión 1.0.0 (1)'),
+                    subtitle: Text(versionVisible),
                   ),
                 ],
               ),

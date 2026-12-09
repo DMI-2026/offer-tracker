@@ -6,6 +6,26 @@ y el proyecto usa versionado semántico.
 
 ## [Sin publicar]
 
+### Cambiado
+
+- Release `v2.1.0` (`2.1.0+3`): APK arm64 y AAB firmados con la llave estable
+  del equipo (certificado `B7A4…3F03`), con sus hashes en
+  `docs/distribucion/README.md`. Incluye la foto del reporte en la nube (D-17),
+  los reportes de la web en ranuras `{uid}_N` y la paridad de la web en móvil.
+- `apk.yml` queda como flujo de **pruebas**: su APK usa una llave temporal, se
+  publica como pre-release (`apk-*`), ya no se marca como «Latest» y toma la
+  versión de `pubspec.yaml` en vez de un `2.0.0` fijo. El APK que se entrega es
+  el de la Release `v*`.
+
+### Corregido
+
+- Ajustes > Acerca de mostraba «Versión 1.0.0 (1)» escrito a mano; ahora lee
+  `lib/version_app.dart` y `test/version_app_test.dart` falla si no coincide
+  con `pubspec.yaml`.
+- Totales de pruebas y datos de distribución puestos al día en
+  `docs/pruebas.md`, `docs/estado.md`, `SECURITY.md` y `docs/distribucion/`
+  (Flutter 333, reglas 47, API 180, feed 15, web 265 = 840).
+
 ### Seguridad
 
 - Pruebas de reglas: `overrides` sube `tar` a ^8.1.4 dentro de

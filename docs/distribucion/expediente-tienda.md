@@ -1,7 +1,7 @@
 # Expediente de distribución pública (H7)
 
 > Estado: **listo para enviar**; requiere cuenta de publicador para subirlo.
-> Proyecto: `offer-tracker-10c` · Versión `1.0.0+1` · Paquete `mx.edu.utez.cazaofertas`.
+> Proyecto: `offer-tracker-10c` · Versión `2.1.0+3` · Paquete `mx.edu.utez.cazaofertas`.
 
 ## 1. Ficha
 

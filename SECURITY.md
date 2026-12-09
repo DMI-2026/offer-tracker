@@ -288,8 +288,8 @@ Lo que todavía no está resuelto, para que no se dé por cerrado:
 ## Pruebas
 
 Los totales por suite y qué cubre cada archivo están en
-[`docs/pruebas.md`](docs/pruebas.md) (al 2026-12-07: web 226, API 180, feed
-15, Flutter 293 y reglas de Firestore 33, estas últimas con el emulador).
+[`docs/pruebas.md`](docs/pruebas.md) (al 2026-12-09: web 265, API 180, feed
+15, Flutter 333 y reglas de Firestore 47, estas últimas con el emulador).
 Las de seguridad incluyen:
 
 - Web: regresiones de los dos `ReferenceError` de arranque, del caché del
