@@ -11,9 +11,11 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 
 import '../alertas/repositorio_alertas.dart';
+import '../capacidades/servicios_capacidades.dart';
 import '../favoritos/repositorio_favoritos.dart';
 import '../notificaciones/dialogo_avisos.dart';
 import '../notificaciones/servicio_avisos_push.dart';
+import '../reportes/repositorio_reportes.dart';
 import '../sesion/auth_repository.dart';
 import '../sesion/firebase_auth_repository.dart';
 import 'acceso.dart';
@@ -22,6 +24,7 @@ import 'qr.dart';
 import 'datos.dart';
 import 'ficha.dart';
 import 'identidad.dart';
+import 'servicios_reportes.dart';
 import 'sesion.dart';
 import 'ui.dart';
 
@@ -42,10 +45,7 @@ Future<void> alternarGuardadoConAcceso(
   if (!context.mounted) return;
   if (resultado.error != null) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(resultado.error!),
-        backgroundColor: Caza.tinta,
-      ),
+      SnackBar(content: Text(resultado.error!), backgroundColor: Caza.tinta),
     );
   }
 }
@@ -57,6 +57,8 @@ class CazaApp extends StatefulWidget {
     this.repositorioFavoritos,
     this.repositorioAlertas,
     this.avisos,
+    this.repositorioReportes,
+    this.capacidades,
   });
 
   final AuthRepository? authRepository;
@@ -64,12 +66,21 @@ class CazaApp extends StatefulWidget {
   final RepositorioAlertas? repositorioAlertas;
   final ServicioAvisosPush? avisos;
 
+  /// Reportes de precio y capacidades del dispositivo (foto, ubicación,
+  /// biometría); por defecto los reales. Las pruebas los sustituyen.
+  final RepositorioReportes? repositorioReportes;
+  final ServiciosCapacidades? capacidades;
+
   @override
   State<CazaApp> createState() => _CazaAppState();
 }
 
 class _CazaAppState extends State<CazaApp> {
   late final Future<CazaEstado> _estadoFuture;
+  late final ServiciosReportes _serviciosReportes = ServiciosReportes(
+    capacidades: widget.capacidades,
+    repositorio: widget.repositorioReportes,
+  );
   CazaEstado? _instancia;
 
   @override
@@ -134,11 +145,14 @@ class _CazaAppState extends State<CazaApp> {
         // de acceso (rutas nuevas) también vean el estado.
         return TiendasDe(
           estado: snap.data!,
-          child: MaterialApp(
-            title: 'Cazaofertas',
-            debugShowCheckedModeBanner: false,
-            theme: temaCazaofertas(),
-            home: const _Raiz(),
+          child: ServiciosReportesDe(
+            servicios: _serviciosReportes,
+            child: MaterialApp(
+              title: 'Cazaofertas',
+              debugShowCheckedModeBanner: false,
+              theme: temaCazaofertas(),
+              home: const _Raiz(),
+            ),
           ),
         );
       },
@@ -212,10 +226,10 @@ class _RaizState extends State<_Raiz> {
         transitionsBuilder: (context, animacion, secundaria, hijo) {
           final curva = CurvedAnimation(parent: animacion, curve: Caza.raya);
           return SlideTransition(
-            position:
-                Tween(begin: const Offset(0, 0.12), end: Offset.zero).animate(
-              curva,
-            ),
+            position: Tween(
+              begin: const Offset(0, 0.12),
+              end: Offset.zero,
+            ).animate(curva),
             child: FadeTransition(opacity: curva, child: hijo),
           );
         },
@@ -687,22 +701,16 @@ class _Inicio extends StatelessWidget {
                 crossAxisSpacing: 10,
                 childAspectRatio: 0.66,
               ),
-              delegate: SliverChildBuilderDelegate(
-                (context, indice) {
-                  final producto = base[indice % base.length];
-                  return TarjetaProducto(
-                    key: ValueKey('tarjeta-${producto.id}-$indice'),
-                    producto: producto,
-                    guardado: estado.esFavorito(producto),
-                    alAbrir: () => alAbrirFicha(producto),
-                    alGuardar: () => alternarGuardadoConAcceso(
-                      context,
-                      producto,
-                    ),
-                  );
-                },
-                childCount: base.length,
-              ),
+              delegate: SliverChildBuilderDelegate((context, indice) {
+                final producto = base[indice % base.length];
+                return TarjetaProducto(
+                  key: ValueKey('tarjeta-${producto.id}-$indice'),
+                  producto: producto,
+                  guardado: estado.esFavorito(producto),
+                  alAbrir: () => alAbrirFicha(producto),
+                  alGuardar: () => alternarGuardadoConAcceso(context, producto),
+                );
+              }, childCount: base.length),
             ),
           ),
         const SliverToBoxAdapter(child: SizedBox(height: 24)),
@@ -1093,8 +1101,9 @@ class _Alertas extends StatelessWidget {
                             etiqueta: 'Borrar alerta',
                             alTocar: () async {
                               final mensajero = ScaffoldMessenger.of(context);
-                              final error =
-                                  await estado.borrarAlerta(alerta.id);
+                              final error = await estado.borrarAlerta(
+                                alerta.id,
+                              );
                               if (error != null) {
                                 mensajero.showSnackBar(
                                   SnackBar(
