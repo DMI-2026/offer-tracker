@@ -2,17 +2,43 @@
 /* Actualiza apps/web/datos/ofertas.json con ofertas reales de Promodescuentos.
  *
  * Uso:  node scripts/actualizar-ofertas.mjs [salida]
- * Sin dependencias: descarga el RSS público, parsea los ítems y guarda un JSON
- * normalizado que la web consume directo (mismo origen, sin CORS ni backend).
+ * Sin dependencias: descarga los RSS públicos, parsea los ítems y guarda un
+ * JSON normalizado que la web consume directo (mismo origen, sin CORS ni
+ * backend).
+ *
+ * D-18: cada feed de Promodescuentos entrega solo 30 ofertas y `?page=` no
+ * pagina, así que se leen varios (`todas`, `nuevas`, `hot` y un feed por
+ * categoría), se quitan los repetidos por clave y se ordenan por fecha.
+ * Los feeds se piden de uno en uno con una pausa (`OFERTAS_PAUSA_MS`) y uno que
+ * falle no tira a los demás. Todos son rutas `/rss/` que su robots.txt permite.
  */
 import { writeFile, readFile, mkdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const FEED = process.env.OFERTAS_FEED_URL || 'https://www.promodescuentos.com/rss/todas';
+const BASE_RSS = 'https://www.promodescuentos.com/rss/';
+/** Feeds generales (los más recientes y los más votados). */
+export const FEEDS_GENERALES = ['todas', 'nuevas', 'hot'];
+/** Un feed por categoría de Promodescuentos (verificados el 2026-12-09). */
+export const FEEDS_CATEGORIAS = [
+  'grupo/videojuegos', 'grupo/tecnologia', 'grupo/celulares', 'grupo/hogar-y-jardin',
+  'grupo/viajes', 'grupo/salud-y-belleza', 'grupo/juguetes', 'grupo/mascotas',
+  'grupo/electrodomesticos', 'grupo/cine', 'grupo/restaurantes', 'grupo/libros',
+  'grupo/ropa', 'grupo/herramientas', 'grupo/muebles', 'grupo/gratis',
+  'grupo/servicios',
+];
+/** OFERTAS_FEED_URL (una sola URL) se conserva para pruebas y diagnóstico. */
+const FEEDS = process.env.OFERTAS_FEED_URL
+  ? [process.env.OFERTAS_FEED_URL]
+  : [...FEEDS_GENERALES, ...FEEDS_CATEGORIAS].map((ruta) => BASE_RSS + ruta);
+const PAUSA_MS = Number(process.env.OFERTAS_PAUSA_MS ?? 1500);
+/** Las ofertas publicadas hace más de estos días se descartan (probablemente vencieron). */
+export const MAX_DIAS_OFERTA = Number(process.env.OFERTAS_MAX_DIAS || 14);
+/** Un punto de historial sin movimiento por más de estos días se descarta. */
+export const DIAS_HISTORIAL = 30;
 const SALIDA = resolve(process.argv[2] || 'apps/web/datos/ofertas.json');
 const HISTORIAL = resolve(process.argv[3] || 'apps/web/datos/historial.json');
-const LIMITE = Number(process.env.OFERTAS_LIMITE || 36);
+const LIMITE = Number(process.env.OFERTAS_LIMITE || 600);
 const UA = 'Cazaofertas/1.0 (+https://github.com/DMI-2026/offer-tracker)';
 
 /** Convierte "$1,319" o "$1.319,50" en centavos (MXN). */
@@ -95,7 +121,7 @@ export function mapearItem(item, indice) {
   };
 }
 
-export function parsearFeed(xml, limite = LIMITE) {
+export function parsearFeed(xml, limite = 100) {
   const items = [...String(xml).matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => m[1]);
   return items
     .map((item, i) => mapearItem(item, i))
@@ -104,10 +130,37 @@ export function parsearFeed(xml, limite = LIMITE) {
 }
 
 /**
+ * Junta las ofertas de varios feeds: sin repetidos (gana la primera vista, por
+ * `id`), sin las publicadas hace más de `maxDias` días (las que no traen fecha
+ * se conservan), de la más nueva a la más vieja (las que no traen fecha, al
+ * final) y como máximo `limite`.
+ */
+export function combinarOfertas(listas, limite = LIMITE, { maxDias = MAX_DIAS_OFERTA, ahora = Date.now() } = {}) {
+  const corte = ahora - maxDias * 86400000;
+  const vistas = new Map();
+  for (const lista of listas) {
+    for (const oferta of lista || []) {
+      if (!oferta || !oferta.id || vistas.has(oferta.id)) continue;
+      if (oferta.fecha && Date.parse(oferta.fecha) < corte) continue;
+      vistas.set(oferta.id, oferta);
+    }
+  }
+  const tiempo = (oferta) => (oferta.fecha ? Date.parse(oferta.fecha) : -Infinity);
+  return [...vistas.values()]
+    .map((oferta, orden) => ({ oferta, orden }))
+    .sort((a, b) => tiempo(b.oferta) - tiempo(a.oferta) || a.orden - b.orden)
+    .slice(0, limite)
+    .map((elemento) => elemento.oferta);
+}
+
+/**
  * Guarda un punto por día y por oferta en datos/historial.json.
+ * Las series de ofertas que ya no aparecen en ningún feed y llevan más de
+ * DIAS_HISTORIAL días sin un punto nuevo se descartan, para que el archivo no
+ * crezca sin fin con tantas ofertas rotando.
  * Es el historial real que usa la web; nunca se inventan precios.
  */
-export async function actualizarHistorial(ofertas, ruta = HISTORIAL) {
+export async function actualizarHistorial(ofertas, ruta = HISTORIAL, hoy = new Date().toISOString().slice(0, 10)) {
   let previo = {};
   try {
     previo = JSON.parse(await readFile(ruta, 'utf8'));
@@ -117,7 +170,7 @@ export async function actualizarHistorial(ofertas, ruta = HISTORIAL) {
   // lugar, anterior y actual saldrían iguales y nunca se escribiría.
   const anterior = JSON.stringify(guardadas);
   const series = JSON.parse(anterior);
-  const hoy = new Date().toISOString().slice(0, 10);
+  const limite = new Date(Date.parse(hoy) - DIAS_HISTORIAL * 86400000).toISOString().slice(0, 10);
 
   for (const oferta of ofertas) {
     if (!oferta || !oferta.clave || !oferta.precioCentavos) continue;
@@ -126,6 +179,11 @@ export async function actualizarHistorial(ofertas, ruta = HISTORIAL) {
     if (ultimo && ultimo.d === hoy) ultimo.p = oferta.precioCentavos;
     else puntos.push({ d: hoy, p: oferta.precioCentavos });
     series[oferta.clave] = puntos.slice(-60);
+  }
+  for (const clave of Object.keys(series)) {
+    const puntos = series[clave];
+    const ultimo = Array.isArray(puntos) ? puntos[puntos.length - 1] : null;
+    if (!ultimo || ultimo.d < limite) delete series[clave];
   }
 
   const actual = JSON.stringify(series);
@@ -161,21 +219,40 @@ export async function guardarOfertas(ofertas, ruta = SALIDA) {
   return true;
 }
 
-async function main() {
-  const respuesta = await fetch(FEED, {
+const pausa = (ms) => new Promise((resolver) => setTimeout(resolver, ms));
+
+/** Descarga un feed; lanza si no responde 200. */
+async function descargarFeed(url) {
+  const respuesta = await fetch(url, {
     headers: { 'user-agent': UA, accept: 'application/rss+xml, application/xml;q=0.9, */*;q=0.8' },
     signal: AbortSignal.timeout(15000),
   });
-  if (!respuesta.ok) throw new Error(`El feed respondió ${respuesta.status}`);
-  const xml = await respuesta.text();
-  const ofertas = parsearFeed(xml);
-  if (!ofertas.length) throw new Error('El feed no trajo ofertas utilizables');
+  if (!respuesta.ok) throw new Error(`respondió ${respuesta.status}`);
+  return respuesta.text();
+}
+
+async function main() {
+  const listas = [];
+  const fallidos = [];
+  for (let i = 0; i < FEEDS.length; i++) {
+    if (i > 0 && PAUSA_MS > 0) await pausa(PAUSA_MS);
+    try {
+      listas.push(parsearFeed(await descargarFeed(FEEDS[i])));
+    } catch (error) {
+      fallidos.push(FEEDS[i].replace(BASE_RSS, ''));
+      console.error(`AVISO feed ${FEEDS[i]}: ${error.message}`);
+    }
+  }
+  if (!listas.length) throw new Error('Ningún feed respondió');
+  const ofertas = combinarOfertas(listas);
+  if (!ofertas.length) throw new Error('Los feeds no trajeron ofertas utilizables');
 
   const escrito = await guardarOfertas(ofertas);
   const series = await actualizarHistorial(ofertas);
   console.log(
-    `OK ${ofertas.length} ofertas -> ${SALIDA}${escrito ? '' : ' (sin cambios)'} ` +
-      `(historial: ${Object.keys(series).length} productos)`
+    `OK ${ofertas.length} ofertas de ${listas.length}/${FEEDS.length} feeds -> ${SALIDA}` +
+      `${escrito ? '' : ' (sin cambios)'} (historial: ${Object.keys(series).length} productos)` +
+      (fallidos.length ? ` · feeds con error: ${fallidos.join(', ')}` : '')
   );
 }
 

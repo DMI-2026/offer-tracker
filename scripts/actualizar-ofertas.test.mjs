@@ -12,7 +12,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import {
+  DIAS_HISTORIAL,
+  FEEDS_CATEGORIAS,
+  FEEDS_GENERALES,
   actualizarHistorial,
+  combinarOfertas,
   guardarOfertas,
   mapearItem,
   parsearFeed,
@@ -255,4 +259,112 @@ test('guardarOfertas no reescribe si las ofertas no cambiaron', async () => {
   } finally {
     await rm(carpeta, { recursive: true, force: true });
   }
+});
+
+test('combinarOfertas quita repetidos por id y se queda con la primera vista (D-18)', () => {
+  const a1 = { id: 'po-1', titulo: 'de todas', fecha: '2026-12-09T10:00:00.000Z' };
+  const a2 = { id: 'po-1', titulo: 'de videojuegos', fecha: '2026-12-09T10:00:00.000Z' };
+  const b = { id: 'po-2', titulo: 'otra', fecha: '2026-12-09T09:00:00.000Z' };
+
+  const salida = combinarOfertas([[a1], [a2, b]]);
+
+  assert.deepEqual(salida.map((o) => o.id), ['po-1', 'po-2']);
+  assert.equal(salida[0].titulo, 'de todas');
+});
+
+test('combinarOfertas ordena de la más nueva a la más vieja y deja sin fecha al final', () => {
+  const vieja = { id: 'po-1', fecha: '2026-12-01T00:00:00.000Z' };
+  const sinFecha = { id: 'po-2', fecha: null };
+  const nueva = { id: 'po-3', fecha: '2026-12-09T00:00:00.000Z' };
+  const sinFecha2 = { id: 'po-4', fecha: null };
+
+  const salida = combinarOfertas([[vieja, sinFecha], [nueva, sinFecha2]], 600, {
+    maxDias: 30,
+    ahora: Date.parse('2026-12-09T12:00:00.000Z'),
+  });
+
+  assert.deepEqual(salida.map((o) => o.id), ['po-3', 'po-1', 'po-2', 'po-4']);
+});
+
+test('combinarOfertas respeta el límite, ignora entradas vacías y tolera listas nulas', () => {
+  const lista = [1, 2, 3].map((n) => ({ id: 'po-' + n, fecha: `2026-12-0${n}T00:00:00.000Z` }));
+
+  assert.equal(combinarOfertas([lista], 2).length, 2);
+  assert.deepEqual(combinarOfertas([null, [null, {}, undefined]]), []);
+  assert.deepEqual(combinarOfertas([]), []);
+});
+
+test('la lista de feeds no repite rutas y todas son /rss/ del propio Promodescuentos (D-18)', () => {
+  const todas = [...FEEDS_GENERALES, ...FEEDS_CATEGORIAS];
+
+  assert.equal(new Set(todas).size, todas.length);
+  assert.ok(FEEDS_GENERALES.includes('todas'));
+  assert.ok(FEEDS_CATEGORIAS.length >= 10);
+  for (const ruta of FEEDS_CATEGORIAS) assert.match(ruta, /^grupo\/[a-z0-9-]+$/);
+  for (const ruta of FEEDS_GENERALES) assert.match(ruta, /^[a-z]+$/);
+});
+
+test('actualizarHistorial descarta series sin movimiento por más de DIAS_HISTORIAL días', async () => {
+  const carpeta = await mkdtemp(join(tmpdir(), 'cazaofertas-historial-'));
+  const ruta = join(carpeta, 'historial.json');
+  const hoy = '2026-12-09';
+  const dia = (atras) => new Date(Date.parse(hoy) - atras * 86400000).toISOString().slice(0, 10);
+
+  try {
+    await writeFile(
+      ruta,
+      JSON.stringify({
+        actualizadoEn: '2026-12-08T00:00:00.000Z',
+        series: {
+          vieja: [{ d: dia(DIAS_HISTORIAL + 1), p: 100 }],
+          justa: [{ d: dia(DIAS_HISTORIAL), p: 200 }],
+          reciente: [{ d: dia(3), p: 300 }],
+          vacia: [],
+          rota: 'no es una serie',
+        },
+      })
+    );
+    await actualizarHistorial([{ clave: 'nueva', precioCentavos: 400 }], ruta, hoy);
+
+    const series = await leerSeries(ruta);
+    assert.deepEqual(Object.keys(series).sort(), ['justa', 'nueva', 'reciente']);
+    assert.deepEqual(series.nueva, [{ d: hoy, p: 400 }]);
+  } finally {
+    await rm(carpeta, { recursive: true, force: true });
+  }
+});
+
+test('actualizarHistorial no descarta una serie vieja si la oferta vuelve a aparecer', async () => {
+  const carpeta = await mkdtemp(join(tmpdir(), 'cazaofertas-historial-'));
+  const ruta = join(carpeta, 'historial.json');
+
+  try {
+    await writeFile(
+      ruta,
+      JSON.stringify({
+        actualizadoEn: '2026-10-01T00:00:00.000Z',
+        series: { a: [{ d: '2026-10-01', p: 100 }] },
+      })
+    );
+    await actualizarHistorial([{ clave: 'a', precioCentavos: 90 }], ruta, '2026-12-09');
+
+    assert.deepEqual((await leerSeries(ruta)).a, [
+      { d: '2026-10-01', p: 100 },
+      { d: '2026-12-09', p: 90 },
+    ]);
+  } finally {
+    await rm(carpeta, { recursive: true, force: true });
+  }
+});
+
+test('combinarOfertas descarta las publicadas hace más de maxDias y conserva las sin fecha', () => {
+  const ahora = Date.parse('2026-12-09T12:00:00.000Z');
+  const hoy = { id: 'po-1', fecha: '2026-12-09T08:00:00.000Z' };
+  const limite = { id: 'po-2', fecha: '2026-11-25T12:00:00.000Z' };
+  const vencida = { id: 'po-3', fecha: '2026-11-25T11:59:59.000Z' };
+  const sinFecha = { id: 'po-4', fecha: null };
+
+  const salida = combinarOfertas([[hoy, limite, vencida, sinFecha]], 600, { maxDias: 14, ahora });
+
+  assert.deepEqual(salida.map((o) => o.id), ['po-1', 'po-2', 'po-4']);
 });

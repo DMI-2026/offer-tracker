@@ -342,6 +342,50 @@
   .sheet-hero { height: 300px; }
 }
 
+/* ---------------- filtro por categoría (#122) ---------------- */
+/* Fila de chips que se desplaza en horizontal (también con el dedo en iPhone)
+   sin ensanchar la página. El relleno deja sitio al anillo de foco. */
+.chips-categoria {
+  display: flex;
+  gap: 8px;
+  padding: 6px 20px 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  min-width: 0;
+}
+.chips-categoria[hidden] { display: none; }
+.chip-categoria {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  font-family: var(--ui);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--tinta);
+  background: var(--tarjeta);
+  border: 1.5px solid var(--linea);
+  border-radius: 99px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background .16s var(--raya), color .16s var(--raya), border-color .16s var(--raya);
+}
+.chip-categoria:hover { background: var(--arena); }
+.chip-categoria[aria-pressed="true"] {
+  color: var(--amarillo);
+  background: var(--tinta);
+  border-color: var(--tinta);
+}
+.chip-conteo { font-family: var(--num); font-weight: 500; font-size: 12.5px; }
+.chip-categoria[aria-pressed="false"] .chip-conteo { color: var(--muted); }
+
 /* ---------------- estados vacios ---------------- */
 .vacio { text-align: center; padding: 46px 26px 80px; }
 .vacio-icono {

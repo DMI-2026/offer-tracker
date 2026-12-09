@@ -11,6 +11,15 @@ publicación original.
   «Cargando ofertas…»; si falla, muestra el error con «Reintentar». El
   catálogo de ejemplo (`js/datos.js`) ya no se muestra: solo lo usan las
   pruebas.
+- Filtro por categoría (#122): sobre la lista de ofertas hay una fila de chips
+  con «Todas» y las categorías de las ofertas cargadas, de más a menos
+  ofertas (la categoría vacía cuenta como «Otros»), cada una con su conteo. Son
+  botones con `aria-pressed`; la fila se desplaza en horizontal. El filtro se
+  combina con la búsqueda por texto y con el de tienda, reinicia el scroll
+  infinito al cambiar, y «Todas» quita solo la categoría. La cabecera muestra
+  «N de M ofertas» y, si no hay resultados, un mensaje con la categoría y la
+  búsqueda y el botón «Quitar filtros». No cambia `datos/ofertas.json` ni la
+  API.
 - Guardados y alertas se quedan en este navegador (`localStorage`). Cada
   oferta se identifica por su clave de Promodescuentos (`real-{clave}`), que
   no cambia entre actualizaciones; los guardados con el id viejo
@@ -49,8 +58,8 @@ publicación original.
 - `js/`: dominio puro (`util`, `estado`, `filtros`, `cuentas`), servicios
   (`auth`, `ofertas`, `api`, `notificaciones`, `pwa`) y UI (`app/`).
 - `js/app/contexto.js`: estado y helpers compartidos.
-- `js/app/inicio.js`: carga de ofertas, búsqueda y tarjetas (scroll infinito
-  sin repetir).
+- `js/app/inicio.js`: carga de ofertas, búsqueda, chips de categoría y
+  tarjetas (scroll infinito sin repetir).
 - `js/app/listas.js`: Guardados, alertas, cuenta y navegación.
 - `js/app/ficha.js`: detalle de producto.
 - `js/app/acceso.js`: login/registro.

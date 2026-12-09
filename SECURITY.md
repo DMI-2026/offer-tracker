@@ -288,8 +288,8 @@ Lo que todavía no está resuelto, para que no se dé por cerrado:
 ## Pruebas
 
 Los totales por suite y qué cubre cada archivo están en
-[`docs/pruebas.md`](docs/pruebas.md) (al 2026-12-09: web 265, API 180, feed
-15, Flutter 333 y reglas de Firestore 47, estas últimas con el emulador).
+[`docs/pruebas.md`](docs/pruebas.md) (al 2026-12-09: web 292, API 180, feed
+22, Flutter 333 y reglas de Firestore 47, estas últimas con el emulador).
 Las de seguridad incluyen:
 
 - Web: regresiones de los dos `ReferenceError` de arranque, del caché del
@@ -304,8 +304,9 @@ Las de seguridad incluyen:
 
 ## Legal de contenido
 
-- La fuente de descuentos es el RSS público de Promodescuentos. Su `robots.txt`
-  permite ese endpoint, pero sus términos prohíben reproducir contenido sin
+- La fuente de descuentos son los RSS públicos de Promodescuentos (20 feeds,
+  D-18, pedidos de uno en uno con pausa cada 30 minutos). Su `robots.txt`
+  permite esos endpoints, pero sus términos prohíben reproducir contenido sin
   autorización.
 - La web y la app muestran atribución y enlace a la publicación original. Las
   miniaturas no se alojan: se piden a través del proxy público
