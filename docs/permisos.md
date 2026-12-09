@@ -82,68 +82,54 @@ En la app, los estados se modelan con `enum EstadoPermiso` en
 El aviso de privacidad simplificado está en Ajustes; la política pública se
 documenta en `docs/distribucion/README.md`.
 
-## 5. Manifiesto fusionado y reglas
+## 5. Manifiesto fusionado (evidencia)
 
-- Revisar el manifiesto **del APK release**, no solo el del proyecto:
+Revisado el **APK de release**, no el manifiesto del proyecto (#41). Artefacto
+inspeccionado: `cazaofertas-1.0.0-arm64.apk` (release arm64, 2026-12-09),
+extrayendo el `AndroidManifest.xml` compilado:
 
 ```bash
-cd apps/mobile
-flutter build apk --release
-# resultado: build/app/outputs/flutter-apk/app-release.apk
-# inspeccionar con: aapt2 dump permissions <apk> y aapt2 dump badging <apk>
+unzip -p app-release.apk AndroidManifest.xml | strings -el | grep permission
 ```
 
-- Permisos declarados por la app: `CAMERA`, `POST_NOTIFICATIONS`,
-  `ACCESS_COARSE_LOCATION`, `USE_BIOMETRIC`, `RECORD_AUDIO` y
-  `RECEIVE_BOOT_COMPLETED` (con los receptores `ScheduledNotificationReceiver`
-  y `ScheduledNotificationBootReceiver`, #108), según los plugins
-  vigentes (`image_picker`, `mobile_scanner`, `permission_handler`, `geolocator`,
-  `flutter_local_notifications`, `local_auth`, `speech_to_text`).
-  `firebase_messaging` no agrega permisos de ejecución: usa el mismo
-  `POST_NOTIFICATIONS` de P3.
-- Reglas de nube versionadas: `firestore.rules` (no hay reglas de Storage,
-  D-13); publicar con `firebase deploy --only firestore:rules`.
-- Resultado de la revisión del manifiesto fusionado (2026-12-05, APK release
-  firmado con un keystore temporal que no se sube; `versionName` 1.0.0,
-  `minSdk` 24, `targetSdk` 36), con `aapt2 dump permissions`:
+Permisos que **declara la app** (los que usan las capacidades):
 
-| Permiso | Origen | Tipo | Nota |
-| --- | --- | --- | --- |
-| `INTERNET` | Manifest de la app (también Firebase Auth) | Normal | Firebase y feed |
-| `POST_NOTIFICATIONS` | Manifest de la app | Ejecución | P3 |
-| `CAMERA` | Manifest de la app | Ejecución | P1 y O2 |
-| `ACCESS_COARSE_LOCATION` | Manifest de la app | Ejecución | P2 |
-| `USE_BIOMETRIC` | Manifest de la app | Normal | O1 |
-| `RECORD_AUDIO` | Manifest de la app | Ejecución | Búsqueda por voz |
-| `RECEIVE_BOOT_COMPLETED` | Manifest de la app (agregado el 2026-12-07, #108; falta repetir `aapt2` con un release nuevo) | Normal | P3: reprogramar el recordatorio tras reiniciar |
-| `ACCESS_NETWORK_STATE` | `connectivity_plus` (también Firebase Auth) | Normal | Aviso sin conexión |
-| `VIBRATE` | `flutter_local_notifications` | Normal | Vibración del aviso |
-| `USE_FINGERPRINT` | `androidx.biometric` 1.1.0 | Normal | Equivalente antiguo de `USE_BIOMETRIC` para Android < 9 |
-| `com.google.android.providers.gsf.permission.READ_GSERVICES` | `recaptcha` (dependencia de Firebase Auth) | Normal | Lo usa la verificación antiabuso de Auth |
-| `mx.edu.utez.cazaofertas.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | `androidx.core` | Firma (propio de la app) | Protege receptores internos; ninguna otra app puede obtenerlo |
-| `com.google.android.c2dm.permission.RECEIVE` | `firebase_messaging` (2026-12-07, manifiesto fusionado del APK debug) | Normal | Recibir los avisos push de FCM |
-| `WAKE_LOCK` | `firebase_messaging` (2026-12-07, manifiesto fusionado del APK debug) | Normal | Procesar un aviso push con la pantalla apagada |
+| Permiso | Origen | Capacidad |
+| --- | --- | --- |
+| `CAMERA` | app / `image_picker`, `mobile_scanner` | P1 y O2 |
+| `ACCESS_COARSE_LOCATION` | app / `geolocator` | P2 |
+| `POST_NOTIFICATIONS` | app / `flutter_local_notifications` | P3 |
+| `USE_BIOMETRIC` (+ `USE_FINGERPRINT`) | app / `local_auth` | O1 |
+| `RECORD_AUDIO` | app / `speech_to_text` | búsqueda por voz |
+| `RECEIVE_BOOT_COMPLETED` | `flutter_local_notifications` | recordatorios |
+| `INTERNET`, `ACCESS_NETWORK_STATE` | app / Firebase | red |
 
-  No aparece ningún permiso de la lista prohibida (ubicación precisa o en
-  segundo plano, almacenamiento, contactos, llamadas, SMS,
-  `QUERY_ALL_PACKAGES`). Hardware: cámara, ubicación y micrófono se declaran
-  `required="false"` (`uses-feature-not-required`); antes Android deducía
-  ubicación y micrófono como obligatorios por sus permisos, lo que en una
-  tienda ocultaría la app a equipos sin GPS o micrófono, aunque tiene
-  alternativa para ambos (zona manual y búsqueda escrita).
+Permisos que agregan los plugins de Firebase (`c2dm.permission.SEND/RECEIVE`,
+`READ_GSERVICES`, `BIND_JOB_SERVICE`, `WAKE_WINDOW`, `VIBRATE`, `DUMP`) y que
+**no** son datos del usuario.
 
-## 6. Evidencia pendiente (H6)
+**Permisos prohibidos (4.4): ninguno presente.** No hay
+`READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE`, `MANAGE_EXTERNAL_STORAGE`,
+`READ_MEDIA_IMAGES/VIDEO`, `READ_CONTACTS`, `READ_SMS`, `SEND_SMS`,
+`READ_CALL_LOG`, `CALL_PHONE`, `SYSTEM_ALERT_WINDOW`, `QUERY_ALL_PACKAGES`,
+`ACCESS_BACKGROUND_LOCATION` ni `ACCESS_FINE_LOCATION`.
 
-Para cerrar H6 faltan las capturas en **dispositivo físico** de los tres estados
-de P1, P2, P3, O1 y O2 (la revisión del manifiesto fusionado ya está en la
-sección 5). El emulador
-sirve para desarrollar, pero no como evidencia (FAQ del enunciado). Guardar las
-capturas en `docs/evidencias/permisos/` y completar esta tabla:
+## 6. iOS (`Info.plist`)
 
-| Capacidad | Concedido | Denegado | Denegado permanentemente | Servicio apagado |
-| --- | --- | --- | --- | --- |
-| P1 Cámara | Pendiente | Pendiente | Pendiente | N/A |
-| P2 Ubicación | Pendiente | Pendiente | Pendiente | Pendiente |
-| P3 Notificaciones | Pendiente | Pendiente | Pendiente | Pendiente |
-| O1 Biometría | Pendiente | Diálogo de confirmación | N/A | N/A |
-| O2 Código | Pendiente | Pendiente | Pendiente | N/A |
+| Clave | Texto en la app |
+| --- | --- |
+| `NSCameraUsageDescription` | Usamos la cámara para tomar la foto del producto que reportas y para leer su código de barras. La foto se queda en tu teléfono; no se sube a ningún servidor. |
+| `NSPhotoLibraryUsageDescription` | Elegimos una foto de tu galería solo para el reporte de precio; se guarda en tu teléfono y no se sube a ningún servidor. |
+| `NSLocationWhenInUseUsageDescription` | Usamos tu ubicación aproximada solo al registrar un reporte para saber la zona de la tienda; no guardamos precisión de metros. |
+| `NSFaceIDUsageDescription` | Usamos Face ID solo para confirmar que tú autorizas publicar o borrar un reporte. |
+| `NSMicrophoneUsageDescription` | Usamos el micrófono solo cuando eliges buscar por voz un producto. |
+| `NSSpeechRecognitionUsageDescription` | Usamos el reconocimiento de voz solo para convertir lo que dices en el término de búsqueda. |
+
+Las seis claves existen en `apps/mobile/ios/Runner/Info.plist` (#40).
+
+## 7. Lo que falta para cerrar la evidencia
+
+- Probar los **tres estados** de P1, P2 y P3 en un **dispositivo físico** (el
+  emulador no cuenta) y pegar las capturas en la tabla de §3.
+- Correr la misma revisión del manifiesto sobre el APK firmado con el keystore
+  del equipo (el de arriba es el build de release de CI).

@@ -83,9 +83,17 @@ service cloud.firestore {
         && coordenada(datos.longitud, 180);
     }
 
+    // #39: tope de 100 reportes por usuario. Las reglas no cuentan documentos,
+    // así que se aplica con el ID: la app solo crea en ranuras {uid}_0 a
+    // {uid}_99 (mismo patrón que las alertas). Leer y borrar no cambian.
+    function ranuraDeReporte(id) {
+      return id.matches(request.auth.uid + "_([0-9]|[1-9][0-9])");
+    }
+
     match /reportes/{id} {
       allow read: if tieneSesion() && resource.data.uid == request.auth.uid;
       allow create: if correoVerificado()
+        && ranuraDeReporte(id)
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly([
           'uid', 'producto', 'tienda', 'precio_centavos', 'descripcion',

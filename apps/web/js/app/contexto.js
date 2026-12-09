@@ -26,7 +26,13 @@
   // pasan al formato actual una sola vez (#109).
   var guardado = Cuentas.migrarGuardados(almacen.leer());
   if (guardado.cambio) {
-    almacen.guardar({ favoritos: guardado.favoritos, alertas: guardado.alertas, snapshots: guardado.snapshots });
+    almacen.guardar({
+      favoritos: guardado.favoritos,
+      alertas: guardado.alertas,
+      snapshots: guardado.snapshots,
+      reportes: guardado.reportes,
+      avisos: guardado.avisos,
+    });
   }
   var R = (App.runtime = {
     // Solo ofertas reales: el catálogo de ejemplo (js/datos.js) ya no se
@@ -54,6 +60,8 @@
     favoritos: Array.isArray(guardado.favoritos) ? guardado.favoritos : [],
     alertas: Array.isArray(guardado.alertas) ? guardado.alertas : [],
     snapshots: guardado.snapshots && typeof guardado.snapshots === 'object' ? guardado.snapshots : {},
+    reportes: Array.isArray(guardado.reportes) ? guardado.reportes : [],
+    avisos: guardado.avisos !== false,
     sesion: null,
     vista: 'inicio',
   });
@@ -70,7 +78,13 @@
     return !!objeto && Object.prototype.hasOwnProperty.call(objeto, llave);
   }
   function persistir() {
-    almacen.guardar({ favoritos: estado.favoritos, alertas: estado.alertas, snapshots: estado.snapshots });
+    almacen.guardar({
+      favoritos: estado.favoritos,
+      alertas: estado.alertas,
+      snapshots: estado.snapshots,
+      reportes: estado.reportes,
+      avisos: estado.avisos,
+    });
   }
   var toast = document.createElement('div');
   toast.className = 'toast';
@@ -256,6 +270,7 @@
     });
     if (!usadoPorAlerta) delete estado.snapshots[llave];
     persistir();
+    if (App.Nube && estado.sesion) App.Nube.borrar('favoritos', llave);
     App.renderTodo();
     refrescarCorazones(llave, false);
     avisar('Quitado de Guardados.');
@@ -271,6 +286,16 @@
     estado.favoritos = Cuentas.alternarFavorito(estado.favoritos, producto.id);
     estado.snapshots[producto.id] = producto;
     persistir();
+    if (App.Nube && estado.sesion) {
+      var mejorFav = Estado.mejor(producto);
+      App.Nube.guardar('favoritos', producto.id, {
+        producto: String(producto.nombre || '').slice(0, 120),
+        tienda: String(Datos.TIENDAS[mejorFav.t] && Datos.TIENDAS[mejorFav.t].nombre || 'Tienda').slice(0, 80),
+        precio_centavos: mejorFav.precio,
+        moneda: 'MXN',
+        creado: new Date().toISOString(),
+      });
+    }
     App.renderTodo();
     refrescarCorazones(producto.id, true);
     avisar('Agregado a Guardados.');
@@ -371,6 +396,29 @@
   }
 
 
+  /** Trae los guardados de la nube y los mezcla con los del teléfono. */
+  async function cargarFavoritosNube() {
+    if (!App.Nube || !estado.sesion) return 0;
+    var lista = await App.Nube.listar('favoritos');
+    if (!lista) return 0;
+    var nuevos = 0;
+    lista.forEach(function (fila) {
+      if (!fila || !fila.id) return;
+      if (estado.favoritos.indexOf(fila.id) === -1) {
+        estado.favoritos.push(fila.id);
+        nuevos++;
+      }
+    });
+    if (nuevos) {
+      persistir();
+      App.renderTodo();
+    }
+    return nuevos;
+  }
+  App.cargarFavoritosNube = cargarFavoritosNube;
+
+  App.Capacidades = typeof window !== 'undefined' ? window.CazaCapacidades : null;
+  App.Nube = typeof window !== 'undefined' ? window.CazaNube : null;
   App.$ = $; App.esc = esc; App.persistir = persistir; App.avisar = avisar;
   App.animarConteo = animarConteo; App.movimientoActivo = movimientoActivo;
   App.animarTarjetas = animarTarjetas; App.animarPanelFicha = animarPanelFicha;

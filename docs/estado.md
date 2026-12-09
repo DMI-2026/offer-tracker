@@ -47,6 +47,15 @@
 | S7 | ✅ | Validación de entradas en cliente y de respuestas (`Oferta.desdeJson`), reglas en la nube con límites (C-18) y la API con la validación compartida (C-12). |
 | S8 | 🟡 | Auditoría documentada en `docs/dependencias.md`: publishers verificados en pub.dev, sin descontinuadas, `npm audit` en 0 en la API (en `rules-tests`, 14 moderadas de `firebase-tools`, solo herramienta de desarrollo, C-20); dos overrides justificados por compatibilidad con rutas de Windows con espacios. Actualización de majors queda como mejora pendiente. |
 
+### Pendientes de seguridad con plan (H7)
+
+| Tema | Estado | Plan mínimo |
+| --- | --- | --- |
+| Tope de documentos por usuario (#39) | ✅ | Implementado con ranuras: la app crea en `{uid}_0` a `{uid}_99` (mismo patrón que las alertas) y la regla `ranuraDeReporte` rechaza cualquier otro id. El controlador elige la primera libre y avisa al llegar a 100. |
+| Alerta de presupuesto en GCP (#39) | ❌ | Consola de GCP → Facturación → Presupuestos → alerta al 50 % y 90 % con aviso por correo. No se puede versionar; se documenta aquí y en `docs/permisos.md`. |
+| Evidencia de los tres estados en dispositivo físico | ❌ | Probar P1, P2 y P3 en un Android físico y pegar capturas en `docs/permisos.md` §3. |
+| Protección de ramas en GitHub (#50) | ❌ | Pasos en `docs/ci.md` §2 (Settings → Rules). |
+
 ## 4. Capacidades del dispositivo
 
 | ID | Estado | Detalle |

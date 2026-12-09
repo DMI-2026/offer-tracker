@@ -31,6 +31,7 @@
     <div class="buscador">
       <span class="buscador-icono" data-icono="search"></span>
       <input id="input-busqueda" type="search" placeholder="Buscar" aria-label="Buscar producto" autocomplete="off" maxlength="80">
+      <button class="limpiar" id="btn-qr" type="button" aria-label="Leer código de barras" data-icono="camara"></button>
       <button class="limpiar" id="btn-limpiar" type="button" aria-label="Limpiar búsqueda" data-icono="x" hidden></button>
     </div>
     <div class="topbar-acciones">
@@ -50,6 +51,12 @@
       </button>
     </div>
   </header>
+
+  <div class="sin-red" id="sin-red" role="status" hidden>
+    <span data-icono="alerta"></span>
+    <span class="sin-red-txt">Sin conexión. Se muestran las ofertas guardadas.</span>
+    <button class="btn btn-fantasma btn-sm" id="btn-reintentar" type="button">Reintentar</button>
+  </div>
 
   <main id="app" tabindex="-1">
     <section class="vista activa" id="vista-inicio" role="tabpanel" aria-labelledby="tab-inicio">
@@ -89,10 +96,6 @@
       <div class="seccion-cab"><h2>Alertas</h2><span class="cab-dato" id="conteo-alertas"></span></div>
       <p class="fuente-legal" id="nota-alertas">Las alertas de la web se guardan en este navegador y se revisan con las ofertas de hoy
         solo mientras esta página está abierta. Para recibir avisos en tu celular usa la app Android.</p>
-      <div class="aviso-avisos" id="aviso-avisos" hidden>
-        <p>Activa los avisos del navegador para verlos aquí cuando una oferta de hoy llegue a tu precio objetivo mientras la página está abierta.</p>
-        <button class="btn btn-amarillo btn-sm" id="btn-activar-avisos" type="button">Activar avisos</button>
-      </div>
       <div id="lista-alertas" class="lista"></div>
     </section>
 

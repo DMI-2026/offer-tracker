@@ -30,7 +30,9 @@ class _CazaAppState extends State<CazaApp> {
             debugShowCheckedModeBanner: false,
             theme: temaCazaofertas(),
             home: const Scaffold(
-              body: Center(child: CircularProgressIndicator(color: Caza.tinta, strokeWidth: 2)),
+              body: Center(
+                  child: CircularProgressIndicator(
+                      color: Caza.tinta, strokeWidth: 2)),
             ),
           );
         }
@@ -77,11 +79,13 @@ class _RaizState extends State<_Raiz> {
       PageRouteBuilder<void>(
         opaque: false,
         barrierColor: const Color(0x94180E11),
-        pageBuilder: (context, animacion, secundaria) => FichaPantalla(producto: producto),
+        pageBuilder: (context, animacion, secundaria) =>
+            FichaPantalla(producto: producto),
         transitionsBuilder: (context, animacion, secundaria, hijo) {
           final curva = CurvedAnimation(parent: animacion, curve: Caza.raya);
           return SlideTransition(
-            position: Tween(begin: const Offset(0, 0.12), end: Offset.zero).animate(curva),
+            position: Tween(begin: const Offset(0, 0.12), end: Offset.zero)
+                .animate(curva),
             child: FadeTransition(opacity: curva, child: hijo),
           );
         },
@@ -108,10 +112,12 @@ class _RaizState extends State<_Raiz> {
               child: IndexedStack(
                 index: _vista,
                 children: [
-                  _Inicio(alAbrirFicha: _abrirFicha, alBuscar: (texto) {
-                    _buscador.text = texto;
-                    estado.buscar(texto);
-                  }),
+                  _Inicio(
+                      alAbrirFicha: _abrirFicha,
+                      alBuscar: (texto) {
+                        _buscador.text = texto;
+                        estado.buscar(texto);
+                      }),
                   _Guardados(alAbrirFicha: _abrirFicha),
                   const _Alertas(),
                   _Cuenta(alAbrirAcceso: () => mostrarAcceso(context)),
@@ -154,8 +160,10 @@ class _Topbar extends StatelessWidget {
         color: Caza.tarjeta,
         border: Border(bottom: BorderSide(color: Caza.linea)),
         boxShadow: [
-          BoxShadow(color: Color(0x0A1C1B18), blurRadius: 2, offset: Offset(0, 1)),
-          BoxShadow(color: Color(0x0F1C1B18), blurRadius: 26, offset: Offset(0, 10)),
+          BoxShadow(
+              color: Color(0x0A1C1B18), blurRadius: 2, offset: Offset(0, 1)),
+          BoxShadow(
+              color: Color(0x0F1C1B18), blurRadius: 26, offset: Offset(0, 10)),
         ],
       ),
       child: Row(
@@ -172,14 +180,19 @@ class _Topbar extends StatelessWidget {
                 children: [
                   const Padding(
                     padding: EdgeInsets.only(left: 13, right: 6),
-                    child: Icon(Icons.search_rounded, size: 17, color: Caza.muted),
+                    child:
+                        Icon(Icons.search_rounded, size: 17, color: Caza.muted),
                   ),
                   Expanded(
                     child: TextField(
                       controller: controlador,
                       onChanged: alCambiar,
                       textInputAction: TextInputAction.search,
-                      style: const TextStyle(fontFamily: Caza.ui, fontSize: 15, fontWeight: FontWeight.w500, letterSpacing: -0.2),
+                      style: const TextStyle(
+                          fontFamily: Caza.ui,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                          letterSpacing: -0.2),
                       decoration: const InputDecoration(
                         hintText: 'Buscar',
                         contentPadding: EdgeInsets.zero,
@@ -280,7 +293,8 @@ class _AccionTop extends StatelessWidget {
                         top: -6,
                         right: -8,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 4, vertical: 1),
                           decoration: BoxDecoration(
                             color: Caza.amarillo,
                             borderRadius: BorderRadius.circular(999),
@@ -327,7 +341,8 @@ class _AccionTop extends StatelessWidget {
 
 /// .tabbar
 class _Tabbar extends StatelessWidget {
-  const _Tabbar({required this.vista, required this.alCambiar, required this.guardados});
+  const _Tabbar(
+      {required this.vista, required this.alCambiar, required this.guardados});
 
   final int vista;
   final ValueChanged<int> alCambiar;
@@ -373,7 +388,8 @@ class _Tabbar extends StatelessWidget {
                                 top: -5,
                                 right: -9,
                                 child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 4, vertical: 1),
                                   decoration: BoxDecoration(
                                     color: Caza.amarillo,
                                     borderRadius: BorderRadius.circular(999),
@@ -397,7 +413,8 @@ class _Tabbar extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: Caza.ui,
                             fontSize: 10,
-                            fontWeight: vista == i ? FontWeight.w700 : FontWeight.w500,
+                            fontWeight:
+                                vista == i ? FontWeight.w700 : FontWeight.w500,
                             color: vista == i ? Caza.tinta : Caza.muted,
                           ),
                         ),
@@ -430,7 +447,8 @@ class _Inicio extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SeccionCab(titulo: 'Cazaofertas', estilo: Caza.titulo, dato: ''),
+              const SeccionCab(
+                  titulo: 'Cazaofertas', estilo: Caza.titulo, dato: ''),
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 14),
                 child: Row(
@@ -446,21 +464,30 @@ class _Inicio extends StatelessWidget {
               ),
               SeccionCab(
                 titulo: 'OFERTAS',
-                dato: '${base.length} productos',
+                dato: base.length == 1
+                    ? '1 producto'
+                    : '${base.length} productos',
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 child: RichText(
                   text: const TextSpan(
-                    style: TextStyle(fontFamily: Caza.ui, fontSize: 10.5, height: 1.5, color: Caza.muted),
+                    style: TextStyle(
+                        fontFamily: Caza.ui,
+                        fontSize: 10.5,
+                        height: 1.5,
+                        color: Caza.muted),
                     children: [
                       TextSpan(text: 'Ofertas de la comunidad de '),
                       TextSpan(
                         text: 'Promodescuentos',
-                        style: TextStyle(color: Caza.tinta, decoration: TextDecoration.underline),
+                        style: TextStyle(
+                            color: Caza.tinta,
+                            decoration: TextDecoration.underline),
                       ),
                       TextSpan(
-                        text: '. Cada oferta abre su publicación original; los precios pueden cambiar.',
+                        text:
+                            '. Cada oferta abre su publicación original; los precios pueden cambiar.',
                       ),
                     ],
                   ),
@@ -505,7 +532,7 @@ class _Inicio extends StatelessWidget {
                     alGuardar: () => estado.alternarFavorito(producto),
                   );
                 },
-                childCount: base.length * 12,
+                childCount: base.length,
               ),
             ),
           ),
@@ -602,7 +629,9 @@ class _Alertas extends StatelessWidget {
       children: [
         SeccionCab(titulo: 'ALERTAS', dato: '${alertas.length} alertas'),
         if (alertas.isEmpty)
-          const Vacio(icono: 'bell', texto: 'Crea una alerta desde la ficha de un producto.')
+          const Vacio(
+              icono: 'bell',
+              texto: 'Crea una alerta desde la ficha de un producto.')
         else
           for (final alerta in alertas)
             if (estado.porId(alerta.productoId) != null)
@@ -707,10 +736,15 @@ class _Cuenta extends StatelessWidget {
                 const SizedBox(height: 5),
                 const Text(
                   'Tu cuenta es real y la gestiona Firebase. Tus guardados y alertas se quedan en este dispositivo.',
-                  style: TextStyle(fontFamily: Caza.ui, fontSize: 12, height: 1.5, color: Caza.muted),
+                  style: TextStyle(
+                      fontFamily: Caza.ui,
+                      fontSize: 12,
+                      height: 1.5,
+                      color: Caza.muted),
                 ),
                 const SizedBox(height: 14),
-                CazaBoton(texto: 'Entrar', bloque: true, alTocar: alAbrirAcceso),
+                CazaBoton(
+                    texto: 'Entrar', bloque: true, alTocar: alAbrirAcceso),
               ],
             ),
           )
@@ -727,8 +761,10 @@ class _Cuenta extends StatelessWidget {
                 Container(
                   width: 54,
                   height: 54,
-                  decoration: const BoxDecoration(color: Color(0xFF2B2A26), shape: BoxShape.circle),
-                  child: const Icon(Icons.person_outline_rounded, color: Caza.amarillo, size: 24),
+                  decoration: const BoxDecoration(
+                      color: Color(0xFF2B2A26), shape: BoxShape.circle),
+                  child: const Icon(Icons.person_outline_rounded,
+                      color: Caza.amarillo, size: 24),
                 ),
                 const SizedBox(height: 10),
                 Text(
@@ -745,11 +781,16 @@ class _Cuenta extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   sesion.correo,
-                  style: const TextStyle(fontFamily: Caza.ui, fontSize: 11.5, color: Color(0x8CFFFFFF)),
+                  style: const TextStyle(
+                      fontFamily: Caza.ui,
+                      fontSize: 11.5,
+                      color: Color(0x8CFFFFFF)),
                 ),
                 const SizedBox(height: 10),
                 Etiqueta(
-                  texto: sesion.verificado ? 'Correo verificado' : 'Correo sin verificar',
+                  texto: sesion.verificado
+                      ? 'Correo verificado'
+                      : 'Correo sin verificar',
                   alcanzado: sesion.verificado,
                 ),
               ],
@@ -760,11 +801,14 @@ class _Cuenta extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Row(
               children: [
-                _CajaStat(valor: '${estado.favoritos.length}', etiqueta: 'GUARDADOS'),
+                _CajaStat(
+                    valor: '${estado.favoritos.length}', etiqueta: 'GUARDADOS'),
                 const SizedBox(width: 8),
-                _CajaStat(valor: '${estado.alertas.length}', etiqueta: 'ALERTAS'),
+                _CajaStat(
+                    valor: '${estado.alertas.length}', etiqueta: 'ALERTAS'),
                 const SizedBox(width: 8),
-                _CajaStat(valor: '${estado.catalogo.length}', etiqueta: 'PRODUCTOS'),
+                _CajaStat(
+                    valor: '${estado.catalogo.length}', etiqueta: 'PRODUCTOS'),
               ],
             ),
           ),
@@ -782,7 +826,8 @@ class _Cuenta extends StatelessWidget {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Te enviamos otro correo de verificación.'),
+                          content:
+                              Text('Te enviamos otro correo de verificación.'),
                           backgroundColor: Caza.tinta,
                         ),
                       );
@@ -790,7 +835,8 @@ class _Cuenta extends StatelessWidget {
                   } catch (e) {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('$e'), backgroundColor: Caza.tinta),
+                        SnackBar(
+                            content: Text('$e'), backgroundColor: Caza.tinta),
                       );
                     }
                   }
@@ -808,7 +854,8 @@ class _Cuenta extends StatelessWidget {
                 const _Opcion(
                   icono: 'privacidad',
                   titulo: 'Privacidad',
-                  detalle: 'La cuenta la gestiona Firebase Auth. Guardados y alertas viven solo en este dispositivo.',
+                  detalle:
+                      'La cuenta la gestiona Firebase Auth. Guardados y alertas viven solo en este dispositivo.',
                 ),
                 _Opcion(
                   icono: 'salir',
@@ -825,7 +872,8 @@ class _Cuenta extends StatelessWidget {
             child: Text(
               'Cazaofertas v1.0 · móvil',
               textAlign: TextAlign.center,
-              style: TextStyle(fontFamily: Caza.ui, fontSize: 10.5, color: Caza.muted),
+              style: TextStyle(
+                  fontFamily: Caza.ui, fontSize: 10.5, color: Caza.muted),
             ),
           ),
         ],
@@ -900,13 +948,15 @@ class _Opcion extends StatelessWidget {
       onTap: alTocar,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Caza.linea))),
+        decoration: const BoxDecoration(
+            border: Border(bottom: BorderSide(color: Caza.linea))),
         child: Row(
           children: [
             Container(
               width: 34,
               height: 34,
-              decoration: BoxDecoration(color: Caza.arena, borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(
+                  color: Caza.arena, borderRadius: BorderRadius.circular(10)),
               child: Icon(iconoDe(icono), size: 17, color: Caza.tinta),
             ),
             const SizedBox(width: 10),
@@ -926,12 +976,18 @@ class _Opcion extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     detalle,
-                    style: const TextStyle(fontFamily: Caza.ui, fontSize: 10.5, height: 1.4, color: Caza.muted),
+                    style: const TextStyle(
+                        fontFamily: Caza.ui,
+                        fontSize: 10.5,
+                        height: 1.4,
+                        color: Caza.muted),
                   ),
                 ],
               ),
             ),
-            if (flecha) const Icon(Icons.arrow_forward_rounded, size: 15, color: Caza.muted),
+            if (flecha)
+              const Icon(Icons.arrow_forward_rounded,
+                  size: 15, color: Caza.muted),
           ],
         ),
       ),

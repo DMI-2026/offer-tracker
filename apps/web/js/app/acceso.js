@@ -43,6 +43,15 @@
     '<button class="btn btn-amarillo auth-submit" type="submit">Crear cuenta</button>' +
     '<button class="auth-link" id="ir-login" type="button">Ya tengo cuenta</button>' +
     '</form>' +
+    '<form class="auth-form auth-recuperar" id="form-recuperar" hidden novalidate>' +
+    '<h3 class="recuperar-titulo">Recuperar contraseña</h3>' +
+    '<p class="recuperar-texto">Escribe el correo de tu cuenta y te enviamos un enlace para crear una contraseña nueva. El enlace caduca en una hora.</p>' +
+    '<label class="campo-auth"><span>Correo de la cuenta</span><input id="recuperar-correo" type="email" autocomplete="email" placeholder="tu@correo.com"></label>' +
+    '<p class="auth-err" id="recuperar-err" hidden></p>' +
+    '<p class="auth-ok" id="recuperar-ok" hidden></p>' +
+    '<button class="btn btn-amarillo auth-submit" type="submit">Enviar enlace</button>' +
+    '<button class="auth-link" id="volver-login" type="button">Volver a iniciar sesión</button>' +
+    '</form>' +
     '<button class="auth-skip" id="auth-omitir" type="button">Seguir sin sesión</button>' +
     '</div></div>'
   );
@@ -56,13 +65,24 @@
 
   function modoAuth(modo) {
     var registro = modo === 'registro';
-    $('#form-login').hidden = registro;
+    var recuperar = modo === 'recuperar';
+    $('#form-login').hidden = registro || recuperar;
     $('#form-registro').hidden = !registro;
+    $('#form-recuperar').hidden = !recuperar;
+    // En recuperación desaparecen las pestañas y el saludo: es otra sección.
+    var tabs = $('.auth-tabs');
+    if (tabs) tabs.hidden = recuperar;
+    var saludo = $('.auth-greeting');
+    if (saludo) saludo.hidden = recuperar;
+    var sub = $('.auth-sub');
+    if (sub) sub.hidden = recuperar;
     $('#tab-login').classList.toggle('on', !registro);
     $('#tab-registro').classList.toggle('on', registro);
     $('#auth-pill').style.transform = registro ? 'translateX(100%)' : '';
     $('#login-err').hidden = true;
     $('#reg-err').hidden = true;
+    $('#recuperar-err').hidden = true;
+    $('#recuperar-ok').hidden = true;
   }
 
   function abrirAuth(modo) {
@@ -144,6 +164,7 @@
     App.renderPerfil();
     App.renderCuenta();
     avisar(mensaje);
+    if (App.cargarFavoritosNube) App.cargarFavoritosNube();
     retomarIntencion();
   }
 
@@ -228,34 +249,43 @@
     }
   });
 
-  $('#btn-olvido').addEventListener('click', async function () {
-    var boton = this;
-    if (!Auth || boton.disabled) return;
+  $('#btn-olvido').addEventListener('click', function () {
     var correo = $('#login-correo').value.trim();
-    limpiarError('#login-err');
+    if (correo) $('#recuperar-correo').value = correo;
+    modoAuth('recuperar');
+    $('#recuperar-correo').focus();
+  });
+
+  $('#volver-login').addEventListener('click', function () {
+    modoAuth('login');
+  });
+
+  $('#form-recuperar').addEventListener('submit', async function (evento) {
+    evento.preventDefault();
+    var correo = $('#recuperar-correo').value.trim();
+    limpiarError('#recuperar-err');
+    var ok = $('#recuperar-ok');
+    ok.hidden = true;
     if (Auth.validarCorreo(correo)) {
-      mostrarError('#login-err', 'Escribe tu correo para enviarte el enlace.');
-      $('#login-correo').focus();
+      mostrarError('#recuperar-err', 'Escribe el correo de tu cuenta.');
+      $('#recuperar-correo').focus();
       return;
     }
+    var boton = this.querySelector('button[type="submit"]');
     var texto = boton.textContent;
     boton.disabled = true;
     boton.textContent = 'Enviando enlace…';
     try {
-      // Auth ya trata «la cuenta no existe» como éxito para no revelar correos.
       await Auth.recuperarContrasena(correo);
-      mostrarExito(
-        '#login-err',
-        'Si hay una cuenta con ese correo, te enviamos un enlace para restablecer la contraseña. Revisa también la carpeta de spam.'
-      );
+      ok.textContent = 'Listo. Si hay una cuenta con ese correo, te enviamos el enlace. Revisa también la carpeta de spam.';
+      ok.hidden = false;
     } catch (error) {
-      mostrarError('#login-err', Auth.mapearError(error));
+      mostrarError('#recuperar-err', Auth.mapearError(error));
     } finally {
       boton.disabled = false;
       boton.textContent = texto;
     }
   });
-
 
   App.abrirAuth = abrirAuth; App.cerrarAuth = cerrarAuth; App.cancelarAuth = cancelarAuth;
   App.authAbierta = function () { return auth.classList.contains('abierto'); };

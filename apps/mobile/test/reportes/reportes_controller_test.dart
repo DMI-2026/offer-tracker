@@ -228,4 +228,75 @@ void main() {
     expect(repositorio.reportes.single.precioCentavos, 45000);
     expect(repositorio.reportes.single.aMapa(), isNot(contains('foto_url')));
   });
+
+  test('#39: al llegar a 100 reportes se bloquea el alta con un mensaje',
+      () async {
+    final llenos = [
+      for (var i = 0; i < 100; i++)
+        Reporte(
+          id: 'uid-1_$i',
+          uid: uid,
+          producto: 'Audífonos $i',
+          tienda: 'Tienda',
+          precioCentavos: 49900,
+          descripcion: '',
+          zona: 'Centro',
+          creado: '2026-11-27T10:00:00.000Z',
+        ),
+    ];
+    final repositorio = RepositorioReportesFalso(iniciales: llenos);
+    final controller = ReportesController(
+      repositorio: repositorio,
+      fotos: AlmacenFotosFalso(),
+      uid: uid,
+    );
+    addTearDown(controller.dispose);
+    await controller.cargar();
+
+    final ok = await controller.crear(
+      producto: 'Audífonos',
+      tienda: 'Tienda',
+      precioCentavos: 49900,
+      descripcion: '',
+      zona: 'Centro',
+    );
+
+    expect(ok, isFalse);
+    expect(controller.error, contains('límite'));
+    expect(repositorio.llamadasCrear, 0);
+  });
+
+  test('#39: usa la primera ranura libre como id', () async {
+    final previos = [
+      const Reporte(
+        id: 'uid-1_0',
+        uid: uid,
+        producto: 'Audífonos',
+        tienda: 'Tienda',
+        precioCentavos: 49900,
+        descripcion: '',
+        zona: 'Centro',
+        creado: '2026-11-27T10:00:00.000Z',
+      ),
+    ];
+    final repositorio = RepositorioReportesFalso(iniciales: previos);
+    final controller = ReportesController(
+      repositorio: repositorio,
+      fotos: AlmacenFotosFalso(),
+      uid: uid,
+    );
+    addTearDown(controller.dispose);
+    await controller.cargar();
+
+    final ok = await controller.crear(
+      producto: 'Teclado',
+      tienda: 'Tienda',
+      precioCentavos: 49900,
+      descripcion: '',
+      zona: 'Centro',
+    );
+
+    expect(ok, isTrue);
+    expect(repositorio.reportes.last.id, 'uid-1_1');
+  });
 }

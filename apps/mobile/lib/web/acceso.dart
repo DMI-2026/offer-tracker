@@ -6,6 +6,178 @@ import 'identidad.dart';
 import 'sesion.dart';
 import 'ui.dart';
 
+/// Recuperar contraseña es una sección aparte, no una variante del login.
+Future<void> mostrarRecuperar(BuildContext context, String correoInicial) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Caza.papel,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    builder: (_) => _Recuperar(correoInicial: correoInicial),
+  );
+}
+
+class _Recuperar extends StatefulWidget {
+  const _Recuperar({required this.correoInicial});
+
+  final String correoInicial;
+
+  @override
+  State<_Recuperar> createState() => _RecuperarState();
+}
+
+class _RecuperarState extends State<_Recuperar> {
+  late final _correo = TextEditingController(text: widget.correoInicial);
+  bool _cargando = false;
+  String _error = '';
+  String _ok = '';
+
+  @override
+  void dispose() {
+    _correo.dispose();
+    super.dispose();
+  }
+
+  Future<void> _enviar() async {
+    final correo = _correo.text.trim();
+    setState(() {
+      _error = '';
+      _ok = '';
+    });
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(correo)) {
+      setState(() => _error = 'Escribe el correo de tu cuenta.');
+      return;
+    }
+    setState(() => _cargando = true);
+    try {
+      await Auth.recuperar(correo);
+      setState(() => _ok =
+          'Listo. Si hay una cuenta con ese correo, te enviamos el enlace. Revisa también la carpeta de spam.');
+    } catch (e) {
+      setState(() => _error = '$e');
+    } finally {
+      if (mounted) setState(() => _cargando = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(18, 14, 18, 26),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Cazaofertas',
+                    style: TextStyle(
+                      fontFamily: Caza.display,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: Caza.tinta,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  iconSize: 18,
+                  icon: const Icon(Icons.close_rounded),
+                  color: Caza.tinta,
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'Recuperar contraseña',
+              style: TextStyle(
+                fontFamily: Caza.display,
+                fontSize: 24,
+                height: 1.15,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.8,
+                color: Caza.tinta,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Escribe el correo de tu cuenta y te enviamos un enlace para crear una contraseña nueva. El enlace caduca en una hora.',
+              style: TextStyle(
+                  fontFamily: Caza.ui,
+                  fontSize: 12.5,
+                  height: 1.5,
+                  color: Caza.muted),
+            ),
+            const SizedBox(height: 18),
+            Container(
+              height: 46,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: Caza.tarjeta,
+                borderRadius: BorderRadius.circular(Caza.rSm),
+                border: Border.all(color: Caza.linea, width: 1.5),
+              ),
+              alignment: Alignment.center,
+              child: TextField(
+                controller: _correo,
+                keyboardType: TextInputType.emailAddress,
+                style: const TextStyle(
+                    fontFamily: Caza.ui, fontSize: 14, color: Caza.tinta),
+                decoration: const InputDecoration(
+                  hintText: 'tu@correo.com',
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ),
+            ),
+            if (_error.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Text(_error,
+                  style: const TextStyle(
+                      fontFamily: Caza.ui,
+                      fontSize: 12,
+                      color: Caza.rosaTexto)),
+            ],
+            if (_ok.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Text(_ok,
+                  style: const TextStyle(
+                      fontFamily: Caza.ui,
+                      fontSize: 12,
+                      height: 1.5,
+                      color: Color(0xFF0B7A55))),
+            ],
+            const SizedBox(height: 16),
+            CazaBoton(
+              texto: 'Enviar enlace',
+              bloque: true,
+              cargando: _cargando,
+              alTocar: _enviar,
+            ),
+            Center(
+              child: TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text(
+                  'Volver a iniciar sesión',
+                  style: TextStyle(
+                      fontFamily: Caza.ui,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: Caza.tinta),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 Future<void> mostrarAcceso(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
@@ -63,7 +235,8 @@ class _AccesoState extends State<_Acceso> {
 
   Future<void> _registrar() async {
     final estado = TiendasDe.of(context);
-    final problema = Auth.validarRegistro(_nombre.text, _correo.text, _pass.text, _pass2.text);
+    final problema = Auth.validarRegistro(
+        _nombre.text, _correo.text, _pass.text, _pass2.text);
     if (problema.isNotEmpty) {
       setState(() => _error = '${problema['mensaje']}');
       return;
@@ -73,34 +246,14 @@ class _AccesoState extends State<_Acceso> {
       _cargando = true;
     });
     try {
-      final sesion = await Auth.registrar(_nombre.text, _correo.text, _pass.text);
+      final sesion =
+          await Auth.registrar(_nombre.text, _correo.text, _pass.text);
       estado.guardarSesion(sesion);
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
       setState(() => _error = '$e');
     } finally {
       if (mounted) setState(() => _cargando = false);
-    }
-  }
-
-  Future<void> _olvido() async {
-    if (_correo.text.trim().isEmpty) {
-      setState(() => _error = 'Escribe tu correo para enviarte el enlace.');
-      return;
-    }
-    try {
-      await Auth.recuperar(_correo.text);
-      setState(() => _error = '');
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Te enviamos el enlace para restablecer la contraseña.'),
-            backgroundColor: Caza.tinta,
-          ),
-        );
-      }
-    } catch (e) {
-      setState(() => _error = '$e');
     }
   }
 
@@ -162,7 +315,11 @@ class _AccesoState extends State<_Acceso> {
               const SizedBox(height: 8),
               const Text(
                 'Tu cuenta es real (Firebase). Tus guardados y alertas se quedan en este dispositivo.',
-                style: TextStyle(fontFamily: Caza.ui, fontSize: 12.5, height: 1.5, color: Caza.muted),
+                style: TextStyle(
+                    fontFamily: Caza.ui,
+                    fontSize: 12.5,
+                    height: 1.5,
+                    color: Caza.muted),
               ),
               const SizedBox(height: 18),
               Container(
@@ -195,7 +352,10 @@ class _AccesoState extends State<_Acceso> {
               ),
               const SizedBox(height: 18),
               if (_registro) ...[
-                _Campo(etiqueta: 'Nombre', controlador: _nombre, pista: 'Tu nombre'),
+                _Campo(
+                    etiqueta: 'Nombre',
+                    controlador: _nombre,
+                    pista: 'Tu nombre'),
                 const SizedBox(height: 12),
               ],
               _Campo(
@@ -243,14 +403,17 @@ class _AccesoState extends State<_Acceso> {
                 child: Row(
                   children: [
                     Icon(
-                      _verPass ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
+                      _verPass
+                          ? Icons.check_box_rounded
+                          : Icons.check_box_outline_blank_rounded,
                       size: 18,
                       color: Caza.tinta,
                     ),
                     const SizedBox(width: 6),
                     const Text(
                       'Mostrar contraseña',
-                      style: TextStyle(fontFamily: Caza.ui, fontSize: 12, color: Caza.muted),
+                      style: TextStyle(
+                          fontFamily: Caza.ui, fontSize: 12, color: Caza.muted),
                     ),
                   ],
                 ),
@@ -259,7 +422,8 @@ class _AccesoState extends State<_Acceso> {
                 const SizedBox(height: 10),
                 Text(
                   _error,
-                  style: const TextStyle(fontFamily: Caza.ui, fontSize: 12, color: Caza.rosaTexto),
+                  style: const TextStyle(
+                      fontFamily: Caza.ui, fontSize: 12, color: Caza.rosaTexto),
                 ),
               ],
               const SizedBox(height: 16),
@@ -272,10 +436,11 @@ class _AccesoState extends State<_Acceso> {
               const SizedBox(height: 6),
               if (!_registro) ...[
                 TextButton(
-                  onPressed: _olvido,
+                  onPressed: () => mostrarRecuperar(context, _correo.text),
                   child: const Text(
                     '¿Olvidaste tu contraseña?',
-                    style: TextStyle(fontFamily: Caza.ui, fontSize: 12, color: Caza.muted),
+                    style: TextStyle(
+                        fontFamily: Caza.ui, fontSize: 12, color: Caza.muted),
                   ),
                 ),
                 TextButton(
@@ -308,7 +473,8 @@ class _AccesoState extends State<_Acceso> {
                   onPressed: () => Navigator.of(context).pop(),
                   child: const Text(
                     'Seguir sin sesión',
-                    style: TextStyle(fontFamily: Caza.ui, fontSize: 12, color: Caza.muted),
+                    style: TextStyle(
+                        fontFamily: Caza.ui, fontSize: 12, color: Caza.muted),
                   ),
                 ),
               ),
@@ -321,7 +487,8 @@ class _AccesoState extends State<_Acceso> {
 }
 
 class _TabAuth extends StatelessWidget {
-  const _TabAuth({required this.texto, required this.activa, required this.alTocar});
+  const _TabAuth(
+      {required this.texto, required this.activa, required this.alTocar});
 
   final String texto;
   final bool activa;
@@ -403,8 +570,10 @@ class _Campo extends StatelessWidget {
             obscureText: oculto,
             keyboardType: tipo,
             onChanged: alCambiar,
-            style: const TextStyle(fontFamily: Caza.ui, fontSize: 14, color: Caza.tinta),
-            decoration: InputDecoration(hintText: pista, contentPadding: EdgeInsets.zero),
+            style: const TextStyle(
+                fontFamily: Caza.ui, fontSize: 14, color: Caza.tinta),
+            decoration: InputDecoration(
+                hintText: pista, contentPadding: EdgeInsets.zero),
           ),
         ),
       ],

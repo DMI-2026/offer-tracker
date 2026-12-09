@@ -53,7 +53,8 @@ class Producto {
 
   bool get esReal => enlace.isNotEmpty;
 
-  List<Oferta> get ordenadas => [...ofertas]..sort((a, b) => a.precio.compareTo(b.precio));
+  List<Oferta> get ordenadas =>
+      [...ofertas]..sort((a, b) => a.precio.compareTo(b.precio));
   Oferta get mejor => ordenadas.first;
   int get precioMin => mejor.precio;
   int get precioMax => ordenadas.last.precio;
@@ -207,7 +208,9 @@ class CazaEstado extends ChangeNotifier {
   }
 
   Future<void> _cargarDatos() async {
-    final catalogoJson = jsonDecode(await rootBundle.loadString('assets/datos/catalogo.json')) as Map<String, dynamic>;
+    final catalogoJson =
+        jsonDecode(await rootBundle.loadString('assets/datos/catalogo.json'))
+            as Map<String, dynamic>;
     final jsonTiendas = catalogoJson['tiendas'] as Map<String, dynamic>;
     for (final e in jsonTiendas.entries) {
       final t = e.value as Map<String, dynamic>;
@@ -237,7 +240,9 @@ class CazaEstado extends ChangeNotifier {
 
     var reales = <Producto>[];
     try {
-      final ofertas = jsonDecode(await rootBundle.loadString('assets/datos/ofertas.json')) as Map<String, dynamic>;
+      final ofertas =
+          jsonDecode(await rootBundle.loadString('assets/datos/ofertas.json'))
+              as Map<String, dynamic>;
       final lista = ofertas['ofertas'] as List;
       reales = [
         for (var i = 0; i < lista.length; i++)
@@ -250,16 +255,23 @@ class CazaEstado extends ChangeNotifier {
     fuente = reales.isNotEmpty ? 'ofertas reales' : 'catálogo de ejemplo';
 
     try {
-      final hist = jsonDecode(await rootBundle.loadString('assets/datos/historial.json')) as Map<String, dynamic>;
+      final hist =
+          jsonDecode(await rootBundle.loadString('assets/datos/historial.json'))
+              as Map<String, dynamic>;
       final series = hist['series'] as Map<String, dynamic>?;
       if (series != null) {
         for (final e in series.entries) {
           final puntos = (e.value as List);
-          historialReal[e.key] = puntos.map((p) {
-            if (p is num) return p.toDouble();
-            if (p is Map && p['precio'] is num) return (p['precio'] as num).toDouble();
-            return 0.0;
-          }).where((v) => v > 0).toList();
+          historialReal[e.key] = puntos
+              .map((p) {
+                if (p is num) return p.toDouble();
+                if (p is Map && p['precio'] is num) {
+                  return (p['precio'] as num).toDouble();
+                }
+                return 0.0;
+              })
+              .where((v) => v > 0)
+              .toList();
         }
       }
     } catch (_) {}
@@ -269,7 +281,9 @@ class CazaEstado extends ChangeNotifier {
     final tiendaNombre = '${o['tienda'] ?? 'Tienda'}';
     final clave = _claveTiendaReal(tiendaNombre);
     final fecha = DateTime.tryParse('${o['fecha'] ?? ''}');
-    final minutos = fecha == null ? 0 : DateTime.now().difference(fecha).inMinutes.clamp(0, 1 << 31);
+    final minutos = fecha == null
+        ? 0
+        : DateTime.now().difference(fecha).inMinutes.clamp(0, 1 << 31);
     final imagen = '${o['imagen'] ?? ''}';
     return Producto(
       id: 'real-${o['id'] ?? indice}',
@@ -280,7 +294,11 @@ class CazaEstado extends ChangeNotifier {
       img: imagen.isEmpty ? '' : _imagenProxy(imagen),
       enlace: '${o['enlace'] ?? ''}',
       ofertas: [
-        Oferta(t: clave, precio: (o['precioCentavos'] as num? ?? 0).toInt(), sinEnvio: true, hace: minutos),
+        Oferta(
+            t: clave,
+            precio: (o['precioCentavos'] as num? ?? 0).toInt(),
+            sinEnvio: true,
+            hace: minutos),
       ],
     );
   }
@@ -296,7 +314,8 @@ class CazaEstado extends ChangeNotifier {
       'steam': 'tag',
       'bodega aurrera': 'cart',
     };
-    final llave = mapa[nombre.toLowerCase()] ?? 'real-${nombre.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-')}';
+    final llave = mapa[nombre.toLowerCase()] ??
+        'real-${nombre.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-')}';
     tiendas.putIfAbsent(llave, () => Tienda(nombre, 'tag'));
     return llave;
   }
@@ -338,7 +357,8 @@ class CazaEstado extends ChangeNotifier {
     final lista = q.isEmpty
         ? [...catalogo]
         : catalogo.where((p) {
-            final texto = Formato.normalizar('${p.nombre} ${p.marca} ${p.categoria}');
+            final texto =
+                Formato.normalizar('${p.nombre} ${p.marca} ${p.categoria}');
             return texto.contains(q);
           }).toList();
     lista.sort((a, b) => a.precioMin.compareTo(b.precioMin));
@@ -385,7 +405,10 @@ class CazaEstado extends ChangeNotifier {
   void crearAlerta(Producto p, int objetivo) {
     alertas.insert(
       0,
-      Alerta(id: 'a${DateTime.now().millisecondsSinceEpoch}', productoId: p.id, objetivo: objetivo),
+      Alerta(
+          id: 'a${DateTime.now().millisecondsSinceEpoch}',
+          productoId: p.id,
+          objetivo: objetivo),
     );
     persistir();
     notifyListeners();

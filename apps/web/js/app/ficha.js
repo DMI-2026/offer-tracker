@@ -68,6 +68,8 @@
       '<div class="sheet-fila">' +
       '<div class="chips-mini"><span>' + esc(producto.categoria) + '</span><span>' + esc(producto.marca) + '</span></div>' +
       '<div class="sheet-botones">' +
+      '<button class="accion-pill" id="ficha-reportar" type="button"><span class="ico" data-icono="camara"></span>Reportar precio</button>' +
+      '<button class="accion-pill" id="ficha-whatsapp" type="button"><span class="ico" data-icono="mensaje"></span>WhatsApp</button>' +
       '<button class="accion-pill" id="ficha-compartir" type="button"><span class="ico" data-icono="share"></span>Compartir</button>' +
       '</div></div>' +
       '<h2>' + esc(producto.nombre) + '</h2><p class="sheet-desc">' + esc(producto.desc) + '</p>' +
@@ -113,6 +115,17 @@
       }
     }
 
+    $('#ficha-reportar').addEventListener('click', function () {
+      App.abrirReporte(producto);
+    });
+    $('#ficha-whatsapp').addEventListener('click', function () {
+      var enlace = App.enlaceDeProducto(producto);
+      if (App.Capacidades && App.Capacidades.contacto) {
+        App.Capacidades.contacto.whatsapp(producto.nombre + ' · ' + Util.pesos(Estado.precioMin(producto)) + '\n' + enlace);
+      } else {
+        window.open('https://wa.me/?text=' + encodeURIComponent(producto.nombre + ' ' + enlace), '_blank', 'noopener');
+      }
+    });
     $('#ficha-cerrar').addEventListener('click', cerrarFicha);
     $('[data-cerrar-ficha]', sheet).addEventListener('click', cerrarFicha);
     $('#ficha-guardar').addEventListener('click', function () {
@@ -123,7 +136,12 @@
       boton.innerHTML = '<span class="ico" data-icono="heart"></span>' + (activo ? 'Guardado' : 'Guardar producto');
       Iconos.pintar(boton);
     });
-    $('#ficha-alerta').addEventListener('click', function () {
+    $('#ficha-alerta').addEventListener('click', async function () {
+      // El permiso de avisos se pide justo aquí, como en el teléfono: aparece
+      // el diálogo del navegador, no un botón aparte.
+      if (Avisos && Avisos.soportadas && Avisos.soportadas() && Avisos.permiso() === 'default') {
+        await Avisos.pedirPermiso();
+      }
       var objetivo = Validacion.precioCentavosDesdeInput($('#alerta-objetivo').value);
       if (objetivo == null) {
         avisar('Escribe un monto objetivo válido.');

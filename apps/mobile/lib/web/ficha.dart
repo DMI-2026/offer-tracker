@@ -70,12 +70,16 @@ class _FichaPantallaState extends State<FichaPantalla> {
                             top: 14,
                             left: 14,
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 9, vertical: 5),
                               decoration: BoxDecoration(
                                 color: Caza.amarillo,
                                 borderRadius: BorderRadius.circular(8),
                                 boxShadow: const [
-                                  BoxShadow(color: Color(0x2E1C1B18), blurRadius: 8, offset: Offset(0, 3)),
+                                  BoxShadow(
+                                      color: Color(0x2E1C1B18),
+                                      blurRadius: 8,
+                                      offset: Offset(0, 3)),
                                 ],
                               ),
                               child: Text(
@@ -102,10 +106,14 @@ class _FichaPantallaState extends State<FichaPantalla> {
                                 color: const Color(0xF2FFFFFF),
                                 borderRadius: BorderRadius.circular(999),
                                 boxShadow: const [
-                                  BoxShadow(color: Color(0x241C1B18), blurRadius: 10, offset: Offset(0, 3)),
+                                  BoxShadow(
+                                      color: Color(0x241C1B18),
+                                      blurRadius: 10,
+                                      offset: Offset(0, 3)),
                                 ],
                               ),
-                              child: const Icon(Icons.close_rounded, size: 17, color: Caza.tinta),
+                              child: const Icon(Icons.close_rounded,
+                                  size: 17, color: Caza.tinta),
                             ),
                           ),
                         ),
@@ -125,7 +133,8 @@ class _FichaPantallaState extends State<FichaPantalla> {
                                 runSpacing: 6,
                                 children: [
                                   _ChipMini(producto.categoria),
-                                  if (producto.marca.isNotEmpty) _ChipMini(producto.marca),
+                                  if (producto.marca.isNotEmpty)
+                                    _ChipMini(producto.marca),
                                 ],
                               ),
                             ),
@@ -136,7 +145,8 @@ class _FichaPantallaState extends State<FichaPantalla> {
                                 final enlace = producto.enlace.isNotEmpty
                                     ? producto.enlace
                                     : 'https://dmi-2026.github.io/offer-tracker/';
-                                await Clipboard.setData(ClipboardData(text: '${producto.nombre}\n$enlace'));
+                                await Clipboard.setData(ClipboardData(
+                                    text: '${producto.nombre}\n$enlace'));
                                 if (context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
@@ -187,7 +197,9 @@ class _FichaPantallaState extends State<FichaPantalla> {
                                 children: [
                                   Expanded(
                                     child: Text(
-                                      esReal ? 'PRECIO PUBLICADO' : 'MEJOR PRECIO HOY',
+                                      esReal
+                                          ? 'PRECIO PUBLICADO'
+                                          : 'MEJOR PRECIO HOY',
                                       style: const TextStyle(
                                         fontFamily: Caza.ui,
                                         fontSize: 10,
@@ -199,7 +211,8 @@ class _FichaPantallaState extends State<FichaPantalla> {
                                   ),
                                   if (ahorro > 0 && !esReal)
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 8, vertical: 3),
                                       decoration: BoxDecoration(
                                         color: Caza.amarillo,
                                         borderRadius: BorderRadius.circular(5),
@@ -257,8 +270,12 @@ class _FichaPantallaState extends State<FichaPantalla> {
                         const SizedBox(height: 12),
                         CazaBoton(
                           texto: guardado ? 'Guardado' : 'Guardar producto',
-                          icono: guardado ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                          tipo: guardado ? TipoBoton.fantasma : TipoBoton.amarillo,
+                          icono: guardado
+                              ? Icons.favorite_rounded
+                              : Icons.favorite_border_rounded,
+                          tipo: guardado
+                              ? TipoBoton.fantasma
+                              : TipoBoton.amarillo,
                           bloque: true,
                           alTocar: () => estado.alternarFavorito(producto),
                         ),
@@ -290,7 +307,8 @@ class _FichaPantallaState extends State<FichaPantalla> {
                                   oferta: oferta,
                                   esMejor: oferta == mejor,
                                   esReal: esReal,
-                                  tienda: estado.tiendas[oferta.t] ?? Tienda(oferta.t, 'tag'),
+                                  tienda: estado.tiendas[oferta.t] ??
+                                      Tienda(oferta.t, 'tag'),
                                 ),
                                 const SizedBox(height: 6),
                               ],
@@ -338,13 +356,16 @@ class _FichaPantallaState extends State<FichaPantalla> {
                                 width: double.infinity,
                                 child: CustomPaint(
                                   painter: _Grafica(
-                                    valores: estado.historialReal[producto.id] ?? producto.historial(),
+                                    valores:
+                                        estado.historialReal[producto.id] ??
+                                            producto.historial(),
                                   ),
                                 ),
                               ),
                               const SizedBox(height: 4),
                               const Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text('ANTES', style: _leyenda),
                                   Text('HOY', style: _leyenda),
@@ -377,7 +398,10 @@ class _FichaPantallaState extends State<FichaPantalla> {
                               const SizedBox(height: 6),
                               const Text(
                                 'Guarda tu precio objetivo y revísalo cuando quieras.',
-                                style: TextStyle(fontFamily: Caza.ui, fontSize: 12, color: Caza.muted),
+                                style: TextStyle(
+                                    fontFamily: Caza.ui,
+                                    fontSize: 12,
+                                    color: Caza.muted),
                               ),
                               const SizedBox(height: 12),
                               Row(
@@ -385,18 +409,26 @@ class _FichaPantallaState extends State<FichaPantalla> {
                                   Expanded(
                                     child: Container(
                                       height: 44,
-                                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 12),
                                       decoration: BoxDecoration(
                                         color: Caza.papel,
-                                        borderRadius: BorderRadius.circular(Caza.rSm),
-                                        border: Border.all(color: Caza.linea, width: 1.5),
+                                        borderRadius:
+                                            BorderRadius.circular(Caza.rSm),
+                                        border: Border.all(
+                                            color: Caza.linea, width: 1.5),
                                       ),
                                       alignment: Alignment.center,
                                       child: TextField(
                                         controller: _objetivo,
                                         keyboardType: TextInputType.number,
-                                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                                        style: const TextStyle(fontFamily: Caza.ui, fontSize: 14, color: Caza.tinta),
+                                        inputFormatters: [
+                                          FilteringTextInputFormatter.digitsOnly
+                                        ],
+                                        style: const TextStyle(
+                                            fontFamily: Caza.ui,
+                                            fontSize: 14,
+                                            color: Caza.tinta),
                                         decoration: const InputDecoration(
                                           hintText: 'Precio objetivo',
                                           contentPadding: EdgeInsets.zero,
@@ -408,20 +440,25 @@ class _FichaPantallaState extends State<FichaPantalla> {
                                   CazaBoton(
                                     texto: 'Avisarme',
                                     alTocar: () {
-                                      final pesos = int.tryParse(_objetivo.text);
+                                      final pesos =
+                                          int.tryParse(_objetivo.text);
                                       if (pesos == null || pesos <= 0) {
-                                        ScaffoldMessenger.of(context).showSnackBar(
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
                                           const SnackBar(
-                                            content: Text('Escribe un precio objetivo en pesos.'),
+                                            content: Text(
+                                                'Escribe un precio objetivo en pesos.'),
                                             backgroundColor: Caza.tinta,
                                           ),
                                         );
                                         return;
                                       }
                                       estado.crearAlerta(producto, pesos * 100);
-                                      ScaffoldMessenger.of(context).showSnackBar(
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
                                         SnackBar(
-                                          content: Text('Alerta guardada en ${Formato.pesos(pesos * 100)}.'),
+                                          content: Text(
+                                              'Alerta guardada en ${Formato.pesos(pesos * 100)}.'),
                                           backgroundColor: Caza.tinta,
                                         ),
                                       );
@@ -432,7 +469,10 @@ class _FichaPantallaState extends State<FichaPantalla> {
                               const SizedBox(height: 10),
                               const Text(
                                 'Se guarda en este dispositivo.',
-                                style: TextStyle(fontFamily: Caza.ui, fontSize: 10, color: Caza.muted),
+                                style: TextStyle(
+                                    fontFamily: Caza.ui,
+                                    fontSize: 10,
+                                    color: Caza.muted),
                               ),
                             ],
                           ),
@@ -466,7 +506,8 @@ class _ChipMini extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-      decoration: BoxDecoration(color: Caza.arena, borderRadius: BorderRadius.circular(4)),
+      decoration: BoxDecoration(
+          color: Caza.arena, borderRadius: BorderRadius.circular(4)),
       child: Text(
         texto.toUpperCase(),
         style: const TextStyle(
@@ -482,7 +523,8 @@ class _ChipMini extends StatelessWidget {
 }
 
 class _Pildora extends StatelessWidget {
-  const _Pildora({required this.icono, required this.texto, required this.alTocar});
+  const _Pildora(
+      {required this.icono, required this.texto, required this.alTocar});
 
   final IconData icono;
   final String texto;
@@ -543,7 +585,9 @@ class _FilaTienda extends StatelessWidget {
   Widget build(BuildContext context) {
     final envio = oferta.sinEnvio
         ? ''
-        : (oferta.envio > 0 ? ' · envío ${Formato.pesos(oferta.envio)}' : ' · envío gratis');
+        : (oferta.envio > 0
+            ? ' · envío ${Formato.pesos(oferta.envio)}'
+            : ' · envío gratis');
     return Container(
       padding: const EdgeInsets.all(9),
       decoration: BoxDecoration(
@@ -573,7 +617,8 @@ class _FilaTienda extends StatelessWidget {
                 ),
                 Text(
                   '${Formato.hace(oferta.hace)}$envio',
-                  style: const TextStyle(fontFamily: Caza.ui, fontSize: 10, color: Caza.muted),
+                  style: const TextStyle(
+                      fontFamily: Caza.ui, fontSize: 10, color: Caza.muted),
                 ),
               ],
             ),
@@ -613,7 +658,8 @@ class _FilaTienda extends StatelessWidget {
               decoration: BoxDecoration(
                 color: esMejor ? Caza.tinta : Caza.tarjeta,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: esMejor ? Caza.tinta : Caza.linea, width: 1.5),
+                border: Border.all(
+                    color: esMejor ? Caza.tinta : Caza.linea, width: 1.5),
               ),
               child: Row(
                 children: [
@@ -663,7 +709,8 @@ class _Grafica extends CustomPainter {
     final puntos = <Offset>[];
     for (var i = 0; i < valores.length; i++) {
       final x = size.width * (i / (valores.length - 1));
-      final y = size.height - ((valores[i] - min) / rango) * (size.height - 12) - 6;
+      final y =
+          size.height - ((valores[i] - min) / rango) * (size.height - 12) - 6;
       puntos.add(Offset(x, y));
     }
     final relleno = Path()..moveTo(puntos.first.dx, size.height);
@@ -707,5 +754,6 @@ class _Grafica extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _Grafica anterior) => anterior.valores != valores;
+  bool shouldRepaint(covariant _Grafica anterior) =>
+      anterior.valores != valores;
 }
