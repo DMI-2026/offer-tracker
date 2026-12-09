@@ -61,6 +61,7 @@ class CazaApp extends StatefulWidget {
     this.repositorioAlertas,
     this.avisos,
     this.servicios,
+    this.descargarOfertas,
     this.repositorioReportes,
     this.capacidades,
   });
@@ -73,6 +74,10 @@ class CazaApp extends StatefulWidget {
   /// Servicios del dispositivo (compartir, WhatsApp, recordatorio, voz); sin
   /// ellos se usan los reales. Las pruebas pasan dobles.
   final ServiciosWeb? servicios;
+
+  /// Cómo se bajan las ofertas publicadas (https); por defecto `http`. Las
+  /// pruebas pasan un doble para no salir a la red.
+  final Future<String?> Function(Uri url)? descargarOfertas;
 
   /// Reportes de precio y capacidades del dispositivo (foto, ubicación,
   /// biometría); por defecto los reales. Las pruebas los sustituyen.
@@ -103,6 +108,7 @@ class _CazaAppState extends State<CazaApp> {
           (hayFirebase
               ? FirestoreFavoritosRepository()
               : RepositorioFavoritosMemoria()),
+      descargar: widget.descargarOfertas,
       repositorioAlertas: widget.repositorioAlertas ??
           (hayFirebase
               ? FirestoreAlertasRepository()
