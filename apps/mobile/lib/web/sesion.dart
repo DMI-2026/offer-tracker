@@ -1,124 +1,127 @@
-// Sesión con Firebase Auth por REST, igual que js/auth.js de la web.
-// Misma llave pública y mismo proyecto (offer-tracker-10c).
+// Sesión y validación para la interfaz CazaApp, respaldadas por AuthRepository
+// (SDK nativo FirebaseAuth + flutter_secure_storage en ejecución, S1 y C-08).
 
-import 'dart:convert';
+import 'dart:async';
 
-import 'package:http/http.dart' as http;
-
-import 'datos.dart';
-
-class ErrorAuth implements Exception {
-  ErrorAuth(this.mensaje);
-  final String mensaje;
-  @override
-  String toString() => mensaje;
-}
+import '../core/validacion.dart';
+import '../sesion/auth_failure.dart';
+import '../sesion/auth_repository.dart';
+import '../sesion/usuario_sesion.dart';
 
 abstract final class Auth {
-  static const _clave = 'AIzaSyD5OiyBVm8SHSooSjlI7Il58CXGd6aF4Z4';
-  static const _base = 'https://identitytoolkit.googleapis.com/v1/';
-
-  static Future<Sesion> iniciar(String correo, String contrasena) async {
-    final r = await _post('accounts:signInWithPassword', {
-      'email': correo.trim(),
-      'password': contrasena,
-      'returnSecureToken': true,
-    });
-    return Sesion(
-      correo: '${r['email'] ?? correo}',
-      nombre: '${r['displayName'] ?? ''}',
-      verificado: false,
-      idToken: '${r['idToken'] ?? ''}',
-      refreshToken: '${r['refreshToken'] ?? ''}',
-    );
-  }
-
-  static Future<Sesion> registrar(String nombre, String correo, String contrasena) async {
-    final r = await _post('accounts:signUp', {
-      'email': correo.trim(),
-      'password': contrasena,
-      'returnSecureToken': true,
-    });
-    final idToken = '${r['idToken'] ?? ''}';
-    if (nombre.trim().isNotEmpty && idToken.isNotEmpty) {
-      await _post('accounts:update', {
-        'idToken': idToken,
-        'displayName': nombre.trim(),
-        'returnSecureToken': true,
-      });
-    }
-    await _post('accounts:sendOobCode', {'requestType': 'VERIFY_EMAIL', 'idToken': idToken});
-    return Sesion(
-      correo: '${r['email'] ?? correo}',
-      nombre: nombre.trim(),
-      verificado: false,
-      idToken: idToken,
-      refreshToken: '${r['refreshToken'] ?? ''}',
-    );
-  }
-
-  static Future<void> reenviarVerificacion(String idToken) async {
-    await _post('accounts:sendOobCode', {'requestType': 'VERIFY_EMAIL', 'idToken': idToken});
-  }
-
-  static Future<void> recuperar(String correo) async {
-    await _post('accounts:sendOobCode', {'requestType': 'PASSWORD_RESET', 'email': correo.trim()});
-  }
-
-  /// 0..4, igual que Auth.fuerzaContrasena de la web.
+  /// 0..4, barra visual de fortaleza en el registro.
   static int fuerza(String valor) {
     if (valor.isEmpty) return 0;
     var nivel = 0;
-    if (valor.length >= 10) nivel++;
-    if (RegExp(r'[a-z]').hasMatch(valor) && RegExp(r'[A-Z]').hasMatch(valor)) nivel++;
+    if (valor.length >= LimitesApp.contrasenaMin) nivel++;
+    if (RegExp(r'[a-z]').hasMatch(valor) && RegExp(r'[A-Z]').hasMatch(valor)) {
+      nivel++;
+    }
     if (RegExp(r'\d').hasMatch(valor)) nivel++;
     if (RegExp(r'[^A-Za-z0-9]').hasMatch(valor)) nivel++;
     return nivel.clamp(0, 4);
   }
 
-  static Map<String, dynamic> validarRegistro(String nombre, String correo, String pass, String pass2) {
-    if (nombre.trim().isEmpty) return {'campo': 'nombre', 'mensaje': 'Escribe tu nombre.'};
-    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(correo.trim())) {
-      return {'campo': 'correo', 'mensaje': 'Ese correo no parece válido.'};
+  /// Misma validación compartida de la app, la web y la API (C-12).
+  static ({String campo, String mensaje})? validarRegistro(
+    String nombre,
+    String correo,
+    String pass,
+    String pass2,
+  ) {
+    final errorNombre = Validadores.nombre(nombre);
+    if (errorNombre != null) return (campo: 'nombre', mensaje: errorNombre);
+    final errorCorreo = Validadores.correo(correo);
+    if (errorCorreo != null) return (campo: 'correo', mensaje: errorCorreo);
+    final errorPass = Validadores.contrasena(pass, correo: correo);
+    if (errorPass != null) return (campo: 'pass', mensaje: errorPass);
+    if (pass != pass2) {
+      return (campo: 'pass2', mensaje: 'Las contraseñas no coinciden.');
     }
-    if (pass.length < 10) return {'campo': 'pass', 'mensaje': 'Usa al menos 10 caracteres.'};
-    if (pass.length > 64) return {'campo': 'pass', 'mensaje': 'Máximo 64 caracteres.'};
-    if (fuerza(pass) < 3) {
-      return {'campo': 'pass', 'mensaje': 'Combina mayúscula, minúscula, número y símbolo.'};
-    }
-    if (pass != pass2) return {'campo': 'pass2', 'mensaje': 'Las contraseñas no coinciden.'};
-    return const {};
+    return null;
   }
 
-  static Future<Map<String, dynamic>> _post(String ruta, Map<String, dynamic> cuerpo) async {
-    final respuesta = await http
-        .post(
-          Uri.parse('$_base$ruta?key=$_clave'),
-          headers: {'Content-Type': 'application/json'},
-          body: jsonEncode(cuerpo),
-        )
-        .timeout(const Duration(seconds: 15));
-    final datos = jsonDecode(respuesta.body) as Map<String, dynamic>;
-    if (respuesta.statusCode >= 400) {
-      final codigo = '${(datos['error'] as Map?)?['message'] ?? 'UNKNOWN'}';
-      throw ErrorAuth(_traducir(codigo));
+  /// Traduce fallas de dominio a mensajes claros sin revelar cuentas (C-08).
+  static String mensajeDeFalla(Object error) {
+    if (error is AuthFailure) {
+      return switch (error) {
+        CredencialesInvalidas() => 'Correo o contraseña incorrectos.',
+        CorreoInvalido() => 'Escribe un correo válido.',
+        CorreoYaRegistrado() => 'Ese correo ya tiene una cuenta.',
+        ContrasenaDebil() =>
+          'La contraseña no cumple los requisitos de seguridad.',
+        DemasiadosIntentos() =>
+          'Demasiados intentos. Espera un momento y vuelve a probar.',
+        SinConexionAuth() =>
+          'Sin conexión. Revisa tu red e inténtalo de nuevo.',
+        AuthDesconocida() =>
+          'No se pudo completar la operación. Inténtalo otra vez.',
+      };
     }
-    return datos;
+    return 'No se pudo completar la operación. Inténtalo otra vez.';
+  }
+}
+
+/// Respaldo en memoria solo para pruebas de widget que montan `const CazaApp()`
+/// sin inicializar Firebase.
+class AuthRepositorioMemoria implements AuthRepository {
+  AuthRepositorioMemoria({UsuarioSesion? inicial}) : _actual = inicial;
+
+  final _controlador = StreamController<UsuarioSesion?>.broadcast();
+  UsuarioSesion? _actual;
+
+  @override
+  Stream<UsuarioSesion?> get sesion async* {
+    yield _actual;
+    yield* _controlador.stream;
   }
 
-  static String _traducir(String codigo) {
-    if (codigo.startsWith('EMAIL_NOT_FOUND')) return 'No existe una cuenta con ese correo.';
-    if (codigo.startsWith('INVALID_PASSWORD') || codigo.startsWith('INVALID_LOGIN_CREDENTIALS')) {
-      return 'Correo o contraseña incorrectos.';
-    }
-    if (codigo.startsWith('EMAIL_EXISTS')) return 'Ese correo ya tiene una cuenta.';
-    if (codigo.startsWith('WEAK_PASSWORD')) return 'La contraseña es demasiado débil.';
-    if (codigo.startsWith('INVALID_EMAIL')) return 'Ese correo no parece válido.';
-    if (codigo.startsWith('TOO_MANY_ATTEMPTS_TRY_LATER')) {
-      return 'Demasiados intentos. Espera un momento y vuelve a probar.';
-    }
-    if (codigo.startsWith('USER_DISABLED')) return 'Esta cuenta está deshabilitada.';
-    if (codigo.startsWith('OPERATION_NOT_ALLOWED')) return 'El acceso con correo no está habilitado.';
-    return 'No se pudo completar. Revisa tu conexión e inténtalo otra vez.';
+  void _emitir(UsuarioSesion? usuario) {
+    _actual = usuario;
+    if (!_controlador.isClosed) _controlador.add(usuario);
   }
+
+  @override
+  Future<UsuarioSesion?> iniciarSesion({
+    required String correo,
+    required String contrasena,
+  }) async {
+    final usuario = UsuarioSesion(
+      id: 'mem-uid',
+      correo: correo.trim(),
+      nombre: _actual?.nombre ?? '',
+      correoVerificado: _actual?.correoVerificado ?? true,
+    );
+    _emitir(usuario);
+    return usuario;
+  }
+
+  @override
+  Future<UsuarioSesion?> registrar({
+    required String correo,
+    required String contrasena,
+    required String nombre,
+  }) async {
+    final usuario = UsuarioSesion(
+      id: 'mem-uid',
+      correo: correo.trim(),
+      nombre: nombre.trim(),
+      correoVerificado: false,
+    );
+    _emitir(usuario);
+    return usuario;
+  }
+
+  @override
+  Future<void> recuperarContrasena({required String correo}) async {}
+
+  @override
+  Future<void> reenviarVerificacion() async {}
+
+  @override
+  Future<bool> comprobarVerificacion() async =>
+      _actual?.correoVerificado ?? false;
+
+  @override
+  Future<void> cerrarSesion() async => _emitir(null);
 }

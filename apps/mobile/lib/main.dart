@@ -1,6 +1,8 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'ajustes/servicio_permisos.dart';
 import 'alertas/repositorio_alertas.dart';
 import 'busqueda/repositorio_productos.dart';
 import 'busqueda/servicio_conectividad.dart';
@@ -18,6 +20,7 @@ import 'onboarding/onboarding_page.dart';
 import 'onboarding/preferencias_onboarding.dart';
 import 'reportes/repositorio_reportes.dart';
 import 'sesion/auth_repository.dart';
+import 'sesion/firebase_auth_repository.dart';
 import 'sesion/puerta_sesion.dart';
 import 'web/app.dart';
 
@@ -25,7 +28,27 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await activarAppCheck();
-  runApp(const CazaApp());
+  final notificaciones = ServicioNotificacionesLocal();
+  await notificaciones.inicializar();
+  final avisos = !kIsWeb &&
+          (defaultTargetPlatform == TargetPlatform.android ||
+              defaultTargetPlatform == TargetPlatform.iOS)
+      ? ServicioAvisosPush(
+          mensajeria: MensajeriaFirebase(),
+          registro: FirestoreRegistroDispositivos(),
+          permisos: ServicioPermisosDispositivo(),
+          mostrador: notificaciones,
+          preferencias: PreferenciasAvisosLocales(),
+        )
+      : null;
+  runApp(
+    CazaApp(
+      authRepository: FirebaseAuthRepository(),
+      repositorioFavoritos: FirestoreFavoritosRepository(),
+      repositorioAlertas: FirestoreAlertasRepository(),
+      avisos: avisos,
+    ),
+  );
 }
 
 class CazaofertasApp extends StatefulWidget {
