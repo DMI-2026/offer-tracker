@@ -1,6 +1,6 @@
 # Instalación limpia y verificación (H5/H7)
 
-> **Nota 2026-12-09:** este informe es la prueba de la etapa 1.0.0 en emulador (APK debug). La versión entregable actual es `2.1.0+3` (ver `README.md` de esta carpeta); su instalación limpia en teléfono físico está pendiente y se registra en la sección 6 de ese README.
+> **Nota 2026-12-09:** este informe es la prueba de la etapa 1.0.0 en emulador (APK debug). La versión entregable actual es `3.2.0+9` (ver `README.md` de esta carpeta); su instalación limpia en teléfono físico está pendiente y se registra en la sección 6 de ese README.
 
 > Fecha: 2026-11-28 · Rama: `dev` · Responsable: José Eduardo Casarrubias Aleman.
 > Evidencia: `docs/evidencias/permisos/` (capturas adjuntas en el PR).

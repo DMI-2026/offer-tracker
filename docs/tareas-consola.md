@@ -14,7 +14,7 @@ Solo falta la **Tarea 1** (volver a publicar las reglas de Firestore). Las
 tareas 2 a 5 ya están hechas; no las repitas. Resumen de la tercera ronda:
 
 1. `git checkout dev && git pull` (debe estar en el commit de la Release
-   `v2.1.0` o uno posterior).
+   `v3.2.0` o uno posterior).
 2. Publicar `apps/mobile/firestore.rules` con la opción A o B de la Tarea 1.
 3. Comprobar que la pestaña Reglas contiene `match /fotos/{id}`,
    `ranuraDeReporte` y `con_foto`.
@@ -57,7 +57,7 @@ de Firebase.
 - [ ] Tu propia cuenta de Cazaofertas debe tener el correo verificado: con las
       reglas nuevas, una cuenta sin verificar no crea alertas ni reportes.
 - [ ] Avisa al equipo: quien tenga instalado un APK anterior debe **desinstalarlo**
-      e instalar el de la Release `v2.1.0` (la más reciente, firmada con la
+      e instalar el de la Release `v3.2.0` (la más reciente, firmada con la
       llave estable del equipo):
       https://github.com/DMI-2026/offer-tracker/releases/latest
       Los APK `apk-*` de CI usan otra llave temporal: no actualizan encima.
