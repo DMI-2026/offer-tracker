@@ -15,7 +15,7 @@ quedaron aplicadas en `offer-tracker-10c`:
 
 | Ajuste | Estado actual | Meta |
 | --- | --- | --- |
-| Reglas de Firestore | ✅ Publicadas el 2026-12-07 desde `apps/mobile/firestore.rules` en `dev` (incluye C-21 / `ranuraDeAlerta`, reportes sin `foto_url` por D-13 y `dispositivos` + `avisos` por D-15 / C-22) | La de `apps/mobile/firestore.rules` en `dev` |
+| Reglas de Firestore | ✅ Publicadas el 2026-12-07 desde `apps/mobile/firestore.rules` en `dev` (incluye C-21 / `ranuraDeAlerta`, reportes sin `foto_url` por D-13 y `dispositivos` + `avisos` por D-15 / C-22) | La de `apps/mobile/firestore.rules` en `dev` (**pendiente volver a publicar**, tercera ronda: `ranuraDeReporte`, `con_foto` y `fotos`, D-17) |
 | Idioma de las plantillas | ✅ `es` (leído con la cuenta de servicio el 2026-12-06; además el código pide `es` en cada correo) | Español |
 | URL de acción | ⚠️ Bloqueado en proyecto y aceptado en D-12 (`https://offer-tracker-10c.firebaseapp.com/__/auth/action`) | `https://dmi-2026.github.io/offer-tracker/accion.html` |
 | Remitente y asunto | ⚠️ Bloqueado en proyecto y aceptado en D-12 (por defecto `offer-tracker-10c`) | `Cazaofertas` |
@@ -82,9 +82,9 @@ Opción B, sin instalar nada:
 historial; elige la versión anterior y publícala.
 
 **Storage:** no hay nada que hacer. El proyecto no usa Firebase Storage y no
-hay reglas de Storage en el repositorio (D-13): la foto del reporte se guarda
-solo en el teléfono. No
-crees un bucket ni pases al plan Blaze.
+hay reglas de Storage en el repositorio (D-13, D-17): la foto del reporte se
+guarda en Firestore (`fotos/{reporteId}`). No crees un bucket ni pases al plan
+Blaze.
 
 ### Volver a publicar tras fusionar los avisos push
 
@@ -96,6 +96,23 @@ repite la opción A (`firebase deploy --only firestore:rules`) o la B.
 **Comprobar:** en la pestaña Reglas busca `match /dispositivos/{uid}`. Si está,
 quedó. Las cuentas que ya tenían sesión registran su teléfono al abrir la app
 con el permiso de notificaciones concedido.
+
+### Volver a publicar, tercera ronda: fotos en Firestore (D-17)
+
+`firestore.rules` suma `ranuraDeReporte` (tope de 100 reportes, #39), el campo
+opcional `con_foto` en `reportes` y la colección `fotos/{id}` (la foto reducida
+del reporte, solo su dueño). Hasta que se publiquen, las reglas publicadas
+rechazan `con_foto`: la app nueva no puede crear ni editar reportes y no se
+puede guardar ninguna foto. Después de fusionar el PR en `dev`, repite la
+opción A (`firebase deploy --only firestore:rules`) o la B **antes** de
+instalar el APK nuevo.
+
+**Comprobar:** en la pestaña Reglas busca el texto `match /fotos/{id}`. Si
+está, quedó. Un APK anterior sigue funcionando (el campo `con_foto` es
+opcional), pero no sube fotos.
+
+**Volver atrás:** el historial de la pestaña Reglas; las fotos ya subidas
+quedan en la colección `fotos` y se pueden borrar desde la pestaña Datos.
 
 ## Tarea 2 · Dominio autorizado
 
