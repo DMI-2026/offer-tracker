@@ -4,8 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../core/validacion.dart';
+import '../notificaciones/dialogo_avisos.dart';
+import 'acceso.dart';
+import 'app.dart';
 import 'datos.dart';
 import 'identidad.dart';
+import 'reporte.dart';
 import 'ui.dart';
 
 class FichaPantalla extends StatefulWidget {
@@ -33,7 +38,7 @@ class _FichaPantallaState extends State<FichaPantalla> {
     final mejor = producto.mejor;
     final ahorro = producto.ahorroPct;
     final esReal = producto.esReal;
-    final guardado = estado.esFavorito(producto.id);
+    final guardado = estado.esFavorito(producto);
 
     return Scaffold(
       backgroundColor: Caza.papel,
@@ -137,6 +142,28 @@ class _FichaPantallaState extends State<FichaPantalla> {
                                     _ChipMini(producto.marca),
                                 ],
                               ),
+                            ),
+                            _Pildora(
+                              icono: Icons.photo_camera_outlined,
+                              texto: 'Reportar precio',
+                              alTocar: () => mostrarReportar(context, producto),
+                            ),
+                            _Pildora(
+                              icono: Icons.chat_bubble_outline_rounded,
+                              texto: 'WhatsApp',
+                              alTocar: () async {
+                                final enlace = producto.enlace.isNotEmpty
+                                    ? producto.enlace
+                                    : 'https://dmi-2026.github.io/offer-tracker/';
+                                final texto =
+                                    '${producto.nombre} · ${Formato.pesos(producto.mejor.precio)}\n$enlace';
+                                await launchUrl(
+                                  Uri.parse(
+                                    'https://wa.me/?text=${Uri.encodeComponent(texto)}',
+                                  ),
+                                  mode: LaunchMode.externalApplication,
+                                );
+                              },
                             ),
                             _Pildora(
                               icono: Icons.ios_share_rounded,
@@ -277,7 +304,8 @@ class _FichaPantallaState extends State<FichaPantalla> {
                               ? TipoBoton.fantasma
                               : TipoBoton.amarillo,
                           bloque: true,
-                          alTocar: () => estado.alternarFavorito(producto),
+                          alTocar: () =>
+                              alternarGuardadoConAcceso(context, producto),
                         ),
                         const SizedBox(height: 12),
                         Container(
@@ -421,9 +449,11 @@ class _FichaPantallaState extends State<FichaPantalla> {
                                       alignment: Alignment.center,
                                       child: TextField(
                                         controller: _objetivo,
-                                        keyboardType: TextInputType.number,
+                                        keyboardType: const TextInputType
+                                            .numberWithOptions(decimal: true),
                                         inputFormatters: [
-                                          FilteringTextInputFormatter.digitsOnly
+                                          FilteringTextInputFormatter.allow(
+                                              RegExp(r'[\d.]')),
                                         ],
                                         style: const TextStyle(
                                             fontFamily: Caza.ui,
@@ -439,36 +469,70 @@ class _FichaPantallaState extends State<FichaPantalla> {
                                   const SizedBox(width: 8),
                                   CazaBoton(
                                     texto: 'Avisarme',
-                                    alTocar: () {
-                                      final pesos =
-                                          int.tryParse(_objetivo.text);
-                                      if (pesos == null || pesos <= 0) {
+                                    alTocar: () async {
+                                      final centavos =
+                                          Validadores.precioDesdeTexto(
+                                              _objetivo.text);
+                                      if (centavos == null) {
                                         ScaffoldMessenger.of(context)
                                             .showSnackBar(
                                           const SnackBar(
                                             content: Text(
-                                                'Escribe un precio objetivo en pesos.'),
+                                                'Escribe un precio objetivo válido en pesos.'),
                                             backgroundColor: Caza.tinta,
                                           ),
                                         );
                                         return;
                                       }
-                                      estado.crearAlerta(producto, pesos * 100);
+                                      if (!estado.tieneSesion) {
+                                        final ok = await mostrarAcceso(
+                                          context,
+                                          aviso:
+                                              'Inicia sesión para crear una alerta de precio.',
+                                        );
+                                        if (!ok ||
+                                            !context.mounted ||
+                                            !estado.tieneSesion) {
+                                          return;
+                                        }
+                                      }
+                                      final error =
+                                          await estado.crearAlertaProducto(
+                                              producto, centavos);
+                                      if (!context.mounted) return;
+                                      if (error != null) {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content: Text(error),
+                                            backgroundColor: Caza.tinta,
+                                          ),
+                                        );
+                                        return;
+                                      }
+                                      _objetivo.clear();
                                       ScaffoldMessenger.of(context)
                                           .showSnackBar(
                                         SnackBar(
                                           content: Text(
-                                              'Alerta guardada en ${Formato.pesos(pesos * 100)}.'),
+                                              'Alerta guardada en ${Formato.pesos(centavos)}.'),
                                           backgroundColor: Caza.tinta,
                                         ),
                                       );
+                                      final avisos = estado.avisos;
+                                      if (avisos != null &&
+                                          avisos.debeOfrecer) {
+                                        avisos.marcarOfrecido();
+                                        await pedirAvisosExplicado(
+                                            context, avisos);
+                                      }
                                     },
                                   ),
                                 ],
                               ),
                               const SizedBox(height: 10),
                               const Text(
-                                'Se guarda en este dispositivo.',
+                                'Se guarda en tu cuenta (Cloud Firestore) y revisamos ofertas cada 30 min.',
                                 style: TextStyle(
                                     fontFamily: Caza.ui,
                                     fontSize: 10,

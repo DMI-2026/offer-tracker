@@ -1,38 +1,130 @@
-// Port de apps/web (index.html + js/app/*.js) a Flutter, 1:1 en diseño y
-// comportamiento: misma barra, mismas vistas, mismos textos y mismo estado.
+// Interfaz principal de Cazaofertas (diseño amarillo idéntico a apps/web),
+// conectada a Firebase Auth, Cloud Firestore (favoritos y alertas) y FCM.
 
+import 'dart:async';
+
+import 'package:firebase_core/firebase_core.dart';
+
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 
+import '../alertas/repositorio_alertas.dart';
+import '../favoritos/repositorio_favoritos.dart';
+import '../notificaciones/dialogo_avisos.dart';
+import '../notificaciones/servicio_avisos_push.dart';
+import '../sesion/auth_repository.dart';
+import '../sesion/firebase_auth_repository.dart';
 import 'acceso.dart';
+import 'ajustes.dart';
+import 'qr.dart';
 import 'datos.dart';
 import 'ficha.dart';
 import 'identidad.dart';
 import 'sesion.dart';
 import 'ui.dart';
 
+/// Alterna el estado de guardado pidiendo sesión si hace falta (P-04, H-04).
+Future<void> alternarGuardadoConAcceso(
+  BuildContext context,
+  Producto producto,
+) async {
+  final estado = TiendasDe.of(context);
+  if (!estado.tieneSesion) {
+    final autenticado = await mostrarAcceso(
+      context,
+      aviso: 'Inicia sesión para guardar productos en tu cuenta.',
+    );
+    if (!autenticado || !context.mounted || !estado.tieneSesion) return;
+  }
+  final resultado = await estado.alternarFavorito(producto);
+  if (!context.mounted) return;
+  if (resultado.error != null) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(resultado.error!),
+        backgroundColor: Caza.tinta,
+      ),
+    );
+  }
+}
+
 class CazaApp extends StatefulWidget {
-  const CazaApp({super.key});
+  const CazaApp({
+    super.key,
+    this.authRepository,
+    this.repositorioFavoritos,
+    this.repositorioAlertas,
+    this.avisos,
+  });
+
+  final AuthRepository? authRepository;
+  final RepositorioFavoritos? repositorioFavoritos;
+  final RepositorioAlertas? repositorioAlertas;
+  final ServicioAvisosPush? avisos;
 
   @override
   State<CazaApp> createState() => _CazaAppState();
 }
 
 class _CazaAppState extends State<CazaApp> {
-  late final Future<CazaEstado> _estado = CazaEstado.cargar();
+  late final Future<CazaEstado> _estadoFuture;
+  CazaEstado? _instancia;
+
+  @override
+  void initState() {
+    super.initState();
+    final hayFirebase = Firebase.apps.isNotEmpty;
+    _estadoFuture = CazaEstado.cargar(
+      authRepository: widget.authRepository ??
+          (hayFirebase ? FirebaseAuthRepository() : AuthRepositorioMemoria()),
+      repositorioFavoritos: widget.repositorioFavoritos ??
+          (hayFirebase
+              ? FirestoreFavoritosRepository()
+              : RepositorioFavoritosMemoria()),
+      repositorioAlertas: widget.repositorioAlertas ??
+          (hayFirebase
+              ? FirestoreAlertasRepository()
+              : RepositorioAlertasMemoria()),
+      avisos: widget.avisos,
+    ).then((cargado) {
+      _instancia = cargado;
+      return cargado;
+    });
+  }
+
+  @override
+  void dispose() {
+    _instancia?.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<CazaEstado>(
-      future: _estado,
+      future: _estadoFuture,
       builder: (context, snap) {
+        if (snap.hasError) {
+          return MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: temaCazaofertas(),
+            home: Scaffold(
+              body: Center(
+                child: Text('No se pudo iniciar la app: ${snap.error}'),
+              ),
+            ),
+          );
+        }
         if (!snap.hasData) {
           return MaterialApp(
             debugShowCheckedModeBanner: false,
             theme: temaCazaofertas(),
             home: const Scaffold(
               body: Center(
-                  child: CircularProgressIndicator(
-                      color: Caza.tinta, strokeWidth: 2)),
+                child: CircularProgressIndicator(
+                  color: Caza.tinta,
+                  strokeWidth: 2,
+                ),
+              ),
             ),
           );
         }
@@ -62,9 +154,24 @@ class _Raiz extends StatefulWidget {
 class _RaizState extends State<_Raiz> {
   final _buscador = TextEditingController();
   int _vista = 0;
+  StreamSubscription<void>? _suscripcionAvisos;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_suscripcionAvisos == null) {
+      final avisos = TiendasDe.of(context).avisos;
+      if (avisos != null) {
+        _suscripcionAvisos = avisos.abrirAlertas.listen((_) {
+          if (mounted) _cambiarVista(2);
+        });
+      }
+    }
+  }
 
   @override
   void dispose() {
+    unawaited(_suscripcionAvisos?.cancel());
     _buscador.dispose();
     super.dispose();
   }
@@ -72,6 +179,14 @@ class _RaizState extends State<_Raiz> {
   void _cambiarVista(int vista) {
     FocusScope.of(context).unfocus();
     setState(() => _vista = vista);
+  }
+
+  Future<void> _escanear() async {
+    final estado = TiendasDe.of(context);
+    final codigo = await escanearCodigo(context);
+    if (codigo == null || codigo.isEmpty || !mounted) return;
+    _buscador.text = codigo;
+    estado.buscar(codigo);
   }
 
   void _abrirFicha(Producto producto) {
@@ -84,8 +199,10 @@ class _RaizState extends State<_Raiz> {
         transitionsBuilder: (context, animacion, secundaria, hijo) {
           final curva = CurvedAnimation(parent: animacion, curve: Caza.raya);
           return SlideTransition(
-            position: Tween(begin: const Offset(0, 0.12), end: Offset.zero)
-                .animate(curva),
+            position:
+                Tween(begin: const Offset(0, 0.12), end: Offset.zero).animate(
+              curva,
+            ),
             child: FadeTransition(opacity: curva, child: hijo),
           );
         },
@@ -107,19 +224,22 @@ class _RaizState extends State<_Raiz> {
               alCambiar: estado.buscar,
               alIrAGuardados: () => _cambiarVista(1),
               alAbrirCuenta: () => _cambiarVista(3),
+              alEscanear: _escanear,
             ),
+            const _AvisoSinRed(),
             Expanded(
               child: IndexedStack(
                 index: _vista,
                 children: [
                   _Inicio(
-                      alAbrirFicha: _abrirFicha,
-                      alBuscar: (texto) {
-                        _buscador.text = texto;
-                        estado.buscar(texto);
-                      }),
+                    alAbrirFicha: _abrirFicha,
+                    alBuscar: (texto) {
+                      _buscador.text = texto;
+                      estado.buscar(texto);
+                    },
+                  ),
                   _Guardados(alAbrirFicha: _abrirFicha),
-                  const _Alertas(),
+                  _Alertas(alAbrirFicha: _abrirFicha),
                   _Cuenta(alAbrirAcceso: () => mostrarAcceso(context)),
                 ],
               ),
@@ -143,12 +263,14 @@ class _Topbar extends StatelessWidget {
     required this.alCambiar,
     required this.alIrAGuardados,
     required this.alAbrirCuenta,
+    required this.alEscanear,
   });
 
   final TextEditingController controlador;
   final ValueChanged<String> alCambiar;
   final VoidCallback alIrAGuardados;
   final VoidCallback alAbrirCuenta;
+  final VoidCallback alEscanear;
 
   @override
   Widget build(BuildContext context) {
@@ -161,9 +283,15 @@ class _Topbar extends StatelessWidget {
         border: Border(bottom: BorderSide(color: Caza.linea)),
         boxShadow: [
           BoxShadow(
-              color: Color(0x0A1C1B18), blurRadius: 2, offset: Offset(0, 1)),
+            color: Color(0x0A1C1B18),
+            blurRadius: 2,
+            offset: Offset(0, 1),
+          ),
           BoxShadow(
-              color: Color(0x0F1C1B18), blurRadius: 26, offset: Offset(0, 10)),
+            color: Color(0x0F1C1B18),
+            blurRadius: 26,
+            offset: Offset(0, 10),
+          ),
         ],
       ),
       child: Row(
@@ -180,8 +308,11 @@ class _Topbar extends StatelessWidget {
                 children: [
                   const Padding(
                     padding: EdgeInsets.only(left: 13, right: 6),
-                    child:
-                        Icon(Icons.search_rounded, size: 17, color: Caza.muted),
+                    child: Icon(
+                      Icons.search_rounded,
+                      size: 17,
+                      color: Caza.muted,
+                    ),
                   ),
                   Expanded(
                     child: TextField(
@@ -189,16 +320,25 @@ class _Topbar extends StatelessWidget {
                       onChanged: alCambiar,
                       textInputAction: TextInputAction.search,
                       style: const TextStyle(
-                          fontFamily: Caza.ui,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                          letterSpacing: -0.2),
+                        fontFamily: Caza.ui,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: -0.2,
+                      ),
                       decoration: const InputDecoration(
                         hintText: 'Buscar',
                         contentPadding: EdgeInsets.zero,
                         isCollapsed: true,
                       ),
                     ),
+                  ),
+                  IconButton(
+                    onPressed: alEscanear,
+                    tooltip: 'Leer código de barras',
+                    visualDensity: VisualDensity.compact,
+                    iconSize: 18,
+                    color: Caza.muted,
+                    icon: const Icon(Icons.qr_code_scanner_rounded),
                   ),
                   ValueListenableBuilder<TextEditingValue>(
                     valueListenable: controlador,
@@ -231,9 +371,10 @@ class _Topbar extends StatelessWidget {
             _AccionTop(
               icono: Icons.logout_rounded,
               texto: 'Salir',
-              alTocar: () {
-                estado.cerrarSesion();
-                ScaffoldMessenger.of(context).showSnackBar(
+              alTocar: () async {
+                final mensajero = ScaffoldMessenger.of(context);
+                await estado.cerrarSesion();
+                mensajero.showSnackBar(
                   const SnackBar(
                     content: Text('Sesión cerrada.'),
                     backgroundColor: Caza.tinta,
@@ -294,7 +435,9 @@ class _AccionTop extends StatelessWidget {
                         right: -8,
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 4, vertical: 1),
+                            horizontal: 4,
+                            vertical: 1,
+                          ),
                           decoration: BoxDecoration(
                             color: Caza.amarillo,
                             borderRadius: BorderRadius.circular(999),
@@ -341,8 +484,11 @@ class _AccionTop extends StatelessWidget {
 
 /// .tabbar
 class _Tabbar extends StatelessWidget {
-  const _Tabbar(
-      {required this.vista, required this.alCambiar, required this.guardados});
+  const _Tabbar({
+    required this.vista,
+    required this.alCambiar,
+    required this.guardados,
+  });
 
   final int vista;
   final ValueChanged<int> alCambiar;
@@ -389,7 +535,9 @@ class _Tabbar extends StatelessWidget {
                                 right: -9,
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 4, vertical: 1),
+                                    horizontal: 4,
+                                    vertical: 1,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: Caza.amarillo,
                                     borderRadius: BorderRadius.circular(999),
@@ -448,7 +596,10 @@ class _Inicio extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SeccionCab(
-                  titulo: 'Cazaofertas', estilo: Caza.titulo, dato: ''),
+                titulo: 'Cazaofertas',
+                estilo: Caza.titulo,
+                dato: '',
+              ),
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 14),
                 child: Row(
@@ -473,17 +624,19 @@ class _Inicio extends StatelessWidget {
                 child: RichText(
                   text: const TextSpan(
                     style: TextStyle(
-                        fontFamily: Caza.ui,
-                        fontSize: 10.5,
-                        height: 1.5,
-                        color: Caza.muted),
+                      fontFamily: Caza.ui,
+                      fontSize: 10.5,
+                      height: 1.5,
+                      color: Caza.muted,
+                    ),
                     children: [
                       TextSpan(text: 'Ofertas de la comunidad de '),
                       TextSpan(
                         text: 'Promodescuentos',
                         style: TextStyle(
-                            color: Caza.tinta,
-                            decoration: TextDecoration.underline),
+                          color: Caza.tinta,
+                          decoration: TextDecoration.underline,
+                        ),
                       ),
                       TextSpan(
                         text:
@@ -527,9 +680,12 @@ class _Inicio extends StatelessWidget {
                   return TarjetaProducto(
                     key: ValueKey('tarjeta-${producto.id}-$indice'),
                     producto: producto,
-                    guardado: estado.esFavorito(producto.id),
+                    guardado: estado.esFavorito(producto),
                     alAbrir: () => alAbrirFicha(producto),
-                    alGuardar: () => estado.alternarFavorito(producto),
+                    alGuardar: () => alternarGuardadoConAcceso(
+                      context,
+                      producto,
+                    ),
                   );
                 },
                 childCount: base.length,
@@ -542,23 +698,109 @@ class _Inicio extends StatelessWidget {
   }
 }
 
-/// #vista-favoritos
+/// #vista-favoritos (sincronizada con favoritos/{id} en Cloud Firestore, H-04)
 class _Guardados extends StatelessWidget {
   const _Guardados({required this.alAbrirFicha});
 
   final ValueChanged<Producto> alAbrirFicha;
 
+  Future<void> _confirmarQuitar(
+    BuildContext context,
+    CazaEstado estado,
+    ItemGuardado item,
+  ) async {
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Caza.papel,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Caza.r),
+        ),
+        title: const Text(
+          'Quitar de guardados',
+          style: TextStyle(
+            fontFamily: Caza.ui,
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: Caza.tinta,
+          ),
+        ),
+        content: Text(
+          '¿Quieres quitar “${item.nombre}” de tus guardados?',
+          style: const TextStyle(
+            fontFamily: Caza.ui,
+            fontSize: 13,
+            color: Caza.muted,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text(
+              'Cancelar',
+              style: TextStyle(fontFamily: Caza.ui, color: Caza.muted),
+            ),
+          ),
+          CazaBoton(
+            texto: 'Quitar',
+            sm: true,
+            alTocar: () => Navigator.of(ctx).pop(true),
+          ),
+        ],
+      ),
+    );
+    if (confirmar != true || !context.mounted) return;
+    final error = await estado.quitarFavoritoPorId(item.favorito.id);
+    if (error != null && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error), backgroundColor: Caza.tinta),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final estado = TiendasDe.of(context);
-    final productos = estado.productosGuardados;
+    final items = estado.itemsGuardados;
     return ListView(
       children: [
-        SeccionCab(titulo: 'FAVORITOS', dato: '${productos.length} guardados'),
-        if (productos.isEmpty)
+        SeccionCab(titulo: 'FAVORITOS', dato: '${items.length} guardados'),
+        if (!estado.tieneSesion)
+          Vacio(
+            icono: 'heart',
+            texto:
+                'Inicia sesión para ver y sincronizar tus productos guardados en todos tus dispositivos.',
+            accion: CazaBoton(
+              texto: 'Iniciar sesión',
+              sm: true,
+              alTocar: () => mostrarAcceso(context),
+            ),
+          )
+        else if (estado.cargandoNube && items.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 48),
+            child: Center(
+              child: CircularProgressIndicator(
+                color: Caza.tinta,
+                strokeWidth: 2,
+              ),
+            ),
+          )
+        else if (estado.errorNube != null && items.isEmpty)
+          Vacio(
+            icono: 'heart',
+            texto: estado.errorNube!,
+            accion: CazaBoton(
+              texto: 'Reintentar',
+              tipo: TipoBoton.fantasma,
+              sm: true,
+              alTocar: estado.recargarNube,
+            ),
+          )
+        else if (items.isEmpty)
           const Vacio(icono: 'heart', texto: 'Aún no guardas productos.')
         else
-          for (final producto in productos)
+          for (final item in items)
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
               child: FilaLista(
@@ -569,7 +811,7 @@ class _Guardados extends StatelessWidget {
                       child: SizedBox(
                         width: 54,
                         height: 54,
-                        child: ImagenProducto(src: producto.img),
+                        child: ImagenProducto(src: item.img),
                       ),
                     ),
                     const SizedBox(width: 11),
@@ -578,14 +820,14 @@ class _Guardados extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            producto.nombre,
+                            item.nombre,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: Caza.filaTitulo,
                           ),
-                          Text(producto.marca, style: Caza.filaSub),
+                          Text(item.tienda, style: Caza.filaSub),
                           Text(
-                            Formato.pesos(producto.precioMin),
+                            Formato.pesos(item.precioCentavos),
                             style: const TextStyle(
                               fontFamily: Caza.ui,
                               fontSize: 14,
@@ -597,15 +839,16 @@ class _Guardados extends StatelessWidget {
                         ],
                       ),
                     ),
-                    IconoMini(
-                      icono: 'flecha',
-                      etiqueta: 'Ver ficha',
-                      alTocar: () => alAbrirFicha(producto),
-                    ),
+                    if (item.producto != null)
+                      IconoMini(
+                        icono: 'flecha',
+                        etiqueta: 'Ver ficha',
+                        alTocar: () => alAbrirFicha(item.producto!),
+                      ),
                     IconoMini(
                       icono: 'x',
                       etiqueta: 'Quitar de favoritos',
-                      alTocar: () => estado.quitarFavorito(producto.id),
+                      alTocar: () => _confirmarQuitar(context, estado, item),
                     ),
                   ],
                 ),
@@ -617,9 +860,11 @@ class _Guardados extends StatelessWidget {
   }
 }
 
-/// #vista-alertas
+/// #vista-alertas (sincronizada con alertas/{uid}_0..49 en Cloud Firestore, C-21)
 class _Alertas extends StatelessWidget {
-  const _Alertas();
+  const _Alertas({required this.alAbrirFicha});
+
+  final ValueChanged<Producto> alAbrirFicha;
 
   @override
   Widget build(BuildContext context) {
@@ -628,71 +873,232 @@ class _Alertas extends StatelessWidget {
     return ListView(
       children: [
         SeccionCab(titulo: 'ALERTAS', dato: '${alertas.length} alertas'),
-        if (alertas.isEmpty)
-          const Vacio(
-              icono: 'bell',
-              texto: 'Crea una alerta desde la ficha de un producto.')
-        else
-          for (final alerta in alertas)
-            if (estado.porId(alerta.productoId) != null)
-              Builder(builder: (context) {
-                final producto = estado.porId(alerta.productoId)!;
-                final alcanzado = producto.precioMin <= alerta.objetivo;
-                return Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
-                  child: FilaLista(
-                    hijo: Row(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(Caza.rSm),
-                          child: SizedBox(
-                            width: 54,
-                            height: 54,
-                            child: ImagenProducto(src: producto.img),
-                          ),
-                        ),
-                        const SizedBox(width: 11),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                producto.nombre,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: Caza.filaTitulo,
-                              ),
-                              Text(
-                                'Precio objetivo ${Formato.pesos(alerta.objetivo)}',
-                                style: Caza.filaSub,
-                              ),
-                              const SizedBox(height: 4),
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: Etiqueta(
-                                  texto: alcanzado
-                                      ? 'Precio alcanzado'
-                                      : (alerta.activa ? 'Activa' : 'Pausada'),
-                                  alcanzado: alcanzado,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Interruptor(
-                          activo: alerta.activa,
-                          alTocar: () => estado.alternarAlerta(alerta.id),
-                        ),
-                        IconoMini(
-                          icono: 'x',
-                          etiqueta: 'Borrar alerta',
-                          alTocar: () => estado.borrarAlerta(alerta.id),
-                        ),
-                      ],
+        if (!estado.tieneSesion)
+          Vacio(
+            icono: 'bell',
+            texto:
+                'Inicia sesión para guardar alertas de precio y recibir avisos cuando bajen.',
+            accion: CazaBoton(
+              texto: 'Iniciar sesión',
+              sm: true,
+              alTocar: () => mostrarAcceso(context),
+            ),
+          )
+        else ...[
+          if (!estado.correoVerificado)
+            Container(
+              margin: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+              padding: const EdgeInsets.all(13),
+              decoration: BoxDecoration(
+                color: Caza.arena,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: Caza.linea),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Verifica tu correo para crear o editar alertas',
+                    style: TextStyle(
+                      fontFamily: Caza.ui,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: Caza.tinta,
                     ),
                   ),
-                );
-              }),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Abre el enlace que enviamos a tu correo y luego pulsa «Ya lo verifiqué».',
+                    style: TextStyle(
+                      fontFamily: Caza.ui,
+                      fontSize: 11.5,
+                      height: 1.4,
+                      color: Caza.muted,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      CazaBoton(
+                        texto: 'Ya lo verifiqué',
+                        sm: true,
+                        alTocar: () async {
+                          final mensajero = ScaffoldMessenger.of(context);
+                          try {
+                            final ok = await estado.comprobarVerificacion();
+                            mensajero.showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  ok
+                                      ? 'Correo verificado. Ya puedes guardar alertas.'
+                                      : 'Aún aparece sin verificar. Revisa tu bandeja de entrada.',
+                                ),
+                                backgroundColor: Caza.tinta,
+                              ),
+                            );
+                          } catch (e) {
+                            mensajero.showSnackBar(
+                              SnackBar(
+                                content: Text(Auth.mensajeDeFalla(e)),
+                                backgroundColor: Caza.tinta,
+                              ),
+                            );
+                          }
+                        },
+                      ),
+                      CazaBoton(
+                        texto: 'Reenviar correo',
+                        tipo: TipoBoton.fantasma,
+                        sm: true,
+                        alTocar: () async {
+                          final mensajero = ScaffoldMessenger.of(context);
+                          try {
+                            await estado.reenviarVerificacion();
+                            mensajero.showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Te enviamos otro correo de verificación.',
+                                ),
+                                backgroundColor: Caza.tinta,
+                              ),
+                            );
+                          } catch (e) {
+                            mensajero.showSnackBar(
+                              SnackBar(
+                                content: Text(Auth.mensajeDeFalla(e)),
+                                backgroundColor: Caza.tinta,
+                              ),
+                            );
+                          }
+                        },
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          if (estado.cargandoNube && alertas.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 48),
+              child: Center(
+                child: CircularProgressIndicator(
+                  color: Caza.tinta,
+                  strokeWidth: 2,
+                ),
+              ),
+            )
+          else if (estado.errorNube != null && alertas.isEmpty)
+            Vacio(
+              icono: 'bell',
+              texto: estado.errorNube!,
+              accion: CazaBoton(
+                texto: 'Reintentar',
+                tipo: TipoBoton.fantasma,
+                sm: true,
+                alTocar: estado.recargarNube,
+              ),
+            )
+          else if (alertas.isEmpty)
+            const Vacio(
+              icono: 'bell',
+              texto: 'Crea una alerta desde la ficha de un producto.',
+            )
+          else
+            for (final alerta in alertas)
+              Builder(
+                builder: (context) {
+                  final producto = estado.productoParaAlerta(alerta);
+                  final alcanzado = producto != null &&
+                      producto.precioMin <= alerta.objetivoCentavos;
+                  return Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+                    child: FilaLista(
+                      hijo: Row(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(Caza.rSm),
+                            child: SizedBox(
+                              width: 54,
+                              height: 54,
+                              child: ImagenProducto(src: producto?.img ?? ''),
+                            ),
+                          ),
+                          const SizedBox(width: 11),
+                          Expanded(
+                            child: InkWell(
+                              onTap: producto == null
+                                  ? null
+                                  : () => alAbrirFicha(producto),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    producto?.nombre ?? alerta.termino,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Caza.filaTitulo,
+                                  ),
+                                  Text(
+                                    'Precio objetivo ${Formato.pesos(alerta.objetivoCentavos)}',
+                                    style: Caza.filaSub,
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: Etiqueta(
+                                      texto: alcanzado
+                                          ? 'Precio alcanzado'
+                                          : (alerta.activa
+                                              ? 'Activa'
+                                              : 'Pausada'),
+                                      alcanzado: alcanzado,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          Interruptor(
+                            activo: alerta.activa,
+                            alTocar: () async {
+                              final mensajero = ScaffoldMessenger.of(context);
+                              final error = await estado.alternarAlerta(alerta);
+                              if (error != null) {
+                                mensajero.showSnackBar(
+                                  SnackBar(
+                                    content: Text(error),
+                                    backgroundColor: Caza.tinta,
+                                  ),
+                                );
+                              }
+                            },
+                          ),
+                          IconoMini(
+                            icono: 'x',
+                            etiqueta: 'Borrar alerta',
+                            alTocar: () async {
+                              final mensajero = ScaffoldMessenger.of(context);
+                              final error =
+                                  await estado.borrarAlerta(alerta.id);
+                              if (error != null) {
+                                mensajero.showSnackBar(
+                                  SnackBar(
+                                    content: Text(error),
+                                    backgroundColor: Caza.tinta,
+                                  ),
+                                );
+                              }
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+        ],
         const SizedBox(height: 24),
       ],
     );
@@ -709,6 +1115,7 @@ class _Cuenta extends StatelessWidget {
   Widget build(BuildContext context) {
     final estado = TiendasDe.of(context);
     final sesion = estado.sesion;
+    final avisos = estado.avisos;
     return ListView(
       children: [
         const SeccionCab(titulo: 'CUENTA'),
@@ -735,16 +1142,20 @@ class _Cuenta extends StatelessWidget {
                 ),
                 const SizedBox(height: 5),
                 const Text(
-                  'Tu cuenta es real y la gestiona Firebase. Tus guardados y alertas se quedan en este dispositivo.',
+                  'Tu cuenta la gestiona Firebase Auth. Tus guardados y alertas se sincronizan en la nube para verlos en cualquier dispositivo.',
                   style: TextStyle(
-                      fontFamily: Caza.ui,
-                      fontSize: 12,
-                      height: 1.5,
-                      color: Caza.muted),
+                    fontFamily: Caza.ui,
+                    fontSize: 12,
+                    height: 1.5,
+                    color: Caza.muted,
+                  ),
                 ),
                 const SizedBox(height: 14),
                 CazaBoton(
-                    texto: 'Entrar', bloque: true, alTocar: alAbrirAcceso),
+                  texto: 'Entrar',
+                  bloque: true,
+                  alTocar: alAbrirAcceso,
+                ),
               ],
             ),
           )
@@ -762,9 +1173,14 @@ class _Cuenta extends StatelessWidget {
                   width: 54,
                   height: 54,
                   decoration: const BoxDecoration(
-                      color: Color(0xFF2B2A26), shape: BoxShape.circle),
-                  child: const Icon(Icons.person_outline_rounded,
-                      color: Caza.amarillo, size: 24),
+                    color: Color(0xFF2B2A26),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.person_outline_rounded,
+                    color: Caza.amarillo,
+                    size: 24,
+                  ),
                 ),
                 const SizedBox(height: 10),
                 Text(
@@ -782,16 +1198,17 @@ class _Cuenta extends StatelessWidget {
                 Text(
                   sesion.correo,
                   style: const TextStyle(
-                      fontFamily: Caza.ui,
-                      fontSize: 11.5,
-                      color: Color(0x8CFFFFFF)),
+                    fontFamily: Caza.ui,
+                    fontSize: 11.5,
+                    color: Color(0x8CFFFFFF),
+                  ),
                 ),
                 const SizedBox(height: 10),
                 Etiqueta(
-                  texto: sesion.verificado
+                  texto: sesion.correoVerificado
                       ? 'Correo verificado'
                       : 'Correo sin verificar',
-                  alcanzado: sesion.verificado,
+                  alcanzado: sesion.correoVerificado,
                 ),
               ],
             ),
@@ -802,18 +1219,55 @@ class _Cuenta extends StatelessWidget {
             child: Row(
               children: [
                 _CajaStat(
-                    valor: '${estado.favoritos.length}', etiqueta: 'GUARDADOS'),
+                  valor: '${estado.favoritos.length}',
+                  etiqueta: 'GUARDADOS',
+                ),
                 const SizedBox(width: 8),
                 _CajaStat(
-                    valor: '${estado.alertas.length}', etiqueta: 'ALERTAS'),
+                  valor: '${estado.alertas.length}',
+                  etiqueta: 'ALERTAS',
+                ),
                 const SizedBox(width: 8),
                 _CajaStat(
-                    valor: '${estado.catalogo.length}', etiqueta: 'PRODUCTOS'),
+                  valor: '${estado.catalogo.length}',
+                  etiqueta: 'PRODUCTOS',
+                ),
               ],
             ),
           ),
           const SizedBox(height: 14),
-          if (!sesion.verificado)
+          if (!sesion.correoVerificado) ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: CazaBoton(
+                texto: 'Ya verifiqué mi correo',
+                bloque: true,
+                alTocar: () async {
+                  final mensajero = ScaffoldMessenger.of(context);
+                  try {
+                    final ok = await estado.comprobarVerificacion();
+                    mensajero.showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          ok
+                              ? 'Correo verificado. Ya puedes guardar alertas.'
+                              : 'Aún aparece sin verificar. Abre primero el enlace del correo.',
+                        ),
+                        backgroundColor: Caza.tinta,
+                      ),
+                    );
+                  } catch (e) {
+                    mensajero.showSnackBar(
+                      SnackBar(
+                        content: Text(Auth.mensajeDeFalla(e)),
+                        backgroundColor: Caza.tinta,
+                      ),
+                    );
+                  }
+                },
+              ),
+            ),
+            const SizedBox(height: 8),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14),
               child: CazaBoton(
@@ -821,29 +1275,30 @@ class _Cuenta extends StatelessWidget {
                 tipo: TipoBoton.fantasma,
                 bloque: true,
                 alTocar: () async {
+                  final mensajero = ScaffoldMessenger.of(context);
                   try {
-                    await Auth.reenviarVerificacion(sesion.idToken);
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content:
-                              Text('Te enviamos otro correo de verificación.'),
-                          backgroundColor: Caza.tinta,
+                    await estado.reenviarVerificacion();
+                    mensajero.showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Te enviamos otro correo de verificación.',
                         ),
-                      );
-                    }
+                        backgroundColor: Caza.tinta,
+                      ),
+                    );
                   } catch (e) {
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                            content: Text('$e'), backgroundColor: Caza.tinta),
-                      );
-                    }
+                    mensajero.showSnackBar(
+                      SnackBar(
+                        content: Text(Auth.mensajeDeFalla(e)),
+                        backgroundColor: Caza.tinta,
+                      ),
+                    );
                   }
                 },
               ),
             ),
-          const SizedBox(height: 14),
+            const SizedBox(height: 14),
+          ],
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 14),
             decoration: const BoxDecoration(
@@ -851,29 +1306,57 @@ class _Cuenta extends StatelessWidget {
             ),
             child: Column(
               children: [
+                if (avisos != null)
+                  ListenableBuilder(
+                    listenable: avisos,
+                    builder: (context, _) => _Opcion(
+                      icono: 'bell',
+                      titulo: 'Avisos push de alertas',
+                      detalle: avisos.activos
+                          ? 'Activos: te avisamos cada 30 min si una oferta llega a tu objetivo.'
+                          : 'Recibe notificaciones en tu teléfono cuando baje una alerta.',
+                      control: Interruptor(
+                        activo: avisos.activos,
+                        alTocar: () async {
+                          if (avisos.activos) {
+                            await avisos.desactivar();
+                          } else {
+                            await pedirAvisosExplicado(context, avisos);
+                          }
+                        },
+                      ),
+                    ),
+                  ),
                 const _Opcion(
                   icono: 'privacidad',
-                  titulo: 'Privacidad',
+                  titulo: 'Privacidad y nube',
                   detalle:
-                      'La cuenta la gestiona Firebase Auth. Guardados y alertas viven solo en este dispositivo.',
+                      'La cuenta la gestiona Firebase Auth y la sesión se protege en almacenamiento seguro. Guardados y alertas se sincronizan en Cloud Firestore.',
                 ),
                 _Opcion(
                   icono: 'salir',
                   titulo: 'Cerrar sesión',
                   detalle: 'Vuelve a la vista pública.',
                   flecha: true,
-                  alTocar: estado.cerrarSesion,
+                  alTocar: () => unawaited(estado.cerrarSesion()),
                 ),
               ],
             ),
           ),
           const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 14),
+            child: BloqueAjustes(),
+          ),
+          const Padding(
             padding: EdgeInsets.fromLTRB(14, 18, 14, 24),
             child: Text(
-              'Cazaofertas v1.0 · móvil',
+              'Cazaofertas v2.1 · móvil',
               textAlign: TextAlign.center,
               style: TextStyle(
-                  fontFamily: Caza.ui, fontSize: 10.5, color: Caza.muted),
+                fontFamily: Caza.ui,
+                fontSize: 10.5,
+                color: Caza.muted,
+              ),
             ),
           ),
         ],
@@ -934,6 +1417,7 @@ class _Opcion extends StatelessWidget {
     required this.detalle,
     this.alTocar,
     this.flecha = false,
+    this.control,
   });
 
   final String icono;
@@ -941,6 +1425,7 @@ class _Opcion extends StatelessWidget {
   final String detalle;
   final VoidCallback? alTocar;
   final bool flecha;
+  final Widget? control;
 
   @override
   Widget build(BuildContext context) {
@@ -949,14 +1434,17 @@ class _Opcion extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: Caza.linea))),
+          border: Border(bottom: BorderSide(color: Caza.linea)),
+        ),
         child: Row(
           children: [
             Container(
               width: 34,
               height: 34,
               decoration: BoxDecoration(
-                  color: Caza.arena, borderRadius: BorderRadius.circular(10)),
+                color: Caza.arena,
+                borderRadius: BorderRadius.circular(10),
+              ),
               child: Icon(iconoDe(icono), size: 17, color: Caza.tinta),
             ),
             const SizedBox(width: 10),
@@ -977,19 +1465,81 @@ class _Opcion extends StatelessWidget {
                   Text(
                     detalle,
                     style: const TextStyle(
-                        fontFamily: Caza.ui,
-                        fontSize: 10.5,
-                        height: 1.4,
-                        color: Caza.muted),
+                      fontFamily: Caza.ui,
+                      fontSize: 10.5,
+                      height: 1.4,
+                      color: Caza.muted,
+                    ),
                   ),
                 ],
               ),
             ),
-            if (flecha)
-              const Icon(Icons.arrow_forward_rounded,
-                  size: 15, color: Caza.muted),
+            if (control != null) ...[
+              const SizedBox(width: 8),
+              control!,
+            ] else if (flecha)
+              const Icon(
+                Icons.arrow_forward_rounded,
+                size: 15,
+                color: Caza.muted,
+              ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Franja de "sin conexión" debajo del buscador (F7), igual que en la web.
+class _AvisoSinRed extends StatefulWidget {
+  const _AvisoSinRed();
+
+  @override
+  State<_AvisoSinRed> createState() => _AvisoSinRedState();
+}
+
+class _AvisoSinRedState extends State<_AvisoSinRed> {
+  late final StreamSubscription<List<ConnectivityResult>> _suscripcion;
+  bool _sinRed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _suscripcion = Connectivity().onConnectivityChanged.listen((estado) {
+      final sinRed = estado.every((r) => r == ConnectivityResult.none);
+      if (sinRed != _sinRed && mounted) setState(() => _sinRed = sinRed);
+    });
+  }
+
+  @override
+  void dispose() {
+    _suscripcion.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_sinRed) return const SizedBox.shrink();
+    return Container(
+      width: double.infinity,
+      color: Caza.amarillo,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+      child: const Row(
+        children: [
+          Icon(Icons.wifi_off_rounded, size: 15, color: Caza.tinta),
+          SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'Sin conexión. Se muestran las ofertas guardadas.',
+              style: TextStyle(
+                fontFamily: Caza.ui,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: Caza.tinta,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

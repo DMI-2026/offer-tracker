@@ -1,12 +1,24 @@
-// Datos y estado del port: mismos JSON que la web (assets/datos) y las mismas
-// derivaciones de js/estado.js. La persistencia usa shared_preferences con la
-// misma forma que el almacen de la web.
+// Datos y estado de CazaApp: catálogo de ofertas + sesión nativa (S1) y
+// sincronización de Guardados (favoritos/{id}) y Alertas (alertas/{uid}_0..49)
+// en Cloud Firestore (D-10, H-03, H-04, C-18, C-21).
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uuid/uuid.dart';
+
+import '../alertas/alerta_guardada.dart';
+import '../alertas/repositorio_alertas.dart';
+import '../core/validacion.dart';
+import '../favoritos/favorito_guardado.dart';
+import '../favoritos/repositorio_favoritos.dart';
+import '../notificaciones/servicio_avisos_push.dart';
+import '../nube/repositorio_ofertas_nube.dart';
+import '../sesion/auth_repository.dart';
+import '../sesion/usuario_sesion.dart';
 
 class Tienda {
   const Tienda(this.nombre, this.icono);
@@ -65,7 +77,7 @@ class Producto {
     return (((max - precioMin) / max) * 100).round();
   }
 
-  /// Serie determinista de 30 días, igual que js/estado.js.
+  /// Serie determinista de 30 días, respaldo visual del catálogo local.
   List<double> historial({int dias = 30}) {
     var semilla = 0;
     for (final c in id.codeUnits) {
@@ -84,68 +96,17 @@ class Producto {
   }
 }
 
-class Alerta {
-  Alerta({
-    required this.id,
-    required this.productoId,
-    required this.objetivo,
-    this.activa = true,
-    this.notificada = false,
-  });
+/// Favorito en Firestore junto con su ficha del catálogo actual (si coincide).
+class ItemGuardado {
+  const ItemGuardado({required this.favorito, this.producto});
 
-  final String id;
-  final String productoId;
-  final int objetivo;
-  bool activa;
-  bool notificada;
+  final FavoritoGuardado favorito;
+  final Producto? producto;
 
-  Map<String, dynamic> aJson() => {
-        'id': id,
-        'productoId': productoId,
-        'objetivo': objetivo,
-        'activa': activa,
-        'notificada': notificada,
-      };
-
-  factory Alerta.desdeJson(Map<String, dynamic> j) => Alerta(
-        id: '${j['id']}',
-        productoId: '${j['productoId']}',
-        objetivo: (j['objetivo'] as num).toInt(),
-        activa: j['activa'] != false,
-        notificada: j['notificada'] == true,
-      );
-}
-
-class Sesion {
-  const Sesion({
-    required this.correo,
-    this.nombre = '',
-    this.verificado = false,
-    this.idToken = '',
-    this.refreshToken = '',
-  });
-
-  final String correo;
-  final String nombre;
-  final bool verificado;
-  final String idToken;
-  final String refreshToken;
-
-  Map<String, dynamic> aJson() => {
-        'correo': correo,
-        'nombre': nombre,
-        'verificado': verificado,
-        'idToken': idToken,
-        'refreshToken': refreshToken,
-      };
-
-  factory Sesion.desdeJson(Map<String, dynamic> j) => Sesion(
-        correo: '${j['correo'] ?? ''}',
-        nombre: '${j['nombre'] ?? ''}',
-        verificado: j['verificado'] == true,
-        idToken: '${j['idToken'] ?? ''}',
-        refreshToken: '${j['refreshToken'] ?? ''}',
-      );
+  String get nombre => producto?.nombre ?? favorito.producto;
+  String get tienda => favorito.tienda;
+  int get precioCentavos => producto?.precioMin ?? favorito.precioCentavos;
+  String get img => producto?.img ?? '';
 }
 
 /// Utilidades de formato idénticas a js/util.js.
@@ -180,13 +141,33 @@ abstract final class Formato {
   }
 }
 
-/// Catálogo + estado de la app (equivalente a CazaApp.runtime + CazaEstado).
+/// Catálogo + estado de sesión, guardados y alertas en Cloud Firestore.
 class CazaEstado extends ChangeNotifier {
-  CazaEstado._(this._prefs);
+  CazaEstado._({
+    required SharedPreferences prefs,
+    required this.authRepository,
+    required this.repositorioFavoritos,
+    required this.repositorioAlertas,
+    this.avisos,
+  }) : _prefs = prefs;
 
-  static const _clave = 'cazaofertas.v1';
+  /// Clave heredada de v1.0.1 local: se migra al iniciar sesión y se borra
+  /// para no dejar tokens ni listas locales desincronizadas (S1, D-10).
+  static const _claveLegada = 'cazaofertas.v1';
+
+  /// Mismo tope de alertas por cuenta que firestore.rules y la API (C-21).
+  static const int maxAlertas = 50;
+
+  static const String mensajeVerificarAlertas =
+      'Verifica tu correo en Cuenta para crear o editar alertas.';
 
   final SharedPreferences _prefs;
+  final AuthRepository authRepository;
+  final RepositorioFavoritos repositorioFavoritos;
+  final RepositorioAlertas repositorioAlertas;
+  final ServicioAvisosPush? avisos;
+  final Uuid _uuid = const Uuid();
+
   final Map<String, Tienda> tiendas = {};
   List<String> categorias = const [];
   List<Producto> _catalogoLocal = const [];
@@ -195,30 +176,164 @@ class CazaEstado extends ChangeNotifier {
   Map<String, List<double>> historialReal = {};
 
   String consulta = '';
-  List<String> favoritos = [];
-  List<Alerta> alertas = [];
-  Sesion? sesion;
+  UsuarioSesion? _sesion;
+  List<FavoritoGuardado> _favoritos = const [];
+  List<AlertaGuardada> _alertas = const [];
+  bool _cargandoNube = false;
+  String? _errorNube;
+  bool _disposed = false;
+  StreamSubscription<UsuarioSesion?>? _suscripcionSesion;
 
-  static Future<CazaEstado> cargar() async {
+  UsuarioSesion? get sesion => _sesion;
+  bool get tieneSesion => _sesion != null;
+  bool get correoVerificado => _sesion?.correoVerificado ?? false;
+  List<FavoritoGuardado> get favoritos => _favoritos;
+  List<AlertaGuardada> get alertas => _alertas;
+  bool get cargandoNube => _cargandoNube;
+  String? get errorNube => _errorNube;
+
+  static Future<CazaEstado> cargar({
+    required AuthRepository authRepository,
+    required RepositorioFavoritos repositorioFavoritos,
+    required RepositorioAlertas repositorioAlertas,
+    ServicioAvisosPush? avisos,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
-    final estado = CazaEstado._(prefs);
+    final estado = CazaEstado._(
+      prefs: prefs,
+      authRepository: authRepository,
+      repositorioFavoritos: repositorioFavoritos,
+      repositorioAlertas: repositorioAlertas,
+      avisos: avisos,
+    );
     await estado._cargarDatos();
-    estado._cargarGuardado();
+    await estado._iniciarEscuchaSesion();
     return estado;
+  }
+
+  void _notificar() {
+    if (!_disposed) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    unawaited(_suscripcionSesion?.cancel());
+    super.dispose();
+  }
+
+  Future<void> _iniciarEscuchaSesion() async {
+    final primerEvento = Completer<void>();
+    _suscripcionSesion = authRepository.sesion.listen(
+      (usuario) async {
+        await _aplicarUsuario(usuario);
+        if (!primerEvento.isCompleted) primerEvento.complete();
+      },
+      onError: (_) {
+        if (!primerEvento.isCompleted) primerEvento.complete();
+      },
+    );
+    await primerEvento.future.timeout(
+      const Duration(seconds: 2),
+      onTimeout: () {},
+    );
+  }
+
+  Future<void> _aplicarUsuario(UsuarioSesion? usuario) async {
+    final uidAnterior = _sesion?.id;
+    _sesion = usuario;
+    if (usuario == null) {
+      _favoritos = const [];
+      _alertas = const [];
+      _cargandoNube = false;
+      _errorNube = null;
+      _notificar();
+      return;
+    }
+    if (uidAnterior != usuario.id) {
+      unawaited(avisos?.iniciarSesion(usuario.id));
+      await _migrarFavoritosLegados(usuario.id);
+      await recargarNube();
+    } else {
+      _notificar();
+    }
+  }
+
+  Future<void> _migrarFavoritosLegados(String uid) async {
+    final crudo = _prefs.getString(_claveLegada);
+    if (crudo == null) return;
+    await _prefs.remove(_claveLegada);
+    try {
+      final j = jsonDecode(crudo) as Map<String, Object?>;
+      final ids = (j['favoritos'] as List<Object?>?) ?? const [];
+      if (ids.isEmpty) return;
+      final actuales = await repositorioFavoritos.listar(uid);
+      final clavesActuales = actuales.map((f) => f.claveOferta).toSet();
+      for (final item in ids) {
+        final prod = porId('$item');
+        if (prod == null) continue;
+        final nombre = nombreProductoRegla(prod);
+        final tienda = nombreTiendaDe(prod);
+        final clave = FavoritoGuardado.clave(producto: nombre, tienda: tienda);
+        if (clavesActuales.contains(clave)) continue;
+        await repositorioFavoritos.guardar(
+          FavoritoGuardado(
+            id: _uuid.v4(),
+            uid: uid,
+            producto: nombre,
+            tienda: tienda,
+            precioCentavos: prod.precioMin,
+            moneda: 'MXN',
+            creado: DateTime.now().toUtc().toIso8601String(),
+          ),
+        );
+        clavesActuales.add(clave);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> recargarNube() async {
+    final usuario = _sesion;
+    if (usuario == null) return;
+    _cargandoNube = true;
+    _errorNube = null;
+    _notificar();
+    try {
+      final resultados = await Future.wait<Object>([
+        repositorioFavoritos.listar(usuario.id),
+        repositorioAlertas.listar(usuario.id),
+      ]);
+      if (_sesion?.id != usuario.id) return;
+      _favoritos = resultados[0] as List<FavoritoGuardado>;
+      _alertas = resultados[1] as List<AlertaGuardada>;
+    } catch (error) {
+      _errorNube = _mensajeNube(error, 'cargar tus datos');
+    } finally {
+      _cargandoNube = false;
+      _notificar();
+    }
+  }
+
+  static Future<String> _leerTextoAsset(String ruta) async {
+    final datos = await rootBundle.load(ruta);
+    return utf8.decode(
+      datos.buffer.asUint8List(datos.offsetInBytes, datos.lengthInBytes),
+    );
   }
 
   Future<void> _cargarDatos() async {
     final catalogoJson =
-        jsonDecode(await rootBundle.loadString('assets/datos/catalogo.json'))
-            as Map<String, dynamic>;
-    final jsonTiendas = catalogoJson['tiendas'] as Map<String, dynamic>;
+        jsonDecode(await _leerTextoAsset('assets/datos/catalogo.json'))
+            as Map<String, Object?>;
+    final jsonTiendas = catalogoJson['tiendas'] as Map<String, Object?>;
     for (final e in jsonTiendas.entries) {
-      final t = e.value as Map<String, dynamic>;
+      final t = e.value as Map<String, Object?>;
       tiendas[e.key] = Tienda('${t['nombre']}', '${t['icono']}');
     }
-    categorias = (catalogoJson['categorias'] as List).map((e) => '$e').toList();
-    _catalogoLocal = (catalogoJson['productos'] as List).map((e) {
-      final p = e as Map<String, dynamic>;
+    categorias =
+        (catalogoJson['categorias'] as List<Object?>).map((e) => '$e').toList();
+    _catalogoLocal = (catalogoJson['productos'] as List<Object?>).map((e) {
+      final p = e as Map<String, Object?>;
       return Producto(
         id: '${p['id']}',
         nombre: '${p['nombre']}',
@@ -226,8 +341,8 @@ class CazaEstado extends ChangeNotifier {
         categoria: '${p['categoria']}',
         desc: '${p['desc']}',
         img: '${p['img']}',
-        ofertas: (p['ofertas'] as List).map((o) {
-          final of = o as Map<String, dynamic>;
+        ofertas: (p['ofertas'] as List<Object?>).map((o) {
+          final of = o as Map<String, Object?>;
           return Oferta(
             t: '${of['t']}',
             precio: (of['precio'] as num).toInt(),
@@ -241,12 +356,12 @@ class CazaEstado extends ChangeNotifier {
     var reales = <Producto>[];
     try {
       final ofertas =
-          jsonDecode(await rootBundle.loadString('assets/datos/ofertas.json'))
-              as Map<String, dynamic>;
-      final lista = ofertas['ofertas'] as List;
+          jsonDecode(await _leerTextoAsset('assets/datos/ofertas.json'))
+              as Map<String, Object?>;
+      final lista = ofertas['ofertas'] as List<Object?>;
       reales = [
         for (var i = 0; i < lista.length; i++)
-          _ofertaRealAProducto(lista[i] as Map<String, dynamic>, i),
+          _ofertaRealAProducto(lista[i] as Map<String, Object?>, i),
       ];
     } catch (_) {
       reales = [];
@@ -256,28 +371,31 @@ class CazaEstado extends ChangeNotifier {
 
     try {
       final hist =
-          jsonDecode(await rootBundle.loadString('assets/datos/historial.json'))
-              as Map<String, dynamic>;
-      final series = hist['series'] as Map<String, dynamic>?;
+          jsonDecode(await _leerTextoAsset('assets/datos/historial.json'))
+              as Map<String, Object?>;
+      final series = hist['series'] as Map<String, Object?>?;
       if (series != null) {
         for (final e in series.entries) {
-          final puntos = (e.value as List);
-          historialReal[e.key] = puntos
+          final puntos = e.value as List<Object?>;
+          final valores = puntos
               .map((p) {
                 if (p is num) return p.toDouble();
-                if (p is Map && p['precio'] is num) {
+                if (p is Map<String, Object?> && p['precio'] is num) {
                   return (p['precio'] as num).toDouble();
                 }
                 return 0.0;
               })
               .where((v) => v > 0)
               .toList();
+          historialReal[e.key] = valores;
+          historialReal['real-${e.key}'] = valores;
+          historialReal['real-po-${e.key}'] = valores;
         }
       }
     } catch (_) {}
   }
 
-  Producto _ofertaRealAProducto(Map<String, dynamic> o, int indice) {
+  Producto _ofertaRealAProducto(Map<String, Object?> o, int indice) {
     final tiendaNombre = '${o['tienda'] ?? 'Tienda'}';
     final clave = _claveTiendaReal(tiendaNombre);
     final fecha = DateTime.tryParse('${o['fecha'] ?? ''}');
@@ -295,10 +413,11 @@ class CazaEstado extends ChangeNotifier {
       enlace: '${o['enlace'] ?? ''}',
       ofertas: [
         Oferta(
-            t: clave,
-            precio: (o['precioCentavos'] as num? ?? 0).toInt(),
-            sinEnvio: true,
-            hace: minutos),
+          t: clave,
+          precio: (o['precioCentavos'] as num? ?? 0).toInt(),
+          sinEnvio: true,
+          hace: minutos,
+        ),
       ],
     );
   }
@@ -325,32 +444,22 @@ class CazaEstado extends ChangeNotifier {
     return 'https://images.weserv.nl/?url=${Uri.encodeComponent(grande)}&w=360&output=jpg&q=82';
   }
 
-  void _cargarGuardado() {
-    final crudo = _prefs.getString(_clave);
-    if (crudo == null) return;
-    try {
-      final j = jsonDecode(crudo) as Map<String, dynamic>;
-      favoritos = ((j['favoritos'] as List?) ?? []).map((e) => '$e').toList();
-      alertas = ((j['alertas'] as List?) ?? [])
-          .map((e) => Alerta.desdeJson(e as Map<String, dynamic>))
-          .toList();
-      final s = j['sesion'];
-      if (s is Map<String, dynamic>) sesion = Sesion.desdeJson(s);
-    } catch (_) {}
+  /// Nombre ajustado al rango 2..120 de firestore.rules (C-18).
+  String nombreProductoRegla(Producto p) {
+    final limpio = Validadores.recortar(
+        Validadores.limpiar(p.nombre), LimitesApp.productoMax);
+    return limpio.length >= LimitesApp.productoMin ? limpio : 'Oferta';
   }
 
-  void persistir() {
-    _prefs.setString(
-      _clave,
-      jsonEncode({
-        'favoritos': favoritos,
-        'alertas': alertas.map((a) => a.aJson()).toList(),
-        'sesion': sesion?.aJson(),
-      }),
-    );
+  /// Tienda ajustada al rango 2..80 de firestore.rules (C-18).
+  String nombreTiendaDe(Producto p) {
+    final crudo = tiendas[p.mejor.t]?.nombre ?? p.mejor.t;
+    final limpio =
+        Validadores.recortar(Validadores.limpiar(crudo), LimitesApp.tiendaMax);
+    return limpio.length >= LimitesApp.tiendaMin ? limpio : 'Tienda';
   }
 
-  // ---- búsqueda y favoritos (mismas reglas que js/filtros.js) ----
+  // ---- búsqueda y guardados en Cloud Firestore ----
 
   List<Producto> get listaBase {
     final q = Formato.normalizar(consulta);
@@ -375,78 +484,267 @@ class CazaEstado extends ChangeNotifier {
     return null;
   }
 
-  bool esFavorito(String id) => favoritos.contains(id);
-
-  /// Devuelve true si queda guardado.
-  bool alternarFavorito(Producto p) {
-    if (favoritos.contains(p.id)) {
-      favoritos.remove(p.id);
-      persistir();
-      notifyListeners();
-      return false;
+  FavoritoGuardado? favoritoDeProducto(Producto p) {
+    final claves = {
+      FavoritoGuardado.clave(
+        producto: nombreProductoRegla(p),
+        tienda: nombreTiendaDe(p),
+      ),
+      FavoritoGuardado.clave(
+        producto: p.nombre,
+        tienda: tiendas[p.mejor.t]?.nombre ?? p.mejor.t,
+      ),
+    };
+    for (final fav in _favoritos) {
+      if (claves.contains(fav.claveOferta)) return fav;
     }
-    favoritos.insert(0, p.id);
-    persistir();
-    notifyListeners();
-    return true;
+    return null;
   }
 
-  List<Producto> get productosGuardados =>
-      favoritos.map(porId).whereType<Producto>().toList();
+  bool esFavorito(Producto p) => favoritoDeProducto(p) != null;
 
-  void quitarFavorito(String id) {
-    favoritos.remove(id);
-    persistir();
-    notifyListeners();
-  }
-
-  // ---- alertas ----
-
-  void crearAlerta(Producto p, int objetivo) {
-    alertas.insert(
-      0,
-      Alerta(
-          id: 'a${DateTime.now().millisecondsSinceEpoch}',
-          productoId: p.id,
-          objetivo: objetivo),
-    );
-    persistir();
-    notifyListeners();
-  }
-
-  void alternarAlerta(String id) {
-    for (final a in alertas) {
-      if (a.id == id) {
-        a.activa = !a.activa;
-        a.notificada = false;
+  Producto? productoDeFavorito(FavoritoGuardado fav) {
+    for (final p in catalogo) {
+      final clave = FavoritoGuardado.clave(
+        producto: nombreProductoRegla(p),
+        tienda: nombreTiendaDe(p),
+      );
+      if (clave == fav.claveOferta) return p;
+    }
+    final objetivo = Formato.normalizar(fav.producto);
+    for (final p in catalogo) {
+      if (Formato.normalizar(nombreProductoRegla(p)) == objetivo ||
+          Formato.normalizar(p.nombre) == objetivo) {
+        return p;
       }
     }
-    persistir();
-    notifyListeners();
+    return null;
   }
 
-  void borrarAlerta(String id) {
-    alertas.removeWhere((a) => a.id == id);
-    persistir();
-    notifyListeners();
+  List<ItemGuardado> get itemsGuardados => [
+        for (final fav in _favoritos)
+          ItemGuardado(favorito: fav, producto: productoDeFavorito(fav)),
+      ];
+
+  Future<({bool? guardado, String? error})> alternarFavorito(Producto p) async {
+    final usuario = _sesion;
+    if (usuario == null) {
+      return (guardado: null, error: 'Inicia sesión para guardar favoritos.');
+    }
+    final previo = favoritoDeProducto(p);
+    try {
+      if (previo != null) {
+        await repositorioFavoritos.eliminar(previo.id);
+        _favoritos = await repositorioFavoritos.listar(usuario.id);
+        _notificar();
+        return (guardado: false, error: null);
+      }
+      await repositorioFavoritos.guardar(
+        FavoritoGuardado(
+          id: _uuid.v4(),
+          uid: usuario.id,
+          producto: nombreProductoRegla(p),
+          tienda: nombreTiendaDe(p),
+          precioCentavos: p.precioMin,
+          moneda: 'MXN',
+          creado: DateTime.now().toUtc().toIso8601String(),
+        ),
+      );
+      _favoritos = await repositorioFavoritos.listar(usuario.id);
+      _notificar();
+      return (guardado: true, error: null);
+    } catch (error) {
+      return (
+        guardado: null,
+        error: _mensajeNube(error, 'actualizar tus guardados'),
+      );
+    }
   }
 
-  // ---- sesión ----
-
-  void guardarSesion(Sesion s) {
-    sesion = s;
-    persistir();
-    notifyListeners();
+  Future<String?> quitarFavoritoPorId(String favoritoId) async {
+    final usuario = _sesion;
+    if (usuario == null) return 'Inicia sesión para modificar tus guardados.';
+    try {
+      await repositorioFavoritos.eliminar(favoritoId);
+      _favoritos = await repositorioFavoritos.listar(usuario.id);
+      _notificar();
+      return null;
+    } catch (error) {
+      return _mensajeNube(error, 'quitar el guardado');
+    }
   }
 
-  void cerrarSesion() {
-    sesion = null;
-    persistir();
-    notifyListeners();
+  // ---- alertas en Cloud Firestore (ranuras {uid}_0..49, C-21 y D-15) ----
+
+  /// Busca la oferta más barata de hoy que coincida con el término de la alerta
+  /// (misma regla de palabras que avisosServicio.js en la API, D-15).
+  Producto? productoParaAlerta(AlertaGuardada alerta) {
+    final terminoNorm = Formato.normalizar(alerta.termino);
+    for (final p in catalogo) {
+      if (Formato.normalizar(nombreProductoRegla(p)) == terminoNorm ||
+          Formato.normalizar(p.nombre) == terminoNorm) {
+        return p;
+      }
+    }
+    final palabras = terminoNorm
+        .split(RegExp(r'[^a-z0-9]+'))
+        .where((w) => w.length >= 2)
+        .toList();
+    if (palabras.isEmpty) return null;
+    Producto? mejorCoincidencia;
+    for (final p in catalogo) {
+      final palabrasTitulo = Formato.normalizar(p.nombre)
+          .split(RegExp(r'[^a-z0-9]+'))
+          .where((w) => w.isNotEmpty)
+          .toSet();
+      final coincide = palabras.every(
+        (w) =>
+            palabrasTitulo.contains(w) ||
+            palabrasTitulo.contains('${w}s') ||
+            palabrasTitulo.contains('${w}es'),
+      );
+      if (!coincide) continue;
+      if (mejorCoincidencia == null ||
+          p.precioMin < mejorCoincidencia.precioMin) {
+        mejorCoincidencia = p;
+      }
+    }
+    return mejorCoincidencia;
+  }
+
+  Future<String?> crearAlertaProducto(Producto p, int objetivoCentavos) =>
+      crearAlertaTermino(nombreProductoRegla(p), objetivoCentavos);
+
+  Future<String?> crearAlertaTermino(
+    String termino,
+    int objetivoCentavos,
+  ) async {
+    final usuario = _sesion;
+    if (usuario == null) return 'Inicia sesión para crear alertas.';
+    final limpio = Validadores.recortar(
+        Validadores.limpiar(termino), LimitesApp.productoMax);
+    final invalido = Validadores.producto(limpio) ??
+        Validadores.precioCentavos(objetivoCentavos);
+    if (invalido != null) return invalido;
+    if (!usuario.correoVerificado) return mensajeVerificarAlertas;
+    try {
+      final ocupadas = (await repositorioAlertas.listar(usuario.id))
+          .map((a) => a.id)
+          .toSet();
+      String? libre;
+      for (var n = 0; n < maxAlertas; n++) {
+        final candidato = '${usuario.id}_$n';
+        if (!ocupadas.contains(candidato)) {
+          libre = candidato;
+          break;
+        }
+      }
+      if (libre == null) {
+        return 'Llegaste al máximo de $maxAlertas alertas. Borra alguna para crear otra.';
+      }
+      await repositorioAlertas.crear(
+        AlertaGuardada(
+          id: libre,
+          uid: usuario.id,
+          termino: limpio,
+          objetivoCentavos: objetivoCentavos,
+          activa: true,
+          creado: DateTime.now().toUtc().toIso8601String(),
+        ),
+      );
+      _alertas = await repositorioAlertas.listar(usuario.id);
+      _notificar();
+      return null;
+    } catch (error) {
+      return _mensajeNube(error, 'guardar la alerta');
+    }
+  }
+
+  Future<String?> alternarAlerta(AlertaGuardada alerta) async {
+    final usuario = _sesion;
+    if (usuario == null) return 'Inicia sesión para editar alertas.';
+    if (!usuario.correoVerificado) return mensajeVerificarAlertas;
+    try {
+      await repositorioAlertas.actualizar(
+        alerta.copiarCon(activa: !alerta.activa),
+      );
+      _alertas = await repositorioAlertas.listar(usuario.id);
+      _notificar();
+      return null;
+    } catch (error) {
+      return _mensajeNube(error, 'actualizar la alerta');
+    }
+  }
+
+  Future<String?> borrarAlerta(String id) async {
+    final usuario = _sesion;
+    if (usuario == null) return 'Inicia sesión para borrar alertas.';
+    try {
+      await repositorioAlertas.borrar(id);
+      _alertas = await repositorioAlertas.listar(usuario.id);
+      _notificar();
+      return null;
+    } catch (error) {
+      return _mensajeNube(error, 'borrar la alerta');
+    }
+  }
+
+  // ---- autenticación (SDK nativo + flutter_secure_storage) ----
+
+  Future<UsuarioSesion?> iniciarSesion(String correo, String contrasena) async {
+    final usuario = await authRepository.iniciarSesion(
+      correo: correo.trim(),
+      contrasena: contrasena,
+    );
+    if (usuario != null) await _aplicarUsuario(usuario);
+    return usuario;
+  }
+
+  Future<UsuarioSesion?> registrar(
+    String nombre,
+    String correo,
+    String contrasena,
+  ) async {
+    final usuario = await authRepository.registrar(
+      correo: correo.trim(),
+      contrasena: contrasena,
+      nombre: nombre.trim(),
+    );
+    if (usuario != null) await _aplicarUsuario(usuario);
+    return usuario;
+  }
+
+  Future<void> recuperarContrasena(String correo) =>
+      authRepository.recuperarContrasena(correo: correo.trim());
+
+  Future<void> reenviarVerificacion() => authRepository.reenviarVerificacion();
+
+  Future<bool> comprobarVerificacion() async {
+    final verificado = await authRepository.comprobarVerificacion();
+    if (verificado && _sesion != null) {
+      _sesion = _sesion!.conCorreoVerificado(true);
+      _notificar();
+    }
+    return verificado;
+  }
+
+  Future<void> cerrarSesion() async {
+    await avisos?.cerrarSesion();
+    await authRepository.cerrarSesion();
+    await _aplicarUsuario(null);
   }
 
   void buscar(String texto) {
     consulta = texto;
-    notifyListeners();
+    _notificar();
+  }
+
+  String _mensajeNube(Object error, String accion) {
+    final falla = nubeFailureDeError(error);
+    return switch (falla) {
+      PermisoNube() => 'No tienes permiso para $accion.',
+      ConexionNube() => 'Sin conexión: no se pudo $accion. Revisa tu red.',
+      NubeDesconocida() => 'No se pudo $accion. Inténtalo de nuevo.',
+    };
   }
 }

@@ -5,11 +5,9 @@ import 'package:flutter/material.dart';
 import 'ajustes/servicio_permisos.dart';
 import 'alertas/repositorio_alertas.dart';
 import 'busqueda/repositorio_productos.dart';
-import 'busqueda/repositorio_productos_con_cache.dart';
 import 'busqueda/servicio_conectividad.dart';
 import 'busqueda/servicio_voz.dart';
 import 'capacidades/servicios_capacidades.dart';
-import 'core/api_url.dart';
 import 'core/app_check.dart';
 import 'diseno/preferencias_tema.dart';
 import 'diseno/tema_app.dart';
@@ -17,7 +15,6 @@ import 'favoritos/repositorio_favoritos.dart';
 import 'firebase_options.dart';
 import 'notificaciones/servicio_avisos_push.dart';
 import 'notificaciones/servicio_notificaciones.dart';
-import 'nube/firestore_ofertas_repository.dart';
 import 'nube/repositorio_ofertas_nube.dart';
 import 'onboarding/onboarding_page.dart';
 import 'onboarding/preferencias_onboarding.dart';
@@ -25,21 +22,14 @@ import 'reportes/repositorio_reportes.dart';
 import 'sesion/auth_repository.dart';
 import 'sesion/firebase_auth_repository.dart';
 import 'sesion/puerta_sesion.dart';
+import 'web/app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await activarAppCheck();
-  final base = resolverUrlApi(
-    const String.fromEnvironment('API_BASE_URL'),
-    depuracion: kDebugMode,
-  );
-  if (base == urlApiInvalida) {
-    debugPrint('API_BASE_URL inválida: las búsquedas en línea se omiten.');
-  }
   final notificaciones = ServicioNotificacionesLocal();
   await notificaciones.inicializar();
-  // Avisos push de alertas (FCM): solo en Android e iOS.
   final avisos = !kIsWeb &&
           (defaultTargetPlatform == TargetPlatform.android ||
               defaultTargetPlatform == TargetPlatform.iOS)
@@ -51,22 +41,11 @@ Future<void> main() async {
           preferencias: PreferenciasAvisosLocales(),
         )
       : null;
-
-  final capacidades = ServiciosCapacidades();
   runApp(
-    CazaofertasApp(
-      repositorio: RepositorioProductosConCache(RepositorioProductosHttp(base)),
-      conectividad: ServicioConectividadDispositivo(),
-      servicioVoz: ServicioVozDispositivo(),
+    CazaApp(
       authRepository: FirebaseAuthRepository(),
-      repositorioOfertasNube: FirestoreOfertasRepository(),
       repositorioFavoritos: FirestoreFavoritosRepository(),
       repositorioAlertas: FirestoreAlertasRepository(),
-      repositorioReportes: FirestoreReportesRepository(),
-      capacidades: capacidades,
-      preferenciasTema: PreferenciasTemaLocales(),
-      preferenciasOnboarding: PreferenciasOnboardingLocales(),
-      notificaciones: notificaciones,
       avisos: avisos,
     ),
   );
