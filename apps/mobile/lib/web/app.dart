@@ -11,6 +11,8 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 
 import '../alertas/repositorio_alertas.dart';
+import '../core/validacion.dart';
+import '../diseno/dialogo_confirmacion.dart';
 import '../favoritos/repositorio_favoritos.dart';
 import '../notificaciones/dialogo_avisos.dart';
 import '../notificaciones/servicio_avisos_push.dart';
@@ -22,6 +24,7 @@ import 'qr.dart';
 import 'datos.dart';
 import 'ficha.dart';
 import 'identidad.dart';
+import 'servicios.dart';
 import 'sesion.dart';
 import 'ui.dart';
 
@@ -57,6 +60,7 @@ class CazaApp extends StatefulWidget {
     this.repositorioFavoritos,
     this.repositorioAlertas,
     this.avisos,
+    this.servicios,
   });
 
   final AuthRepository? authRepository;
@@ -64,12 +68,17 @@ class CazaApp extends StatefulWidget {
   final RepositorioAlertas? repositorioAlertas;
   final ServicioAvisosPush? avisos;
 
+  /// Servicios del dispositivo (compartir, WhatsApp, recordatorio, voz); sin
+  /// ellos se usan los reales. Las pruebas pasan dobles.
+  final ServiciosWeb? servicios;
+
   @override
   State<CazaApp> createState() => _CazaAppState();
 }
 
 class _CazaAppState extends State<CazaApp> {
   late final Future<CazaEstado> _estadoFuture;
+  late final ServiciosWeb _servicios = ServiciosWeb();
   CazaEstado? _instancia;
 
   @override
@@ -132,13 +141,16 @@ class _CazaAppState extends State<CazaApp> {
         }
         // TiendasDe va por encima de MaterialApp para que la ficha y el panel
         // de acceso (rutas nuevas) también vean el estado.
-        return TiendasDe(
-          estado: snap.data!,
-          child: MaterialApp(
-            title: 'Cazaofertas',
-            debugShowCheckedModeBanner: false,
-            theme: temaCazaofertas(),
-            home: const _Raiz(),
+        return ServiciosDeWeb(
+          servicios: widget.servicios ?? _servicios,
+          child: TiendasDe(
+            estado: snap.data!,
+            child: MaterialApp(
+              title: 'Cazaofertas',
+              debugShowCheckedModeBanner: false,
+              theme: temaCazaofertas(),
+              home: const _Raiz(),
+            ),
           ),
         );
       },
@@ -156,6 +168,7 @@ class _Raiz extends StatefulWidget {
 class _RaizState extends State<_Raiz> {
   final _buscador = TextEditingController();
   int _vista = 0;
+  bool _vozExplicada = false;
   StreamSubscription<void>? _suscripcionAvisos;
 
   @override
@@ -202,6 +215,49 @@ class _RaizState extends State<_Raiz> {
     estado.buscar(codigo);
   }
 
+  /// Búsqueda por voz: explica para qué se usa el micrófono (una vez por
+  /// sesión) antes de que el sistema pida el permiso. Sin permiso o sin
+  /// servicio de voz, se puede seguir escribiendo.
+  Future<void> _dictar() async {
+    final estado = TiendasDe.of(context);
+    final voz = ServiciosDeWeb.of(context).voz;
+    final mensajero = ScaffoldMessenger.of(context);
+    void aviso(String texto) => mensajero
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(texto), backgroundColor: Caza.tinta),
+      );
+    if (!_vozExplicada) {
+      final sigue = await confirmar(
+        context,
+        titulo: 'Buscar por voz',
+        mensaje: textoPropositoVoz,
+        cancelar: 'Ahora no',
+        aceptar: 'Continuar',
+      );
+      if (!sigue || !mounted) return;
+      _vozExplicada = true;
+    }
+    if (!await voz.disponible()) {
+      aviso(
+        'La búsqueda por voz no está disponible o no diste el permiso. '
+        'Puedes escribir el producto.',
+      );
+      return;
+    }
+    if (!mounted) return;
+    aviso('Escuchando…');
+    final texto = await voz.escuchar();
+    mensajero.hideCurrentSnackBar();
+    if (texto == null || texto.isEmpty) {
+      aviso('No te escuchamos. Toca el micrófono e intenta de nuevo.');
+      return;
+    }
+    final limpio = Validadores.recortar(texto, LimitesApp.busquedaMax);
+    _buscador.text = limpio;
+    estado.buscar(limpio);
+  }
+
   void _abrirFicha(Producto producto) {
     Navigator.of(context).push(
       PageRouteBuilder<void>(
@@ -238,6 +294,7 @@ class _RaizState extends State<_Raiz> {
               alIrAGuardados: () => _cambiarVista(1),
               alAbrirCuenta: _abrirAcceso,
               alEscanear: _escanear,
+              alDictar: _dictar,
             ),
             const _AvisoSinRed(),
             Expanded(
@@ -277,6 +334,7 @@ class _Topbar extends StatelessWidget {
     required this.alIrAGuardados,
     required this.alAbrirCuenta,
     required this.alEscanear,
+    required this.alDictar,
   });
 
   final TextEditingController controlador;
@@ -284,6 +342,7 @@ class _Topbar extends StatelessWidget {
   final VoidCallback alIrAGuardados;
   final VoidCallback alAbrirCuenta;
   final VoidCallback alEscanear;
+  final VoidCallback alDictar;
 
   @override
   Widget build(BuildContext context) {
@@ -344,6 +403,15 @@ class _Topbar extends StatelessWidget {
                         isCollapsed: true,
                       ),
                     ),
+                  ),
+                  IconButton(
+                    key: const Key('buscar-voz'),
+                    onPressed: alDictar,
+                    tooltip: 'Buscar con la voz',
+                    visualDensity: VisualDensity.compact,
+                    iconSize: 18,
+                    color: Caza.muted,
+                    icon: const Icon(Icons.mic_none_rounded),
                   ),
                   IconButton(
                     onPressed: alEscanear,

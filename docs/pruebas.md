@@ -100,6 +100,7 @@ Total automatizado: 333 + 47 + 180 + 22 + 292 = **874 pruebas**.
 | `test/ajustes/ajustes_page_test.dart` | Interruptor del recordatorio, permiso explicado y aviso de privacidad. #108: el aviso de privacidad no menciona un «correo del equipo» y la tarjeta de perfil no tiene ícono de editar. |
 | `test/alertas/alertas_controller_test.dart` | Alta, edición, pausa y baja de alertas/búsquedas guardadas con repositorio falso. Usa la primera ranura libre `{uid}_n` y reutiliza las borradas; con 50 no intenta crear otra; sin correo verificado no crea ni edita y explica cómo verificar (C-21). |
 | `test/busqueda/servicio_voz_test.dart` | Voz→texto con servicio disponible y sin micrófono. |
+| `test/web_capacidades_test.dart` | Diseño de la web (13): URL `wa.me` y número válido/inválido (O7), compartir sin datos personales (O10), recordatorio diario de las 9:00 que se programa y se cancela, permiso denegado y denegado para siempre con explicación y Ajustes del sistema (P3), apagar los avisos push borra el token y búsqueda por voz con explicación previa. |
 | `test/diseno/tema_app_test.dart` | Tema claro/oscuro y persistencia de la preferencia. |
 | `test/favoritos/favoritos_controller_test.dart` | Validación, guardado, alternancia, aislamiento por `uid` y recuperación tras error en Favoritos. |
 | `test/favoritos/favoritos_page_test.dart` | Cuatro estados de `FavoritosPage` (carga, error con reintento, vacío y datos con confirmación al quitar) y acciones rápidas de `InicioPage`. |

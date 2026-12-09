@@ -6,11 +6,13 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../core/validacion.dart';
 import '../notificaciones/dialogo_avisos.dart';
+import '../reportes/widgets/dialogo_telefono.dart';
 import 'acceso.dart';
 import 'app.dart';
 import 'datos.dart';
 import 'identidad.dart';
 import 'reporte.dart';
+import 'servicios.dart';
 import 'ui.dart';
 
 class FichaPantalla extends StatefulWidget {
@@ -29,6 +31,51 @@ class _FichaPantallaState extends State<FichaPantalla> {
   void dispose() {
     _objetivo.dispose();
     super.dispose();
+  }
+
+  void _aviso(BuildContext context, String texto) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(texto),
+          backgroundColor: Caza.tinta,
+          duration: const Duration(seconds: 3),
+        ),
+      );
+  }
+
+  /// O7: pide el número a 10 dígitos, lo valida y abre wa.me con el texto de
+  /// la oferta. No lee contactos ni guarda el número.
+  Future<void> _enviarPorWhatsApp(
+      BuildContext context, Producto producto) async {
+    final contacto = ServiciosDeWeb.of(context).contacto;
+    final telefono = await DialogoTelefono.mostrar(context);
+    if (telefono == null || !context.mounted) return;
+    if (!contacto.esTelefonoValido(telefono)) {
+      _aviso(context, 'Escribe un número válido de 10 dígitos.');
+      return;
+    }
+    final enviado = await contacto.enviarMensaje(
+      telefono: telefono,
+      mensaje: textoOferta(producto),
+    );
+    if (!enviado && context.mounted) {
+      _aviso(context, 'No se pudo abrir WhatsApp en este teléfono.');
+    }
+  }
+
+  /// O10: hoja de compartir del sistema con texto generado por la app.
+  Future<void> _compartir(BuildContext context, Producto producto) async {
+    final compartir = ServiciosDeWeb.of(context).compartir;
+    try {
+      await compartir.compartir(
+        texto: textoOferta(producto),
+        asunto: 'Cazaofertas',
+      );
+    } catch (_) {
+      if (context.mounted) _aviso(context, 'No se pudo compartir la oferta.');
+    }
   }
 
   @override
@@ -155,42 +202,15 @@ class _FichaPantallaState extends State<FichaPantalla> {
                                 const SizedBox(width: 6),
                                 _Pildora(
                                   icono: Icons.chat_bubble_outline_rounded,
-                                  texto: 'WhatsApp',
-                                  alTocar: () async {
-                                    final enlace = producto.enlace.isNotEmpty
-                                        ? producto.enlace
-                                        : 'https://dmi-2026.github.io/offer-tracker/';
-                                    final texto =
-                                        '${producto.nombre} · ${Formato.pesos(producto.mejor.precio)}\n$enlace';
-                                    await launchUrl(
-                                      Uri.parse(
-                                        'https://wa.me/?text=${Uri.encodeComponent(texto)}',
-                                      ),
-                                      mode: LaunchMode.externalApplication,
-                                    );
-                                  },
+                                  texto: 'Enviar por WhatsApp',
+                                  alTocar: () =>
+                                      _enviarPorWhatsApp(context, producto),
                                 ),
                                 const SizedBox(width: 6),
                                 _Pildora(
                                   icono: Icons.ios_share_rounded,
                                   texto: 'Compartir',
-                                  alTocar: () async {
-                                    final enlace = producto.enlace.isNotEmpty
-                                        ? producto.enlace
-                                        : 'https://dmi-2026.github.io/offer-tracker/';
-                                    await Clipboard.setData(ClipboardData(
-                                        text: '${producto.nombre}\n$enlace'));
-                                    if (context.mounted) {
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        const SnackBar(
-                                          content: Text('Enlace copiado.'),
-                                          backgroundColor: Caza.tinta,
-                                          duration: Duration(seconds: 2),
-                                        ),
-                                      );
-                                    }
-                                  },
+                                  alTocar: () => _compartir(context, producto),
                                 ),
                               ],
                             ),
