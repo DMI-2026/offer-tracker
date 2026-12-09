@@ -20,7 +20,17 @@ function crearAlmacen(storage, clave) {
     }
     return datos;
   }
-  return { leer, guardar };
+  /** Como guardar, pero devuelve false si el almacenamiento rechazó la escritura (cuota llena). */
+  function guardarSeguro(datos) {
+    if (!storage) return false;
+    try {
+      storage.setItem(k, JSON.stringify(datos));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  return { leer, guardar, guardarSeguro };
 }
 
 /** Devuelve la lista nueva de favoritos (no muta la original). */

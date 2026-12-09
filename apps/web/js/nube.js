@@ -178,6 +178,30 @@
     }
   }
 
+  /** Lee un documento por id (null si no existe, no hay sesión o falla la red). */
+  async function leer(coleccion, id) {
+    if (!disponible()) return null;
+    var s = await sesion();
+    if (!s || !s.uid) return null;
+    try {
+      var doc = await pedir(
+        base() + '/' + encodeURIComponent(coleccion) + '/' + encodeURIComponent(id),
+        { method: 'GET' },
+        s.idToken,
+      );
+      return documentoALista(doc);
+    } catch (error) {
+      return null;
+    }
+  }
+
+  /** uid de la sesión vigente, o null (para armar ids de ranura {uid}_N). */
+  async function uid() {
+    if (!disponible()) return null;
+    var s = await sesion();
+    return s && s.uid ? s.uid : null;
+  }
+
   async function borrar(coleccion, id) {
     if (!disponible()) return false;
     var s = await sesion();
@@ -192,5 +216,13 @@
     }
   }
 
-  return { disponible: disponible, listar: listar, guardar: guardar, borrar: borrar, aCampos: aCampos };
+  return {
+    disponible: disponible,
+    listar: listar,
+    leer: leer,
+    uid: uid,
+    guardar: guardar,
+    borrar: borrar,
+    aCampos: aCampos,
+  };
 });

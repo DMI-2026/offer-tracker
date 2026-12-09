@@ -56,4 +56,4 @@ Como persona registrada, quiero guardar productos favoritos para ver sus precios
 
 Pagos en línea (D-07), cupones y comparación de envíos.
 
-La versión web estaba fuera de alcance, pero se construyó y está publicada en GitHub Pages (`apps/web`, 2026-12-07) con un alcance menor que la app: ofertas del día de `datos/ofertas.json` (D-14), guardados y alertas en el navegador (avisan solo con la página abierta) e inicio de sesión con la misma cuenta. No tiene reportes, favoritos en la nube ni avisos push.
+La versión web estaba fuera de alcance, pero se construyó y está publicada en GitHub Pages (`apps/web`, 2026-12-07) con un alcance menor que la app: ofertas del día de `datos/ofertas.json` (D-14), guardados y alertas en el navegador (avisan solo con la página abierta) e inicio de sesión con la misma cuenta. Con sesión permite reportar precios (ranura `{uid}_N`, máximo 100, y foto reducida en la nube solo del dueño, #116); no tiene avisos push.

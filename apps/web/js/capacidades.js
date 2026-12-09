@@ -20,6 +20,12 @@
 
   // ---------------- P1 · foto ----------------
 
+  // La foto se reduce a 1024 px y se guarda como JPEG de máximo 300 000 bytes
+  // (base64 ≈ 400 000), el tope que aceptan las reglas de la nube.
+  var MAXIMO_PX = 1024;
+  var MAX_BYTES = 300000;
+  var CALIDADES = [0.6, 0.5, 0.4];
+
   function fotoDisponible() {
     return typeof document !== 'undefined' && typeof FileReader === 'function';
   }
@@ -45,13 +51,48 @@
           rechazar(new Error('No se eligió ninguna foto.'));
           return;
         }
-        reducir(archivo, op.maximo || 1024, op.calidad || 0.82).then(resolver, rechazar);
+        reducir(archivo, op.maximo || MAXIMO_PX).then(resolver, rechazar);
       });
       entrada.click();
     });
   }
 
-  function reducir(archivo, maximo, calidad) {
+  var PREFIJO_JPEG = 'data:image/jpeg;base64,';
+
+  /** Bytes reales de un data URL base64 (sin el relleno «=»). */
+  function bytesDeDataUrl(dataUrl) {
+    var base64 = String(dataUrl).split(',')[1] || '';
+    var relleno = (base64.match(/=+$/) || [''])[0].length;
+    return Math.floor((base64.length * 3) / 4) - relleno;
+  }
+
+  /**
+   * Codifica con la primera calidad que deje la foto en el límite (300 000
+   * bytes). `codificar(calidad)` devuelve un data URL JPEG. Si ninguna cabe,
+   * lanza un error con un mensaje claro.
+   */
+  function ajustarPeso(codificar, calidades, limite) {
+    var lista = calidades || CALIDADES;
+    var tope = limite || MAX_BYTES;
+    for (var i = 0; i < lista.length; i++) {
+      var dataUrl = codificar(lista[i]);
+      if (String(dataUrl).indexOf(PREFIJO_JPEG) !== 0) {
+        throw new Error('Este navegador no pudo preparar la foto.');
+      }
+      var bytes = bytesDeDataUrl(dataUrl);
+      if (bytes <= tope) {
+        return {
+          dataUrl: dataUrl,
+          datos: dataUrl.slice(PREFIJO_JPEG.length),
+          bytes: bytes,
+          calidad: lista[i],
+        };
+      }
+    }
+    throw new Error('La foto pesa demasiado; acércate más o elige otra');
+  }
+
+  function reducir(archivo, maximo) {
     return new Promise(function (resolver, rechazar) {
       var lector = new FileReader();
       lector.onerror = function () {
@@ -70,8 +111,16 @@
           lienzo.width = ancho;
           lienzo.height = alto;
           lienzo.getContext('2d').drawImage(imagen, 0, 0, ancho, alto);
-          var dataUrl = lienzo.toDataURL('image/jpeg', calidad);
-          resolver({ dataUrl: dataUrl, ancho: ancho, alto: alto, bytes: Math.round((dataUrl.length * 3) / 4) });
+          try {
+            var foto = ajustarPeso(function (calidad) {
+              return lienzo.toDataURL('image/jpeg', calidad);
+            });
+            foto.ancho = ancho;
+            foto.alto = alto;
+            resolver(foto);
+          } catch (error) {
+            rechazar(error);
+          }
         };
         imagen.src = String(lector.result);
       };
@@ -191,7 +240,13 @@
 
   return {
     zonas: ZONAS,
-    foto: { disponible: fotoDisponible, elegir: elegirFoto },
+    foto: {
+      disponible: fotoDisponible,
+      elegir: elegirFoto,
+      ajustarPeso: ajustarPeso,
+      bytesDeDataUrl: bytesDeDataUrl,
+      MAX_BYTES: MAX_BYTES,
+    },
     ubicacion: { disponible: ubicacionDisponible, obtener: obtenerUbicacion },
     qr: { disponible: qrDisponible, escanear: escanearCodigo },
     contacto: { whatsapp: whatsapp, llamar: llamar },
