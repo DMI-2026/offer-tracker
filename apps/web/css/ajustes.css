@@ -423,3 +423,22 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 600; letter-spacing: 
 }
 .aviso-version span { flex: 1; }
 .aviso-version .btn-fantasma { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .35); }
+
+/* ---------------- recuperar contraseña (sección aparte) ---------------- */
+.recuperar-titulo {
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -.6px;
+  color: var(--tinta);
+}
+.recuperar-texto {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.auth-ok {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #0b7a55;
+}

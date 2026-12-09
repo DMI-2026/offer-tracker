@@ -464,7 +464,9 @@ class _Inicio extends StatelessWidget {
               ),
               SeccionCab(
                 titulo: 'OFERTAS',
-                dato: '${base.length} productos',
+                dato: base.length == 1
+                    ? '1 producto'
+                    : '${base.length} productos',
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -530,7 +532,7 @@ class _Inicio extends StatelessWidget {
                     alGuardar: () => estado.alternarFavorito(producto),
                   );
                 },
-                childCount: base.length * 12,
+                childCount: base.length,
               ),
             ),
           ),

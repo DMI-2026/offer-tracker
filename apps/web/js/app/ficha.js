@@ -136,7 +136,12 @@
       boton.innerHTML = '<span class="ico" data-icono="heart"></span>' + (activo ? 'Guardado' : 'Guardar producto');
       Iconos.pintar(boton);
     });
-    $('#ficha-alerta').addEventListener('click', function () {
+    $('#ficha-alerta').addEventListener('click', async function () {
+      // El permiso de avisos se pide justo aquí, como en el teléfono: aparece
+      // el diálogo del navegador, no un botón aparte.
+      if (Avisos && Avisos.soportadas && Avisos.soportadas() && Avisos.permiso() === 'default') {
+        await Avisos.pedirPermiso();
+      }
       var objetivo = Validacion.precioCentavosDesdeInput($('#alerta-objetivo').value);
       if (objetivo == null) {
         avisar('Escribe un monto objetivo válido.');

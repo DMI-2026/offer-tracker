@@ -33,8 +33,6 @@
 
   function renderAjustes(contenedor) {
     if (!contenedor) return;
-    var permiso = estadoAvisos();
-    var activos = estado.avisos !== false;
     var reportes = estado.reportes || [];
     var pendientes = reportes.filter(function (r) { return r.pendiente; }).length;
     var conSesion = !!estado.sesion;
@@ -44,23 +42,9 @@
     caja.innerHTML =
       '<div class="seccion-cab" style="padding:18px 0 6px"><h2>Ajustes y privacidad</h2></div>' +
 
-      fila('camara', 'Cámara y galería',
-        Cap && Cap.foto.disponible()
-          ? 'Se piden solo al reportar un precio. La foto se reduce antes de guardarse.'
-          : 'Este navegador no permite fotos; puedes reportar sin foto.',
+      fila('privacidad', 'Permisos',
+        'La app los pide en el momento en que los usas: cámara al reportar, ubicación al reportar y avisos al crear una alerta.',
         '') +
-
-      fila('ubicacion', 'Ubicación',
-        Cap && Cap.ubicacion.disponible()
-          ? 'Se pide solo al tocar «Usar mi ubicación». Si la niegas, eliges una zona.'
-          : 'Este dispositivo no comparte ubicación; usa la zona de la lista.',
-        '') +
-
-      fila('alerta', 'Avisos de precio',
-        textoAvisos(permiso),
-        '<button class="interruptor' + (activos && permiso === 'granted' ? ' activo' : '') +
-        '" id="ajuste-avisos" type="button" aria-label="Activar o desactivar avisos" aria-pressed="' +
-        (activos && permiso === 'granted') + '"></button>') +
 
       fila('reporte', 'Mis reportes',
         reportes.length
@@ -80,27 +64,6 @@
 
     contenedor.appendChild(caja);
     App.Iconos.pintar(caja);
-
-    var interruptor = $('#ajuste-avisos', caja);
-    if (interruptor) {
-      interruptor.addEventListener('click', async function () {
-        if (!Avisos || !Avisos.soportadas()) {
-          avisar('Este navegador no muestra avisos.');
-          return;
-        }
-        var actual = estadoAvisos();
-        if (actual !== 'granted') {
-          actual = await Avisos.pedirPermiso();
-        }
-        estado.avisos = actual === 'granted' ? !estado.avisos : false;
-        if (estado.avisos === false) {
-          estado.avisos = false;
-        }
-        persistir();
-        App.renderPerfil();
-        avisar(estado.avisos ? 'Avisos activados.' : 'Avisos desactivados.');
-      });
-    }
 
     var sincronizar = $('#ajuste-sincronizar', caja);
     if (sincronizar) {

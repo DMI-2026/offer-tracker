@@ -32,7 +32,8 @@
   });
 
   $('#btn-salir-header').addEventListener('click', App.cerrarSesionApp);
-  $('#btn-activar-avisos').addEventListener('click', async function () {
+  var btnAvisos = $('#btn-activar-avisos');
+  if (btnAvisos) btnAvisos.addEventListener('click', async function () {
     if (!Avisos) return;
     var estadoPermiso = await Avisos.pedirPermiso();
     if (estadoPermiso === 'granted') {

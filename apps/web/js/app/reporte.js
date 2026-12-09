@@ -44,7 +44,6 @@
       esc((App.Datos.TIENDAS[mejor.t] && App.Datos.TIENDAS[mejor.t].nombre) || '') + '"></div></div>' +
 
       '<div class="bloque"><h3>Foto del producto (opcional)</h3>' +
-      '<p class="nota" id="reporte-foto-nota">Se reduce en tu teléfono antes de guardarla.</p>' +
       '<div class="reporte-foto" id="reporte-foto-caja"></div>' +
       '<div class="sheet-botones" style="margin-top:10px">' +
       '<button class="btn btn-fantasma btn-sm" id="reporte-camara" type="button">Tomar foto</button>' +
@@ -52,13 +51,9 @@
       '</div></div>' +
 
       '<div class="bloque"><h3>Zona</h3>' +
-      '<p class="nota">Usa tu ubicación solo si quieres; si no, elige la zona.</p>' +
-      '<div class="alerta-linea">' +
-      '<select id="reporte-zona">' +
+      '<div class="alerta-linea"><select id="reporte-zona">' +
       (Cap ? Cap.zonas.map(function (z) { return '<option>' + esc(z) + '</option>'; }).join('') : '') +
-      '</select>' +
-      '<button class="btn btn-fantasma btn-sm" id="reporte-ubicacion" type="button">Usar mi ubicación</button>' +
-      '</div><p class="nota" id="reporte-ubicacion-nota"></p></div>' +
+      '</select></div></div>' +
 
       '<div class="bloque"><h3>Descripción (opcional)</h3>' +
       '<textarea id="reporte-desc" maxlength="500" rows="2" placeholder="Ej. Estaba en oferta en la caja"></textarea></div>' +
@@ -102,18 +97,12 @@
     $('#reporte-camara', panel).addEventListener('click', function () { elegir(true); });
     $('#reporte-galeria', panel).addEventListener('click', function () { elegir(false); });
 
+    // La ubicación se pide al abrir el reporte: aparece el diálogo del
+    // navegador (como en el teléfono). Si se niega, queda la zona elegida.
     var coords = null;
-    $('#reporte-ubicacion', panel).addEventListener('click', async function () {
-      var nota = $('#reporte-ubicacion-nota', panel);
-      nota.textContent = 'Buscando tu ubicación…';
-      try {
-        coords = await Cap.ubicacion.obtener();
-        nota.textContent = 'Ubicación lista (' + coords.latitud + ', ' + coords.longitud + ').';
-      } catch (error) {
-        coords = null;
-        nota.textContent = error.message;
-      }
-    });
+    if (Cap && Cap.ubicacion && Cap.ubicacion.disponible()) {
+      Cap.ubicacion.obtener().then(function (c) { coords = c; }).catch(function () { coords = null; });
+    }
 
     $('#reporte-guardar', panel).addEventListener('click', async function () {
       var boton = $('#reporte-guardar', panel);
