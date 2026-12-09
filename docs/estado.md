@@ -79,18 +79,18 @@ controlador → repositorio → servicio).
 
 | Requisito | Estado | Detalle |
 | --- | --- | --- |
-| 8 unitarias | ✅ | 293 pruebas Flutter en total al 2026-12-07 (incluye controladores, favoritos, QR, contacto, permisos, reportes, sesión, caché, ficha, onboarding, alertas, avisos push, voz y tema). Totales de todas las suites en `docs/pruebas.md`. |
+| 8 unitarias | ✅ | 333 pruebas Flutter en total al 2026-12-09 (incluye controladores, favoritos, QR, contacto, permisos, reportes, sesión, caché, ficha, onboarding, alertas, avisos push, voz y tema). Totales de todas las suites en `docs/pruebas.md`. |
 | 4 de widget | ✅ | Búsqueda, Favoritos (4 estados y confirmación), Inicio, Ajustes (permiso denegado y estados), nivelación y Reportes. |
 | 1 de integración | ✅ | `test/integracion/flujo_principal_test.dart`: sesión → nube → foto/ubicación → listado. |
 | Un solo comando | ✅ | `./scripts/check.sh` (format, analyze, Flutter, API, feed y web). |
-| Reglas en emulador | ✅ | 33 pruebas de Firestore (ver `docs/pruebas.md`) en `apps/mobile/rules-tests/` (incluye `fotos` y `con_foto`, D-17; no hay reglas de Storage, D-13); corren en CI (job `reglas`) y en local con `npm run test:emulador`. |
-| Debug y release | ✅ | APK y AAB release compilados y firmados; hashes en `docs/distribucion/README.md`. |
+| Reglas en emulador | ✅ | 47 pruebas de Firestore (ver `docs/pruebas.md`) en `apps/mobile/rules-tests/` (incluye `fotos` y `con_foto`, D-17; no hay reglas de Storage); corren en CI (job `reglas`) y en local con `npm run test:emulador`. |
+| Debug y release | ✅ | APK arm64 y AAB release `2.1.0+3` compilados y firmados con la llave estable; hashes y Release `v2.1.0` en `docs/distribucion/README.md`. |
 
 ## 6. Liberación y repositorio
 
 | Requisito | Estado |
 | --- | --- |
-| AAB/APK release firmados, SemVer + build | ✅ Versión `1.0.0+1`; artefactos firmados y hashes registrados |
+| AAB/APK release firmados, SemVer + build | ✅ Versión `2.1.0+3`; artefactos firmados y hashes registrados (`docs/distribucion/README.md`) |
 | Keystore y contraseñas fuera del repositorio | ✅ (`.gitignore` los excluye) |
 | Instalación limpia / App Distribution | ❌ procedimiento documentado,sin ejecutar |
 | README con caso, integrantes y ejecución | ✅ |
