@@ -13,7 +13,32 @@
     alto: [500000, Infinity],
   };
 
-  /** Filtra el catálogo por consulta y categoría. */
+  const CATEGORIA_POR_DEFECTO = 'Otros';
+
+  /** Categoría de un producto; sin categoría (o no texto) es «Otros». */
+  function categoriaDe(producto) {
+    const texto = producto && typeof producto.categoria === 'string' ? producto.categoria.trim() : '';
+    return texto || CATEGORIA_POR_DEFECTO;
+  }
+
+  /**
+   * Categorías del catálogo con su cantidad de ofertas, de mayor a menor
+   * (a igual cantidad, por nombre sin acentos). Para los chips de la portada.
+   */
+  function categorias(productos) {
+    const cuentas = new Map();
+    (Array.isArray(productos) ? productos : []).forEach((p) => {
+      const nombre = categoriaDe(p);
+      cuentas.set(nombre, (cuentas.get(nombre) || 0) + 1);
+    });
+    return [...cuentas]
+      .map(([nombre, cantidad]) => ({ nombre, cantidad }))
+      .sort((a, b) =>
+        b.cantidad - a.cantidad ||
+        Util.normalizar(a.nombre).localeCompare(Util.normalizar(b.nombre), 'es'));
+  }
+
+  /** Filtra el catálogo por consulta, categoría, precio y tienda. */
   function filtrar(productos, opciones) {
     const op = opciones || {};
     const q = Util.normalizar(op.consulta || '');
@@ -24,7 +49,7 @@
         Util.normalizar(p.categoria) + ' ' +
         Util.normalizar(p.desc || '');
       if (q && !texto.includes(q)) return false;
-      if (op.categoria && op.categoria !== 'Todas' && p.categoria !== op.categoria) return false;
+      if (op.categoria && op.categoria !== 'Todas' && categoriaDe(p) !== op.categoria) return false;
       const [desde, hasta] = RANGOS[op.precio] || RANGOS.todos;
       const precio = Estado.precioMin(p);
       if (precio < desde || precio > hasta) return false;
@@ -47,5 +72,5 @@
     return ordenar(filtrar(productos, opciones), (opciones || {}).orden);
   }
 
-  return { RANGOS, filtrar, ordenar, buscar };
+  return { RANGOS, categoriaDe, categorias, filtrar, ordenar, buscar };
 });
