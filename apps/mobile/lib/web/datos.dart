@@ -52,6 +52,7 @@ class Producto {
     required this.img,
     required this.ofertas,
     this.enlace = '',
+    this.clave = '',
   });
 
   final String id;
@@ -62,6 +63,7 @@ class Producto {
   final String img;
   final List<Oferta> ofertas;
   final String enlace;
+  final String clave;
 
   bool get esReal => enlace.isNotEmpty;
 
@@ -380,7 +382,10 @@ class CazaEstado extends ChangeNotifier {
           final valores = puntos
               .map((p) {
                 if (p is num) return p.toDouble();
-                if (p is Map<String, Object?> && p['precio'] is num) {
+                if (p is Map && p['p'] is num) {
+                  return (p['p'] as num).toDouble();
+                }
+                if (p is Map && p['precio'] is num) {
                   return (p['precio'] as num).toDouble();
                 }
                 return 0.0;
@@ -411,6 +416,7 @@ class CazaEstado extends ChangeNotifier {
       desc: 'Oferta real publicada en $tiendaNombre.',
       img: imagen.isEmpty ? '' : _imagenProxy(imagen),
       enlace: '${o['enlace'] ?? ''}',
+      clave: '${o['clave'] ?? ''}',
       ofertas: [
         Oferta(
           t: clave,

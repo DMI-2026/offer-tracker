@@ -358,50 +358,7 @@ class _FichaPantallaState extends State<FichaPantalla> {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        Container(
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: Caza.tarjeta,
-                            borderRadius: BorderRadius.circular(Caza.r),
-                            border: Border.all(color: Caza.linea, width: 1.5),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'HISTORIAL DE 30 DÍAS',
-                                style: TextStyle(
-                                  fontFamily: Caza.ui,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 1.6,
-                                  color: Caza.muted,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              SizedBox(
-                                height: 110,
-                                width: double.infinity,
-                                child: CustomPaint(
-                                  painter: _Grafica(
-                                    valores:
-                                        estado.historialReal[producto.id] ??
-                                            producto.historial(),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              const Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text('ANTES', style: _leyenda),
-                                  Text('HOY', style: _leyenda),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
+                        _BloqueHistorial(producto: producto),
                         const SizedBox(height: 12),
                         Container(
                           padding: const EdgeInsets.all(14),
@@ -820,4 +777,80 @@ class _Grafica extends CustomPainter {
   @override
   bool shouldRepaint(covariant _Grafica anterior) =>
       anterior.valores != valores;
+}
+
+/// Historial tal como lo tiene la web: solo puntos registrados por el bot.
+/// Sin datos no se dibuja una curva inventada.
+class _BloqueHistorial extends StatelessWidget {
+  const _BloqueHistorial({required this.producto});
+
+  final Producto producto;
+
+  @override
+  Widget build(BuildContext context) {
+    final estado = TiendasDe.of(context);
+    final serie = estado.historialReal[producto.clave] ??
+        estado.historialReal[producto.id] ??
+        const <double>[];
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Caza.tarjeta,
+        borderRadius: BorderRadius.circular(Caza.r),
+        border: Border.all(color: Caza.linea, width: 1.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'HISTORIAL DE PRECIO',
+            style: TextStyle(
+              fontFamily: Caza.ui,
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.6,
+              color: Caza.muted,
+            ),
+          ),
+          const SizedBox(height: 8),
+          if (serie.isEmpty)
+            const Text(
+              'Aún no hay historial para esta oferta. Se registra uno por día.',
+              style: TextStyle(
+                fontFamily: Caza.ui,
+                fontSize: 12,
+                height: 1.5,
+                color: Caza.muted,
+              ),
+            )
+          else if (serie.length == 1)
+            Text(
+              'Precio registrado hoy: ${Formato.pesos(serie.first.round())}. '
+              'El historial se completa con los próximos días; mañana ya debería aparecer la línea.',
+              style: const TextStyle(
+                fontFamily: Caza.ui,
+                fontSize: 12,
+                height: 1.5,
+                color: Caza.muted,
+              ),
+            )
+          else ...[
+            SizedBox(
+              height: 110,
+              width: double.infinity,
+              child: CustomPaint(painter: _Grafica(valores: serie)),
+            ),
+            const SizedBox(height: 4),
+            const Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('ANTES', style: _leyenda),
+                Text('HOY', style: _leyenda),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }
