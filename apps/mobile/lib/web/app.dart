@@ -3,6 +3,8 @@
 
 import 'dart:async';
 
+import '../version_app.dart';
+
 import 'package:firebase_core/firebase_core.dart';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -1350,7 +1352,7 @@ class _Cuenta extends StatelessWidget {
           const Padding(
             padding: EdgeInsets.fromLTRB(14, 18, 14, 24),
             child: Text(
-              'Cazaofertas v2.1 · móvil',
+              'Cazaofertas $versionVisible · móvil',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: Caza.ui,
