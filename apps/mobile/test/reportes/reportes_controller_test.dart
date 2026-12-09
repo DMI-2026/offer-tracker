@@ -1,3 +1,4 @@
+import 'package:cazaofertas/capacidades/servicio_foto.dart';
 import 'package:cazaofertas/capacidades/servicio_ubicacion.dart';
 import 'package:cazaofertas/core/validacion.dart';
 import 'package:cazaofertas/nube/repositorio_ofertas_nube.dart';
@@ -54,8 +55,8 @@ void main() {
   );
 
   test(
-    'D-13: crear guarda la foto en el teléfono, no pone foto_url y recarga '
-    'la lista',
+    'D-17: crear con foto crea el reporte con con_foto, sube la foto a la '
+    'nube y recarga la lista',
     () async {
       final repositorio = RepositorioReportesFalso();
       final fotos = AlmacenFotosFalso();
@@ -82,12 +83,72 @@ void main() {
       expect(creado.uid, uid);
       expect(creado.latitud, 19.7);
       expect(fotos.guardadas, ['uid-1/${creado.id}']);
+      expect(creado.conFoto, isTrue);
       expect(controller.tieneFoto(creado), isTrue);
-      expect(repositorio.reportes.single.aMapa(), isNot(contains('foto_url')));
+      expect(controller.avisoFoto, isNull);
+      final mapa = repositorio.reportes.single.aMapa();
+      expect(mapa['con_foto'], isTrue);
+      expect(mapa, isNot(contains('foto_url')));
     },
   );
 
-  test('sin foto no se guarda nada en el teléfono', () async {
+  test(
+    'D-17: si la foto no se sube el reporte se conserva sin foto y se avisa',
+    () async {
+      final repositorio = RepositorioReportesFalso();
+      final fotos = AlmacenFotosFalso()..fallarGuardado = true;
+      final controller = ReportesController(
+        repositorio: repositorio,
+        fotos: fotos,
+        uid: uid,
+      );
+      addTearDown(controller.dispose);
+
+      final ok = await controller.crear(
+        producto: 'Audífonos',
+        tienda: 'Tienda',
+        precioCentavos: 49900,
+        descripcion: '',
+        zona: 'Centro',
+        foto: FotoFalsa.foto,
+      );
+
+      expect(ok, isTrue);
+      expect(controller.error, isNull);
+      expect(
+        controller.avisoFoto,
+        'Guardamos el reporte, pero la foto no se pudo subir. Puedes '
+        'editarlo y volver a intentarlo',
+      );
+      final guardado = repositorio.reportes.single;
+      expect(guardado.conFoto, isFalse);
+      expect(guardado.aMapa()['con_foto'], isFalse);
+      expect(controller.tieneFoto(controller.reportes.single), isFalse);
+      expect(fotos.existentes, isEmpty);
+    },
+  );
+
+  test('D-17: sin foto el reporte se crea con con_foto en false', () async {
+    final repositorio = RepositorioReportesFalso();
+    final controller = ReportesController(
+      repositorio: repositorio,
+      fotos: AlmacenFotosFalso(),
+      uid: uid,
+    );
+    addTearDown(controller.dispose);
+
+    await controller.crear(
+      producto: 'Audífonos',
+      tienda: 'Tienda',
+      precioCentavos: 49900,
+      descripcion: '',
+      zona: 'Centro',
+    );
+
+    expect(repositorio.reportes.single.aMapa()['con_foto'], isFalse);
+  });
+
+  test('sin foto no se sube nada', () async {
     final fotos = AlmacenFotosFalso();
     final controller = ReportesController(
       repositorio: RepositorioReportesFalso(),
@@ -109,7 +170,7 @@ void main() {
     expect(controller.tieneFoto(controller.reportes.single), isFalse);
   });
 
-  test('si Firestore rechaza el reporte, la foto local no queda huérfana',
+  test('si Firestore rechaza el reporte, no se sube la foto (sin huérfanos)',
       () async {
     final fotos = AlmacenFotosFalso();
     final controller = ReportesController(
@@ -131,8 +192,217 @@ void main() {
     expect(ok, isFalse);
     expect(controller.error, contains('No tienes permiso'));
     expect(controller.reportes, isEmpty);
+    expect(fotos.guardadas, isEmpty);
     expect(fotos.existentes, isEmpty);
   });
+
+  test('D-17: borrar quita el reporte y la foto de la nube', () async {
+    final conFoto = reporteR1.copiarCon(conFoto: true);
+    final repositorio = RepositorioReportesFalso(iniciales: [conFoto]);
+    final fotos = AlmacenFotosFalso()..existentes.add('uid-1/r1');
+    final controller = ReportesController(
+      repositorio: repositorio,
+      fotos: fotos,
+      uid: uid,
+    );
+    addTearDown(controller.dispose);
+    await controller.cargar();
+
+    final ok = await controller.borrar(conFoto);
+
+    expect(ok, isTrue);
+    expect(fotos.borradas, ['uid-1/r1']);
+    expect(fotos.existentes, isEmpty);
+    expect(controller.reportes, isEmpty);
+  });
+
+  test('D-17: un reporte sin foto no toca la nube al borrarse', () async {
+    final repositorio = RepositorioReportesFalso(iniciales: [reporteR1]);
+    final fotos = AlmacenFotosFalso();
+    final controller = ReportesController(
+      repositorio: repositorio,
+      fotos: fotos,
+      uid: uid,
+    );
+    addTearDown(controller.dispose);
+    await controller.cargar();
+
+    expect(await controller.borrar(reporteR1), isTrue);
+    expect(fotos.borradas, isEmpty);
+  });
+
+  test('D-17: si la foto no se puede borrar, el reporte igual se borra',
+      () async {
+    final conFoto = reporteR1.copiarCon(conFoto: true);
+    final repositorio = RepositorioReportesFalso(iniciales: [conFoto]);
+    final fotos = AlmacenFotosFalso()
+      ..existentes.add('uid-1/r1')
+      ..fallarBorrado = true;
+    final controller = ReportesController(
+      repositorio: repositorio,
+      fotos: fotos,
+      uid: uid,
+    );
+    addTearDown(controller.dispose);
+    await controller.cargar();
+
+    expect(await controller.borrar(conFoto), isTrue);
+    expect(controller.error, isNull);
+    expect(controller.reportes, isEmpty);
+  });
+
+  Future<bool> editar(
+    ReportesController controller,
+    Reporte reporte, {
+    FotoCapturada? foto,
+    bool quitarFoto = false,
+    bool subirFotoLocal = false,
+  }) =>
+      controller.actualizar(
+        reporte: reporte,
+        producto: 'Audífonos',
+        tienda: 'Tienda',
+        precioCentavos: 49900,
+        descripcion: '',
+        zona: 'Centro',
+        foto: foto,
+        quitarFoto: quitarFoto,
+        subirFotoLocal: subirFotoLocal,
+      );
+
+  test('D-17: editar con foto nueva la sube y marca con_foto', () async {
+    final repositorio = RepositorioReportesFalso(iniciales: [reporteR1]);
+    final fotos = AlmacenFotosFalso();
+    final controller = ReportesController(
+      repositorio: repositorio,
+      fotos: fotos,
+      uid: uid,
+    );
+    addTearDown(controller.dispose);
+    await controller.cargar();
+
+    final ok = await editar(controller, reporteR1, foto: FotoFalsa.foto);
+
+    expect(ok, isTrue);
+    expect(fotos.guardadas, ['uid-1/r1']);
+    expect(repositorio.reportes.single.conFoto, isTrue);
+  });
+
+  test('D-17: editar con foto nueva sobre una existente la reemplaza',
+      () async {
+    final conFoto = reporteR1.copiarCon(conFoto: true);
+    final repositorio = RepositorioReportesFalso(iniciales: [conFoto]);
+    final fotos = AlmacenFotosFalso()..existentes.add('uid-1/r1');
+    final controller = ReportesController(
+      repositorio: repositorio,
+      fotos: fotos,
+      uid: uid,
+    );
+    addTearDown(controller.dispose);
+    await controller.cargar();
+
+    await editar(controller, conFoto, foto: FotoFalsa.foto);
+
+    expect(fotos.guardadas, ['uid-1/r1']);
+    expect(repositorio.reportes.single.conFoto, isTrue);
+  });
+
+  test('D-17: si la foto nueva falla al editar, no se cambia el reporte',
+      () async {
+    final repositorio = RepositorioReportesFalso(iniciales: [reporteR1]);
+    final fotos = AlmacenFotosFalso()..fallarGuardado = true;
+    final controller = ReportesController(
+      repositorio: repositorio,
+      fotos: fotos,
+      uid: uid,
+    );
+    addTearDown(controller.dispose);
+    await controller.cargar();
+
+    final ok = await controller.actualizar(
+      reporte: reporteR1,
+      producto: 'Audífonos',
+      tienda: 'Otra',
+      precioCentavos: 49900,
+      descripcion: '',
+      zona: 'Centro',
+      foto: FotoFalsa.foto,
+    );
+
+    expect(ok, isFalse);
+    expect(controller.error, isNotNull);
+    expect(repositorio.reportes.single.tienda, 'Tienda');
+    expect(repositorio.reportes.single.conFoto, isFalse);
+  });
+
+  test('D-17: quitar la foto borra el documento y deja con_foto en false',
+      () async {
+    final conFoto = reporteR1.copiarCon(conFoto: true);
+    final repositorio = RepositorioReportesFalso(iniciales: [conFoto]);
+    final fotos = AlmacenFotosFalso()..existentes.add('uid-1/r1');
+    final controller = ReportesController(
+      repositorio: repositorio,
+      fotos: fotos,
+      uid: uid,
+    );
+    addTearDown(controller.dispose);
+    await controller.cargar();
+
+    final ok = await editar(controller, conFoto, quitarFoto: true);
+
+    expect(ok, isTrue);
+    expect(fotos.borradas, ['uid-1/r1']);
+    expect(repositorio.reportes.single.conFoto, isFalse);
+    expect(controller.tieneFoto(controller.reportes.single), isFalse);
+  });
+
+  test('D-17: editar sin tocar la foto conserva con_foto', () async {
+    final conFoto = reporteR1.copiarCon(conFoto: true);
+    final repositorio = RepositorioReportesFalso(iniciales: [conFoto]);
+    final fotos = AlmacenFotosFalso()..existentes.add('uid-1/r1');
+    final controller = ReportesController(
+      repositorio: repositorio,
+      fotos: fotos,
+      uid: uid,
+    );
+    addTearDown(controller.dispose);
+    await controller.cargar();
+
+    await editar(controller, conFoto);
+
+    expect(repositorio.reportes.single.conFoto, isTrue);
+    expect(fotos.guardadas, isEmpty);
+    expect(fotos.borradas, isEmpty);
+  });
+
+  test(
+    'D-17: un reporte antiguo con foto solo local se ofrece y se sube solo '
+    'al pedirlo al editar',
+    () async {
+      final repositorio = RepositorioReportesFalso(iniciales: [reporteR1]);
+      final fotos = AlmacenFotosFalso()..existentes.add('uid-1/r1');
+      final controller = ReportesController(
+        repositorio: repositorio,
+        fotos: fotos,
+        uid: uid,
+      );
+      addTearDown(controller.dispose);
+      await controller.cargar();
+
+      expect(controller.tieneFoto(reporteR1), isTrue);
+      expect(controller.fotoSoloLocal(reporteR1), isTrue);
+      // No se migra sola: cargar no sube nada.
+      expect(fotos.subidasLocales, isEmpty);
+      expect(repositorio.reportes.single.conFoto, isFalse);
+
+      final ok = await editar(controller, reporteR1, subirFotoLocal: true);
+
+      expect(ok, isTrue);
+      expect(fotos.subidasLocales, ['uid-1/r1']);
+      expect(repositorio.reportes.single.conFoto, isTrue);
+      expect(controller.fotoSoloLocal(controller.reportes.single), isFalse);
+    },
+  );
 
   test('borrar quita el reporte de la nube y su foto del teléfono', () async {
     final repositorio = RepositorioReportesFalso(iniciales: [reporteR1]);

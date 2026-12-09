@@ -48,6 +48,13 @@ class _FotosInvalidas implements ServicioAlmacenamientoFotos {
       false;
 
   @override
+  Future<bool> subirCopiaLocal({
+    required String uid,
+    required String reporteId,
+  }) async =>
+      false;
+
+  @override
   Future<Uint8List?> leer({
     required String uid,
     required String reporteId,
@@ -78,9 +85,12 @@ void main() {
     expect(repo.llamadasCrear, 0);
   });
 
-  test('una foto inválida se reporta y no publica el reporte', () async {
+  test(
+      'D-17: una foto inválida no se sube; el reporte queda sin foto y se avisa',
+      () async {
+    final repo = RepositorioReportesFalso();
     final controller = ReportesController(
-      repositorio: RepositorioReportesFalso(),
+      repositorio: repo,
       fotos: _FotosInvalidas(),
       uid: 'uid-1',
     );
@@ -95,8 +105,9 @@ void main() {
       foto: const FotoCapturada(ruta: 'falsa.jpg', nombre: 'falsa.jpg'),
     );
 
-    expect(ok, isFalse);
-    expect(controller.error, contains('no es una imagen'));
+    expect(ok, isTrue);
+    expect(controller.avisoFoto, ReportesController.mensajeFotoNoSubida);
+    expect(repo.reportes.single.conFoto, isFalse);
   });
 
   test('favoritos valida aunque la vista se salte el formulario', () async {

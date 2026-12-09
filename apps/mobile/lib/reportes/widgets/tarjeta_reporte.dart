@@ -17,7 +17,8 @@ class TarjetaReporte extends StatelessWidget {
   final Reporte reporte;
   final String resumen;
 
-  /// La foto está en este teléfono (D-13); si no, no se ofrece «Ver foto».
+  /// El reporte tiene foto (`con_foto`, en la nube; o una copia antigua en
+  /// este teléfono); si no, no se ofrece «Ver foto».
   final bool tieneFoto;
   final ValueChanged<AccionReporte> onAccion;
 

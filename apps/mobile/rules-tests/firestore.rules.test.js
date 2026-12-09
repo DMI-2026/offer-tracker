@@ -636,3 +636,190 @@ test('#39: solo se crea en una ranura propia ({uid}_0 a {uid}_99)', async () => 
   await assertFails(setDoc(doc(db, 'reportes/usuario-1_100'), reporteValido('usuario-1')));
   await assertSucceeds(setDoc(doc(db, 'reportes/usuario-1_99'), reporteValido('usuario-1')));
 });
+
+// D-17: la foto reducida del reporte se guarda en `fotos/{reporteId}`.
+function fotoValida(uid, extra = {}) {
+  return {
+    uid,
+    datos: Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]).toString('base64'),
+    tipo: 'image/jpeg',
+    creado: '2026-12-09T10:00:00.000Z',
+    ...extra,
+  };
+}
+
+// Crea con reglas desactivadas el reporte del que depende la foto.
+async function sembrarReporte(id, uid) {
+  await ambiente.withSecurityRulesDisabled((contexto) =>
+    setDoc(doc(contexto.firestore(), `reportes/${id}`), reporteValido(uid)),
+  );
+}
+
+test('D-17: con_foto es opcional y booleano en el reporte', async () => {
+  const db = cuentaVerificada('usuario-1').firestore();
+  // Ausente (reportes y APK anteriores) y booleano son válidos.
+  await assertSucceeds(setDoc(doc(db, 'reportes/usuario-1_30'), reporteValido('usuario-1')));
+  await assertSucceeds(
+    setDoc(doc(db, 'reportes/usuario-1_31'), { ...reporteValido('usuario-1'), con_foto: true }),
+  );
+  await assertSucceeds(
+    setDoc(doc(db, 'reportes/usuario-1_32'), { ...reporteValido('usuario-1'), con_foto: false }),
+  );
+  await assertSucceeds(updateDoc(doc(db, 'reportes/usuario-1_30'), { con_foto: true }));
+  // No booleano: se rechaza al crear y al editar.
+  for (const valor of ['true', 1, null, 'foto.jpg']) {
+    await assertFails(
+      setDoc(doc(db, 'reportes/usuario-1_33'), { ...reporteValido('usuario-1'), con_foto: valor }),
+    );
+    await assertFails(updateDoc(doc(db, 'reportes/usuario-1_30'), { con_foto: valor }));
+  }
+  // foto_url sigue rechazado aunque venga junto a con_foto.
+  await assertFails(
+    setDoc(doc(db, 'reportes/usuario-1_34'), {
+      ...reporteValido('usuario-1'),
+      con_foto: true,
+      foto_url: 'fotos/usuario-1/r.jpg',
+    }),
+  );
+});
+
+test('D-17: el dueño crea su foto después de tener el reporte', async () => {
+  const db = cuentaVerificada('usuario-1').firestore();
+  await assertSucceeds(
+    setDoc(doc(db, 'reportes/usuario-1_0'), { ...reporteValido('usuario-1'), con_foto: true }),
+  );
+  await assertSucceeds(setDoc(doc(db, 'fotos/usuario-1_0'), fotoValida('usuario-1')));
+});
+
+test('D-17: sin reporte previo no se crea la foto', async () => {
+  const db = cuentaVerificada('usuario-1').firestore();
+  await assertFails(setDoc(doc(db, 'fotos/usuario-1_0'), fotoValida('usuario-1')));
+});
+
+test('D-17: no se crea la foto de un reporte de otro uid', async () => {
+  // El reporte usuario-2_0 existe, pero es de usuario-2.
+  await sembrarReporte('usuario-2_0', 'usuario-2');
+  const db = cuentaVerificada('usuario-1').firestore();
+  await assertFails(setDoc(doc(db, 'fotos/usuario-2_0'), fotoValida('usuario-1')));
+  await assertFails(setDoc(doc(db, 'fotos/usuario-2_0'), fotoValida('usuario-2')));
+  // Una ranura propia cuyo reporte guardado es de otro uid.
+  await sembrarReporte('usuario-1_1', 'usuario-2');
+  await assertFails(setDoc(doc(db, 'fotos/usuario-1_1'), fotoValida('usuario-1')));
+});
+
+test('D-17: sin correo verificado no se crea ni se actualiza la foto', async () => {
+  await sembrarReporte('usuario-1_2', 'usuario-1');
+  await ambiente.withSecurityRulesDisabled((contexto) =>
+    setDoc(doc(contexto.firestore(), 'fotos/usuario-1_2'), fotoValida('usuario-1')),
+  );
+  const db = ambiente.authenticatedContext('usuario-1').firestore();
+  await assertFails(setDoc(doc(db, 'fotos/usuario-1_2'), fotoValida('usuario-1')));
+  await assertFails(updateDoc(doc(db, 'fotos/usuario-1_2'), { datos: 'AAAA' }));
+  // Leer y borrar lo propio no exige correo verificado.
+  await assertSucceeds(getDoc(doc(db, 'fotos/usuario-1_2')));
+  await assertSucceeds(deleteDoc(doc(db, 'fotos/usuario-1_2')));
+});
+
+test('D-17: datos de hasta 450000 caracteres pasan; uno más se rechaza', async () => {
+  await sembrarReporte('usuario-1_3', 'usuario-1');
+  const db = cuentaVerificada('usuario-1').firestore();
+  await assertSucceeds(
+    setDoc(doc(db, 'fotos/usuario-1_3'), fotoValida('usuario-1', { datos: 'A'.repeat(450000) })),
+  );
+  await assertFails(
+    setDoc(doc(db, 'fotos/usuario-1_3'), fotoValida('usuario-1', { datos: 'A'.repeat(450001) })),
+  );
+  await assertFails(updateDoc(doc(db, 'fotos/usuario-1_3'), { datos: 'A'.repeat(450001) }));
+});
+
+test('D-17: la foto exige exactamente uid, datos, tipo y creado', async () => {
+  await sembrarReporte('usuario-1_4', 'usuario-1');
+  const db = cuentaVerificada('usuario-1').firestore();
+  const referencia = doc(db, 'fotos/usuario-1_4');
+  // Campo extra.
+  await assertFails(setDoc(referencia, fotoValida('usuario-1', { url: 'https://x.test/f.jpg' })));
+  // Campos faltantes, uno por uno.
+  for (const campo of ['uid', 'datos', 'tipo', 'creado']) {
+    const foto = fotoValida('usuario-1');
+    delete foto[campo];
+    await assertFails(setDoc(referencia, foto));
+  }
+  // Tipos equivocados.
+  await assertFails(setDoc(referencia, fotoValida('usuario-1', { datos: 123 })));
+  await assertFails(setDoc(referencia, fotoValida('usuario-1', { datos: '' })));
+  await assertFails(setDoc(referencia, fotoValida('usuario-1', { creado: 'ayer' })));
+  await assertSucceeds(setDoc(referencia, fotoValida('usuario-1')));
+});
+
+test('D-17: tipo distinto de image/jpeg se rechaza', async () => {
+  await sembrarReporte('usuario-1_5', 'usuario-1');
+  const db = cuentaVerificada('usuario-1').firestore();
+  for (const tipo of ['image/png', 'image/webp', 'text/html', 'image/JPEG', '']) {
+    await assertFails(setDoc(doc(db, 'fotos/usuario-1_5'), fotoValida('usuario-1', { tipo })));
+  }
+});
+
+test('D-17: el id de la foto debe ser una ranura {uid}_0 a {uid}_99', async () => {
+  const db = cuentaVerificada('usuario-1').firestore();
+  for (const id of ['libre', 'usuario-1_100', 'usuario-1_', 'usuario-1_007']) {
+    await sembrarReporte(id, 'usuario-1');
+    await assertFails(setDoc(doc(db, `fotos/${id}`), fotoValida('usuario-1')));
+  }
+  await sembrarReporte('usuario-1_99', 'usuario-1');
+  await assertSucceeds(setDoc(doc(db, 'fotos/usuario-1_99'), fotoValida('usuario-1')));
+});
+
+test('D-17: el uid de la foto debe ser el de la sesión', async () => {
+  await sembrarReporte('usuario-1_6', 'usuario-1');
+  const db = cuentaVerificada('usuario-1').firestore();
+  await assertFails(setDoc(doc(db, 'fotos/usuario-1_6'), fotoValida('usuario-2')));
+});
+
+test('D-17: otro usuario no lee ni borra ni cambia la foto', async () => {
+  await sembrarReporte('usuario-1_7', 'usuario-1');
+  await ambiente.withSecurityRulesDisabled((contexto) =>
+    setDoc(doc(contexto.firestore(), 'fotos/usuario-1_7'), fotoValida('usuario-1')),
+  );
+  const ajeno = cuentaVerificada('usuario-2').firestore();
+  const referencia = doc(ajeno, 'fotos/usuario-1_7');
+  await assertFails(getDoc(referencia));
+  await assertFails(deleteDoc(referencia));
+  await assertFails(setDoc(referencia, fotoValida('usuario-2')));
+  await assertFails(setDoc(referencia, fotoValida('usuario-1')));
+  await assertFails(updateDoc(referencia, { datos: 'AAAA' }));
+  // Sin sesión tampoco.
+  const anonimo = ambiente.unauthenticatedContext().firestore();
+  await assertFails(getDoc(doc(anonimo, 'fotos/usuario-1_7')));
+});
+
+test('D-17: el dueño lee, reemplaza (sin cambiar uid) y borra su foto', async () => {
+  await sembrarReporte('usuario-1_8', 'usuario-1');
+  const db = cuentaVerificada('usuario-1').firestore();
+  const referencia = doc(db, 'fotos/usuario-1_8');
+
+  await assertSucceeds(setDoc(referencia, fotoValida('usuario-1')));
+  const leida = await assertSucceeds(getDoc(referencia));
+  assert.equal(leida.data().tipo, 'image/jpeg');
+  // Reemplazo completo y actualización parcial.
+  await assertSucceeds(setDoc(referencia, fotoValida('usuario-1', { datos: 'QUJD' })));
+  await assertSucceeds(updateDoc(referencia, { datos: 'REVG' }));
+  assert.equal((await getDoc(referencia)).data().datos, 'REVG');
+  // Cambiar el uid está prohibido.
+  await assertFails(updateDoc(referencia, { uid: 'usuario-2' }));
+  await assertSucceeds(deleteDoc(referencia));
+  await ambiente.withSecurityRulesDisabled(async (contexto) => {
+    const borrada = await getDoc(doc(contexto.firestore(), 'fotos/usuario-1_8'));
+    assert.equal(borrada.exists(), false);
+  });
+});
+
+test('D-17: la foto se puede borrar aunque el reporte ya se haya borrado', async () => {
+  const db = cuentaVerificada('usuario-1').firestore();
+  await assertSucceeds(
+    setDoc(doc(db, 'reportes/usuario-1_9'), { ...reporteValido('usuario-1'), con_foto: true }),
+  );
+  await assertSucceeds(setDoc(doc(db, 'fotos/usuario-1_9'), fotoValida('usuario-1')));
+  // Así borra la app: primero el reporte y después la foto.
+  await assertSucceeds(deleteDoc(doc(db, 'reportes/usuario-1_9')));
+  await assertSucceeds(deleteDoc(doc(db, 'fotos/usuario-1_9')));
+});

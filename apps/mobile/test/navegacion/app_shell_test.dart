@@ -161,7 +161,7 @@ void main() {
         repositorioReportes: RepositorioReportesFalso(),
         capacidades: ServiciosCapacidades(
           foto: FotoFalsa(),
-          fotosLocales: AlmacenFotosFalso(),
+          almacenFotos: AlmacenFotosFalso(),
           ubicacion: UbicacionFalsa(),
           biometria: BiometriaFalsa(hayBiometria: false),
           qr: QrFalso(),

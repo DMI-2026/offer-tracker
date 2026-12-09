@@ -56,10 +56,13 @@ class ResultadoImagen {
 
 const _cabeceraBytes = 12;
 
-/// Valida tamaño y firma real de un archivo antes de guardarlo en el teléfono.
+/// D-17: mensaje cuando la foto, ya reducida, pasa de `fotoMaxBytes`.
+const mensajeFotoPesada = 'La foto pesa demasiado; acércate más o elige otra';
+
+/// Valida tamaño y firma real de un archivo antes de guardarlo o subirlo.
 Future<ResultadoImagen> validarArchivoImagen(
   String ruta, {
-  int maxBytes = LimitesApp.imagenMaxBytes,
+  int maxBytes = LimitesApp.fotoMaxBytes,
 }) async {
   final archivo = File(ruta);
   try {
@@ -73,9 +76,7 @@ Future<ResultadoImagen> validarArchivoImagen(
       return const ResultadoImagen.invalida('El archivo está vacío.');
     }
     if (largo > maxBytes) {
-      return const ResultadoImagen.invalida(
-        'La imagen supera el límite de 5 MB.',
-      );
+      return const ResultadoImagen.invalida(mensajeFotoPesada);
     }
     final lector = await archivo.open();
     try {
@@ -102,4 +103,17 @@ class ImagenInvalidaException implements Exception {
 
   @override
   String toString() => mensaje;
+}
+
+/// D-17: la foto de un reporte se sube como JPEG de a lo más `fotoMaxBytes`.
+/// Además del tamaño y la firma real, exige que sea JPEG (las reglas de
+/// `fotos` solo aceptan `image/jpeg`).
+Future<ResultadoImagen> validarFotoReporte(String ruta) async {
+  final resultado = await validarArchivoImagen(ruta);
+  if (resultado.valida && resultado.tipo != TipoImagen.jpeg) {
+    return const ResultadoImagen.invalida(
+      'La foto debe ser JPEG; toma una con la cámara o elige otra.',
+    );
+  }
+  return resultado;
 }

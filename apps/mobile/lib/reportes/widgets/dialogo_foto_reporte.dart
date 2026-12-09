@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
-/// Muestra la foto de un reporte guardada en este teléfono (D-13).
+/// Muestra la foto de un reporte (copia local o descarga de la nube, D-17).
 /// [lectura] devuelve null si no se pudo leer.
 Future<void> mostrarFotoReporte(
   BuildContext context, {

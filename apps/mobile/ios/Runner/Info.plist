@@ -67,9 +67,9 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>Usamos la cámara para tomar la foto del producto que reportas y para leer su código de barras. La foto se queda en tu teléfono; no se sube a ningún servidor.</string>
+	<string>Usamos la cámara para tomar la foto del producto que reportas y para leer su código de barras. La foto se sube a tu cuenta y solo tú la ves.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Elegimos una foto de tu galería solo para el reporte de precio; se guarda en tu teléfono y no se sube a ningún servidor.</string>
+	<string>Elegimos una foto de tu galería solo para el reporte de precio; se sube a tu cuenta y solo tú la ves.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Usamos tu ubicación aproximada solo al registrar un reporte para saber la zona de la tienda; no guardamos precisión de metros.</string>
 	<key>NSFaceIDUsageDescription</key>
