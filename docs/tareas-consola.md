@@ -8,31 +8,14 @@ grupo con una captura (sin correos ni contraseñas visibles).
 
 Tiempo total: 30–40 minutos.
 
-## Tercera ronda (2026-12-09): solo queda una cosa
+## Estado al 2026-12-09
 
-Solo falta la **Tarea 1** (volver a publicar las reglas de Firestore). Las
-tareas 2 a 5 ya están hechas; no las repitas. Resumen de la tercera ronda:
-
-1. `git checkout dev && git pull` (debe estar en el commit de la Release
-   `v3.2.0` o uno posterior).
-2. Publicar `apps/mobile/firestore.rules` con la opción A o B de la Tarea 1.
-3. Comprobar que la pestaña Reglas contiene `match /fotos/{id}`,
-   `ranuraDeReporte` y `con_foto`.
-4. Avisar en el grupo con una captura de la pestaña Reglas (la fecha y la hora
-   de publicación se ven arriba) y actualizar la fila «Reglas de Firestore» de
-   la tabla de abajo en un PR `docs/<n>-consola`.
-
-Cuenta con rol Propietario o Editor; si no tienes uno, avisa. No cambia nada de
-lo que ya publicaste: solo agrega `ranuraDeReporte`, `con_foto` y `fotos`.
-
-## Estado al 2026-12-07
-
-Todas las tareas de la primera (2026-12-06) y segunda ronda (2026-12-07) ya
-quedaron aplicadas en `offer-tracker-10c`:
+Todas las tareas de la primera (2026-12-06), segunda (2026-12-07) y tercera
+ronda (2026-12-09) ya quedaron aplicadas en `offer-tracker-10c`:
 
 | Ajuste | Estado actual | Meta |
 | --- | --- | --- |
-| Reglas de Firestore | ✅ Publicadas el 2026-12-07 desde `apps/mobile/firestore.rules` en `dev` (incluye C-21 / `ranuraDeAlerta`, reportes sin `foto_url` por D-13 y `dispositivos` + `avisos` por D-15 / C-22) | La de `apps/mobile/firestore.rules` en `dev` (**pendiente volver a publicar**, tercera ronda: `ranuraDeReporte`, `con_foto` y `fotos`, D-17) |
+| Reglas de Firestore | ✅ Publicadas el 2026-12-09 desde `apps/mobile/firestore.rules` en `dev` (commit `05dbcc5` / Release `v3.2.0`; incluye C-21 / `ranuraDeAlerta`, `dispositivos` + `avisos` por D-15 / C-22, y `ranuraDeReporte`, `con_foto` y `fotos/{id}` por D-17) | La de `apps/mobile/firestore.rules` en `dev` |
 | Idioma de las plantillas | ✅ `es` (leído con la cuenta de servicio el 2026-12-06; además el código pide `es` en cada correo) | Español |
 | URL de acción | ⚠️ Bloqueado en proyecto y aceptado en D-12 (`https://offer-tracker-10c.firebaseapp.com/__/auth/action`) | `https://dmi-2026.github.io/offer-tracker/accion.html` |
 | Remitente y asunto | ⚠️ Bloqueado en proyecto y aceptado en D-12 (por defecto `offer-tracker-10c`) | `Cazaofertas` |
