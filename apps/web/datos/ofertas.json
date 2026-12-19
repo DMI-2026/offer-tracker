@@ -1,25 +1,181 @@
 {
-  "actualizadoEn": "2026-12-19T11:44:05.303Z",
+  "actualizadoEn": "2026-12-19T16:47:35.407Z",
   "fuente": "Promodescuentos",
   "fuenteUrl": "https://www.promodescuentos.com/",
-  "total": 361,
+  "total": 360,
   "ofertas": [
     {
-      "id": "po-1220102",
-      "clave": "1220102",
-      "titulo": "DDR5 RAM (AMD EXPO) 32GB (2x16GB) G.SKILL Trident Z5 Neo RGB Series",
-      "tienda": "Amazon",
-      "precioCentavos": 351900,
+      "id": "po-1214629",
+      "clave": "1214629",
+      "titulo": "103° - Office Depot: silla infantil $149",
+      "tienda": "Home Depot",
+      "precioCentavos": 14900,
       "moneda": "MXN",
-      "imagen": "https://static.promodescuentos.com/threads/raw/Uh1AS/1220102_1/re/150x150/qt/55/1220102_1.jpg",
-      "enlace": "https://www.promodescuentos.com/ofertas/ddr5-ram-amd-expo-32gb-2x16gb-gskill-trident-z5-neo-rgb-series-1220102?utm_source=rss&utm_medium=rss&utm_campaign=all&utm_content=ddr5-ram-amd-expo-32gb-2x16gb-gskill-trident-z5-neo-rgb-series-1220102",
+      "imagen": "https://static.promodescuentos.com/threads/raw/V6Etz/1214629_1/re/150x150/qt/55/1214629_1.jpg",
+      "enlace": "https://www.promodescuentos.com/ofertas/office-depot-silla-infantil-149-1214629?utm_source=rss&utm_medium=rss&utm_campaign=hot&utm_content=office-depot-silla-infantil-149-1214629",
+      "categoria": "Hogar",
+      "fecha": "2026-12-19T16:30:56.000Z"
+    },
+    {
+      "id": "po-1220118",
+      "clave": "1220118",
+      "titulo": "Amazon: Tenis Guess - Diferentes tallas Checar descripción",
+      "tienda": "Amazon",
+      "precioCentavos": 81700,
+      "moneda": "MXN",
+      "imagen": "https://static.promodescuentos.com/threads/raw/L3bPC/1220118_1/re/150x150/qt/55/1220118_1.jpg",
+      "enlace": "https://www.promodescuentos.com/ofertas/tenis-guess-diferentes-tallas-checar-descripcion-1220118?utm_source=rss&utm_medium=rss&utm_campaign=all&utm_content=tenis-guess-diferentes-tallas-checar-descripcion-1220118",
+      "categoria": "Ropa y accesorios",
+      "fecha": "2026-12-19T16:18:59.000Z"
+    },
+    {
+      "id": "po-1220113",
+      "clave": "1220113",
+      "titulo": "Samsung Store Estudiantes: Samsung galaxy z fold 8 ultra 512 Gb | con Bonificación banorte",
+      "tienda": "Samsung Store",
+      "precioCentavos": 2454700,
+      "moneda": "MXN",
+      "imagen": "https://static.promodescuentos.com/threads/raw/PmVcl/1220113_1/re/150x150/qt/55/1220113_1.jpg",
+      "enlace": "https://www.promodescuentos.com/ofertas/samsung-galaxy-z-fold-8-ultra-512-gb-bonificacion-banorte-1220113?utm_source=rss&utm_medium=rss&utm_campaign=all&utm_content=samsung-galaxy-z-fold-8-ultra-512-gb-bonificacion-banorte-1220113",
       "categoria": "Tecnología",
-      "fecha": "2026-12-19T11:34:10.000Z"
+      "fecha": "2026-12-19T16:05:59.000Z"
+    },
+    {
+      "id": "po-1220116",
+      "clave": "1220116",
+      "titulo": "Sam's Club: CD. Cuauhtemoc, Chihuahua Ropa de perrito en oferta",
+      "tienda": "Sam's Club",
+      "precioCentavos": 4900,
+      "moneda": "MXN",
+      "imagen": "https://static.promodescuentos.com/threads/raw/a49ef/1220116_1/re/150x150/qt/55/1220116_1.jpg",
+      "enlace": "https://www.promodescuentos.com/ofertas/ropa-de-perrito-en-oferta-1220116?utm_source=rss&utm_medium=rss&utm_campaign=all&utm_content=ropa-de-perrito-en-oferta-1220116",
+      "categoria": "Abarrotes y alimentos",
+      "fecha": "2026-12-19T16:02:42.000Z"
+    },
+    {
+      "id": "po-1220115",
+      "clave": "1220115",
+      "titulo": "Costco: MacBook Pro 14\" Chip M4 Pro 512GB, 24GB",
+      "tienda": "Costco",
+      "precioCentavos": 3449900,
+      "moneda": "MXN",
+      "imagen": "https://static.promodescuentos.com/threads/raw/5jamC/1220115_1/re/150x150/qt/55/1220115_1.jpg",
+      "enlace": "https://www.promodescuentos.com/ofertas/costco-macbook-pro-14-chip-m4-pro-512gb-24gb-1220115?utm_source=rss&utm_medium=rss&utm_campaign=all&utm_content=costco-macbook-pro-14-chip-m4-pro-512gb-24gb-1220115",
+      "categoria": "Tecnología",
+      "fecha": "2026-12-19T15:56:29.000Z"
+    },
+    {
+      "id": "po-1220112",
+      "clave": "1220112",
+      "titulo": "Liverpool: Pokémon 30th aniversario battle deck",
+      "tienda": "Liverpool",
+      "precioCentavos": 36700,
+      "moneda": "MXN",
+      "imagen": "https://static.promodescuentos.com/threads/raw/c17Xn/1220112_1/re/150x150/qt/55/1220112_1.jpg",
+      "enlace": "https://www.promodescuentos.com/ofertas/liverpool-pokemon-30th-aniversario-battle-deck-1220112?utm_source=rss&utm_medium=rss&utm_campaign=all&utm_content=liverpool-pokemon-30th-aniversario-battle-deck-1220112",
+      "categoria": "Familia, bebés y niños",
+      "fecha": "2026-12-19T15:34:04.000Z"
+    },
+    {
+      "id": "po-1219631",
+      "clave": "1219631",
+      "titulo": "106° - Amazon: Rainbow Six Siege X Elite Edition PS5",
+      "tienda": "Amazon",
+      "precioCentavos": 23700,
+      "moneda": "MXN",
+      "imagen": "https://static.promodescuentos.com/threads/raw/IBqq7/1219631_1/re/150x150/qt/55/1219631_1.jpg",
+      "enlace": "https://www.promodescuentos.com/ofertas/amazon-rainbow-six-siege-x-elite-edition-ps5-1219631?utm_source=rss&utm_medium=rss&utm_campaign=hot&utm_content=amazon-rainbow-six-siege-x-elite-edition-ps5-1219631",
+      "categoria": "Videojuegos",
+      "fecha": "2026-12-19T15:28:05.000Z"
+    },
+    {
+      "id": "po-1220018",
+      "clave": "1220018",
+      "titulo": "109° - Mercado Libre: Kit diy Árbol de Navidad",
+      "tienda": "Mercado Libre",
+      "precioCentavos": 4500,
+      "moneda": "MXN",
+      "imagen": "https://static.promodescuentos.com/threads/raw/bklwu/1220018_1/re/150x150/qt/55/1220018_1.jpg",
+      "enlace": "https://www.promodescuentos.com/ofertas/kit-diy-arbol-de-navidad-1220018?utm_source=rss&utm_medium=rss&utm_campaign=hot&utm_content=kit-diy-arbol-de-navidad-1220018",
+      "categoria": "Entretenimiento y tiempo libre",
+      "fecha": "2026-12-19T14:26:57.000Z"
+    },
+    {
+      "id": "po-1220105",
+      "clave": "1220105",
+      "titulo": "Amazon: Pedigree high protein 18kg hasta $460 con cupón kuesky",
+      "tienda": "Amazon",
+      "precioCentavos": 56000,
+      "moneda": "MXN",
+      "imagen": "https://static.promodescuentos.com/threads/raw/37WRa/1220105_1/re/150x150/qt/55/1220105_1.jpg",
+      "enlace": "https://www.promodescuentos.com/ofertas/amazon-pedigree-high-protein-18kg-hasta-460-con-cupon-kuesky-1220105?utm_source=rss&utm_medium=rss&utm_campaign=all&utm_content=amazon-pedigree-high-protein-18kg-hasta-460-con-cupon-kuesky-1220105",
+      "categoria": "Abarrotes y alimentos",
+      "fecha": "2026-12-19T13:58:42.000Z"
+    },
+    {
+      "id": "po-1220104",
+      "clave": "1220104",
+      "titulo": "AMAZON: Philips OneBlade Cuchillas de Repuesto 2 Piezas",
+      "tienda": "Amazon",
+      "precioCentavos": 31900,
+      "moneda": "MXN",
+      "imagen": "https://static.promodescuentos.com/threads/raw/YkBfd/1220104_1/re/150x150/qt/55/1220104_1.jpg",
+      "enlace": "https://www.promodescuentos.com/ofertas/amazon-philips-oneblade-cuchillas-de-repuesto-2-piezas-1220104?utm_source=rss&utm_medium=rss&utm_campaign=all&utm_content=amazon-philips-oneblade-cuchillas-de-repuesto-2-piezas-1220104",
+      "categoria": "Salud y belleza",
+      "fecha": "2026-12-19T13:35:30.000Z"
+    },
+    {
+      "id": "po-1220058",
+      "clave": "1220058",
+      "titulo": "117° - Walmart: Hielera Medela",
+      "tienda": "Walmart",
+      "precioCentavos": 35000,
+      "moneda": "MXN",
+      "imagen": "https://static.promodescuentos.com/threads/raw/M2zjI/1220058_1/re/150x150/qt/55/1220058_1.jpg",
+      "enlace": "https://www.promodescuentos.com/ofertas/hielera-medela-1220058?utm_source=rss&utm_medium=rss&utm_campaign=hot&utm_content=hielera-medela-1220058",
+      "categoria": "Familia, bebés y niños",
+      "fecha": "2026-12-19T13:29:43.000Z"
+    },
+    {
+      "id": "po-1220052",
+      "clave": "1220052",
+      "titulo": "136° - Chedraui: Chivas regal 12 750ml + Absolute vodka 200ml",
+      "tienda": "Chedraui",
+      "precioCentavos": 49900,
+      "moneda": "MXN",
+      "imagen": "https://static.promodescuentos.com/threads/raw/BqOWl/1220052_1/re/150x150/qt/55/1220052_1.jpg",
+      "enlace": "https://www.promodescuentos.com/ofertas/chivas-regal-12-750ml-absolute-vodka-200ml-1220052?utm_source=rss&utm_medium=rss&utm_campaign=hot&utm_content=chivas-regal-12-750ml-absolute-vodka-200ml-1220052",
+      "categoria": "Abarrotes y alimentos",
+      "fecha": "2026-12-19T13:09:18.000Z"
+    },
+    {
+      "id": "po-1219965",
+      "clave": "1219965",
+      "titulo": "117° - iTunes: CLOSE",
+      "tienda": "iTunes",
+      "precioCentavos": 3900,
+      "moneda": "MXN",
+      "imagen": "https://static.promodescuentos.com/threads/raw/DgA6j/1219965_1/re/150x150/qt/55/1219965_1.jpg",
+      "enlace": "https://www.promodescuentos.com/ofertas/close-1219965?utm_source=rss&utm_medium=rss&utm_campaign=hot&utm_content=close-1219965",
+      "categoria": "Entretenimiento y tiempo libre",
+      "fecha": "2026-12-19T12:17:26.000Z"
+    },
+    {
+      "id": "po-1220073",
+      "clave": "1220073",
+      "titulo": "137° - Amazon: Promoción libro Disney",
+      "tienda": "Amazon",
+      "precioCentavos": 13600,
+      "moneda": "MXN",
+      "imagen": "https://static.promodescuentos.com/threads/raw/eW7CY/1220073_1/re/150x150/qt/55/1220073_1.jpg",
+      "enlace": "https://www.promodescuentos.com/ofertas/promocion-libro-disney-1220073?utm_source=rss&utm_medium=rss&utm_campaign=hot&utm_content=promocion-libro-disney-1220073",
+      "categoria": "Entretenimiento y tiempo libre",
+      "fecha": "2026-12-19T12:14:59.000Z"
     },
     {
       "id": "po-1220101",
       "clave": "1220101",
-      "titulo": "Zodiac (2007) 4K",
+      "titulo": "ITunes: Zodiac (2007) 4K",
       "tienda": "iTunes",
       "precioCentavos": 3900,
       "moneda": "MXN",
@@ -31,7 +187,7 @@
     {
       "id": "po-1220097",
       "clave": "1220097",
-      "titulo": "Eyes Wide Shut (1999) 4K",
+      "titulo": "ITunes: Eyes Wide Shut (1999) 4K",
       "tienda": "iTunes",
       "precioCentavos": 3900,
       "moneda": "MXN",
@@ -43,7 +199,7 @@
     {
       "id": "po-1220024",
       "clave": "1220024",
-      "titulo": "105° - Amazon: Jack Daniel's Gentleman",
+      "titulo": "126° - Amazon: Jack Daniel's Gentleman",
       "tienda": "Amazon",
       "precioCentavos": 49000,
       "moneda": "MXN",
@@ -91,7 +247,7 @@
     {
       "id": "po-1220029",
       "clave": "1220029",
-      "titulo": "117° - Amazon: Whisky Woodford Reserve",
+      "titulo": "129° - Amazon: Whisky Woodford Reserve",
       "tienda": "Amazon",
       "precioCentavos": 54500,
       "moneda": "MXN",
@@ -115,7 +271,7 @@
     {
       "id": "po-1220040",
       "clave": "1220040",
-      "titulo": "114° - Mi amigo robot HD Prime video",
+      "titulo": "148° - Mi amigo robot HD Prime video",
       "tienda": "Prime Video",
       "precioCentavos": 3500,
       "moneda": "MXN",
@@ -139,7 +295,7 @@
     {
       "id": "po-1220038",
       "clave": "1220038",
-      "titulo": "118° - Amazon: Garnier Crema Facial Toque Seco Antiarrugas Colágeno Mate 85g Crema facial con [4%] Colágeno y Niacinamida",
+      "titulo": "143° - Amazon: Garnier Crema Facial Toque Seco Antiarrugas Colágeno Mate 85g Crema facial con [4%] Colágeno y Niacinamida",
       "tienda": "Amazon",
       "precioCentavos": 6700,
       "moneda": "MXN",
@@ -211,7 +367,7 @@
     {
       "id": "po-1220026",
       "clave": "1220026",
-      "titulo": "125° - Amazon: whisky Monkey Shoulder",
+      "titulo": "142° - Amazon: whisky Monkey Shoulder",
       "tienda": "Amazon",
       "precioCentavos": 82200,
       "moneda": "MXN",
@@ -223,7 +379,7 @@
     {
       "id": "po-1220016",
       "clave": "1220016",
-      "titulo": "143° - Nintendo Eshop Mx: Lego Bricktales $42.99",
+      "titulo": "155° - Nintendo Eshop Mx: Lego Bricktales $42.99",
       "tienda": "Nintendo",
       "precioCentavos": 4300,
       "moneda": "MXN",
@@ -235,7 +391,7 @@
     {
       "id": "po-1220023",
       "clave": "1220023",
-      "titulo": "140° - Sanborns: LP Queen Bohemian Rhapsody 50th Aniversary edition vinyl 7\"",
+      "titulo": "181° - Sanborns: LP Queen Bohemian Rhapsody 50th Aniversary edition vinyl 7\"",
       "tienda": "Sanborns",
       "precioCentavos": 28300,
       "moneda": "MXN",
@@ -281,18 +437,6 @@
       "fecha": "2026-12-19T04:18:34.000Z"
     },
     {
-      "id": "po-1219333",
-      "clave": "1219333",
-      "titulo": "114° - Liverpool: Lentes de sol A3319 Unisex (negro, rosa, cafe)",
-      "tienda": "Liverpool",
-      "precioCentavos": 41700,
-      "moneda": "MXN",
-      "imagen": "https://static.promodescuentos.com/threads/raw/Pz0dJ/1219333_1/re/150x150/qt/55/1219333_1.jpg",
-      "enlace": "https://www.promodescuentos.com/ofertas/liverpool-lentes-de-sol-a3319-unisex-negro-rosa-cafe-1219333?utm_source=rss&utm_medium=rss&utm_campaign=hot&utm_content=liverpool-lentes-de-sol-a3319-unisex-negro-rosa-cafe-1219333",
-      "categoria": "Ropa y accesorios",
-      "fecha": "2026-12-19T04:16:58.000Z"
-    },
-    {
       "id": "po-1220071",
       "clave": "1220071",
       "titulo": "Mercado Libre: Oferta Botas Nike Manoa Leather Café Para Hombre $1,841,91. 26% OFF",
@@ -305,18 +449,6 @@
       "fecha": "2026-12-19T04:06:13.000Z"
     },
     {
-      "id": "po-1220073",
-      "clave": "1220073",
-      "titulo": "Amazon: Promoción libro Disney",
-      "tienda": "Amazon",
-      "precioCentavos": 13600,
-      "moneda": "MXN",
-      "imagen": "https://static.promodescuentos.com/threads/raw/eW7CY/1220073_1/re/150x150/qt/55/1220073_1.jpg",
-      "enlace": "https://www.promodescuentos.com/ofertas/promocion-libro-disney-1220073?utm_source=rss&utm_medium=rss&utm_campaign=all&utm_content=promocion-libro-disney-1220073",
-      "categoria": "Entretenimiento y tiempo libre",
-      "fecha": "2026-12-19T04:02:32.000Z"
-    },
-    {
       "id": "po-1220070",
       "clave": "1220070",
       "titulo": "Amazon: Robot Aspiradora y Trapeador, Control Remoto, 65dB, 1000 Pa",
@@ -324,7 +456,7 @@
       "precioCentavos": 224800,
       "moneda": "MXN",
       "imagen": "https://static.promodescuentos.com/threads/raw/fmfSR/1220070_1/re/150x150/qt/55/1220070_1.jpg",
-      "enlace": "https://www.promodescuentos.com/ofertas/robot-aspiradora-y-trapeador-control-remoto-65db-1000-pa-1220070?utm_source=rss&utm_medium=rss&utm_campaign=all&utm_content=robot-aspiradora-y-trapeador-control-remoto-65db-1000-pa-1220070",
+      "enlace": "https://www.promodescuentos.com/ofertas/robot-aspiradora-y-trapeador-control-remoto-65db-1000-pa-1220070?utm_source=rss&utm_medium=rss&utm_campaign=group-hogar-y-jardin&utm_content=robot-aspiradora-y-trapeador-control-remoto-65db-1000-pa-1220070",
       "categoria": "Hogar",
       "fecha": "2026-12-19T03:58:44.000Z"
     },
@@ -336,21 +468,9 @@
       "precioCentavos": 2349900,
       "moneda": "MXN",
       "imagen": "https://static.promodescuentos.com/threads/raw/8w08e/1202544_1/re/150x150/qt/55/1202544_1.jpg",
-      "enlace": "https://www.promodescuentos.com/ofertas/mercado-libre-xiaomi-tv-max-100-4k-uhd-qled-google-tv-hdmi-21-144hz-dolby-atmos-1202544?utm_source=rss&utm_medium=rss&utm_campaign=all&utm_content=mercado-libre-xiaomi-tv-max-100-4k-uhd-qled-google-tv-hdmi-21-144hz-dolby-atmos-1202544",
+      "enlace": "https://www.promodescuentos.com/ofertas/mercado-libre-xiaomi-tv-max-100-4k-uhd-qled-google-tv-hdmi-21-144hz-dolby-atmos-1202544?utm_source=rss&utm_medium=rss&utm_campaign=group-tecnologia&utm_content=mercado-libre-xiaomi-tv-max-100-4k-uhd-qled-google-tv-hdmi-21-144hz-dolby-atmos-1202544",
       "categoria": "Tecnología",
       "fecha": "2026-12-19T03:58:17.000Z"
-    },
-    {
-      "id": "po-1219956",
-      "clave": "1219956",
-      "titulo": "118° - Belle HD 2022 itunes",
-      "tienda": "iTunes",
-      "precioCentavos": 5900,
-      "moneda": "MXN",
-      "imagen": "https://static.promodescuentos.com/threads/raw/63tV2/1219956_1/re/150x150/qt/55/1219956_1.jpg",
-      "enlace": "https://www.promodescuentos.com/ofertas/belle-hd-2022-itunes-1219956?utm_source=rss&utm_medium=rss&utm_campaign=hot&utm_content=belle-hd-2022-itunes-1219956",
-      "categoria": "Entretenimiento y tiempo libre",
-      "fecha": "2026-12-19T03:53:32.000Z"
     },
     {
       "id": "po-1220069",
@@ -360,33 +480,9 @@
       "precioCentavos": 39900,
       "moneda": "MXN",
       "imagen": "https://static.promodescuentos.com/threads/raw/BrQYs/1220069_1/re/150x150/qt/55/1220069_1.jpg",
-      "enlace": "https://www.promodescuentos.com/ofertas/contigo-de-907ml-1220069?utm_source=rss&utm_medium=rss&utm_campaign=all&utm_content=contigo-de-907ml-1220069",
+      "enlace": "https://www.promodescuentos.com/ofertas/contigo-de-907ml-1220069?utm_source=rss&utm_medium=rss&utm_campaign=group-hogar-y-jardin&utm_content=contigo-de-907ml-1220069",
       "categoria": "Hogar",
       "fecha": "2026-12-19T03:50:37.000Z"
-    },
-    {
-      "id": "po-1220059",
-      "clave": "1220059",
-      "titulo": "229° - Resident Evil requiem eShop MX",
-      "tienda": "Nintendo",
-      "precioCentavos": 75200,
-      "moneda": "MXN",
-      "imagen": "https://static.promodescuentos.com/threads/raw/lwg0E/1220059_1/re/150x150/qt/55/1220059_1.jpg",
-      "enlace": "https://www.promodescuentos.com/ofertas/resident-evil-requiem-eshop-mx-1220059?utm_source=rss&utm_medium=rss&utm_campaign=hot&utm_content=resident-evil-requiem-eshop-mx-1220059",
-      "categoria": "Videojuegos",
-      "fecha": "2026-12-19T03:43:31.000Z"
-    },
-    {
-      "id": "po-1220006",
-      "clave": "1220006",
-      "titulo": "171° - BestDay: Vuelo + Hotel boutique en Times Square, Nueva York, desde CDMX | Desde $10,499 MXN por persona",
-      "tienda": "BestDay",
-      "precioCentavos": 1049900,
-      "moneda": "MXN",
-      "imagen": "https://static.promodescuentos.com/threads/raw/XHorp/1220006_1/re/150x150/qt/55/1220006_1.jpg",
-      "enlace": "https://www.promodescuentos.com/ofertas/bestday-vuelo-hotel-boutique-en-times-square-nueva-york-desde-cdmx-desde-10499-mxn-por-persona-1220006?utm_source=rss&utm_medium=rss&utm_campaign=hot&utm_content=bestday-vuelo-hotel-boutique-en-times-square-nueva-york-desde-cdmx-desde-10499-mxn-por-persona-1220006",
-      "categoria": "Viajes",
-      "fecha": "2026-12-19T03:35:33.000Z"
     },
     {
       "id": "po-1220067",
@@ -396,7 +492,7 @@
       "precioCentavos": 36800,
       "moneda": "MXN",
       "imagen": "https://static.promodescuentos.com/threads/raw/KtgoY/1220067_1/re/150x150/qt/55/1220067_1.jpg",
-      "enlace": "https://www.promodescuentos.com/ofertas/termo-contigo-autoseal-1220067?utm_source=rss&utm_medium=rss&utm_campaign=all&utm_content=termo-contigo-autoseal-1220067",
+      "enlace": "https://www.promodescuentos.com/ofertas/termo-contigo-autoseal-1220067?utm_source=rss&utm_medium=rss&utm_campaign=group-hogar-y-jardin&utm_content=termo-contigo-autoseal-1220067",
       "categoria": "Hogar",
       "fecha": "2026-12-19T03:33:19.000Z"
     },
@@ -408,69 +504,9 @@
       "precioCentavos": 210000,
       "moneda": "MXN",
       "imagen": "https://static.promodescuentos.com/threads/raw/QLUea/1220066_1/re/150x150/qt/55/1220066_1.jpg",
-      "enlace": "https://www.promodescuentos.com/ofertas/lefant-m210p-robot-aspiradora-1220066?utm_source=rss&utm_medium=rss&utm_campaign=all&utm_content=lefant-m210p-robot-aspiradora-1220066",
+      "enlace": "https://www.promodescuentos.com/ofertas/lefant-m210p-robot-aspiradora-1220066?utm_source=rss&utm_medium=rss&utm_campaign=group-hogar-y-jardin&utm_content=lefant-m210p-robot-aspiradora-1220066",
       "categoria": "Hogar",
       "fecha": "2026-12-19T03:29:06.000Z"
-    },
-    {
-      "id": "po-1220057",
-      "clave": "1220057",
-      "titulo": "201° - Sams Pierna de Pollo Just Bare Cruda sin Piel Libre de Antibiótico",
-      "tienda": "Sam's Club",
-      "precioCentavos": 6500,
-      "moneda": "MXN",
-      "imagen": "https://static.promodescuentos.com/threads/raw/xmfVX/1220057_1/re/150x150/qt/55/1220057_1.jpg",
-      "enlace": "https://www.promodescuentos.com/ofertas/sams-pierna-de-pollo-just-bare-cruda-sin-piel-libre-de-antibiotico-1220057?utm_source=rss&utm_medium=rss&utm_campaign=hot&utm_content=sams-pierna-de-pollo-just-bare-cruda-sin-piel-libre-de-antibiotico-1220057",
-      "categoria": "Abarrotes y alimentos",
-      "fecha": "2026-12-19T03:27:36.000Z"
-    },
-    {
-      "id": "po-1219973",
-      "clave": "1219973",
-      "titulo": "134° - Walmart: espatula churrasco",
-      "tienda": "Walmart",
-      "precioCentavos": 1100,
-      "moneda": "MXN",
-      "imagen": "https://static.promodescuentos.com/threads/raw/8P1Qg/1219973_1/re/150x150/qt/55/1219973_1.jpg",
-      "enlace": "https://www.promodescuentos.com/ofertas/espatula-churrasco-1219973?utm_source=rss&utm_medium=rss&utm_campaign=hot&utm_content=espatula-churrasco-1219973",
-      "categoria": "Hogar",
-      "fecha": "2026-12-19T03:26:05.000Z"
-    },
-    {
-      "id": "po-1219985",
-      "clave": "1219985",
-      "titulo": "107° - Rappi: Tequila Seleccion Azteca 3 PACK",
-      "tienda": "Rappi",
-      "precioCentavos": 10500,
-      "moneda": "MXN",
-      "imagen": "https://static.promodescuentos.com/threads/raw/ZmdF4/1219985_1/re/150x150/qt/55/1219985_1.jpg",
-      "enlace": "https://www.promodescuentos.com/ofertas/tequila-seleccion-azteca-3-pack-1219985?utm_source=rss&utm_medium=rss&utm_campaign=hot&utm_content=tequila-seleccion-azteca-3-pack-1219985",
-      "categoria": "Abarrotes y alimentos",
-      "fecha": "2026-12-19T03:25:47.000Z"
-    },
-    {
-      "id": "po-1220013",
-      "clave": "1220013",
-      "titulo": "138° - AMAZON: Regio Expert Papel Higienico 9 rollos 112 hojas (Comprando 2 piezas+ Planea y Ahorra, precio c/u)",
-      "tienda": "Amazon",
-      "precioCentavos": 5400,
-      "moneda": "MXN",
-      "imagen": "https://static.promodescuentos.com/threads/raw/ReKIM/1220013_1/re/150x150/qt/55/1220013_1.jpg",
-      "enlace": "https://www.promodescuentos.com/ofertas/amazonregio-expert-papel-higienico-9-rollos-112-hojas-comprando-2-piezas-planea-y-ahorra-precio-cu-1220013?utm_source=rss&utm_medium=rss&utm_campaign=hot&utm_content=amazonregio-expert-papel-higienico-9-rollos-112-hojas-comprando-2-piezas-planea-y-ahorra-precio-cu-1220013",
-      "categoria": "Salud y belleza",
-      "fecha": "2026-12-19T03:24:44.000Z"
-    },
-    {
-      "id": "po-1220053",
-      "clave": "1220053",
-      "titulo": "217° - AT&T: Samsung S25+ 512gb",
-      "tienda": "AT&amp;amp;T",
-      "precioCentavos": 1262900,
-      "moneda": "MXN",
-      "imagen": "https://static.promodescuentos.com/threads/raw/nACsI/1220053_1/re/150x150/qt/55/1220053_1.jpg",
-      "enlace": "https://www.promodescuentos.com/ofertas/att-samsung-s25-512gb-1220053?utm_source=rss&utm_medium=rss&utm_campaign=hot&utm_content=att-samsung-s25-512gb-1220053",
-      "categoria": "Tecnología",
-      "fecha": "2026-12-19T03:24:04.000Z"
     },
     {
       "id": "po-1220064",
@@ -480,21 +516,9 @@
       "precioCentavos": 84900,
       "moneda": "MXN",
       "imagen": "https://static.promodescuentos.com/threads/raw/mkeNU/1220064_1/re/150x150/qt/55/1220064_1.jpg",
-      "enlace": "https://www.promodescuentos.com/ofertas/amazon-leau-dissey-by-issey-miyake-for-women-33-oz-edt-spray-1220064?utm_source=rss&utm_medium=rss&utm_campaign=all&utm_content=amazon-leau-dissey-by-issey-miyake-for-women-33-oz-edt-spray-1220064",
+      "enlace": "https://www.promodescuentos.com/ofertas/amazon-leau-dissey-by-issey-miyake-for-women-33-oz-edt-spray-1220064?utm_source=rss&utm_medium=rss&utm_campaign=group-salud-y-belleza&utm_content=amazon-leau-dissey-by-issey-miyake-for-women-33-oz-edt-spray-1220064",
       "categoria": "Salud y belleza",
       "fecha": "2026-12-19T03:12:33.000Z"
-    },
-    {
-      "id": "po-1219982",
-      "clave": "1219982",
-      "titulo": "134° - Amazon: Rompecabezas Marvel Héroes y Villanos Edición Limitada 2 Pack, 1000 Piezas",
-      "tienda": "Amazon",
-      "precioCentavos": 42000,
-      "moneda": "MXN",
-      "imagen": "https://static.promodescuentos.com/threads/raw/WAzNW/1219982_1/re/150x150/qt/55/1219982_1.jpg",
-      "enlace": "https://www.promodescuentos.com/ofertas/rompecabezas-marvel-heroes-y-villanos-edicion-limitada-2-pack-1000-piezas-1219982?utm_source=rss&utm_medium=rss&utm_campaign=hot&utm_content=rompecabezas-marvel-heroes-y-villanos-edicion-limitada-2-pack-1000-piezas-1219982",
-      "categoria": "Familia, bebés y niños",
-      "fecha": "2026-12-19T03:11:25.000Z"
     },
     {
       "id": "po-1220062",
@@ -504,9 +528,21 @@
       "precioCentavos": 100,
       "moneda": "MXN",
       "imagen": "https://static.promodescuentos.com/threads/raw/WwUEL/1220062_1/re/150x150/qt/55/1220062_1.jpg",
-      "enlace": "https://www.promodescuentos.com/ofertas/didi-99-descuento-1220062?utm_source=rss&utm_medium=rss&utm_campaign=all&utm_content=didi-99-descuento-1220062",
+      "enlace": "https://www.promodescuentos.com/ofertas/didi-99-descuento-1220062?utm_source=rss&utm_medium=rss&utm_campaign=group-servicios&utm_content=didi-99-descuento-1220062",
       "categoria": "Servicios y suscripciones",
       "fecha": "2026-12-19T03:04:02.000Z"
+    },
+    {
+      "id": "po-1220059",
+      "clave": "1220059",
+      "titulo": "Resident Evil requiem eShop MX",
+      "tienda": "Nintendo",
+      "precioCentavos": 75200,
+      "moneda": "MXN",
+      "imagen": "https://static.promodescuentos.com/threads/raw/lwg0E/1220059_1/re/150x150/qt/55/1220059_1.jpg",
+      "enlace": "https://www.promodescuentos.com/ofertas/resident-evil-requiem-eshop-mx-1220059?utm_source=rss&utm_medium=rss&utm_campaign=group-videojuegos&utm_content=resident-evil-requiem-eshop-mx-1220059",
+      "categoria": "Videojuegos",
+      "fecha": "2026-12-19T02:16:19.000Z"
     },
     {
       "id": "po-1220055",
@@ -531,6 +567,18 @@
       "enlace": "https://www.promodescuentos.com/ofertas/amazon-dove-serum-planea-y-cancela-comprando-5-5408-comprando-10-4992-1220054?utm_source=rss&utm_medium=rss&utm_campaign=group-salud-y-belleza&utm_content=amazon-dove-serum-planea-y-cancela-comprando-5-5408-comprando-10-4992-1220054",
       "categoria": "Salud y belleza",
       "fecha": "2026-12-19T01:30:57.000Z"
+    },
+    {
+      "id": "po-1220053",
+      "clave": "1220053",
+      "titulo": "AT&T: Samsung S25+ 512gb",
+      "tienda": "AT&amp;amp;T",
+      "precioCentavos": 1262900,
+      "moneda": "MXN",
+      "imagen": "https://static.promodescuentos.com/threads/raw/nACsI/1220053_1/re/150x150/qt/55/1220053_1.jpg",
+      "enlace": "https://www.promodescuentos.com/ofertas/att-samsung-s25-512gb-1220053?utm_source=rss&utm_medium=rss&utm_campaign=group-tecnologia&utm_content=att-samsung-s25-512gb-1220053",
+      "categoria": "Tecnología",
+      "fecha": "2026-12-19T01:20:48.000Z"
     },
     {
       "id": "po-1212086",
@@ -737,6 +785,18 @@
       "fecha": "2026-12-18T22:21:24.000Z"
     },
     {
+      "id": "po-1220013",
+      "clave": "1220013",
+      "titulo": "AMAZON: Regio Expert Papel Higienico 9 rollos 112 hojas (Comprando 2 piezas+ Planea y Ahorra, precio c/u)",
+      "tienda": "Amazon",
+      "precioCentavos": 5400,
+      "moneda": "MXN",
+      "imagen": "https://static.promodescuentos.com/threads/raw/ReKIM/1220013_1/re/150x150/qt/55/1220013_1.jpg",
+      "enlace": "https://www.promodescuentos.com/ofertas/amazonregio-expert-papel-higienico-9-rollos-112-hojas-comprando-2-piezas-planea-y-ahorra-precio-cu-1220013?utm_source=rss&utm_medium=rss&utm_campaign=group-salud-y-belleza&utm_content=amazonregio-expert-papel-higienico-9-rollos-112-hojas-comprando-2-piezas-planea-y-ahorra-precio-cu-1220013",
+      "categoria": "Salud y belleza",
+      "fecha": "2026-12-18T22:06:21.000Z"
+    },
+    {
       "id": "po-1220012",
       "clave": "1220012",
       "titulo": "Amazon: Pluma Fuente Pilot Kakuno Transparente",
@@ -795,6 +855,18 @@
       "enlace": "https://www.promodescuentos.com/ofertas/despegar-6-noches-sunday-hotel-52-playa-del-carmen-desde-71-mxn-por-persona-por-noche-1219417?utm_source=rss&utm_medium=rss&utm_campaign=group-viajes&utm_content=despegar-6-noches-sunday-hotel-52-playa-del-carmen-desde-71-mxn-por-persona-por-noche-1219417",
       "categoria": "Viajes",
       "fecha": "2026-12-18T21:47:18.000Z"
+    },
+    {
+      "id": "po-1220006",
+      "clave": "1220006",
+      "titulo": "BestDay: Vuelo + Hotel boutique en Times Square, Nueva York, desde CDMX | Desde $10,499 MXN por persona",
+      "tienda": "BestDay",
+      "precioCentavos": 1049900,
+      "moneda": "MXN",
+      "imagen": "https://static.promodescuentos.com/threads/raw/XHorp/1220006_1/re/150x150/qt/55/1220006_1.jpg",
+      "enlace": "https://www.promodescuentos.com/ofertas/bestday-vuelo-hotel-boutique-en-times-square-nueva-york-desde-cdmx-desde-10499-mxn-por-persona-1220006?utm_source=rss&utm_medium=rss&utm_campaign=group-viajes&utm_content=bestday-vuelo-hotel-boutique-en-times-square-nueva-york-desde-cdmx-desde-10499-mxn-por-persona-1220006",
+      "categoria": "Viajes",
+      "fecha": "2026-12-18T21:45:23.000Z"
     },
     {
       "id": "po-1220004",
@@ -905,6 +977,18 @@
       "fecha": "2026-12-18T19:26:07.000Z"
     },
     {
+      "id": "po-1219982",
+      "clave": "1219982",
+      "titulo": "Amazon: Rompecabezas Marvel Héroes y Villanos Edición Limitada 2 Pack, 1000 Piezas",
+      "tienda": "Amazon",
+      "precioCentavos": 42000,
+      "moneda": "MXN",
+      "imagen": "https://static.promodescuentos.com/threads/raw/WAzNW/1219982_1/re/150x150/qt/55/1219982_1.jpg",
+      "enlace": "https://www.promodescuentos.com/ofertas/rompecabezas-marvel-heroes-y-villanos-edicion-limitada-2-pack-1000-piezas-1219982?utm_source=rss&utm_medium=rss&utm_campaign=group-juguetes&utm_content=rompecabezas-marvel-heroes-y-villanos-edicion-limitada-2-pack-1000-piezas-1219982",
+      "categoria": "Familia, bebés y niños",
+      "fecha": "2026-12-18T19:19:11.000Z"
+    },
+    {
       "id": "po-1219974",
       "clave": "1219974",
       "titulo": "Mercado Libre: Motorola Moto G100S (G57) Power 5G 256GB ROM 8GB RAM 7000mAh 6.7\" FHD+ 120Hz 50MP",
@@ -927,6 +1011,18 @@
       "enlace": "https://www.promodescuentos.com/ofertas/amazon-usa-lego-icons-dune-atreides-royal-ornithopter-1219976?utm_source=rss&utm_medium=rss&utm_campaign=group-juguetes&utm_content=amazon-usa-lego-icons-dune-atreides-royal-ornithopter-1219976",
       "categoria": "Familia, bebés y niños",
       "fecha": "2026-12-18T18:49:38.000Z"
+    },
+    {
+      "id": "po-1219973",
+      "clave": "1219973",
+      "titulo": "Walmart: espatula churrasco",
+      "tienda": "Walmart",
+      "precioCentavos": 1100,
+      "moneda": "MXN",
+      "imagen": "https://static.promodescuentos.com/threads/raw/8P1Qg/1219973_1/re/150x150/qt/55/1219973_1.jpg",
+      "enlace": "https://www.promodescuentos.com/ofertas/espatula-churrasco-1219973?utm_source=rss&utm_medium=rss&utm_campaign=group-hogar-y-jardin&utm_content=espatula-churrasco-1219973",
+      "categoria": "Hogar",
+      "fecha": "2026-12-18T18:47:32.000Z"
     },
     {
       "id": "po-1219971",
@@ -1241,18 +1337,6 @@
       "fecha": "2026-12-18T16:01:57.000Z"
     },
     {
-      "id": "po-1219912",
-      "clave": "1219912",
-      "titulo": "STEAM, DESCUENTOS HASTA 85% EN TODOS LOS JUEGOS DE NEED FOR SPEED",
-      "tienda": "Steam",
-      "precioCentavos": 10500,
-      "moneda": "MXN",
-      "imagen": "https://static.promodescuentos.com/threads/raw/b19Gg/1219912_1/re/150x150/qt/55/1219912_1.jpg",
-      "enlace": "https://www.promodescuentos.com/ofertas/steam-descuentos-hasta-85-en-todos-los-juegos-de-need-for-speed-1219912?utm_source=rss&utm_medium=rss&utm_campaign=group-videojuegos&utm_content=steam-descuentos-hasta-85-en-todos-los-juegos-de-need-for-speed-1219912",
-      "categoria": "Videojuegos",
-      "fecha": "2026-12-18T15:43:28.000Z"
-    },
-    {
       "id": "po-1219910",
       "clave": "1219910",
       "titulo": "Amazon: Beyblade X Set de Batalla Xtreme Beystadium [PARA PODER GANARLE AL COLECCIONISTA]",
@@ -1385,18 +1469,6 @@
       "fecha": "2026-12-18T14:47:22.000Z"
     },
     {
-      "id": "po-1219882",
-      "clave": "1219882",
-      "titulo": "Amazon: Audifonos Jbl vive beam 2",
-      "tienda": "Amazon",
-      "precioCentavos": 65000,
-      "moneda": "MXN",
-      "imagen": "https://static.promodescuentos.com/threads/raw/mSnL8/1219882_1/re/150x150/qt/55/1219882_1.jpg",
-      "enlace": "https://www.promodescuentos.com/ofertas/jbl-vive-beam-2-1219882?utm_source=rss&utm_medium=rss&utm_campaign=group-tecnologia&utm_content=jbl-vive-beam-2-1219882",
-      "categoria": "Tecnología",
-      "fecha": "2026-12-18T14:11:25.000Z"
-    },
-    {
       "id": "po-1219881",
       "clave": "1219881",
       "titulo": "Amazon: Regio Papel Higiénico Luxury Almond Touch, 24 rollos ($120 comprando 10, $146 comprando 1)",
@@ -1407,18 +1479,6 @@
       "enlace": "https://www.promodescuentos.com/ofertas/amazon-regio-papel-higienico-luxury-almond-touch-24-rollos-120-comprando-10-146-comprando-1-1219881?utm_source=rss&utm_medium=rss&utm_campaign=group-salud-y-belleza&utm_content=amazon-regio-papel-higienico-luxury-almond-touch-24-rollos-120-comprando-10-146-comprando-1-1219881",
       "categoria": "Salud y belleza",
       "fecha": "2026-12-18T14:10:14.000Z"
-    },
-    {
-      "id": "po-1219872",
-      "clave": "1219872",
-      "titulo": "Mercado libre audífonos inalambricos JBL tune 520bt color lila",
-      "tienda": "Mercado Libre",
-      "precioCentavos": 49500,
-      "moneda": "MXN",
-      "imagen": "https://static.promodescuentos.com/threads/raw/1ntyi/1219872_1/re/150x150/qt/55/1219872_1.jpg",
-      "enlace": "https://www.promodescuentos.com/ofertas/mercado-libre-audifonos-inalambricos-jbl-tune-520bt-color-lila-1219872?utm_source=rss&utm_medium=rss&utm_campaign=group-tecnologia&utm_content=mercado-libre-audifonos-inalambricos-jbl-tune-520bt-color-lila-1219872",
-      "categoria": "Tecnología",
-      "fecha": "2026-12-18T14:03:18.000Z"
     },
     {
       "id": "po-1219878",
@@ -1443,18 +1503,6 @@
       "enlace": "https://www.promodescuentos.com/ofertas/loreal-professionnel-absolut-repai-kit-shampoomascarilla-1219859?utm_source=rss&utm_medium=rss&utm_campaign=group-salud-y-belleza&utm_content=loreal-professionnel-absolut-repai-kit-shampoomascarilla-1219859",
       "categoria": "Salud y belleza",
       "fecha": "2026-12-18T13:52:08.000Z"
-    },
-    {
-      "id": "po-1219869",
-      "clave": "1219869",
-      "titulo": "El Palacio de Hierro: SHOKZ Audífonos Openrun Pro Negro",
-      "tienda": "El Palacio de Hierro",
-      "precioCentavos": 176000,
-      "moneda": "MXN",
-      "imagen": "https://static.promodescuentos.com/threads/raw/B4BOb/1219869_1/re/150x150/qt/55/1219869_1.jpg",
-      "enlace": "https://www.promodescuentos.com/ofertas/shokz-audifonos-openrun-pro-negro-1219869?utm_source=rss&utm_medium=rss&utm_campaign=group-tecnologia&utm_content=shokz-audifonos-openrun-pro-negro-1219869",
-      "categoria": "Tecnología",
-      "fecha": "2026-12-18T11:51:54.000Z"
     },
     {
       "id": "po-1219856",
@@ -2055,18 +2103,6 @@
       "enlace": "https://www.promodescuentos.com/ofertas/meli-total-con-disney-premium-y-espn-1219645?utm_source=rss&utm_medium=rss&utm_campaign=group-servicios&utm_content=meli-total-con-disney-premium-y-espn-1219645",
       "categoria": "Servicios y suscripciones",
       "fecha": "2026-12-17T16:58:00.000Z"
-    },
-    {
-      "id": "po-1219644",
-      "clave": "1219644",
-      "titulo": "AMAZON: RENPHO Masajeador de Piernas con Compresión de Aire Multiárea para Muslos, Pantorrillas y Brazos, Relajación Muscular",
-      "tienda": "Amazon",
-      "precioCentavos": 69900,
-      "moneda": "MXN",
-      "imagen": "https://static.promodescuentos.com/threads/raw/iDfQz/1219644_1/re/150x150/qt/55/1219644_1.jpg",
-      "enlace": "https://www.promodescuentos.com/ofertas/amazon-renpho-masajeador-de-piernas-con-compresion-de-aire-multiarea-para-muslos-pantorrillas-y-brazos-relajacion-muscular-1219644?utm_source=rss&utm_medium=rss&utm_campaign=group-salud-y-belleza&utm_content=amazon-renpho-masajeador-de-piernas-con-compresion-de-aire-multiarea-para-muslos-pantorrillas-y-brazos-relajacion-muscular-1219644",
-      "categoria": "Salud y belleza",
-      "fecha": "2026-12-17T16:50:47.000Z"
     },
     {
       "id": "po-1219641",
@@ -3545,18 +3581,6 @@
       "fecha": "2026-12-11T19:47:02.000Z"
     },
     {
-      "id": "po-1218162",
-      "clave": "1218162",
-      "titulo": "Motorola: Celular Motorola Signature 27 + Motowatch a $1MXN (-10% Descuento adicional Bienvenida)",
-      "tienda": "Motorola",
-      "precioCentavos": 3150000,
-      "moneda": "MXN",
-      "imagen": "https://static.promodescuentos.com/threads/raw/dosMk/1218162_1/re/150x150/qt/55/1218162_1.jpg",
-      "enlace": "https://www.promodescuentos.com/ofertas/motorola-motorola-signature-27-motowatch-a-1mxn-10-descuento-adicional-bienvenida-1218162?utm_source=rss&utm_medium=rss&utm_campaign=group-celulares&utm_content=motorola-motorola-signature-27-motowatch-a-1mxn-10-descuento-adicional-bienvenida-1218162",
-      "categoria": "Tecnología",
-      "fecha": "2026-12-11T17:47:36.000Z"
-    },
-    {
       "id": "po-1218155",
       "clave": "1218155",
       "titulo": "Amazon: Instinct Original Alimento para Gato, Receta de Salmón 4.5kg | Planea y Ahorra",
@@ -4299,42 +4323,6 @@
       "enlace": "https://www.promodescuentos.com/ofertas/set-de-libros-wheres-waldo-the-ultimate-waldo-watcher-collection-books-1-7-1216666?utm_source=rss&utm_medium=rss&utm_campaign=group-libros&utm_content=set-de-libros-wheres-waldo-the-ultimate-waldo-watcher-collection-books-1-7-1216666",
       "categoria": "Entretenimiento y tiempo libre",
       "fecha": "2026-12-05T17:22:55.000Z"
-    },
-    {
-      "id": "po-1216659",
-      "clave": "1216659",
-      "titulo": "Amazon Fancy Pets Juguete para Perro de Caucho Corazón",
-      "tienda": "Amazon",
-      "precioCentavos": 2100,
-      "moneda": "MXN",
-      "imagen": "https://static.promodescuentos.com/threads/raw/fpA4f/1216659_1/re/150x150/qt/55/1216659_1.jpg",
-      "enlace": "https://www.promodescuentos.com/ofertas/amazon-f-ancy-pets-juguete-para-perro-de-caucho-corazon-1216659?utm_source=rss&utm_medium=rss&utm_campaign=group-mascotas&utm_content=amazon-f-ancy-pets-juguete-para-perro-de-caucho-corazon-1216659",
-      "categoria": "Abarrotes y alimentos",
-      "fecha": "2026-12-05T16:41:21.000Z"
-    },
-    {
-      "id": "po-1216609",
-      "clave": "1216609",
-      "titulo": "Amazon: funda para mesa plegable",
-      "tienda": "Amazon",
-      "precioCentavos": 1900,
-      "moneda": "MXN",
-      "imagen": "https://static.promodescuentos.com/threads/raw/1lKI3/1216609_1/re/150x150/qt/55/1216609_1.jpg",
-      "enlace": "https://www.promodescuentos.com/ofertas/eetas-estan-buenas-1216609?utm_source=rss&utm_medium=rss&utm_campaign=group-muebles&utm_content=eetas-estan-buenas-1216609",
-      "categoria": "Hogar",
-      "fecha": "2026-12-05T14:23:36.000Z"
-    },
-    {
-      "id": "po-1216569",
-      "clave": "1216569",
-      "titulo": "Amazon: arnes para perro",
-      "tienda": "Amazon",
-      "precioCentavos": 1500,
-      "moneda": "MXN",
-      "imagen": "https://static.promodescuentos.com/threads/raw/yiksM/1216569_1/re/150x150/qt/55/1216569_1.jpg",
-      "enlace": "https://www.promodescuentos.com/ofertas/arnes-1216569?utm_source=rss&utm_medium=rss&utm_campaign=group-mascotas&utm_content=arnes-1216569",
-      "categoria": "Abarrotes y alimentos",
-      "fecha": "2026-12-05T13:21:32.000Z"
     }
   ]
 }
